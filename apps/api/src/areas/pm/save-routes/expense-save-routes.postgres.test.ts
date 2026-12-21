@@ -47,14 +47,15 @@ const INVOICE = { due: hexId(0x7001), part: hexId(0x7002), paid: hexId(0x7003), 
 const PERIOD = { oct: hexId(0x6010), nov: hexId(0x6011), dec: hexId(0x6012) };
 /**
  * till and mobile: a CASH account and a MOBILE_MONEY wallet that hold nothing, so they can pay for nothing (owner ruling,
- * 21 Dec 2026). emptyBank holds nothing and fundedBank holds 500: a BANK account pays either way, warning when it goes below zero.
+ * 21 Dec 2026). emptyBank and fundedBank are BANK accounts that pay either way, warning when they go below zero; fundedBank
+ * is given 500 by a Manual Journal in the one case that needs it, so its money is in the books too.
  */
 const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), till: hexId(0x8004), emptyBank: hexId(0x8005), fundedBank: hexId(0x8006) };
 const METHOD = hexId(0x8101);
 const CATEGORY = { repairs: hexId(0x8201), unused: hexId(0x8202), foreign: hexId(0x8203), off: hexId(0x8204) };
 /** charged: 80 for NIMCO's Unit, taken from her balance. plain: 45.50 of the Company's own. */
 const EXPENSE = { charged: hexId(0x8301), plain: hexId(0x8302), cancelled: hexId(0x8303), bakara: hexId(0x8304), foreign: hexId(0x8305) };
-const LEDGER = { bank: hexId(0x8401), capital: hexId(0x8402), loans: hexId(0x8403), office: hexId(0x8404), receivable: hexId(0x8405), custom: hexId(0x8406), off: hexId(0x8407), foreignBank: hexId(0x8408), foreignCapital: hexId(0x8409), foreignLoans: hexId(0x840a) };
+const LEDGER = { bank: hexId(0x8401), capital: hexId(0x8402), loans: hexId(0x8403), office: hexId(0x8404), receivable: hexId(0x8405), custom: hexId(0x8406), off: hexId(0x8407), foreignBank: hexId(0x8408), foreignCapital: hexId(0x8409), foreignLoans: hexId(0x840a), fundedBank: hexId(0x840b) };
 const PROVIDER = { water: hexId(0x8501), power: hexId(0x8502), waste: hexId(0x8503) };
 const SUPPLIER = { own: hexId(0x8601), foreign: hexId(0x8602) };
 const NOBODY = hexId(0xffff);
@@ -106,8 +107,7 @@ async function seed(app: SaveRouteApp) {
   await add("account", { id: CASH.foreign, company_id: D, name: "Other bank", type: "BANK", balance: 0, ...at });
   await add("account", { id: CASH.till, company_id: C, name: "Office till", type: "CASH", balance: 0, ...at });
   await add("account", { id: CASH.emptyBank, company_id: C, name: "Dahabshiil bank", type: "BANK", balance: 0, ...at });
-  await add("account", { id: CASH.fundedBank, company_id: C, name: "Premier bank", type: "BANK", balance: 500, ...at });
-  await add("account_transaction", { id: hexId(0x8007), company_id: C, account_id: CASH.fundedBank, amount: 500, type: "CREDIT", balance_after: 500, description: "Opening Balance", reference_type: "OPENING_BALANCE", reference_id: CASH.fundedBank, created_at: day("2026-01-01") });
+  await add("account", { id: CASH.fundedBank, company_id: C, name: "Premier bank", type: "BANK", balance: 0, ...at });
   await add("payment_method", { id: METHOD, company_id: C, name: "Bank transfer", ...at });
   await add("supplier", { id: SUPPLIER.own, company_id: C, name: "Juba Repairs", ...at });
   await add("supplier", { id: SUPPLIER.foreign, company_id: D, name: "Other Repairs", ...at });
@@ -126,6 +126,7 @@ async function seed(app: SaveRouteApp) {
   const rename = (id: string, where: string) => app.raw.$executeRawUnsafe(`UPDATE ledger_account SET id = '${id}' WHERE ${where}`);
   for (const [id, company, key] of [[LEDGER.capital, C, "CAPITAL"], [LEDGER.loans, C, "LOANS"], [LEDGER.office, C, "OFFICE"], [LEDGER.receivable, C, "RENT_RECEIVABLE"], [LEDGER.foreignCapital, D, "CAPITAL"], [LEDGER.foreignLoans, D, "LOANS"]]) await rename(id, `company_id = '${company}' AND system_key = '${key}'`);
   await rename(LEDGER.bank, `cash_and_bank_account_id = '${CASH.bank}'`);
+  await rename(LEDGER.fundedBank, `cash_and_bank_account_id = '${CASH.fundedBank}'`);
   await rename(LEDGER.foreignBank, `cash_and_bank_account_id = '${CASH.foreign}'`);
   await add("ledger_account", { id: LEDGER.custom, company_id: C, kind: "EXPENSE", name: "Ferry costs", code: "5950", is_active: true, unique_key: "custom", ...at });
   await add("ledger_account", { id: LEDGER.off, company_id: C, kind: "ASSET", name: "Old deposits", code: "1950", is_active: false, unique_key: "off", ...at });
@@ -869,15 +870,24 @@ const also = [
   ...([
     ["a bank that holds nothing", CASH.emptyBank, { code: "ACCOUNT_BELOW_ZERO", accountId: CASH.emptyBank, accountName: "Dahabshiil bank", balance: -45.5, message: "Dahabshiil bank held less than this expense. The expense is saved, and the account's balance is now -45.50." }],
     ["a bank that can pay it", CASH.fundedBank, undefined],
-  ] as const).map(([which, to, warning]) =>
-    changedBack(`another account, ${which}`, EXPENSE.plain, { accountId: to }, { accountId: CASH.bank }, async (changes, app, answer) => {
+  ] as const).map(([which, to, warning]) => {
+    const moved = changedBack(`another account, ${which}`, EXPENSE.plain, { accountId: to }, { accountId: CASH.bank }, async (changes, app, answer) => {
       expect(answer.body?.warning).toEqual(warning);
       expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 45.5], [to, "DEBIT", 45.5]]);
       expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 45.5", "Cash & Bank -45.5"] });
       const ledgers = changes.journal_line.added.filter((l) => l.credit === 45.5 && l.ledger_account_id !== LEDGER.bank).map((l) => l.ledger_account_id);
       expect(ledgers).toHaveLength(2); // the category's, undone, and the new bank's
-    }),
-  ),
+    });
+    if (to !== CASH.fundedBank) return moved;
+    return {
+      title: moved.title,
+      async run(app: SaveRouteApp) {
+        // 500 into the bank from the partners, in the books as well as on the account, before the move is measured.
+        await ok(app.request(ADMIN, "POST", "/admin/accounting/manual-journals", { ...journal([LEDGER.fundedBank, 500], [LEDGER.capital, 500]), memo: "Partners fund the second bank" }), 201);
+        await moved.run(app);
+      },
+    };
+  }),
   // The wallet holds nothing, and a MOBILE_MONEY account pays only what it holds, like cash (owner ruling, 21 Dec 2026):
   // the same move to it is refused and nothing is written, not the expense, a statement line or a journal.
   {
