@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { roundMoney } from "@/services/books/journal-rules";
 
 /**
  * Security deposit is "covered" (do not offer again) when any non-cancelled,
@@ -37,6 +38,8 @@ export type InvoiceAmountBreakdown = {
 /**
  * Resolve rent + deposit amounts for invoice creation.
  * `rentAmountInput` is the period rent (legacy `totalAmount` when rent-only).
+ * Every amount is in cents: each line is rounded, and the total is the rounded sum of the rounded lines
+ * (500 + 291.67 is 791.6700000000001 in floating point, and is stored as 791.67).
  */
 export function resolveInvoiceAmounts(params: {
   includeRent: boolean;
@@ -45,16 +48,16 @@ export function resolveInvoiceAmounts(params: {
   leaseSecurityDeposit: number | null | undefined;
 }): InvoiceAmountBreakdown {
   const rentAmount = params.includeRent
-    ? Math.max(0, params.rentAmountInput)
+    ? roundMoney(Math.max(0, params.rentAmountInput))
     : 0;
-  const depositRaw = Number(params.leaseSecurityDeposit) || 0;
+  const depositRaw = roundMoney(Number(params.leaseSecurityDeposit) || 0);
   const securityDepositAmount =
     params.includeSecurityDeposit && depositRaw > 0 ? depositRaw : 0;
 
   return {
     rentAmount,
     securityDepositAmount,
-    totalAmount: rentAmount + securityDepositAmount,
+    totalAmount: roundMoney(rentAmount + securityDepositAmount),
     includesSecurityDeposit: securityDepositAmount > 0,
   };
 }
