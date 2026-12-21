@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Request, Response } from "express";
 
 /**
  * RC4 (ledger review of the M1 re-cut, release condition 1): AMOUNT_REFUSED is
@@ -48,11 +47,6 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
-vi.mock("@/services/waafipay-webhook.service", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/services/waafipay-webhook.service")>()),
-  resolveCompanyWaafiSettings: async (input: { token?: string }) =>
-    input.token === "legacy-token" ? { companyId: C, webhookSecret: "legacy-token", webhookSigningSecretEncrypted: null } : null,
-}));
 vi.mock("@/services/waafipay.service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/waafipay.service")>()),
   getCompanyWaafiPayCredentials: async () => ({ merchantUid: "M", apiUserId: "U", apiKey: "K" }),
@@ -61,7 +55,6 @@ vi.mock("@/services/waafipay.service", async (importOriginal) => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { waafiPayCallbackWebhook } from "@/controller/public/WaafiPayWebhookController";
 import {
   cancelWaafiPayTransaction,
   finalizeWaafiPayTransaction,
@@ -70,10 +63,6 @@ import {
   initiateInvoiceWaafiPayment,
   reconcileInFlightWaafiTransactions,
 } from "./waafi-invoice-payment.service";
-import { registerPmPaymentRail } from "./waafi-payment-rail";
-
-// The books' webhook controller reaches pm through the payment-rail port (P2-1 slice 7, R9-25): plug pm's handler in, as the app's registration does.
-registerPmPaymentRail();
 
 const C = "000000000000000000000c01";
 const INV = "000000000000000000000101";
@@ -101,7 +90,8 @@ function setup(raw: object = awaiting("REF1"), updatedAt?: Date) {
   });
   db.seed("waafiPayTransaction", {
     referenceId: "REF1", amount: 100, currency: "USD", phone: "616", status: "PROCESSING", responseCode: (raw as { responseCode: string }).responseCode,
-    companyId: C, invoiceId: INV, tenantId: TEN, rawResponse: raw, ...(updatedAt ? { updatedAt } : {}),
+    // Round 2: an attempt is old by when it was made (createdAt), on the database's clock; both are set.
+    companyId: C, invoiceId: INV, tenantId: TEN, rawResponse: raw, ...(updatedAt ? { updatedAt, createdAt: updatedAt } : {}),
   });
   return db;
 }
@@ -135,13 +125,6 @@ function refusalLandsAfterFirstRead(method: "findUnique" | "findMany", reference
     return out;
   };
   return seen;
-}
-
-/** POST /api/v1/webhooks/waafipay?token=… (the unsigned legacy callback). */
-function legacyCallback(body: object) {
-  const res = { status: () => res, send: () => res, json: () => res };
-  const req = { method: "POST", query: { token: "legacy-token" }, body, headers: { "user-agent": "legacy" } };
-  return waafiPayCallbackWebhook(req as unknown as Request, res as unknown as Response);
 }
 
 beforeEach(() => setup());
@@ -229,10 +212,10 @@ describe("RC4 condition 1: the synchronous purchase answer is a compare-and-set"
     expect(out.status).toBe("AMOUNT_REFUSED");
   });
 
-  it("THE BYPASS: so the unsigned legacy callback still can't finalize it afterwards", async () => {
+  it("so an unverified approval still can't finalize it afterwards", async () => {
     purchaseAnswersAfterRefusal(awaiting);
     await initiateInvoiceWaafiPayment({ companyId: C, invoiceId: INV, tenantId: TEN, phone: "252616000000", amount: 100 });
-    await legacyCallback(approved(fresh().referenceId as string));
+    await finalizeWaafiPayTransaction(fresh().referenceId as string, approved(fresh().referenceId as string));
     expect(payments()).toHaveLength(0);
     expect(fresh().status).toBe("AMOUNT_REFUSED");
   });
@@ -313,11 +296,13 @@ describe("RC4 condition 1 controls: with no race, every writer behaves as before
     expect(txRow().status).toBe("CANCELLED");
   });
 
-  it("poll still auto-fails a stale one as CANCELLED", async () => {
+  // Round 2: an attempt WaafiPay never answered is not ended (it was CANCELLED as timed out): it is marked as being
+  // checked with WaafiPay, the alarm is raised, and it waits for WaafiPay's word or an administrator's.
+  it("poll marks a stale one as being checked with WaafiPay, and never ends it", async () => {
     setup(awaiting("REF1"), STALE);
     const polled = await getWaafiPayTransactionStatus("REF1");
-    expect(polled?.status).toBe("CANCELLED");
-    expect(txRow().status).toBe("CANCELLED");
+    expect(polled?.status).toBe("PROCESSING");
+    expect(txRow()).toMatchObject({ status: "PROCESSING", responseMsg: "We are checking this payment with WaafiPay. Do not pay again." });
   });
 
   it("cancel still cancels", async () => {

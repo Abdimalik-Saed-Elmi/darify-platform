@@ -473,6 +473,11 @@
       "reason": "The save routes of payroll (allowances, deductions, salary structures, advances and payrolls), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls payroll saves only, none of them a buildings/core route; no path in it names a Building or a Unit."
     },
+    "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of utilities (meter readings billed on Invoices, Service Providers and their logins, Bulk Bills, and the service provider portal's bills), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls utility charge, Service Provider, Bulk Bill and service provider portal saves only, none of them a buildings/core route; /units/:unitId in the portal's statement path is a utility path that names a Unit as its parent."
+    },
     "src/test-support/pg-save-routes.test.ts": {
       "decision": "stays",
       "reason": "The proofs of the pure judges in src/test-support/pg-save-routes.ts. That file loads the whole app when a suite starts it, so the walk reaches the module through the mounts; this test starts no app.",

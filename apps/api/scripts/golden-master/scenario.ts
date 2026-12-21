@@ -602,7 +602,13 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     touchedInvoices.add(t.invoiceId);
   }
   /*
-   * R01-R02: a partial refund of W06 (60 of 200), then the same refund again.
+   * R01-R02: a full refund of W06 (all of its 200), then the same refund again.
+   *
+   * CHANGED DELIBERATELY ON 21 DECEMBER 2026 (WaafiPay money fixes, round 2): a WaafiPay refund is now the whole payment
+   * only. WaafiPay reverses a purchase whole (API_REVERSAL names the transaction, never an amount), so the old partial
+   * refund of 60 returned 200 to the payer while the books said 60; it is refused now, before anything is sent. R01
+   * therefore refunds all 200, and R02 still proves the repeat is refused. The 18 November line below is about the money
+   * a partial refund kept, which no longer exists.
    *
    * THE INTENT LINE BELOW CHANGED DELIBERATELY ON 18 NOVEMBER 2026. It read "the 140 kept is Other
    * Income", and the owner overruled that at 10:00: "the 140 that stays is rent collected on
@@ -617,7 +623,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     waafi.push({ step: name, intent, endpoint: REFUND, request: { params: { paymentId }, body }, response });
   };
   net.expect("API_REVERSAL", (r) => okReply({ state: "APPROVED", transactionId: (r.serviceParams as { transactionId: string }).transactionId }));
-  await refund("R01", "refund 60 of W06's 200 through WaafiPay: the payment is REFUNDED, its postings reversed, and the 140 kept is the Owner's money less the fee on it", tx104.financialPaymentId!, { amount: 60 });
+  await refund("R01", "refund all of W06's 200 through WaafiPay: the payment is REFUNDED, its postings reversed, and the Invoice owes the 200 again", tx104.financialPaymentId!, {});
   await refund("R02", "refund W06 again (refused: already refunded)", tx104.financialPaymentId!, {});
   await cancelStep("C04", "cancel the WaafiPay payment of Waberi Heights 305 (refused: gateway payments are refunded, not cancelled)", tx305.financialPaymentId!, {
     reason: "Tenant asked to pay cash",

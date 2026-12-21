@@ -1,0 +1,777 @@
+/**
+ * THE SAVE ROUTES OF UTILITIES STILL ON EXPRESS, ON A REAL POSTGRESQL: the meter readings billed on Invoices, the Service
+ * Providers and their logins, the Bulk Bills of in-house providers, and the bills of the service provider portal.
+ *
+ * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
+ * mount that serves it. After the cases, `also` proves what takes more than one request: the same request twice, and a
+ * reading that lands on the unpaid rent Invoice of its month.
+ *
+ * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
+ * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
+ */
+import { expect } from "vitest";
+import { hexId } from "@/test-support/pg-race";
+import { booked, changesOf, day, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+
+const C = hexId(0xc0c); // Hamar Homes
+const D = hexId(0xd0c); // another Company
+const person = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa200 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
+const ADMIN = person(1, "Ahmed", "ADMIN", C);
+const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
+const OTHER_MANAGER = person(3, "Yusuf", "MANAGER", C); // of BAKARA
+const D_ADMIN = person(4, "Farah", "ADMIN", D);
+const D_MANAGER = person(5, "Liban", "MANAGER", D);
+const TENANT_USER = person(6, "Amina", "TENANT", C);
+const UTIL = person(7, "Warsame", "UTILITY_ADMIN", C); // the water company's login
+const UTIL_OTHER = person(8, "Ubah", "UTILITY_ADMIN", C); // the power company's login
+const UTIL_BOTH = person(9, "Bashir", "UTILITY_ADMIN", C); // both
+const UTIL_OLD = person(10, "Ilyas", "UTILITY_ADMIN", C); // the waste company's only login
+const UTIL_D = person(11, "Sagal", "UTILITY_ADMIN", D);
+
+const HODAN = hexId(0xb21);
+const BAKARA = hexId(0xb22);
+const D_BUILDING = hexId(0xb23);
+const KEYS = ["h1", "h2", "b1", "foreign"] as const;
+type Key = (typeof KEYS)[number];
+const ids = (from: number) => Object.fromEntries(KEYS.map((k, i) => [k, hexId(from + i)])) as Record<Key, string>;
+const UNIT = ids(0x1201);
+const TENANT = ids(0x2201);
+const LEASE = ids(0x4201);
+const companyOf = (k: Key) => (k === "foreign" ? D : C);
+const buildingOf = (k: Key) => ({ h1: HODAN, h2: HODAN, b1: BAKARA, foreign: D_BUILDING })[k];
+const BUILDING_OWNER = hexId(0x3201);
+const D_BUILDING_OWNER = hexId(0x3202);
+
+/** In-house providers bill on Invoices; the others bill through their own portal. */
+const PROVIDER = {
+  water: hexId(0x8511), power: hexId(0x8512), waste: hexId(0x8513), // in-house, C
+  waterCo: hexId(0x8514), // Hodan Water, serves HODAN only
+  powerCo: hexId(0x8515), // Banadir Power, serves every Building
+  oldCo: hexId(0x8516), // Old Waste, to be removed
+  gone: hexId(0x8517), // removed already
+  foreign: hexId(0x8518), // D's in-house power
+  foreignCo: hexId(0x8519), // D's water company
+};
+const SUPPLIER = { own: hexId(0x8611), foreign: hexId(0x8612) };
+const CASH = { bank: hexId(0x8011) };
+/** h1: a reading of 1000 (nothing billed) in October, 9 of water on its unpaid December Invoice. h2: 12.50 of water and 5.25 of waste waiting since October. */
+const CHARGE = { h1Reading: hexId(0x5201), h1Billed: hexId(0x5202), h2Water: hexId(0x5203), h2Waste: hexId(0x5204), b1: hexId(0x5205), foreign: hexId(0x5206) };
+const INVOICE = { h1Dec: hexId(0x7201), foreign: hexId(0x7202) };
+/** Bills of the water company for h1. */
+const BILL = { draft: hexId(0x5301), sent: hexId(0x5302), paid: hexId(0x5303), cancelled: hexId(0x5304), foreign: hexId(0x5305) };
+const CUSTOMER = { h1: hexId(0x5401), foreign: hexId(0x5402) };
+const made = { bulkNov: "", bulkOct: "", bulkCancelled: "", foreignBulk: "" };
+const madeId = (param: string, of: keyof typeof made) => ({ get [param]() { return made[of]; } }) as Record<string, string>;
+
+async function seed(app: SaveRouteApp) {
+  const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
+  const at = { updated_at: day("2026-11-20") };
+  const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
+    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+    await add("company_settings", { id, company_id: id, ...at });
+    await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), utility_supplier_version: 1, ...at });
+    await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+    for (const kind of ["INVOICE", "RECEIPT"]) await add("document_number_counter", { id: `${kind}-${id}`, company_id: id, kind, period: kind === "INVOICE" ? "26" : "2026", last_number: 0, ...at });
+  }
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER]) {
+    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
+  }
+  for (const [id, company_id, name] of [[BUILDING_OWNER, C, "Hodan Yusuf"], [D_BUILDING_OWNER, D, "Ilhan Warsame"]]) await add("core_persons", { id, company_id, kind: "INDIVIDUAL", origin: "RECORDED", name, ...at });
+  for (const [id, company_id, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
+    await add("building", { id, company_id, name, ...at });
+    await add("staff_assignment", { id, company_id, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
+  }
+  for (const key of KEYS) {
+    const [company_id, id] = [companyOf(key), UNIT[key]];
+    await add("unit", { id, company_id, building_id: buildingOf(key), unit_number: key.toUpperCase(), floor_number: 1, status: "OCCUPIED", ...at });
+    await add("pm_rental_profiles", { id, unit_id: id, company_id, status: "OCCUPIED", ...at });
+    await add("pm_unit_letting_guards", { id, company_id });
+    await add("core_persons", { id: TENANT[key], company_id, kind: "INDIVIDUAL", origin: "RECORDED", name: `Tenant of ${key}`, phone: "+252615550101", ...at });
+    await add("tenant", { id: TENANT[key], company_id, person_id: TENANT[key], display_name: `Tenant of ${key}`, contact_phone: "+252615550101", is_active: true, ...at });
+    await add("lease", { id: LEASE[key], company_id, unit_id: id, status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2027-10-31"), rent_amount: 300, billing_period_months: 1, currency: "USD", ...at });
+    await add("lease_tenant", { id: LEASE[key], company_id, lease_id: LEASE[key], tenant_id: TENANT[key], role: "PRIMARY", ...at });
+  }
+  await add("supplier", { id: SUPPLIER.own, company_id: C, name: "Juba Power Supply", ...at });
+  await add("supplier", { id: SUPPLIER.foreign, company_id: D, name: "Lido Power Supply", ...at });
+  for (const [id, company_id, name, type, own, rate, fixed, extra] of [
+    [PROVIDER.water, C, "Own water", "WATER", true, 1.5, null, { unit_label: "m³" }],
+    [PROVIDER.power, C, "Own power", "ELECTRICITY", true, 0.4, null, { buying_rate: 0.25, supplier_id: SUPPLIER.own }],
+    [PROVIDER.waste, C, "Own waste", "WASTE", true, null, 5.25, { unit_label: "fee" }],
+    [PROVIDER.waterCo, C, "Hodan Water", "WATER", false, 2, null, { unit_label: "m³", payment_instructions: "EVC 5550123" }],
+    [PROVIDER.powerCo, C, "Banadir Power", "ELECTRICITY", false, 0.5, null, {}],
+    [PROVIDER.oldCo, C, "Old Waste", "WASTE", false, null, 3, { unit_label: "fee" }],
+    [PROVIDER.gone, C, "Gone Water", "WATER", false, 1, null, { is_deleted: true, is_active: false }],
+    [PROVIDER.foreign, D, "Lido power", "ELECTRICITY", true, 0.4, null, { buying_rate: 0.3, supplier_id: SUPPLIER.foreign }],
+    [PROVIDER.foreignCo, D, "Lido Water", "WATER", false, 2, null, { unit_label: "m³" }],
+  ] as const) {
+    await add("utility_company", { id, company_id, name, type, is_own_company_utility: own, rate_per_unit: rate, fixed_amount: fixed, ...extra, ...at });
+  }
+  await add("utility_company_building", { utility_company_id: PROVIDER.waterCo, building_id: HODAN });
+  for (const [u, primary, all] of [[UTIL, PROVIDER.waterCo, [PROVIDER.waterCo]], [UTIL_OTHER, PROVIDER.powerCo, [PROVIDER.powerCo]], [UTIL_BOTH, PROVIDER.waterCo, [PROVIDER.waterCo, PROVIDER.powerCo]], [UTIL_OLD, PROVIDER.oldCo, [PROVIDER.oldCo]], [UTIL_D, PROVIDER.foreignCo, [PROVIDER.foreignCo]]] as const) {
+    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, utility_company_id: primary, ...at });
+    for (const p of all) await add("user_utility_company", { user_id: u.id, utility_company_id: p });
+  }
+  for (const [id, company_id, p] of [[hexId(0x5501), C, PROVIDER.waterCo], [hexId(0x5502), D, PROVIDER.foreignCo]]) {
+    await add("utility_company_sms_settings", { id, company_id, utility_company_id: p, username: "water", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "WATER", ...at });
+  }
+  await add("account", { id: CASH.bank, company_id: C, name: "Main bank", type: "BANK", balance: 0, ...at });
+
+  // HODAN, BAKARA and D's Building are in Property Management from the start of the year.
+  const prisma = (await import("@/lib/prisma")).default;
+  const { ensureChartOfAccounts } = await import("@/services/books/books.service");
+  for (const company of [C, D]) await ensureChartOfAccounts(prisma, company);
+  const { attachPmBuilding } = await import("@/areas/pm/building-attachment.service");
+  const actor = (a: Actor) => ({ userId: a.id, role: a.role, companyId: a.companyId!, name: a.name });
+  for (const [buildingId, unitIds, by, owner] of [[HODAN, [UNIT.h1, UNIT.h2], ADMIN, BUILDING_OWNER], [BAKARA, [UNIT.b1], ADMIN, BUILDING_OWNER], [D_BUILDING, [UNIT.foreign], D_ADMIN, D_BUILDING_OWNER]] as const) {
+    await prisma.$transaction((tx) => attachPmBuilding(tx, { companyId: by.companyId!, buildingId, effectiveFrom: day("2026-01-01"), unitIds: [...unitIds], byUserId: by.id, owner: { ownerPersonId: owner, actor: actor(by) } }), { timeout: 30_000 });
+  }
+
+  // h1's December rent, unpaid, carries 9 of water; D's carries nothing.
+  for (const [id, key, water] of [[INVOICE.h1Dec, "h1", 9], [INVOICE.foreign, "foreign", 0]] as const) {
+    await add("invoice", {
+      id, company_id: companyOf(key), invoice_number: `T-${id.slice(-4)}`, lease_id: LEASE[key], unit_id: UNIT[key], tenant_id: TENANT[key], building_id: buildingOf(key), rent_amount: 300, water_amount: water || null,
+      total_amount: 300 + water, balance: 300 + water, status: "PENDING", invoice_date: day("2026-12-01"), due_date: day("2026-12-20"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at,
+    });
+  }
+  const charge = (id: string, key: Key, type: string, month: string, amount: number, extra: object = {}) =>
+    add("utility_charge", { id, company_id: companyOf(key), unit_id: UNIT[key], lease_id: LEASE[key], tenant_id: TENANT[key], type, period_start: day(`2026-${month}-01`), period_end: day(`2026-${month}-28`), amount, ...extra, ...at });
+  await charge(CHARGE.h1Reading, "h1", "ELECTRICITY", "10", 0, { utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1000, units_used: 0, rate_per_unit: 0.4, reading_date: day("2026-10-28") });
+  await charge(CHARGE.h1Billed, "h1", "WATER", "11", 9, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 6, units_used: 6, rate_per_unit: 1.5, invoice_id: INVOICE.h1Dec });
+  await charge(CHARGE.h2Water, "h2", "WATER", "10", 12.5, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 8.33, units_used: 8.33, rate_per_unit: 1.5 });
+  await charge(CHARGE.h2Waste, "h2", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.b1, "b1", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.foreign, "foreign", "WASTE", "10", 4, {});
+
+  // The water company's bills for h1: a draft for December, one sent for November, one paid and one cancelled.
+  await add("utility_customer", { id: CUSTOMER.h1, company_id: C, utility_company_id: PROVIDER.waterCo, unit_id: UNIT.h1, building_id: HODAN, tenant_id: TENANT.h1, house_no: "H1", customer_name: "Tenant of h1", area: "Hodan Towers", ...at });
+  await add("utility_customer", { id: CUSTOMER.foreign, company_id: D, utility_company_id: PROVIDER.foreignCo, unit_id: UNIT.foreign, building_id: D_BUILDING, tenant_id: TENANT.foreign, house_no: "FOREIGN", customer_name: "Tenant of foreign", area: "Lido House", ...at });
+  for (const [id, n, customer, provider, company_id, unit, tenant, status, month, prev, extra] of [
+    [BILL.paid, "0001", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "PAID", "09", 40, { paid_at: day("2026-10-02"), paid_amount: 60, paid_method: "CASH" }],
+    [BILL.cancelled, "0002", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "CANCELLED", "10", 500, { is_voided: true }],
+    [BILL.sent, "0003", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "SENT", "11", 70, { sent_at: day("2026-11-02") }],
+    [BILL.draft, "0004", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "DRAFT", "12", 100, {}],
+    [BILL.foreign, "0005", CUSTOMER.foreign, PROVIDER.foreignCo, D, UNIT.foreign, TENANT.foreign, "DRAFT", "12", 10, {}],
+  ] as const) {
+    await add("utility_bill", {
+      id, bill_number: `Bill-26-${n}`, utility_company_id: provider, utility_customer_id: customer, company_id, unit_id: unit, tenant_id: tenant, status,
+      issue_date: day(`2026-${month}-01`), due_date: day(`2026-${month}-15`), billing_period_start: day(`2026-${month}-01`), billing_period_end: day(`2026-${month}-28`),
+      previous_reading: prev, current_reading: prev + 30, units_used: 30, rate_per_unit: 2, unit_label: "m³", usage_cost: 60, previous_balance: 0, total_amount: 60, ...extra, ...at,
+    });
+  }
+
+  const { syncInvoiceBooks } = await import("@/services/financial/rent-postings.service");
+  const { withCashAndBankTransaction } = await import("@/services/financial/cash-and-bank-posting.service");
+  await prisma.$transaction(async (tx) => {
+    await syncInvoiceBooks(tx, { companyId: C, invoiceId: INVOICE.h1Dec });
+    await syncInvoiceBooks(tx, { companyId: D, invoiceId: INVOICE.foreign });
+  });
+  // The bank holds 1000 the partners put in.
+  const { createManualJournal } = await import("@/services/books/accounting.service");
+  const bank = await prisma.ledgerAccount.findFirstOrThrow({ where: { cashAndBankAccountId: CASH.bank } });
+  const capital = await prisma.ledgerAccount.findFirstOrThrow({ where: { companyId: C, systemKey: "CAPITAL" } });
+  await withCashAndBankTransaction((tx) => createManualJournal(tx, C, { date: "2026-01-02", memo: "Put in by the partners", lines: [{ ledgerAccountId: bank.id, debit: 1000 }, { ledgerAccountId: capital.id, credit: 1000 }] }, ADMIN.id));
+
+  // What the power supplier billed for HODAN: November owed, October with 50 paid, September cancelled. D's November.
+  const bulk = await import("@/services/utility/bulk-utility-bill.service");
+  await withCashAndBankTransaction(async (tx) => {
+    const bill = async (companyId: string, utilityCompanyId: string, buildingId: string, month: string, totalAmount: number) =>
+      (await bulk.createBulkUtilityBillTx(tx, { companyId, utilityCompanyId, buildingId, bill: { periodStart: day(`2026-${month}-01`), periodEnd: day(`2026-${month}-28`), usage: totalAmount * 4, totalAmount, billDate: day(`2026-${month}-28`) } })).id;
+    made.bulkNov = await bill(C, PROVIDER.power, HODAN, "11", 210.6);
+    made.bulkOct = await bill(C, PROVIDER.power, HODAN, "10", 190);
+    made.bulkCancelled = await bill(C, PROVIDER.power, HODAN, "09", 150);
+    made.foreignBulk = await bill(D, PROVIDER.foreign, D_BUILDING, "11", 99);
+    await bulk.recordBulkUtilityBillPaymentTx(tx, { companyId: C, billId: made.bulkOct, amount: 50, accountId: CASH.bank, paidAt: day("2026-11-05") });
+    await bulk.cancelBulkUtilityBillTx(tx, { companyId: C, billId: made.bulkCancelled, reason: "Entered twice" });
+  });
+}
+
+// ------------------------------------------------------------------ the requests
+
+const FOREIGN_ADMIN = "another Company's admin";
+const FOREIGN_MANAGER = "another Company's manager";
+const OTHER_BUILDING = "a manager of another Building";
+const FOREIGN_UTILITY = "another Company's service provider";
+const OTHER_PROVIDER = "another service provider of the Company";
+const foreignSays = (status: number, error: string | RegExp) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string | RegExp]>;
+/** The request names no record: each Company's staff make one of their own with it. */
+const OWN_RECORD = { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, [FOREIGN_UTILITY]: null, [OTHER_PROVIDER]: null };
+const cents = (v: unknown) => Math.round(Number(v ?? 0) * 100);
+/** The debits of the entries `booked` lists, in cents: what the books say was billed. */
+const debited = (entries: Record<string, string[]>) => Object.values(entries).flat().map((l) => cents(l.split(" ").pop())).filter((n) => n > 0).reduce((a, b) => a + b, 0);
+const REASON = { reason: "Entered for the wrong month" };
+
+/** 150.25 kWh used since the reading of 1000, at 0.40: 60.10, on an Invoice of its own (November has no rent Invoice). */
+const READING = { unitId: UNIT.h1, type: "ELECTRICITY", periodStart: "2026-11-01", periodEnd: "2026-11-30", currentReading: 1150.25, readingDate: "2026-11-30" };
+const BULK_READINGS = { periodStart: "2026-11-01", periodEnd: "2026-11-30", charges: [{ unitId: UNIT.h1, type: "WASTE" }, { unitId: UNIT.h1, type: "ELECTRICITY", currentReading: 1100 }] };
+const NEW_PROVIDER = { name: "Shabelle Power", type: "ELECTRICITY", email: "power@example.test", phone: "+252615550120", ratePerUnit: 0.6, assignedBuildingIds: [HODAN, D_BUILDING], initialUser: { name: "Hodan Ali", email: "Hodan.Ali@Example.Test", password: "a-long-password" } };
+const NEW_LOGIN = { name: "Mahad Ali", email: "mahad@example.test", password: "a-long-password", phone: "+252615550121" };
+const NEW_BULK = { utilityCompanyId: PROVIDER.power, buildingId: HODAN, periodStart: "2026-12-01", periodEnd: "2026-12-31", usage: 800, reference: "INV-2026-12" };
+const NEW_BILL = { unitId: UNIT.h1, currentReading: 150, dueDate: "2026-12-25", billingPeriodStart: "2026-12-01", billingPeriodEnd: "2026-12-31" };
+const SMS = { channels: ["sms"] };
+const EMAIL_SAYS = "email: Resend email is not configured — set up in Settings → Integrations";
+
+/** One message, by SMS, to the Tenant of h1: its row and the stand-in's record agree. */
+const oneSms = (changes: Changes, app: SaveRouteApp, says: RegExp) => {
+  expect(app.sent).toHaveLength(1);
+  expect(app.sent[0]).toMatchObject({ provider: "hormuud", to: "615550101" });
+  expect(app.sent[0].message).toMatch(says);
+  expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, to_phone: expect.stringMatching(/615550101$/), status: "SENT", body: app.sent[0].message });
+};
+
+const cases: SaveRouteCase[] = [
+  // ------------------------------------------------------------------ meter readings billed on Invoices
+  {
+    route: "POST /financial/utility-charges",
+    body: READING,
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { utility_charge: "+1", invoice: "+1", document_number_counter: "~1", journal_entry: "+1", journal_line: "+3" },
+    strangers: { [FOREIGN_ADMIN]: [400, "Unit has no active lease with a tenant to bill"], [FOREIGN_MANAGER]: [403, "Building not in your assignments"], [OTHER_BUILDING]: [403, "Building not in your assignments"] },
+    async saved({ changes, app, answer }) {
+      const [charge] = changes.utility_charge.added;
+      const [invoice] = changes.invoice.added;
+      expect(charge).toMatchObject({ id: answer.body?.data.id, company_id: C, unit_id: UNIT.h1, lease_id: LEASE.h1, tenant_id: TENANT.h1, utility_company_id: PROVIDER.power, type: "ELECTRICITY", previous_reading: 1000, current_reading: 1150.25, units_used: 150.25, rate_per_unit: 0.4, amount: 60.1, invoice_id: invoice.id, is_deleted: false });
+      expect(invoice).toMatchObject({ company_id: C, lease_id: LEASE.h1, unit_id: UNIT.h1, tenant_id: TENANT.h1, is_utility_only: true, rent_amount: 0, electricity_amount: 60.1, total_amount: 60.1, paid_amount: 0, balance: 60.1 });
+      expect(changes.journal_entry.added[0]).toMatchObject({ company_id: C, source_id: invoice.id, total_amount: 60.1 });
+      expect(debited(await booked(app, changes))).toBe(6010);
+    },
+    refuses: [
+      { why: "no Unit", body: { ...READING, unitId: undefined }, status: 400, error: /^\{"unitId":/ },
+      { why: "a kind of service that is not one", body: { ...READING, type: "GAS" }, status: 400, error: /^\{"type":/ },
+      { why: "a negative reading", body: { ...READING, currentReading: -1 }, status: 400, error: /^\{"currentReading":/ },
+      { why: "a period that ends before it starts", body: { ...READING, periodEnd: "2026-10-31" }, status: 400, error: "Period end must be on or after period start" },
+      { why: "a reading below the last one", body: { ...READING, currentReading: 999 }, status: 400, error: "Current reading (999) is lower than the previous reading (1000)" },
+      { why: "no reading", body: { ...READING, currentReading: undefined }, status: 400, error: "Current reading is required" },
+      { why: "a period already charged", body: { ...READING, type: "WATER", currentReading: 10 }, status: 409, error: "This unit already has a water charge for that period" },
+      { why: "a Unit of another Building", body: { ...READING, unitId: UNIT.b1 }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "POST /financial/utility-charges/bulk",
+    body: BULK_READINGS,
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { utility_charge: "+2", invoice: "+2", document_number_counter: "~1", journal_entry: "+2", journal_line: "+5" },
+    strangers: { [FOREIGN_ADMIN]: [400, /"createdCount":0,"failedCount":2,.*Unit has no active lease with a tenant to bill/], [FOREIGN_MANAGER]: [400, /"createdCount":0,"failedCount":2,.*Building not in your assignments/], [OTHER_BUILDING]: [400, /"createdCount":0,"failedCount":2,.*Building not in your assignments/] },
+    async saved({ changes, answer }) {
+      expect(answer.body?.data).toMatchObject({ createdCount: 2, failedCount: 0 });
+      const byType = Object.fromEntries(changes.utility_charge.added.map((c) => [c.type, c]));
+      expect(byType.WASTE).toMatchObject({ unit_id: UNIT.h1, utility_company_id: PROVIDER.waste, amount: 5.25, current_reading: null });
+      expect(byType.ELECTRICITY).toMatchObject({ unit_id: UNIT.h1, utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1100, amount: 40 });
+      expect(changes.invoice.added.map((i) => [i.is_utility_only, i.total_amount, i.electricity_amount, i.waste_amount]).sort()).toEqual([[true, 40, 40, null], [true, 5.25, null, 5.25]]);
+      for (const c of changes.utility_charge.added) expect(changes.invoice.added.map((i) => i.id)).toContain(c.invoice_id);
+    },
+    refuses: [
+      { why: "no reading at all", body: { ...BULK_READINGS, charges: [] }, status: 400, error: /^\{"charges":/ },
+      { why: "no period", body: { ...BULK_READINGS, periodStart: undefined }, status: 400, error: /^\{"periodStart":/ },
+      { why: "a period already charged", body: { ...BULK_READINGS, charges: [{ unitId: UNIT.h1, type: "WATER", currentReading: 3 }], periodStart: "2026-11-02", periodEnd: "2026-11-27" }, status: 400, error: /This unit already has a water charge for that period/ },
+      { why: "another Company's Unit", body: { ...BULK_READINGS, charges: [{ unitId: UNIT.foreign, type: "WASTE" }] }, status: 400, error: /"failedCount":1/ },
+    ],
+  },
+  {
+    route: "POST /financial/utility-charges/invoice-pending",
+    body: { leaseId: LEASE.h2 },
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { utility_charge: "~2", invoice: "+1", document_number_counter: "~1", journal_entry: "+1", journal_line: "+2" },
+    strangers: { [FOREIGN_ADMIN]: [404, "Lease not found"], [FOREIGN_MANAGER]: [403, "Building not in your assignments"], [OTHER_BUILDING]: [403, "Building not in your assignments"] },
+    async saved({ changes, app, answer }) {
+      const [invoice] = changes.invoice.added;
+      expect(invoice).toMatchObject({ id: answer.body?.data.invoiceId, invoice_number: answer.body?.data.invoiceNumber, company_id: C, lease_id: LEASE.h2, is_utility_only: true, water_amount: 12.5, waste_amount: 5.25, total_amount: 17.75, balance: 17.75 });
+      expect(changes.utility_charge.changed.map((c) => [c.after.id, c.after.invoice_id]).sort()).toEqual([[CHARGE.h2Water, invoice.id], [CHARGE.h2Waste, invoice.id]].sort());
+      expect(changes.journal_entry.added[0]).toMatchObject({ company_id: C, source_id: invoice.id, total_amount: 17.75 });
+      expect(debited(await booked(app, changes))).toBe(1775);
+    },
+    refuses: [
+      { why: "no lease", body: {}, status: 400, error: /^\{"leaseId":/ },
+      { why: "a lease with nothing waiting", body: { leaseId: LEASE.h1 }, status: 400, error: "No waiting service bills to invoice" },
+      { why: "another Company's lease", body: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found", mounts: ["admin"] },
+      { why: "a lease of another Building", body: { leaseId: LEASE.b1 }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "DELETE /financial/utility-charges/:chargeId",
+    params: { chargeId: CHARGE.h2Water },
+    status: 200,
+    audit: [],
+    writes: { utility_charge: "~1" },
+    strangers: { ...foreignSays(404, "Service bill not found"), [OTHER_BUILDING]: [403, "Building not in your assignments"] },
+    saved({ changes }) {
+      expect(changes.utility_charge.changed[0].after).toMatchObject({ id: CHARGE.h2Water, is_deleted: true, invoice_id: null });
+    },
+    refuses: [
+      { why: "a charge already on an Invoice", params: { chargeId: CHARGE.h1Billed }, status: 400, error: "This charge is already on an invoice; edit or cancel the invoice instead" },
+      { why: "another Company's charge", params: { chargeId: CHARGE.foreign }, status: 404, error: "Service bill not found" },
+      { why: "a charge of another Building", params: { chargeId: CHARGE.b1 }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  // ------------------------------------------------------------------ Service Providers and their logins
+  {
+    route: "POST /utility-companies",
+    mounts: ["admin"],
+    body: NEW_PROVIDER,
+    status: 201,
+    audit: { action: "CREATE", entity_type: "UTILITY_COMPANY" },
+    writes: { utility_company: "+1", utility_company_building: "+1", user: "+1", user_utility_company: "+1" },
+    strangers: OWN_RECORD,
+    saved({ changes, answer }) {
+      const [provider] = changes.utility_company.added;
+      expect(provider).toMatchObject({ id: answer.body?.data.id, company_id: C, name: "Shabelle Power", type: "ELECTRICITY", is_own_company_utility: false, rate_per_unit: 0.6, unit_label: "KW", buying_rate: null, is_active: true, is_deleted: false });
+      expect(changes.utility_company_building.added).toEqual([{ utility_company_id: provider.id, building_id: HODAN }]);
+      const [login] = changes.user.added;
+      expect(login).toMatchObject({ company_id: C, email: "hodan.ali@example.test", role: "UTILITY_ADMIN", utility_company_id: provider.id, is_active: true });
+      expect(String(login.password)).not.toContain(NEW_PROVIDER.initialUser.password);
+      expect(changes.user_utility_company.added).toEqual([{ user_id: login.id, utility_company_id: provider.id }]);
+    },
+    refuses: [
+      { why: "no name", body: { ...NEW_PROVIDER, name: "" }, status: 400, error: '{"name":["Name is required"]}' },
+      { why: "a kind of service that is not one", body: { ...NEW_PROVIDER, type: "GAS" }, status: 400, error: /^\{"type":/ },
+      { why: "a short password", body: { ...NEW_PROVIDER, initialUser: { ...NEW_PROVIDER.initialUser, password: "short" } }, status: 400, error: /^\{"initialUser":/ },
+      { why: "a new login and an existing one", body: { ...NEW_PROVIDER, assignExistingUserId: UTIL.id }, status: 400, error: '{"assignExistingUserId":["Provide either a new user or an existing user to assign, not both"]}' },
+      { why: "an address in use in another Company", body: { ...NEW_PROVIDER, initialUser: { ...NEW_PROVIDER.initialUser, email: UTIL_D.email } }, status: 400, error: "Email already registered" },
+      { why: "another Company's login", body: { ...NEW_PROVIDER, initialUser: undefined, assignExistingUserId: UTIL_D.id }, status: 400, error: "Selected user is not an active service provider admin in this company" },
+      { why: "another Company's Supplier", body: { ...NEW_PROVIDER, isOwnCompanyUtility: true, supplierId: SUPPLIER.foreign }, status: 400, error: "Supplier not found" },
+    ],
+  },
+  {
+    route: "PUT /utility-companies/:utilityCompanyId",
+    mounts: ["admin"],
+    params: { utilityCompanyId: PROVIDER.waterCo },
+    body: { ratePerUnit: 2.25, contactPerson: "Hodan Ali", assignedBuildingIds: [HODAN, BAKARA, D_BUILDING] },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "UTILITY_COMPANY", entity_id: PROVIDER.waterCo },
+    writes: { utility_company: "~1", utility_company_building: "+1" },
+    strangers: foreignSays(404, "Service provider not found"),
+    saved({ changes }) {
+      expect(changes.utility_company.changed[0].after).toMatchObject({ id: PROVIDER.waterCo, rate_per_unit: 2.25, contact_person: "Hodan Ali", name: "Hodan Water", type: "WATER" });
+      expect(changes.utility_company_building.added).toEqual([{ utility_company_id: PROVIDER.waterCo, building_id: BAKARA }]);
+    },
+    refuses: [
+      { why: "a negative rate", body: { ratePerUnit: -1 }, status: 400, error: /^\{"ratePerUnit":/ },
+      { why: "an empty name", body: { name: "" }, status: 400, error: /^\{"name":/ },
+      { why: "another Company's provider", params: { utilityCompanyId: PROVIDER.foreignCo }, status: 404, error: "Service provider not found" },
+      { why: "a provider removed", params: { utilityCompanyId: PROVIDER.gone }, status: 404, error: "Service provider not found" },
+    ],
+  },
+  {
+    route: "DELETE /utility-companies/:utilityCompanyId",
+    mounts: ["admin"],
+    params: { utilityCompanyId: PROVIDER.oldCo },
+    status: 200,
+    audit: { action: "DELETE", entity_type: "UTILITY_COMPANY", entity_id: PROVIDER.oldCo },
+    writes: { utility_company: "~1", user: "~1", user_utility_company: "-1" },
+    strangers: foreignSays(404, "Service provider not found"),
+    saved({ changes }) {
+      expect(changes.utility_company.changed[0].after).toMatchObject({ id: PROVIDER.oldCo, is_deleted: true, is_active: false });
+      expect(changes.user.changed[0].after).toMatchObject({ id: UTIL_OLD.id, is_deleted: true, utility_company_id: null });
+      expect(changes.user_utility_company.removed).toEqual([{ user_id: UTIL_OLD.id, utility_company_id: PROVIDER.oldCo }]);
+    },
+    refuses: [
+      { why: "another Company's provider", params: { utilityCompanyId: PROVIDER.foreignCo }, status: 404, error: "Service provider not found" },
+      { why: "a provider removed", params: { utilityCompanyId: PROVIDER.gone }, status: 404, error: "Service provider not found" },
+    ],
+  },
+  {
+    route: "POST /utility-companies/:utilityCompanyId/users",
+    mounts: ["admin"],
+    params: { utilityCompanyId: PROVIDER.powerCo },
+    body: NEW_LOGIN,
+    status: 201,
+    audit: { action: "CREATE", entity_type: "USER" },
+    writes: { user: "+1", user_utility_company: "+1" },
+    strangers: foreignSays(404, "Service provider not found"),
+    saved({ changes, answer }) {
+      const [login] = changes.user.added;
+      expect(login).toMatchObject({ id: answer.body?.data.id, company_id: C, name: "Mahad Ali", email: "mahad@example.test", role: "UTILITY_ADMIN", phone: "+252615550121", utility_company_id: PROVIDER.powerCo, is_active: true });
+      expect(changes.user_utility_company.added).toEqual([{ user_id: login.id, utility_company_id: PROVIDER.powerCo }]);
+    },
+    refuses: [
+      { why: "no address", body: { ...NEW_LOGIN, email: undefined }, status: 400, error: '{"email":["Email is required"]}' },
+      { why: "a short password", body: { ...NEW_LOGIN, password: "short" }, status: 400, error: /^\{"password":\["Password must be at least 8 characters"/ },
+      { why: "an address in use in another Company", body: { ...NEW_LOGIN, email: UTIL_D.email }, status: 400, error: "Email already registered" },
+      { why: "a login of the provider already", body: { assignExistingUserId: UTIL_BOTH.id }, status: 400, error: "User is already assigned to this service provider" },
+      { why: "another Company's login", body: { assignExistingUserId: UTIL_D.id }, status: 400, error: "Selected user is not an active service provider admin in this company" },
+      { why: "a login that is not a service provider's", body: { assignExistingUserId: MANAGER.id }, status: 400, error: "Selected user is not an active service provider admin in this company" },
+      { why: "another Company's provider", params: { utilityCompanyId: PROVIDER.foreignCo }, status: 404, error: "Service provider not found" },
+    ],
+  },
+  {
+    route: "PUT /utility-companies/:utilityCompanyId/users/:userId",
+    mounts: ["admin"],
+    params: { utilityCompanyId: PROVIDER.waterCo, userId: UTIL_BOTH.id },
+    body: { name: "Bashir Omar", phone: "+252615550122", email: "BASHIR@example.test" },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: UTIL_BOTH.id },
+    writes: { user: "~1" },
+    strangers: foreignSays(404, "Service provider not found"),
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: UTIL_BOTH.id, name: "Bashir Omar", phone: "+252615550122", email: UTIL_BOTH.email, is_active: true });
+    },
+    refuses: [
+      { why: "another address", body: { email: "someone@example.test" }, status: 409, error: /^This user's e-mail address is their login/ },
+      { why: "a new password", body: { password: "another-long-password" }, status: 403, error: /./ },
+      { why: "a login of another provider", params: { utilityCompanyId: PROVIDER.waterCo, userId: UTIL_OTHER.id }, status: 404, error: "User not found" },
+      { why: "another Company's login", params: { utilityCompanyId: PROVIDER.waterCo, userId: UTIL_D.id }, status: 404, error: "User not found" },
+      { why: "another Company's provider", params: { utilityCompanyId: PROVIDER.foreignCo, userId: UTIL_D.id }, status: 404, error: "Service provider not found" },
+    ],
+  },
+  {
+    route: "DELETE /utility-companies/:utilityCompanyId/users/:userId",
+    mounts: ["admin"],
+    params: { utilityCompanyId: PROVIDER.powerCo, userId: UTIL_BOTH.id },
+    status: 200,
+    audit: { action: "DELETE", entity_type: "USER", entity_id: UTIL_BOTH.id },
+    writes: { user: "~1", user_utility_company: "-1" },
+    strangers: foreignSays(404, "Service provider not found"),
+    saved({ changes }) {
+      expect(changes.user_utility_company.removed).toEqual([{ user_id: UTIL_BOTH.id, utility_company_id: PROVIDER.powerCo }]);
+    },
+    refuses: [
+      { why: "a login of another provider", params: { utilityCompanyId: PROVIDER.powerCo, userId: UTIL.id }, status: 404, error: "User not found" },
+      { why: "another Company's login", params: { utilityCompanyId: PROVIDER.powerCo, userId: UTIL_D.id }, status: 404, error: "User not found" },
+      { why: "another Company's provider", params: { utilityCompanyId: PROVIDER.foreignCo, userId: UTIL_D.id }, status: 404, error: "Service provider not found" },
+    ],
+  },
+  // ------------------------------------------------------------------ Bulk Bills of in-house providers
+  {
+    route: "POST /bulk-utility-bills",
+    mounts: ["admin"],
+    body: NEW_BULK,
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { bulk_utility_bill: "+1", journal_entry: "+1", journal_line: "+2" },
+    strangers: foreignSays(404, "Service Provider not found"),
+    async saved({ changes, app, answer }) {
+      expect(changes.bulk_utility_bill.added[0]).toMatchObject({ id: answer.body?.data.id, company_id: C, utility_company_id: PROVIDER.power, building_id: HODAN, utility_type: "ELECTRICITY", usage: 800, buying_rate: 0.25, total_amount: 200, paid_amount: 0, balance: 200, status: "UNPAID", supplier_id: SUPPLIER.own, reference: "INV-2026-12" });
+      expect(changes.journal_entry.added[0]).toMatchObject({ source_type: "BULK_UTILITY_BILL", total_amount: 200 });
+      expect(Object.keys(await booked(app, changes))).toEqual(["BULK_UTILITY_BILL"]);
+    },
+    refuses: [
+      { why: "no provider", body: { ...NEW_BULK, utilityCompanyId: undefined }, status: 400, error: "Choose the Service Provider" },
+      { why: "no Building", body: { ...NEW_BULK, buildingId: undefined }, status: 400, error: "Choose the Building" },
+      { why: "a provider that is not in-house", body: { ...NEW_BULK, utilityCompanyId: PROVIDER.powerCo }, status: 400, error: "Bulk Bills are only for in-house Service Providers" },
+      { why: "a period that ends before it starts", body: { ...NEW_BULK, periodEnd: "2026-11-30" }, status: 400, error: "Period end must be on or after the period start" },
+      { why: "a negative usage", body: { ...NEW_BULK, usage: -1 }, status: 400, error: "Usage cannot be negative" },
+      { why: "a period already billed", body: { ...NEW_BULK, periodStart: "2026-11-15" }, status: 400, error: /^Hodan Towers already has a Own power bill for 2026-11-01 to 2026-11-28/ },
+      { why: "another Company's provider", body: { ...NEW_BULK, utilityCompanyId: PROVIDER.foreign }, status: 404, error: "Service Provider not found" },
+      { why: "another Company's Building", body: { ...NEW_BULK, buildingId: D_BUILDING }, status: 404, error: "Building not found" },
+    ],
+  },
+  {
+    route: "POST /bulk-utility-bills/:billId/cancel",
+    mounts: ["admin"],
+    params: madeId("billId", "bulkNov"),
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { bulk_utility_bill: "~1", journal_entry: "+1 ~1", journal_line: "+2" },
+    strangers: foreignSays(404, "Bulk Bill not found"),
+    async saved({ changes, app }) {
+      expect(changes.bulk_utility_bill.changed[0].after).toMatchObject({ id: made.bulkNov, status: "CANCELLED", balance: 0, paid_amount: 0, cancel_reason: REASON.reason, cancelled_by_id: ADMIN.id });
+      const lines = Object.values(await booked(app, changes)).flat();
+      expect(lines.reduce((n, l) => n + cents(l.split(" ").pop()), 0)).toBe(0);
+    },
+    refuses: [
+      { why: "no reason", body: { reason: " " }, status: 400, error: "A reason is required to cancel" },
+      { why: "a bill with a payment", params: madeId("billId", "bulkOct"), status: 400, error: "This bill has payments. Cancel its payments first." },
+      { why: "a bill cancelled already", params: madeId("billId", "bulkCancelled"), status: 409, error: "This bill is already cancelled" },
+      { why: "another Company's bill", params: madeId("billId", "foreignBulk"), status: 404, error: "Bulk Bill not found" },
+    ],
+  },
+  // ------------------------------------------------------------------ the service provider portal
+  {
+    route: "POST /bills",
+    mounts: ["utility"],
+    body: NEW_BILL,
+    status: 201,
+    audit: [],
+    writes: { utility_bill: "+1" },
+    strangers: OWN_RECORD,
+    saved({ changes, answer }) {
+      // From the draft's reading of 130: 20 m³ at 2, and the 120 the draft and the sent bill still ask.
+      expect(changes.utility_bill.added[0]).toMatchObject({
+        id: answer.body?.data.id, company_id: C, utility_company_id: PROVIDER.waterCo, utility_customer_id: CUSTOMER.h1, unit_id: UNIT.h1, tenant_id: TENANT.h1, created_by_id: UTIL.id,
+        previous_reading: 130, current_reading: 150, units_used: 20, rate_per_unit: 2, unit_label: "m³", usage_cost: 40, previous_balance: 120, total_amount: 160, status: "DRAFT",
+      });
+      expect(String(changes.utility_bill.added[0].bill_number)).toMatch(/^Bill-\d{2}-\d{4}$/);
+    },
+    refuses: [
+      { why: "no Unit", body: { ...NEW_BILL, unitId: undefined }, status: 400, error: "Validation failed" },
+      { why: "no reading", body: { ...NEW_BILL, currentReading: undefined }, status: 400, error: "Current reading is required" },
+      { why: "a reading below the last one", body: { ...NEW_BILL, currentReading: 120 }, status: 400, error: "Current reading cannot be less than previous reading" },
+      { why: "a Unit of a Building the provider does not serve", body: { ...NEW_BILL, unitId: UNIT.b1 }, status: 403, error: "This unit's building is not assigned to your service provider" },
+      { why: "another Company's Unit", body: { ...NEW_BILL, unitId: UNIT.foreign }, status: 403, error: "This unit's building is not assigned to your service provider" },
+    ],
+  },
+  {
+    route: "POST /bills/bulk",
+    mounts: ["utility"],
+    body: { billingPeriodStart: "2026-12-01", billingPeriodEnd: "2026-12-31", dueDate: "2026-12-25", bills: [{ unitId: UNIT.h1, currentReading: 150 }, { unitId: UNIT.h2, currentReading: 12.5 }] },
+    status: 201,
+    audit: [],
+    writes: { utility_bill: "+2", utility_customer: "+1" },
+    strangers: OWN_RECORD,
+    saved({ changes }) {
+      const [customer] = changes.utility_customer.added;
+      expect(customer).toMatchObject({ company_id: C, utility_company_id: PROVIDER.waterCo, unit_id: UNIT.h2, tenant_id: TENANT.h2, building_id: HODAN });
+      const byUnit = Object.fromEntries(changes.utility_bill.added.map((b) => [b.unit_id, b]));
+      expect(byUnit[UNIT.h1]).toMatchObject({ utility_customer_id: CUSTOMER.h1, previous_reading: 130, current_reading: 150, usage_cost: 40, previous_balance: 120, total_amount: 160, status: "DRAFT" });
+      expect(byUnit[UNIT.h2]).toMatchObject({ utility_customer_id: customer.id, previous_reading: 0, current_reading: 12.5, usage_cost: 25, previous_balance: 0, total_amount: 25, status: "DRAFT" });
+    },
+    refuses: [
+      { why: "no bill", body: { bills: [] }, status: 400, error: "Validation failed" },
+      { why: "one Unit twice", body: { bills: [{ unitId: UNIT.h1, currentReading: 150 }, { unitId: UNIT.h1, currentReading: 160 }] }, status: 400, error: "Duplicate units in bulk submission" },
+      { why: "a Unit of a Building the provider does not serve", body: { bills: [{ unitId: UNIT.b1, currentReading: 150 }] }, status: 403, error: `Unit ${UNIT.b1}: This unit's building is not assigned to your service provider` },
+    ],
+  },
+  {
+    route: "PUT /bills/:billId",
+    mounts: ["utility"],
+    params: { billId: BILL.draft },
+    body: { currentReading: 140, notes: "Read again" },
+    status: 200,
+    audit: [],
+    writes: { utility_bill: "~1" },
+    strangers: { [FOREIGN_UTILITY]: [404, "Bill not found"], [OTHER_PROVIDER]: [404, "Bill not found"] },
+    saved({ changes }) {
+      expect(changes.utility_bill.changed[0].after).toMatchObject({ id: BILL.draft, previous_reading: 100, current_reading: 140, units_used: 40, usage_cost: 80, total_amount: 80, notes: "Read again", status: "DRAFT" });
+    },
+    refuses: [
+      { why: "a reading below the previous one", body: { currentReading: 90 }, status: 400, error: "Current reading cannot be less than previous reading" },
+      { why: "a negative reading", body: { currentReading: -1 }, status: 400, error: "Validation failed" },
+      { why: "a bill paid", params: { billId: BILL.paid }, status: 409, error: /^This bill is paid, so its amounts cannot be changed/ },
+      { why: "a bill cancelled", params: { billId: BILL.cancelled }, status: 400, error: "Cancelled bills cannot be edited" },
+      { why: "another Company's bill", params: { billId: BILL.foreign }, status: 404, error: "Bill not found" },
+    ],
+  },
+  {
+    route: "POST /bills/:billId/send",
+    mounts: ["utility"],
+    params: { billId: BILL.draft },
+    status: 200,
+    audit: [],
+    writes: { utility_bill: "~1" },
+    strangers: { [FOREIGN_UTILITY]: [404, "Bill not found"], [OTHER_PROVIDER]: [404, "Bill not found"] },
+    saved({ changes, app }) {
+      expect(changes.utility_bill.changed[0].after).toMatchObject({ id: BILL.draft, status: "SENT", total_amount: 60 });
+      expect(changes.utility_bill.changed[0].after.sent_at).not.toBeNull();
+      expect(app.sent).toEqual([]);
+    },
+    refuses: [
+      { why: "a bill sent already, with no channel to send it by", params: { billId: BILL.sent }, status: 400, error: "Use channel delivery to resend an already-sent bill" },
+      { why: "a bill paid", params: { billId: BILL.paid }, status: 400, error: "Only draft or sent bills can be delivered to the tenant" },
+      { why: "a bill cancelled", params: { billId: BILL.cancelled }, status: 400, error: "Only draft or sent bills can be delivered to the tenant" },
+      { why: "a channel that is not set up", body: { channels: ["email"] }, status: 400, error: EMAIL_SAYS },
+      { why: "another Company's bill", params: { billId: BILL.foreign }, status: 404, error: "Bill not found" },
+    ],
+  },
+  {
+    route: "POST /bills/:billId/mark-paid",
+    mounts: ["utility"],
+    params: { billId: BILL.draft },
+    body: { amount: 60, method: "MOBILE", reference: "EVC-1234" },
+    status: 200,
+    audit: [],
+    writes: { utility_bill: "~1" },
+    strangers: { [FOREIGN_UTILITY]: [404, "Bill not found"], [OTHER_PROVIDER]: [404, "Bill not found"] },
+    saved({ changes }) {
+      expect(changes.utility_bill.changed[0].after).toMatchObject({ id: BILL.draft, status: "PAID", paid_amount: 60, paid_method: "MOBILE", paid_reference: "EVC-1234", total_amount: 60 });
+      expect(changes.utility_bill.changed[0].after.paid_at).not.toBeNull();
+    },
+    refuses: [
+      { why: "no method", body: { amount: 60 }, status: 400, error: /^\{"method":/ },
+      { why: "an amount of nothing", body: { amount: 0, method: "CASH" }, status: 400, error: "Record the amount that was received. Nothing was changed." },
+      { why: "more than the bill", body: { amount: 60.01, method: "CASH" }, status: 400, error: "This bill is 60; 60.01 is more than that. Nothing was changed." },
+      { why: "part of the bill", body: { amount: 59.99, method: "CASH" }, status: 400, error: /^This bill is 60 and 59.99 is part of it\. A part payment cannot be recorded yet/ },
+      { why: "a bill paid already", params: { billId: BILL.paid }, status: 400, error: "Only unpaid bills can be marked paid" },
+      { why: "a bill cancelled", params: { billId: BILL.cancelled }, status: 400, error: "Only unpaid bills can be marked paid" },
+      { why: "another Company's bill", params: { billId: BILL.foreign }, status: 404, error: "Bill not found" },
+    ],
+  },
+  {
+    route: "DELETE /bills/:billId",
+    mounts: ["utility"],
+    params: { billId: BILL.sent },
+    status: 200,
+    audit: [],
+    writes: { utility_bill: "~1" },
+    strangers: { [FOREIGN_UTILITY]: [404, "Bill not found"], [OTHER_PROVIDER]: [404, "Bill not found"] },
+    saved({ changes }) {
+      expect(changes.utility_bill.changed[0].after).toMatchObject({ id: BILL.sent, status: "CANCELLED", is_voided: true });
+    },
+    refuses: [
+      { why: "a bill paid", params: { billId: BILL.paid }, status: 409, error: /^This bill is paid, so it cannot be cancelled/ },
+      { why: "a bill cancelled already", params: { billId: BILL.cancelled }, status: 400, error: "Bill is already cancelled" },
+      { why: "another Company's bill", params: { billId: BILL.foreign }, status: 404, error: "Bill not found" },
+    ],
+  },
+  {
+    route: "POST /bills/:billId/send-reminder",
+    mounts: ["utility"],
+    params: { billId: BILL.sent },
+    body: SMS,
+    status: 200,
+    audit: [],
+    writes: { sms_message: "+1", outbound_message: "+1" },
+    strangers: { [FOREIGN_UTILITY]: [404, "Bill not found"], [OTHER_PROVIDER]: [404, "Bill not found"] },
+    saved({ changes, app }) {
+      oneSms(changes, app, /Bill-26-0003/);
+    },
+    refuses: [
+      { why: "no channel", body: { channels: [] }, status: 400, error: "Validation failed" },
+      { why: "a channel that is not set up", body: { channels: ["email"] }, status: 400, error: EMAIL_SAYS },
+      { why: "another Company's bill", params: { billId: BILL.foreign }, status: 404, error: "Bill not found" },
+    ],
+  },
+  {
+    route: "POST /units/:unitId/send-pending-statement",
+    mounts: ["utility"],
+    params: { unitId: UNIT.h1 },
+    body: SMS,
+    status: 200,
+    audit: [],
+    writes: { sms_message: "+1", outbound_message: "+1" },
+    strangers: { [FOREIGN_UTILITY]: null, [OTHER_PROVIDER]: null },
+    saved({ changes, app }) {
+      oneSms(changes, app, /120/);
+    },
+    refuses: [
+      { why: "no channel", body: { channels: [] }, status: 400, error: "Validation failed" },
+      { why: "a channel that is not set up", body: { channels: ["email"] }, status: 400, error: EMAIL_SAYS },
+    ],
+  },
+];
+
+// ------------------------------------------------------------------ more than one request
+
+const ok = async (answer: Promise<Answer>, status = 200) => {
+  const a = await answer;
+  expect(a.status, a.text).toBe(status);
+  return a;
+};
+const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Promise<Changes> => {
+  const before = await app.rows();
+  await work();
+  return changesOf(before, await app.rows());
+};
+
+const also = [
+  {
+    title: "a reading for a month whose rent Invoice is unpaid lands on that Invoice, and its books are posted again",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, () => ok(app.request(ADMIN, "POST", "/admin/financial/utility-charges", { ...READING, periodStart: "2026-12-01", periodEnd: "2026-12-10", currentReading: 1100 }), 201));
+      expect(changes.utility_charge.added[0]).toMatchObject({ amount: 40, invoice_id: INVOICE.h1Dec });
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.h1Dec, rent_amount: 300, water_amount: 9, electricity_amount: 40, total_amount: 349, balance: 349 });
+      expect(changes.invoice.added).toEqual([]);
+    },
+  },
+  {
+    title: "the same reading twice at once: one charge, one Invoice, and the second is refused",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("utility_charge", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/financial/utility-charges", READING)));
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 201, 409]);
+        expect(said(race.answers.find((a) => a.status === 409)!)).toBe("This unit already has a electricity charge for that period");
+      });
+      expect(changes.utility_charge.added).toHaveLength(1);
+      expect(changes.invoice.added).toHaveLength(1);
+    },
+  },
+  {
+    title: "a lease's waiting charges invoiced twice at once: one Invoice, and the second finds nothing waiting",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("invoice", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/financial/utility-charges/invoice-pending", { leaseId: LEASE.h2 })));
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 201, 400]);
+        expect(said(race.answers.find((a) => a.status === 400)!)).toBe("No waiting service bills to invoice");
+      });
+      expect(changes.invoice.added).toHaveLength(1);
+      expect(changes.invoice.added[0]).toMatchObject({ total_amount: 17.75 });
+    },
+  },
+  {
+    title: "a bill marked paid twice at once: paid once, and the second is told so",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("utility_bill", [0, 1].map(() => () => app.request(UTIL, "POST", `/utility/bills/${BILL.draft}/mark-paid`, { amount: 60, method: "CASH" })));
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 200, 409]);
+        expect(said(race.answers.find((a) => a.status === 409)!)).toMatch(/^This bill was recorded as paid by someone else a moment ago/);
+      });
+      expect(changes.utility_bill.changed.map((c) => [c.after.id, c.after.status, c.after.paid_amount])).toEqual([[BILL.draft, "PAID", 60]]);
+    },
+  },
+  {
+    title: "a bill cancelled while it is marked paid, at once: one of the two, never both",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("utility_bill", [
+          () => app.request(UTIL, "POST", `/utility/bills/${BILL.draft}/mark-paid`, { amount: 60, method: "CASH" }),
+          () => app.request(UTIL, "DELETE", `/utility/bills/${BILL.draft}`),
+        ]);
+        expect(race.waited).toBe(2);
+        expect(race.answers.map((a) => a.status).sort()).toEqual([200, 409]);
+      });
+      const [after] = changes.utility_bill.changed.map((c) => c.after);
+      expect(["PAID", "CANCELLED"]).toContain(after.status);
+      expect(after.status === "PAID" ? after.is_voided : after.paid_amount).toBeFalsy();
+    },
+  },
+  {
+    title: "the same Bulk Bill entered twice at once: one bill, one Journal Entry",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("bulk_utility_bill", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/bulk-utility-bills", NEW_BULK)));
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 201, 400]);
+      });
+      expect(changes.bulk_utility_bill.added).toHaveLength(1);
+      expect(changes.journal_entry.added).toHaveLength(1);
+    },
+  },
+  {
+    title: "a Bulk Bill cancelled twice at once: cancelled once, its entry reversed once",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("bulk_utility_bill", [0, 1].map(() => () => app.request(ADMIN, "POST", `/admin/bulk-utility-bills/${made.bulkNov}/cancel`, REASON)));
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 200, 409]);
+      });
+      expect(changes.journal_entry.added).toHaveLength(1);
+      expect(changes.journal_line.added).toHaveLength(2);
+    },
+  },
+  {
+    title: "a Service Provider removed: its only login can no longer reach the portal",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(ADMIN, "DELETE", `/admin/utility-companies/${PROVIDER.waterCo}`));
+      const after = await ok(app.request(UTIL, "PUT", `/utility/bills/${BILL.draft}`, { currentReading: 140 }), 401);
+      expect(said(after)).toBe("Invalid token. User not found.");
+      expect((await app.rows()).utility_bill.find((b) => b.id === BILL.draft)).toMatchObject({ current_reading: 130 });
+    },
+  },
+];
+
+const GROUP = new RegExp(`^\\w+ /api/v1/(${[
+  "(admin|manager)/financial/utility-charges(/|$)",
+  "admin/utility-companies(/|$)",
+  "admin/bulk-utility-bills(/:billId/cancel)?$",
+  "utility/",
+].join("|")})`);
+const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
+proveSaveRoutes({
+  name: "utilities",
+  group: GROUP,
+  mounts: {
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Service bill not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Service bill not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." }] },
+    utility: { actor: UTIL, strangers: [{ who: FOREIGN_UTILITY, actor: UTIL_D, status: 404, error: "Bill not found" }, { who: OTHER_PROVIDER, actor: UTIL_OTHER, status: 404, error: "Bill not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+  },
+  seed,
+  cases,
+  also,
+  named: {},
+});

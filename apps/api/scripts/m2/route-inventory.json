@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-20T04:58:59.766Z",
+  "takenAt": "2026-12-21T01:12:16.850Z",
   "totals": {
-    "registrations": 775,
+    "registrations": 778,
     "byMethod": {
       "GET": 452,
-      "POST": 214,
+      "POST": 217,
       "PUT": 51,
       "DELETE": 40,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 323,
+    "writes": 326,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1165,6 +1165,7 @@
     "POST /api/v1/admin/financial/invoices",
     "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
     "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+    "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-settle/:referenceId",
     "POST /api/v1/admin/financial/invoices/auto-generate",
     "POST /api/v1/admin/financial/invoices/bulk-generate",
     "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel",
@@ -1263,6 +1264,7 @@
     "POST /api/v1/global/companies/:id/pay-subscription-waafi",
     "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
     "POST /api/v1/global/companies/:id/subscription-payment",
+    "POST /api/v1/global/companies/:id/waafi-settle/:referenceId",
     "POST /api/v1/global/company/setup",
     "POST /api/v1/global/company/upload/:id/document",
     "POST /api/v1/global/company/upload/:id/logo",
@@ -1288,6 +1290,7 @@
     "POST /api/v1/manager/financial/invoices",
     "POST /api/v1/manager/financial/invoices/:invoiceId/pay-waafi",
     "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+    "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-settle/:referenceId",
     "POST /api/v1/manager/financial/invoices/auto-generate",
     "POST /api/v1/manager/financial/invoices/bulk-generate",
     "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel",

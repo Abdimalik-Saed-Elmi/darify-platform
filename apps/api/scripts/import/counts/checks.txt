@@ -65,7 +65,7 @@ duplicate | PaymentMethod | companyId+name
 duplicate | Payroll | companyId+year+month
 duplicate | PayrollLine | payrollId+employeeId
 duplicate | Payslip | payrollLineId
-duplicate | PlatformWaafiPayTransaction | paymentId; referenceId
+duplicate | PlatformWaafiPayTransaction | companyId; paymentId; referenceId
 duplicate | PosSale | companyId+saleNumber
 duplicate | PosSaleCounter | companyId
 duplicate | PromoCode | code
@@ -88,7 +88,7 @@ duplicate | UtilityCompanyIntegrationSettings | utilityCompanyId
 duplicate | UtilityCompanyPdfSettings | utilityCompanyId
 duplicate | UtilityCompanySmsSettings | utilityCompanyId
 duplicate | UtilityCompanyWhatsAppSettings | utilityCompanyId
-duplicate | WaafiPayTransaction | referenceId
+duplicate | WaafiPayTransaction | companyId+invoiceId; referenceId
 duplicate | WaafiPayWebhookEvent | eventId
 enum | Account | type
 enum | AccountTransaction | type

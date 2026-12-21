@@ -1,0 +1,584 @@
+{
+  "providerCalls": [
+    {
+      "reply": {
+        "errorCode": "0",
+        "params": {},
+        "responseCode": "2001",
+        "responseId": "SIM",
+        "responseMsg": "RCS_SUCCESS",
+        "schemaVersion": "1.0",
+        "timestamp": "2025-03-18 09:00:00.000"
+      },
+      "request": {
+        "channelName": "WEB",
+        "requestId": "1742288400000",
+        "schemaVersion": "1.0",
+        "serviceName": "API_GETSERVICES",
+        "serviceParams": {
+          "apiKey": "API-SIMULATED-KEY",
+          "apiUserId": "1007359",
+          "merchantUid": "M0910291"
+        },
+        "timestamp": 1742288400000
+      },
+      "serviceName": "API_GETSERVICES",
+      "url": "https://sandbox.waafipay.com/asm"
+    },
+    {
+      "reply": {
+        "errorCode": "0",
+        "params": {
+          "referenceId": "INV-00000e11-m8e9j1c0",
+          "state": "PENDING"
+        },
+        "responseCode": "2001",
+        "responseId": "SIM",
+        "responseMsg": "RCS_SUCCESS",
+        "schemaVersion": "1.0",
+        "timestamp": "2025-03-18 09:00:00.000"
+      },
+      "request": {
+        "channelName": "WEB",
+        "requestId": "1742288400000",
+        "schemaVersion": "1.0",
+        "serviceName": "API_PURCHASE",
+        "serviceParams": {
+          "apiKey": "API-SIMULATED-KEY",
+          "apiUserId": "1007359",
+          "merchantUid": "M0910291",
+          "payerInfo": {
+            "accountNo": "252616666886"
+          },
+          "paymentMethod": "MWALLET_ACCOUNT",
+          "transactionInfo": {
+            "amount": 1100,
+            "currency": "USD",
+            "description": "Invoice INV-25-000093",
+            "invoiceId": "providerRef#frozen",
+            "referenceId": "INV-00000e11-m8e9j1c0"
+          }
+        },
+        "timestamp": 1742288400000
+      },
+      "serviceName": "API_PURCHASE",
+      "url": "https://sandbox.waafipay.com/asm"
+    },
+    {
+      "reply": {
+        "errorCode": "0",
+        "params": {
+          "referenceId": "INV-00000f11-m8e9j1c0",
+          "state": "APPROVED",
+          "transactionId": "WP-SIM-0002"
+        },
+        "responseCode": "2001",
+        "responseId": "SIM",
+        "responseMsg": "RCS_SUCCESS",
+        "schemaVersion": "1.0",
+        "timestamp": "2025-03-18 09:00:00.000"
+      },
+      "request": {
+        "channelName": "WEB",
+        "requestId": "1742288400000",
+        "schemaVersion": "1.0",
+        "serviceName": "API_PURCHASE",
+        "serviceParams": {
+          "apiKey": "API-SIMULATED-KEY",
+          "apiUserId": "1007359",
+          "merchantUid": "M0910291",
+          "payerInfo": {
+            "accountNo": "252616666886"
+          },
+          "paymentMethod": "MWALLET_ACCOUNT",
+          "transactionInfo": {
+            "amount": 200,
+            "currency": "USD",
+            "description": "Invoice INV-25-000122",
+            "invoiceId": "providerRef#frozen",
+            "referenceId": "INV-00000f11-m8e9j1c0"
+          }
+        },
+        "timestamp": 1742288400000
+      },
+      "serviceName": "API_PURCHASE",
+      "url": "https://sandbox.waafipay.com/asm"
+    },
+    {
+      "reply": {
+        "errorCode": "0",
+        "params": {
+          "state": "APPROVED",
+          "transactionId": "WP-SIM-0002"
+        },
+        "responseCode": "2001",
+        "responseId": "SIM",
+        "responseMsg": "RCS_SUCCESS",
+        "schemaVersion": "1.0",
+        "timestamp": "2025-03-18 09:00:00.000"
+      },
+      "request": {
+        "channelName": "WEB",
+        "requestId": "1742288400000",
+        "schemaVersion": "1.0",
+        "serviceName": "API_REVERSAL",
+        "serviceParams": {
+          "apiKey": "API-SIMULATED-KEY",
+          "apiUserId": "1007359",
+          "description": "Refund RCP-2025-00111",
+          "merchantUid": "M0910291",
+          "transactionId": "WP-SIM-0002"
+        },
+        "timestamp": 1742288400000
+      },
+      "serviceName": "API_REVERSAL",
+      "url": "https://sandbox.waafipay.com/asm"
+    }
+  ],
+  "steps": [
+    {
+      "endpoint": "PUT /api/v1/admin/settings/waafipay",
+      "intent": "Settings > Integrations > WaafiPay: save merchant credentials (verified against the simulated provider), webhook signing secret, deposits into EVC Plus",
+      "request": {
+        "apiKey": "API-SIMULATED-KEY",
+        "apiUserId": "1007359",
+        "defaultAccountId": "Account#4",
+        "defaultCurrency": "USD",
+        "environment": "SANDBOX",
+        "merchantUid": "M0910291",
+        "webhookSigningSecret": "whsec-golden-master-simulated"
+      },
+      "response": {
+        "body": {
+          "data": {
+            "apiKeyConfigured": true,
+            "apiUrl": "",
+            "apiUserId": "1007359",
+            "configured": true,
+            "cryptoConfigured": true,
+            "defaultAccountId": "Account#4",
+            "defaultCurrency": "USD",
+            "environment": "SANDBOX",
+            "lastVerifiedAt": "2025-03-18T09:00:00.000Z",
+            "merchantUid": "M0910291",
+            "webhookSecretConfigured": true,
+            "webhookSigningSecretConfigured": true,
+            "webhookUrlHint": "http://localhost:3000/api/v1/webhooks/waafipay/callback?token=80d9880585695538b4add0557c68ef1971b504562132fdfd"
+          },
+          "message": "WaafiPay credentials saved and verified",
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W01"
+    },
+    {
+      "endpoint": "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
+      "intent": "initiate WaafiPay on Waberi Heights 305's manual invoice, full balance; the provider answers 'waiting for the customer to approve'",
+      "request": {
+        "body": {
+          "amount": 1100,
+          "phone": "0616666886"
+        },
+        "params": {
+          "invoiceId": "Invoice#93"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "referenceId": "INV-00000e11-m8e9j1c0",
+            "responseCode": "2001",
+            "responseMsg": "RCS_SUCCESS",
+            "status": "PROCESSING",
+            "transactionId": "waafipay_transactions#1",
+            "userMessage": "RCS_SUCCESS"
+          },
+          "message": "Payment initiated — tenant must approve on their phone",
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W02"
+    },
+    {
+      "endpoint": "POST /api/v1/webhooks/waafipay/callback",
+      "intent": "callback: the customer approved (signed authorization webhook): the payment is recorded and allocated",
+      "request": {
+        "body": {
+          "event": "authorization",
+          "merchant_uid": "M0910291",
+          "payment": {
+            "amount": 1100,
+            "channel": "EVC Plus",
+            "currency": "USD",
+            "date": "2025-03-18 09:00:00",
+            "payment_method": "MWALLET_ACCOUNT",
+            "reference_id": "INV-00000e11-m8e9j1c0",
+            "status": "APPROVED",
+            "transaction_id": "WP-SIM-0001"
+          }
+        },
+        "headers": {
+          "x-webhook-event-id": "evt-sim-0001",
+          "x-webhook-signature": "c5970bf52fd2df901d34f1bfd960717b103b876f6a638506c979f6472a4ec5b8",
+          "x-webhook-timestamp": "1742288400"
+        }
+      },
+      "response": {
+        "body": "OK",
+        "status": 200
+      },
+      "step": "W03"
+    },
+    {
+      "endpoint": "POST /api/v1/webhooks/waafipay/callback",
+      "intent": "the same callback delivered again with the same event id (acknowledged, nothing recorded)",
+      "request": {
+        "body": {
+          "event": "authorization",
+          "merchant_uid": "M0910291",
+          "payment": {
+            "amount": 1100,
+            "channel": "EVC Plus",
+            "currency": "USD",
+            "date": "2025-03-18 09:00:00",
+            "payment_method": "MWALLET_ACCOUNT",
+            "reference_id": "INV-00000e11-m8e9j1c0",
+            "status": "APPROVED",
+            "transaction_id": "WP-SIM-0001"
+          }
+        },
+        "headers": {
+          "x-webhook-event-id": "evt-sim-0001",
+          "x-webhook-signature": "c5970bf52fd2df901d34f1bfd960717b103b876f6a638506c979f6472a4ec5b8",
+          "x-webhook-timestamp": "1742288400"
+        }
+      },
+      "response": {
+        "body": "OK",
+        "status": 200
+      },
+      "step": "W04"
+    },
+    {
+      "endpoint": "POST /api/v1/webhooks/waafipay/callback",
+      "intent": "the same approval re-sent under a new event id (finalize finds the payment; no second payment)",
+      "request": {
+        "body": {
+          "event": "authorization",
+          "merchant_uid": "M0910291",
+          "payment": {
+            "amount": 1100,
+            "channel": "EVC Plus",
+            "currency": "USD",
+            "date": "2025-03-18 09:00:00",
+            "payment_method": "MWALLET_ACCOUNT",
+            "reference_id": "INV-00000e11-m8e9j1c0",
+            "status": "APPROVED",
+            "transaction_id": "WP-SIM-0001"
+          }
+        },
+        "headers": {
+          "x-webhook-event-id": "evt-sim-0002",
+          "x-webhook-signature": "8514c936fd844d90351ac4a44592829e764311af459b67f568a99bf515570a19",
+          "x-webhook-timestamp": "1742288400"
+        }
+      },
+      "response": {
+        "body": "OK",
+        "status": 200
+      },
+      "step": "W05"
+    },
+    {
+      "endpoint": "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
+      "intent": "initiate WaafiPay on Waberi Heights 104 for 200 of its balance; the provider approves at once",
+      "request": {
+        "body": {
+          "amount": 200,
+          "phone": "616666886"
+        },
+        "params": {
+          "invoiceId": "Invoice#122"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "financialPaymentId": "FinancialPayment#112",
+            "referenceId": "INV-00000f11-m8e9j1c0",
+            "responseCode": "2001",
+            "responseMsg": "RCS_SUCCESS",
+            "status": "COMPLETED",
+            "transactionId": "waafipay_transactions#2",
+            "userMessage": "RCS_SUCCESS"
+          },
+          "message": "Payment collected successfully",
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W06"
+    },
+    {
+      "endpoint": "POST /api/v1/admin/financial/payments/:paymentId/refund-waafi",
+      "intent": "refund all of W06's 200 through WaafiPay: the payment is REFUNDED, its postings reversed, and the Invoice owes the 200 again",
+      "request": {
+        "body": {},
+        "params": {
+          "paymentId": "FinancialPayment#112"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "amount": 200,
+            "invoiceBalance": 320,
+            "payment": {
+              "account": {
+                "id": "Account#4",
+                "name": "EVC Plus",
+                "type": "MOBILE_MONEY"
+              },
+              "accountId": "Account#4",
+              "allocatedDeposit": 0,
+              "allocatedElectricity": 0,
+              "allocatedRent": 200,
+              "allocatedWaste": 0,
+              "allocatedWater": 0,
+              "amount": 200,
+              "billedAmount": 320,
+              "cancelReason": null,
+              "cancelledAt": null,
+              "cancelledById": null,
+              "companyId": "books_repost_guards#1",
+              "createdAt": "t#4",
+              "discountType": "NONE",
+              "discountValue": null,
+              "fromSecurityDeposit": false,
+              "gatewayReference": "INV-00000f11-m8e9j1c0",
+              "id": "FinancialPayment#112",
+              "invoice": {
+                "balance": 320,
+                "electricityAmount": null,
+                "id": "Invoice#122",
+                "includesSecurityDeposit": false,
+                "invoiceNumber": "INV-25-000122",
+                "paidAmount": 0,
+                "rentAmount": 320,
+                "securityDepositAmount": null,
+                "status": "OVERDUE",
+                "totalAmount": 320,
+                "wasteAmount": null,
+                "waterAmount": null
+              },
+              "invoiceId": "Invoice#122",
+              "isDeleted": false,
+              "leaseId": "Lease#25",
+              "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+              "paidAt": "2025-03-18T09:00:00.000Z",
+              "paymentMethod": {
+                "id": "PaymentMethod#5",
+                "name": "WaafiPay"
+              },
+              "paymentMethodId": "PaymentMethod#5",
+              "paymentMonth": "2025-03",
+              "paymentPeriod": "2025-03-01 – 2025-03-31",
+              "receiptNumber": "RCP-2025-00111",
+              "recordedBy": {
+                "email": "ahmed@gmail.com",
+                "id": "User#1",
+                "name": "Ahmed"
+              },
+              "recordedById": "User#1",
+              "status": "REFUNDED",
+              "tenant": {
+                "contactEmail": null,
+                "contactPhone": "+252616666886",
+                "displayName": "Hassan Yusuf Mohamed",
+                "id": "Tenant#25"
+              },
+              "tenantId": "Tenant#25",
+              "unit": {
+                "building": {
+                  "id": "Building#3",
+                  "name": "Waberi Heights"
+                },
+                "id": "Unit#32",
+                "unitNumber": "104"
+              },
+              "unitId": "Unit#32",
+              "updatedAt": "t#5"
+            },
+            "paymentId": "FinancialPayment#112",
+            "referenceId": "INV-00000f11-m8e9j1c0",
+            "status": "REFUNDED"
+          },
+          "message": "Refund processed — payment cancelled",
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "R01"
+    },
+    {
+      "endpoint": "POST /api/v1/admin/financial/payments/:paymentId/refund-waafi",
+      "intent": "refund W06 again (refused: already refunded)",
+      "request": {
+        "body": {},
+        "params": {
+          "paymentId": "FinancialPayment#112"
+        }
+      },
+      "response": {
+        "body": {
+          "code": "ALREADY_REFUNDED",
+          "error": "This payment has already been refunded",
+          "success": false
+        },
+        "status": 400
+      },
+      "step": "R02"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
+      "intent": "transaction status as the payment screen polls it",
+      "request": {
+        "params": {
+          "invoiceId": "Invoice#93",
+          "referenceId": "INV-00000e11-m8e9j1c0"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "amount": 1100,
+            "companyId": "books_repost_guards#1",
+            "completedAt": "2025-03-18T09:00:00.000Z",
+            "createdAt": "t#1",
+            "currency": "USD",
+            "financialPaymentId": "FinancialPayment#111",
+            "id": "waafipay_transactions#1",
+            "initiatedByUserId": "User#1",
+            "invoice": {
+              "balance": 0,
+              "id": "Invoice#93",
+              "invoiceNumber": "INV-25-000093",
+              "paidAmount": 1100,
+              "status": "PAID",
+              "totalAmount": 1100
+            },
+            "invoiceId": "Invoice#93",
+            "outcomeUnknownAt": null,
+            "phone": "252616666886",
+            "rawResponse": {
+              "mapped": {
+                "params": {
+                  "referenceId": "INV-00000e11-m8e9j1c0",
+                  "state": "SUCCESS"
+                },
+                "responseCode": "2001",
+                "responseMsg": "Payment approved"
+              },
+              "webhook": {
+                "event": "authorization",
+                "merchant_uid": "M0910291",
+                "payment": {
+                  "amount": 1100,
+                  "channel": "EVC Plus",
+                  "currency": "USD",
+                  "date": "2025-03-18 09:00:00",
+                  "payment_method": "MWALLET_ACCOUNT",
+                  "reference_id": "INV-00000e11-m8e9j1c0",
+                  "status": "APPROVED",
+                  "transaction_id": "WP-SIM-0001"
+                }
+              }
+            },
+            "referenceId": "INV-00000e11-m8e9j1c0",
+            "responseCode": "2001",
+            "responseMsg": "Payment approved",
+            "status": "COMPLETED",
+            "tenantId": "Tenant#33",
+            "updatedAt": "t#2",
+            "waafiRequestId": "WP-SIM-0001"
+          },
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W07"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
+      "intent": "transaction status as the payment screen polls it",
+      "request": {
+        "params": {
+          "invoiceId": "Invoice#122",
+          "referenceId": "INV-00000f11-m8e9j1c0"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "amount": 200,
+            "companyId": "books_repost_guards#1",
+            "completedAt": "2025-03-18T09:00:00.000Z",
+            "createdAt": "t#3",
+            "currency": "USD",
+            "financialPaymentId": "FinancialPayment#112",
+            "id": "waafipay_transactions#2",
+            "initiatedByUserId": "User#1",
+            "invoice": {
+              "balance": 320,
+              "id": "Invoice#122",
+              "invoiceNumber": "INV-25-000122",
+              "paidAmount": 0,
+              "status": "OVERDUE",
+              "totalAmount": 320
+            },
+            "invoiceId": "Invoice#122",
+            "outcomeUnknownAt": null,
+            "phone": "252616666886",
+            "rawResponse": {
+              "errorCode": "0",
+              "params": {
+                "referenceId": "INV-00000f11-m8e9j1c0",
+                "state": "APPROVED",
+                "transactionId": "WP-SIM-0002"
+              },
+              "refund": {
+                "errorCode": "0",
+                "params": {
+                  "state": "APPROVED",
+                  "transactionId": "WP-SIM-0002"
+                },
+                "responseCode": "2001",
+                "responseId": "SIM",
+                "responseMsg": "RCS_SUCCESS",
+                "schemaVersion": "1.0",
+                "timestamp": "2025-03-18 09:00:00.000"
+              },
+              "responseCode": "2001",
+              "responseId": "SIM",
+              "responseMsg": "RCS_SUCCESS",
+              "schemaVersion": "1.0",
+              "timestamp": "2025-03-18 09:00:00.000"
+            },
+            "referenceId": "INV-00000f11-m8e9j1c0",
+            "responseCode": "2001",
+            "responseMsg": "Refund processed via WaafiPay",
+            "status": "REFUNDED",
+            "tenantId": "Tenant#25",
+            "updatedAt": "t#6",
+            "waafiRequestId": "WP-SIM-0002"
+          },
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W08"
+    }
+  ]
+}
