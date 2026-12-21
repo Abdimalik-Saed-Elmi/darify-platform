@@ -1,19 +1,19 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-21T21:37:20.771Z",
+  "takenAt": "2026-12-21T23:18:07.805Z",
   "totals": {
-    "registrations": 781,
+    "registrations": 788,
     "byMethod": {
-      "GET": 452,
-      "POST": 218,
+      "GET": 453,
+      "POST": 222,
       "PUT": 51,
       "DELETE": 40,
-      "PATCH": 20
+      "PATCH": 22
     },
-    "reads": 452,
-    "writes": 329,
-    "readGroups": 100
+    "reads": 453,
+    "writes": 335,
+    "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
   "groups": [
@@ -895,6 +895,13 @@
       ]
     },
     {
+      "group": "auth/app",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/auth/app"
+      ]
+    },
+    {
       "group": "auth/check",
       "reads": 1,
       "paths": [
@@ -1119,6 +1126,7 @@
     "PATCH /api/v1/admin/pos/products/:productId/batches/:batchId/cost",
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
     "PATCH /api/v1/admin/sales/listings/:listingId",
+    "PATCH /api/v1/admin/users/:userId/reset-app",
     "PATCH /api/v1/admin/users/:userId/status",
     "PATCH /api/v1/admin/users/:userId/two-factor",
     "PATCH /api/v1/admin/users/:userId/unlock",
@@ -1128,6 +1136,7 @@
     "PATCH /api/v1/manager/leases/:leaseId/archive",
     "PATCH /api/v1/manager/leases/:leaseId/unarchive",
     "PATCH /api/v1/manager/pos/products/:productId/batches/:batchId/cost",
+    "PATCH /api/v1/manager/users/:userId/reset-app",
     "PATCH /api/v1/manager/users/:userId/status",
     "PATCH /api/v1/manager/users/:userId/two-factor",
     "PATCH /api/v1/manager/users/:userId/unlock",
@@ -1254,6 +1263,9 @@
     "POST /api/v1/admin/users",
     "POST /api/v1/admin/utility-companies",
     "POST /api/v1/admin/utility-companies/:utilityCompanyId/users",
+    "POST /api/v1/auth/app/confirm",
+    "POST /api/v1/auth/app/off",
+    "POST /api/v1/auth/app/start",
     "POST /api/v1/auth/invitation/:token/accept",
     "POST /api/v1/auth/login",
     "POST /api/v1/auth/logout",
@@ -1285,6 +1297,7 @@
     "POST /api/v1/global/settings/integrations/whatsapp/web/connect",
     "POST /api/v1/global/settings/integrations/whatsapp/web/disconnect",
     "POST /api/v1/global/user/invite/:id",
+    "POST /api/v1/global/user/reset-app/:id",
     "POST /api/v1/global/user/setup",
     "POST /api/v1/global/user/unlock/:id",
     "POST /api/v1/manager/expenses",
