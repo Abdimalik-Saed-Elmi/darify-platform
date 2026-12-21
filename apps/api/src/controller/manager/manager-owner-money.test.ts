@@ -22,16 +22,18 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
 vi.mock("@/lib/token-blacklist", () => ({ blacklistAllUserTokens: async () => undefined }));
-vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined, recomputeScheduleStatus: async () => undefined }));
+vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined, recomputeScheduleStatus: async () => undefined, scheduleFollowsInvoice: async () => undefined }));
 
 import { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { autoGenerateInvoices } from "@/controller/admin/financial/InvoiceController";
 import { getOwnerInvoiceDraft } from "@/controller/admin/financial/OwnerInvoiceController";
 import { cancelPayment, createBulkPayments, getPaymentById } from "@/controller/admin/financial/PaymentController";
-import { deleteOwner, getOwnerById, updateOwner } from "@/controller/admin/owner/OwnerController";
-import { getUnitAssignment } from "@/controller/admin/owner/UnitAssignmentController";
-import { getOwnerSummary } from "@/controller/admin/owner/OwnerProfileController";
+import { deleteOwner, getOwnerById, listOwners, updateOwner } from "@/controller/admin/owner/OwnerController";
+import { createOwnershipForUnit } from "@/controller/admin/unit/OwnershipController";
+import { createLeaseForUnit } from "@/controller/admin/lease/LeaseController";
+import { bulkAssignUnitsToOwner, getUnitAssignment, upsertUnitAssignment } from "@/controller/admin/owner/UnitAssignmentController";
+import { getOwnerSummary, listOwnerUnits } from "@/controller/admin/owner/OwnerProfileController";
 import { deleteCompanyUser, toggleCompanyUserStatus, toggleCompanyUserTwoFactor, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
 import { getOwnerLedger, listOwnerPayments, recordOwnerPayout, recordOwnerTopUp } from "@/controller/admin/owner/OwnerFinanceController";
 import { adminReportTenantHistory, adminReportTenantStatement } from "@/controller/admin/report/AdminReportController";
@@ -218,7 +220,7 @@ describe("an Owner's login, through the Users pages", () => {
 });
 
 describe("an Owner's page and its edit form", () => {
-  const PAGES = [["page", getOwnerById, {}], ["summary", getOwnerSummary, {}], ["edit", updateOwner, { name: "Renamed", isActive: true }]] as const;
+  const PAGES = [["page", getOwnerById, {}], ["summary", getOwnerSummary, {}], ["units", listOwnerUnits, {}], ["edit", updateOwner, { name: "Renamed", isActive: true }]] as const;
   describe.each(PAGES)("%s", (_n, handler, body) => {
     it.each([
       ["khadar", "has nothing in his Building", NIMCO],
@@ -248,6 +250,74 @@ describe("an Owner's page and its edit form", () => {
     expect((await ask("hassan")).status).toBe(403);
     expect(everyRow()).toBe(before);
     expect((await ask("admin")).status).toBe(200);
+  });
+});
+
+describe("the Owners list", () => {
+  it.each([
+    ["khadar", ["Landless"], 0],
+    ["hassan", ["Landless", "Nimco"], 1],
+    ["idil", ["Fadumo", "Landless", "Nimco"], 2],
+    ["admin", ["Fadumo", "Former", "Landless", "Nimco"], 2],
+  ] as const)("%s: the Owners he reaches, and the counts of the same list", async (who, names, withUnits) => {
+    const out = await call(listOwners, who);
+    expect(out.status, JSON.stringify(out.body)).toBe(200);
+    expect(out.body.data.map((o: any) => o.name).sort()).toEqual([...names]);
+    expect(out.body.pagination.totalItems).toBe(names.length);
+    expect((out.body as any).meta).toEqual({ active: names.length, withUnits });
+  });
+  it.each([["hassan", 1, [DAYAX]], ["idil", 2, [DAYAX, WABERI]], ["admin", 2, [DAYAX, WABERI]]] as const)("%s: an Owner's Units are counted, and named, in his Buildings", async (who, count, buildings) => {
+    const out = await call(listOwners, who);
+    const nimco = out.body.data.find((o: any) => o.name === "Nimco");
+    expect(nimco._count.ownerships).toBe(count);
+    expect(buildings).toContain(nimco.ownerships[0].unit.buildingId);
+  });
+  it("an Owner with no Unit but with ledger entries is not a new one: left out of a manager's list", async () => {
+    h.db.seed("ownerLedgerTransaction", { id: hex(0xf09), companyId: C, ownerId: LANDLESS, unitId: null, type: "OWNER_TOP_UP", amount: 5, runningBalance: 5, isDeleted: false, createdAt: D("2025-05-09") });
+    const out = await call(listOwners, "hassan");
+    expect(out.body.data.map((o: any) => o.name)).toEqual(["Nimco"]);
+  });
+});
+
+describe("linking an existing Owner to a Unit of his Building", () => {
+  const FREE = hex(0x104); // a Dayax Unit with no Owner
+  const LINK_REFUSAL = { success: false, error: "Only an admin can link an owner of another building to a unit", code: "INSUFFICIENT_PERMISSIONS" };
+  const LINKS = [
+    ["POST /units/:unitId/ownerships", createOwnershipForUnit, (ownerId: string) => ({ params: { unitId: FREE }, body: { ownerId, startDate: "2025-11-01" } }), 201],
+    ["PUT /units/:unitId/assignment", upsertUnitAssignment, (ownerId: string) => ({ params: { unitId: FREE }, body: { ownerId, startDate: "2025-11-01" } }), 200],
+    ["POST /owners/:ownerId/ownerships/bulk", bulkAssignUnitsToOwner, (ownerId: string) => ({ params: { ownerId }, body: { unitIds: [FREE], startDate: "2025-11-01" } }), 200],
+  ] as const;
+  const seedFree = () => {
+    h.db.seed("unit", { id: FREE, companyId: C, buildingId: DAYAX, unitNumber: "U4", floorNumber: 1, unitType: "Other", isDeleted: false });
+    h.db.seed("rentalProfile", { companyId: C, unitId: FREE, isDeleted: false });
+  };
+  describe.each(LINKS)("%s", (_n, handler, input, ok) => {
+    it.each([
+      ["hassan", "owns in another Building", FADUMO],
+      ["hassan", "no longer owns in his Building", FORMER],
+      ["khadar", "owns only elsewhere", NIMCO],
+    ] as const)("%s: 403 for an Owner who %s, every table as it was", async (who, _o, ownerId) => {
+      seedFree();
+      if (who === "khadar") h.db.seed("unit", { id: hex(0x105), companyId: C, buildingId: XAMAR, unitNumber: "U5", floorNumber: 1, unitType: "Other", isDeleted: false });
+      const ask = input(ownerId);
+      const req = who === "khadar" ? { ...ask, params: { ...ask.params, ...("unitId" in ask.params ? { unitId: hex(0x105) } : {}) }, body: { ...ask.body, ...("unitIds" in ask.body ? { unitIds: [hex(0x105)] } : {}) } } : ask;
+      const before = everyRow();
+      expect(await call(handler, who, req)).toEqual({ status: 403, body: LINK_REFUSAL });
+      expect(everyRow()).toBe(before);
+    });
+    it.each([["hassan", NIMCO], ["hassan", LANDLESS], ["admin", FADUMO], ["admin", FORMER]] as const)("%s: links %s", async (who, ownerId) => {
+      seedFree();
+      const out = await call(handler, who, input(ownerId));
+      expect(out.status, JSON.stringify(out.body)).toBe(ok);
+      expect(h.db.all("ownership").some((o: any) => o.unitId === FREE && o.ownerId === ownerId && !o.isDeleted)).toBe(true);
+    });
+  });
+  it("a lease on a Unit with no Owner that names an Owner of another Building: 403, every table as it was", async () => {
+    seedFree();
+    const before = everyRow();
+    const out = await call(createLeaseForUnit, "hassan", { params: { unitId: FREE }, body: { startDate: "2025-11-01", rentAmount: 300, ownerId: FADUMO, occupantType: "OWNER" } });
+    expect(out).toEqual({ status: 403, body: LINK_REFUSAL });
+    expect(everyRow()).toBe(before);
   });
 });
 

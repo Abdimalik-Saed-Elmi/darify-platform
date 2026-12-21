@@ -319,7 +319,23 @@ export function managerOwnershipWhere(req: Request): Prisma.OwnershipWhereInput 
 /**
  * A manager reaches an Owner only when the Owner has a Unit in one of his Buildings now. `orNew` also admits an Owner
  * with no Ownership and no Owner Ledger entry anywhere, so that a manager can finish setting up one he has just created.
+ * undefined for an administrator.
  */
+async function managerReachesOwner(req: Request, companyId: string, ownerId: string, orNew: boolean): Promise<boolean | undefined> {
+  const inScope = managerOwnershipWhere(req);
+  if (!inScope) return undefined;
+  const ownership = await prisma.ownership.findFirst({ where: { ...inScope, companyId, ownerId }, select: { id: true } });
+  if (ownership) return true;
+  if (!orNew) return false;
+  const where = { companyId, ownerId, isDeleted: false };
+  const [anyOwnership, anyEntry] = await Promise.all([
+    prisma.ownership.findFirst({ where, select: { id: true } }),
+    prisma.ownerLedgerTransaction.findFirst({ where, select: { id: true } }),
+  ]);
+  return !anyOwnership && !anyEntry;
+}
+
+/** The 403 for an Owner a manager does not reach (`managerReachesOwner`). */
 export async function denyIfManagerOwnerDenied(
   req: Request,
   res: Response,
@@ -327,19 +343,46 @@ export async function denyIfManagerOwnerDenied(
   ownerId: string,
   opts: { orNew?: boolean } = {},
 ): Promise<boolean> {
-  const inScope = managerOwnershipWhere(req);
-  if (!inScope) return false;
-  const ownership = await prisma.ownership.findFirst({ where: { ...inScope, companyId, ownerId }, select: { id: true } });
-  if (ownership) return false;
-  if (opts.orNew) {
-    const where = { companyId, ownerId, isDeleted: false };
-    const [anyOwnership, anyEntry] = await Promise.all([
-      prisma.ownership.findFirst({ where, select: { id: true } }),
-      prisma.ownerLedgerTransaction.findFirst({ where, select: { id: true } }),
-    ]);
-    if (!anyOwnership && !anyEntry) return false;
-  }
+  const reaches = await managerReachesOwner(req, companyId, ownerId, !!opts.orNew);
+  if (reaches !== false) return false;
   return denyIfManagerBuildingDenied(req, res, null);
+}
+
+/**
+ * The Owners a manager's Owners list holds: those `managerReachesOwner` admits with `orNew` (a Unit in his Buildings
+ * now, or no Ownership and no Owner Ledger entry at all). undefined for an administrator.
+ */
+export function managerOwnerListWhere(req: Request): Prisma.UserWhereInput | undefined {
+  const inScope = managerOwnershipWhere(req);
+  if (!inScope) return undefined;
+  // none FIRST: the MongoDB $lookup-alias rule of managerTenantVisibleWhere. Do not reorder.
+  return {
+    OR: [
+      { ownerships: { none: { isDeleted: false } }, ownerLedgerTransactions: { none: { isDeleted: false } } },
+      { ownerships: { some: inScope } },
+    ],
+  };
+}
+
+/**
+ * Linking an existing Owner to a Unit (a new Ownership, an assignment, a lease that assigns its Unit's Owner): a manager
+ * may link an Owner he reaches (`managerReachesOwner` with `orNew`); an Owner of another Building is linked by an
+ * administrator. An id that is no live Owner of the Company is left to the caller, which answers as before.
+ */
+export async function denyIfManagerOwnerLinkDenied(
+  req: Request,
+  res: Response,
+  companyId: string,
+  ownerId: string | null | undefined,
+): Promise<boolean> {
+  if (!req.managerScope || !ownerId) return false;
+  const owner = await prisma.user.findFirst({
+    where: { id: ownerId, companyId, role: UserRole.PROPERTY_OWNER, isDeleted: false },
+    select: { id: true },
+  });
+  if (!owner) return false;
+  if ((await managerReachesOwner(req, companyId, ownerId, true)) !== false) return false;
+  return denyUnlessAdministrator(req, res, "Only an admin can link an owner of another building to a unit");
 }
 
 /**

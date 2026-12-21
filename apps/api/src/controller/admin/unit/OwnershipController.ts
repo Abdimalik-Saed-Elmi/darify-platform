@@ -6,7 +6,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerOwnerLinkDenied } from "@/utils/manager-scope";
 import { runCreateOwnershipTransaction } from "@/services/ownership-creation.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { AppError } from "@/utils/errors";
@@ -132,6 +132,7 @@ export const createOwnershipForUnit = async (req: Request, res: Response) => {
         error: "Owner must have the PROPERTY_OWNER role.",
       });
     }
+    if (await denyIfManagerOwnerLinkDenied(req, res, companyId, body.ownerId)) return;
 
     // Occupancy is derived from the active Lease; body.occupancyType is ignored.
     const created = await runCreateOwnershipTransaction({

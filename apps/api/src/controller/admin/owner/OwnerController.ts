@@ -9,7 +9,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyUnlessAdministrator, denyIfManagerBuildingDenied, managerUnitIdsOutsidePm, denyIfManagerOwnerDenied, denyIfManagerOwnerLogin } from "@/utils/manager-scope";
+import { denyUnlessAdministrator, denyIfManagerBuildingDenied, managerUnitIdsOutsidePm, denyIfManagerOwnerDenied, denyIfManagerOwnerLogin, managerOwnerListWhere, managerOwnershipWhere } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
 } from "@/services/ownership-creation.service";
@@ -59,6 +59,17 @@ const ownerListSelect = {
   },
 } satisfies Prisma.UserSelect;
 
+/** The list's row. For a manager its Ownerships, first and counted, are those of his Buildings (`managerBuildingIds`). */
+function ownerListSelectFor(managerBuildingIds: string[] | undefined) {
+  if (!managerBuildingIds) return ownerListSelect;
+  const inHisBuildings = { unit: { isDeleted: false, buildingId: { in: managerBuildingIds } } };
+  return {
+    ...ownerListSelect,
+    ownerships: { ...ownerListSelect.ownerships, where: { ...ownerListSelect.ownerships.where, ...inHisBuildings } },
+    _count: { select: { ownerships: { where: { isDeleted: false, ...inHisBuildings } } } },
+  } satisfies Prisma.UserSelect;
+}
+
 /** GET /admin/owners */
 export const listOwners = async (req: Request, res: Response) => {
   try {
@@ -91,6 +102,10 @@ export const listOwners = async (req: Request, res: Response) => {
     // Management period). An owner with no Unit yet, or with any Unit elsewhere, stays, as before.
     // Empty for an administrator and for Buildings never ticked: the `where` is then today's.
     const outsidePm = await managerUnitIdsOutsidePm(req);
+    // A manager's list holds the Owners he reaches: a Unit in his Buildings now, or a new Owner (no Unit, no Owner
+    // Ledger entry). The counts and `meta` are of the same list. Nothing for an administrator.
+    const managed = managerOwnershipWhere(req);
+    const reached = managerOwnerListWhere(req);
 
     const where: Prisma.UserWhereInput = {
       companyId,
@@ -107,15 +122,20 @@ export const listOwners = async (req: Request, res: Response) => {
             },
           }
         : {}),
-      ...(outsidePm.length
+      ...(outsidePm.length || reached
         ? {
             AND: [
-              {
-                OR: [
-                  { ownerships: { none: { isDeleted: false } } },
-                  { ownerships: { some: { isDeleted: false, unitId: { notIn: outsidePm } } } },
-                ],
-              },
+              ...(outsidePm.length
+                ? [
+                    {
+                      OR: [
+                        { ownerships: { none: { isDeleted: false } } },
+                        { ownerships: { some: { isDeleted: false, unitId: { notIn: outsidePm } } } },
+                      ],
+                    },
+                  ]
+                : []),
+              ...(reached ? [reached] : []),
             ],
           }
         : {}),
@@ -132,7 +152,7 @@ export const listOwners = async (req: Request, res: Response) => {
     const [owners, totalItems, activeCount, withUnits] = await Promise.all([
       prisma.user.findMany({
         where,
-        select: ownerListSelect,
+        select: ownerListSelectFor(req.managerScope?.buildingIds),
         orderBy: { createdAt: "desc" },
         skip,
         take: limit,
@@ -142,7 +162,7 @@ export const listOwners = async (req: Request, res: Response) => {
       prisma.user.count({
         where: {
           ...where,
-          ownerships: { some: { isDeleted: false, isActive: true } },
+          ownerships: { some: managed ?? { isDeleted: false, isActive: true } },
         },
       }),
     ]);

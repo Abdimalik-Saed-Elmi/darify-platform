@@ -13,7 +13,7 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { usePostgres } from "@/lib/db-provider";
 import { pageAcrossMissingRelation } from "@/lib/missing-relation-sort";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyIfManagerBuildingDenied, managerBuildingIdFilter, managerUnitIdsOutsidePm, ownerLedgerRowsFor } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerOwnerLinkDenied, managerBuildingIdFilter, managerUnitIdsOutsidePm, ownerLedgerRowsFor } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
   getActiveOwnershipForUnit,
@@ -851,6 +851,7 @@ export const upsertUnitAssignment = async (req: Request, res: Response) => {
         error: "Owner must be an active PROPERTY_OWNER in your company",
       });
     }
+    if (await denyIfManagerOwnerLinkDenied(req, res, companyId, body.ownerId)) return;
 
     // Occupancy is derived from the Unit's active Lease; body.occupancyType is
     // ignored and the Ownership's cache is refreshed by syncUnitOccupancy.
@@ -989,6 +990,7 @@ export const bulkAssignUnitsToOwner = async (req: Request, res: Response) => {
     for (const unit of units) {
       if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
     }
+    if (await denyIfManagerOwnerLinkDenied(req, res, companyId, ownerId)) return;
 
     const activeOwnerships = await prisma.ownership.findMany({
       where: {

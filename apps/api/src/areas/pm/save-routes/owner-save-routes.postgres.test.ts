@@ -150,6 +150,29 @@ const ownerMoney = (route: string, type: "OWNER_TOP_UP" | "OWNER_PAYOUT"): SaveR
 };
 const cents = (v: unknown) => Math.round(Number(v ?? 0) * 100);
 
+/** A route for administrators, asked on the manager mount: refused 403, and no table changes. */
+const adminOnly = (route: string, owner: Actor, body: Record<string, unknown> | undefined, error: string): SaveRouteCase => {
+  const refused: [number, string] = [403, error];
+  return {
+    route,
+    mounts: ["manager"],
+    params: { ownerId: owner.id },
+    body,
+    status: 403,
+    audit: [],
+    writes: {},
+    strangers: { [FOREIGN_MANAGER]: refused, [OTHER_BUILDING]: refused },
+    saved({ answer }) {
+      expect(said(answer)).toBe(error);
+    },
+    refuses: [
+      { why: "an Owner of another Building", params: { ownerId: LUUL.id }, status: 403, error },
+      { why: "an Owner with no Unit", params: { ownerId: SAHRA.id }, status: 403, error },
+      { why: "another Company's Owner", params: { ownerId: D_OWNER.id }, status: 403, error },
+    ],
+  };
+};
+
 const cases: SaveRouteCase[] = [
   {
     route: "POST /owners",
@@ -180,7 +203,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: { action: "UPDATE", entity_type: "USER", entity_id: NIMCO.id },
     writes: { user: "~1", core_persons: "~1" },
-    strangers: { ...foreignSays("Owner not found"), [OTHER_BUILDING]: null },
+    strangers: { ...foreignSays("Owner not found"), [OTHER_BUILDING]: [403, "Building not in your assignments"] },
     saved({ changes }) {
       expect(changes.user.changed[0].after).toMatchObject({ id: NIMCO.id, name: "Nimco Ali", phone: "+252615550111", email: NIMCO.email, is_active: true });
       expect(changes.core_persons.changed[0].after).toMatchObject({ id: NIMCO.id, name: "Nimco Ali", phone: "+252615550111" });
@@ -212,6 +235,13 @@ const cases: SaveRouteCase[] = [
   ownerMoney("POST /owners/:ownerId/deposit", "OWNER_TOP_UP"),
   ownerMoney("POST /owners/:ownerId/payout", "OWNER_PAYOUT"),
   ownerMoney("POST /owners/:ownerId/withdraw", "OWNER_PAYOUT"),
+  // Owner Payouts, Owner Top-ups and deleting an Owner are for administrators: on the manager mount, a 403 for every
+  // manager and every Owner, and nothing written.
+  adminOnly("DELETE /owners/:ownerId", SAHRA, undefined, "Only an admin can delete an owner"),
+  adminOnly("POST /owners/:ownerId/top-up", NIMCO, TOP_UP, "Only an admin can record an owner top-up"),
+  adminOnly("POST /owners/:ownerId/deposit", NIMCO, TOP_UP, "Only an admin can record an owner top-up"),
+  adminOnly("POST /owners/:ownerId/payout", NIMCO, PAYOUT, "Only an admin can record an owner payout"),
+  adminOnly("POST /owners/:ownerId/withdraw", NIMCO, PAYOUT, "Only an admin can record an owner payout"),
   {
     route: "PUT /owners/:ownerId/units/:unitId/service-charge",
     params: { ownerId: NIMCO.id, unitId: UNIT.nimco },
@@ -424,16 +454,24 @@ const also = [
   {
     title: "a manager edits an Owner of his own Building, and is refused one of another Company",
     async run(app: SaveRouteApp) {
-      await ok(sender(MANAGER, "PUT", `/owners/${NIMCO.id}`, { isActive: false })(app));
-      expect((await app.rows()).user.find((u) => u.id === NIMCO.id)).toMatchObject({ is_active: false });
-      expect(said(await ok(sender(MANAGER, "PUT", `/owners/${D_OWNER.id}`, { isActive: false })(app), 404))).toBe("Owner not found");
+      const changes = await changesOfRun(app, () => ok(sender(MANAGER, "PUT", `/owners/${NIMCO.id}`, { name: "Nimco Warsame", phone: "+252615550112" })(app)));
+      expect(changes.user.changed.map((c) => c.after)).toEqual([expect.objectContaining({ id: NIMCO.id, name: "Nimco Warsame", phone: "+252615550112", is_active: true })]);
+      expect(said(await ok(sender(MANAGER, "PUT", `/owners/${D_OWNER.id}`, { name: "Deeqa Ali" })(app), 404))).toBe("Owner not found");
+    },
+  },
+  {
+    title: "a manager may not deactivate an Owner, even one of his own Building: 403, and every table as it was",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const refused = await ok(sender(MANAGER, "PUT", `/owners/${NIMCO.id}`, { name: "Nimco Warsame", isActive: false })(app), 403);
+      expect(said(refused)).toBe("Only an admin can change or delete an owner's login");
+      expect(changesOf(before, await app.rows())).toEqual({});
     },
   },
 ];
 
 const GROUP = /^\w+ \/api\/v1\/(admin|manager)\/(owners(\/:ownerId(\/(deposit|payout|top-up|withdraw|units\/:unitId\/service-charge))?)?|pm\/buildings\/:buildingId\/attachment(\/(end|start|units))?)$/;
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
-const ADMIN_ONLY = "Proved on the admin mount.";
 proveSaveRoutes({
   name: "owners",
   group: GROUP,
@@ -444,5 +482,5 @@ proveSaveRoutes({
   seed,
   cases,
   also,
-  named: Object.fromEntries(["DELETE /api/v1/manager/owners/:ownerId", ...["deposit", "payout", "top-up", "withdraw"].map((r) => `POST /api/v1/manager/owners/:ownerId/${r}`)].map((r) => [r, ADMIN_ONLY])),
+  named: {},
 });

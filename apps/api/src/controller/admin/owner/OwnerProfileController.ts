@@ -237,6 +237,7 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
     if (!owner) {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
+    if (await denyIfManagerOwnerDenied(req, res, companyId, owner.id, { orNew: true })) return;
 
     const base = activeOwnershipWhere(req, res, companyId, owner.id, buildingId);
     if (!base) return;
