@@ -43,6 +43,8 @@ export const FROZEN_RESPONSE_OMIT = {
   // fromHoldingDeposit: a holding deposit transferred onto a Lease's deposit Invoice (R10-R4 (a)).
   // Payments are returned whole by many handlers; the readers that need the flag ask for it.
   financialPayment: { fromHoldingDeposit: true },
+  // refundClaimedAt: the one refund of a WaafiPay payment; the status endpoints return the row whole.
+  waafiPayTransaction: { refundClaimedAt: true },
   // ----- the fifth of the owner's five paths, 18 November 2026 -----
   // The recovery's own record (recoveredAt, recoveredAmount, recoveredByPayrollLineId). SalaryAdvance
   // is returned WHOLE by three handlers - GET /advances, GET /advances/:id and the POST that creates

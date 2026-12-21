@@ -375,6 +375,9 @@ export const DECLARATION: Declaration = {
     "UtilityBill.paidAmount": NOT_RECORDED,
     "UtilityBill.paidMethod": NOT_RECORDED,
     "UtilityBill.paidReference": NOT_RECORDED,
+    "WaafiPayTransaction.refundClaimedAt": "empty: the old system did not mark a refund it was sending",
+    "WaafiPayTransaction.outcomeUnknownAt": "empty: the old system ended an unanswered attempt by age",
+    "PlatformWaafiPayTransaction.outcomeUnknownAt": "empty: the old system ended an unanswered attempt by age",
   },
 
   generated: [
@@ -552,6 +555,8 @@ export const DECLARATION: Declaration = {
         SALES_BUILDING_ATTACHMENT: "SalesBuildingAttachment",
         PROCESS: NO_ROW, // a word for what went wrong
         SYSTEM_FEE: NO_ROW, // a real id, and neither schema has a table of system fees
+        WaafiPayTransaction: NO_ROW, // the attempt's referenceId (settle with WaafiPay), not a row id
+        PlatformWaafiPayTransaction: NO_ROW, // the platform attempt's referenceId (settled as not taken), not a row id
         CUSTOMER: NEVER_WRITTEN,
         BOOKING: NEVER_WRITTEN,
         FLIGHT: NEVER_WRITTEN,

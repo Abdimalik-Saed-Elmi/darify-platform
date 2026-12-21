@@ -1,6 +1,7 @@
 import axios from "axios";
 import { WaafiPayEnvironment } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { usePostgres } from "@/lib/db-provider";
 import { decryptSmsSecret } from "@/utils/sms-credentials-crypto";
 import Logger from "@/utils/logger";
 
@@ -45,9 +46,85 @@ export function validateWaafiReferenceId(referenceId: string): boolean {
   return /^[a-zA-Z0-9._-]+$/.test(referenceId);
 }
 
-/** Truncate amount to 2 decimal places per WaafiPay rules. */
+/**
+ * Whole cents, rounded down, per WaafiPay rules. 19.99 * 100 is 1998.9999999999998 in binary, so a millionth of a
+ * cent is added first: an amount that is whole cents stays itself.
+ */
 export function truncateWaafiAmount(amount: number): number {
-  return Math.floor(amount * 100) / 100;
+  return Math.floor(amount * 100 + 1e-6) / 100;
+}
+
+/** Gateway amounts are whole cents (truncateWaafiAmount); this absorbs Float noise only. */
+const WAAFI_AMOUNT_TOLERANCE = 0.005;
+
+/**
+ * M1: does a callback's amount (and currency, when given) match what the
+ * transaction asked the customer to pay? A missing amount does not match.
+ */
+export function webhookAmountMatches(
+  expected: { amount: number; currency: string },
+  reported: { amount?: unknown; currency?: unknown },
+): boolean {
+  const amount = typeof reported.amount === "string" ? Number(reported.amount) : reported.amount;
+  if (typeof amount !== "number" || !Number.isFinite(amount)) return false;
+  if (Math.abs(amount - expected.amount) > WAAFI_AMOUNT_TOLERANCE) return false;
+  if (reported.currency != null && String(reported.currency).trim().toUpperCase() !== expected.currency.trim().toUpperCase()) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * How long WaafiPay gives the payer to approve on the phone. The real length is not known (WaafiPay is asked): this one
+ * setting is it, and the two limits below follow from it.
+ */
+export const WAAFI_APPROVAL_WINDOW_MS = 5 * 60_000;
+
+/**
+ * How long each call waits. A purchase waits longer than WaafiPay's own window, so that WaafiPay answers first, with
+ * the approval or its own "timed out". Running out of time is never "failed" (WaafiOutcomeUnknown).
+ */
+export const WAAFI_TIME_LIMIT_MS = { purchase: WAAFI_APPROVAL_WINDOW_MS + 60_000, reversal: 120_000, verify: 30_000 } as const;
+
+/** Room for the clocks of two servers to differ: one wrote the time, the database judges it. */
+const WAAFI_CLOCK_ROOM_MS = 2 * 60_000;
+
+/**
+ * The request may have reached WaafiPay, and what came of it is not known: the time limit ran out, the line dropped,
+ * or a server error said nothing about the money. Never to be read as "failed".
+ */
+export class WaafiOutcomeUnknown extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "WaafiOutcomeUnknown";
+  }
+}
+
+/** The request never left, so nothing can have happened at WaafiPay. */
+const NEVER_SENT = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "ERR_INVALID_URL"]);
+
+/** The one place WaafiPay is called. Throws WaafiOutcomeUnknown, or an Error when the request certainly failed. */
+async function askWaafi(
+  apiUrl: string,
+  body: object,
+  timeout: number,
+  fallbackMessage: string,
+): Promise<WaafiPayResponse> {
+  try {
+    return (await axios.post<WaafiPayResponse>(apiUrl, body, { timeout })).data;
+  } catch (error: unknown) {
+    if (!axios.isAxiosError(error)) throw error;
+    const data = error.response?.data as WaafiPayResponse | undefined;
+    const message = data
+      ? data.responseMsg || (typeof data.error === "string" ? data.error : undefined) || fallbackMessage
+      : error.message;
+    const status = error.response?.status;
+    const refused =
+      status === undefined
+        ? NEVER_SENT.has(error.code ?? "")
+        : (status < 500 && status !== 408) || isWaafiRefusalCode(data?.responseCode ?? "");
+    throw refused ? new Error(message) : new WaafiOutcomeUnknown(message);
+  }
 }
 
 export function resolveWaafiPayApiUrl(creds: WaafiPayCredentials): string {
@@ -154,9 +231,9 @@ export const initiatePlatformPurchase = async (
     `Initiating platform WaafiPay purchase: ${referenceId}, Amount: ${amount} ${payCurrency}`,
   );
 
-  const response = await axios.post<WaafiPayResponse>(apiUrl, paymentBody);
-  Logger.info(`Platform WaafiPay response for ${referenceId}:`, response.data);
-  return response.data;
+  const data = await askWaafi(apiUrl, paymentBody, WAAFI_TIME_LIMIT_MS.purchase, "Payment processing failed");
+  Logger.info(`Platform WaafiPay response for ${referenceId}:`, data);
+  return data;
 };
 
 /** Verify merchant credentials against WaafiPay (API_GETSERVICES). */
@@ -177,8 +254,7 @@ export async function verifyWaafiPayCredentials(
     },
   };
 
-  const response = await axios.post<WaafiPayResponse>(apiUrl, body);
-  const data = response.data;
+  const data = await askWaafi(apiUrl, body, WAAFI_TIME_LIMIT_MS.verify, "WaafiPay could not check the credentials");
 
   if (data.responseCode?.startsWith("53")) {
     throw new Error(getErrorMessage(data));
@@ -250,40 +326,28 @@ export const initiatePurchase = async (
       `Initiating WaafiPay purchase for company ${companyId}: ${referenceId}, Amount: ${amount} ${payCurrency}`,
     );
 
-    const response = await axios.post<WaafiPayResponse>(apiUrl, paymentBody);
-    Logger.info(`WaafiPay response for ${referenceId}:`, response.data);
+    const data = await askWaafi(apiUrl, paymentBody, WAAFI_TIME_LIMIT_MS.purchase, "Payment processing failed");
+    Logger.info(`WaafiPay response for ${referenceId}:`, data);
 
     const hasError =
-      response.data.responseCode &&
-      (response.data.responseCode.startsWith("5") ||
-        (response.data.errorCode && response.data.errorCode !== "0"));
+      data.responseCode &&
+      (data.responseCode.startsWith("5") ||
+        (data.errorCode && data.errorCode !== "0"));
 
     if (hasError) {
       Logger.error("WaafiPay Error Details:", {
-        responseCode: response.data.responseCode,
-        errorCode: response.data.errorCode,
-        responseMsg: response.data.responseMsg,
+        responseCode: data.responseCode,
+        errorCode: data.errorCode,
+        responseMsg: data.responseMsg,
         apiUrl,
         companyId,
       });
     }
 
-    return response.data;
+    return data;
   } catch (error: unknown) {
     Logger.error("WaafiPay initiatePurchase error:", error);
-
-    if (axios.isAxiosError(error) && error.response?.data) {
-      const data = error.response.data as WaafiPayResponse;
-      throw new Error(
-        data.responseMsg ||
-          (typeof data.error === "string" ? data.error : undefined) ||
-          "Payment processing failed",
-      );
-    }
-
-    throw new Error(
-      error instanceof Error ? error.message : "Failed to initiate payment",
-    );
+    throw error;
   }
 };
 
@@ -358,24 +422,12 @@ export async function reversePurchase(params: {
   );
 
   try {
-    const response = await axios.post<WaafiPayResponse>(apiUrl, body);
-    Logger.info(`WaafiPay reversal response for ${transactionId}:`, response.data);
-    return response.data;
+    const data = await askWaafi(apiUrl, body, WAAFI_TIME_LIMIT_MS.reversal, "Refund processing failed");
+    Logger.info(`WaafiPay reversal response for ${transactionId}:`, data);
+    return data;
   } catch (error: unknown) {
     Logger.error("WaafiPay reversePurchase error:", error);
-
-    if (axios.isAxiosError(error) && error.response?.data) {
-      const data = error.response.data as WaafiPayResponse;
-      throw new Error(
-        data.responseMsg ||
-          (typeof data.error === "string" ? data.error : undefined) ||
-          "Refund processing failed",
-      );
-    }
-
-    throw new Error(
-      error instanceof Error ? error.message : "Failed to process refund",
-    );
+    throw error;
   }
 }
 
@@ -385,8 +437,32 @@ export const verifyPayment = async (_referenceId: string): Promise<WaafiPayRespo
   );
 };
 
-/** WaafiPay transactions stuck in PROCESSING longer than this are auto-failed. */
-export const WAAFI_STALE_PROCESSING_MS = 5 * 60 * 1000;
+/**
+ * An attempt or a refund older than this with no answer from WaafiPay has an unknown outcome: the call that sent it has
+ * certainly stopped waiting. Longer than a purchase's wait, with room for two servers' clocks.
+ */
+export const WAAFI_STALE_PROCESSING_MS = WAAFI_TIME_LIMIT_MS.purchase + WAAFI_CLOCK_ROOM_MS;
+
+/**
+ * The database's clock. Age is judged by this one clock, so two servers whose clocks differ judge an attempt alike.
+ */
+export async function databaseNow(): Promise<Date> {
+  if (usePostgres) {
+    const sql = prisma as unknown as { $queryRawUnsafe: <T>(query: string) => Promise<T> };
+    const [row] = await sql.$queryRawUnsafe<Array<{ now: Date }>>("SELECT now() AS now");
+    return new Date(row.now);
+  }
+  // Prisma hands the command's answer back as extended JSON: { $date: ... }. Anything it cannot read is an error, never
+  // a silent "now" of this server, whose clock is the one this exists not to trust.
+  const hello = (await prisma.$runCommandRaw({ hello: 1 })) as { localTime?: { $date: string | number } | Date | string };
+  const at = hello.localTime;
+  const now = new Date(at instanceof Date ? at.getTime() : typeof at === "object" && at ? at.$date : (at as string));
+  if (Number.isNaN(now.getTime())) throw new Error(`The database did not say what time it is: ${JSON.stringify(at)}`);
+  return now;
+}
+
+/** Older than WAAFI_STALE_PROCESSING_MS by the database's clock (databaseNow). */
+export const isWaafiStale = (since: Date, now: Date): boolean => now.getTime() - since.getTime() > WAAFI_STALE_PROCESSING_MS;
 
 export const WAAFI_USER_ACTION_FAILURE_CODES = [
   "5306",
@@ -410,6 +486,11 @@ export function isWaafiFailureCode(responseCode: string): boolean {
     responseCode.startsWith("52") ||
     responseCode.startsWith("53")
   );
+}
+
+/** A code that says the request was refused. 5309 is WaafiPay's own "timed out", which says nothing of the outcome. */
+export function isWaafiRefusalCode(responseCode: string): boolean {
+  return isWaafiFailureCode(responseCode) && responseCode !== "5309";
 }
 
 export function isWaafiUserActionFailure(responseCode: string): boolean {

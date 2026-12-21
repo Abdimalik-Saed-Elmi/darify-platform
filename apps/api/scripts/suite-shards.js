@@ -216,6 +216,8 @@ const POSTGRES_SUITES = {
   "src/controller/admin/financial/invoice-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/financial/rent-period-guard.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/controller/admin/expense/expense-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // WaafiPay charges and refunds once (migration 0008), against a stand-in on 127.0.0.1. Same scratch database; its own schema.
+  "src/services/financial/waafi-once.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
   // rows. Same scratch database; its own schema.
   "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",

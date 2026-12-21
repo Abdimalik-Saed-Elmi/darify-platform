@@ -1,0 +1,1677 @@
+{
+  "detail:OSC-2025-0013": {
+    "body": {
+      "data": {
+        "balance": 135,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledById": null,
+        "createdAt": "t#1",
+        "dueDate": "2025-03-25T00:00:00.000Z",
+        "id": "OwnerInvoice#19",
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0013",
+        "isOverdue": false,
+        "lines": [
+          {
+            "amount": 30,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#115",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#25",
+            "unitLabel": "201",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#116",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#26",
+            "unitLabel": "202",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#117",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#27",
+            "unitLabel": "203",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#118",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#28",
+            "unitLabel": "204",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 15,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#119",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 15,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#20",
+            "unitLabel": "G04",
+            "unitTypeId": "UnitType#4",
+            "unitTypeName": "Shop"
+          }
+        ],
+        "maxFromBalance": 135,
+        "notes": null,
+        "owner": {
+          "email": "abdikarim.owner@hamarhomes.test",
+          "id": "User#6",
+          "name": "Abdikarim Yusuf Hersi",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 3040.16,
+        "paidAmount": 0,
+        "payments": [],
+        "periodEnd": "2025-03-31T00:00:00.000Z",
+        "periodKey": "2025-03",
+        "periodStart": "2025-03-01T00:00:00.000Z",
+        "status": "PENDING",
+        "summary": {
+          "rows": [
+            {
+              "amount": 120,
+              "description": "Owner Service Charge — 3+1",
+              "rate": 30,
+              "unitTypeName": "3+1",
+              "units": 4
+            },
+            {
+              "amount": 15,
+              "description": "Owner Service Charge — Shop",
+              "rate": 15,
+              "unitTypeName": "Shop",
+              "units": 1
+            }
+          ],
+          "totalAmount": 135,
+          "totalUnits": 5
+        },
+        "totalAmount": 135,
+        "unitCount": 5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "detail:OSC-2025-0014": {
+    "body": {
+      "data": {
+        "balance": 385,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledById": null,
+        "createdAt": "t#2",
+        "dueDate": "2025-03-25T00:00:00.000Z",
+        "id": "OwnerInvoice#20",
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0014",
+        "isOverdue": false,
+        "lines": [
+          {
+            "amount": 55,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#120",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 55,
+            "rateSource": "OVERRIDE",
+            "unitId": "Unit#1",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 0,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#121",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 0,
+            "rateSource": "OVERRIDE",
+            "unitId": "Unit#2",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#122",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#3",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#123",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#4",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#124",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#6",
+            "unitLabel": "202",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#125",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#7",
+            "unitLabel": "203",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#126",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#8",
+            "unitLabel": "204",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#127",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#9",
+            "unitLabel": "301",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#128",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#10",
+            "unitLabel": "302",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#129",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#11",
+            "unitLabel": "303",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#130",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#12",
+            "unitLabel": "304",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#131",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#29",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#132",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#30",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#133",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#31",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#134",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#32",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          }
+        ],
+        "maxFromBalance": 385,
+        "notes": null,
+        "owner": {
+          "email": "abdirahman.owner@hamarhomes.test",
+          "id": "User#2",
+          "name": "Abdirahman Warsame Ali",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 13359.41,
+        "paidAmount": 0,
+        "payments": [],
+        "periodEnd": "2025-03-31T00:00:00.000Z",
+        "periodKey": "2025-03",
+        "periodStart": "2025-03-01T00:00:00.000Z",
+        "status": "PENDING",
+        "summary": {
+          "rows": [
+            {
+              "amount": 0,
+              "description": "Owner Service Charge — 2+1",
+              "rate": 0,
+              "unitTypeName": "2+1",
+              "units": 1
+            },
+            {
+              "amount": 120,
+              "description": "Owner Service Charge — 2+1",
+              "rate": 20,
+              "unitTypeName": "2+1",
+              "units": 6
+            },
+            {
+              "amount": 55,
+              "description": "Owner Service Charge — 2+1",
+              "rate": 55,
+              "unitTypeName": "2+1",
+              "units": 1
+            },
+            {
+              "amount": 210,
+              "description": "Owner Service Charge — 3+1",
+              "rate": 30,
+              "unitTypeName": "3+1",
+              "units": 7
+            }
+          ],
+          "totalAmount": 385,
+          "totalUnits": 15
+        },
+        "totalAmount": 385,
+        "unitCount": 15
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "detail:OSC-2025-0015": {
+    "body": {
+      "data": {
+        "balance": 235,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledById": null,
+        "createdAt": "t#3",
+        "dueDate": "2025-03-25T00:00:00.000Z",
+        "id": "OwnerInvoice#21",
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0015",
+        "isOverdue": false,
+        "lines": [
+          {
+            "amount": 15,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#135",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 15,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#18",
+            "unitLabel": "G02",
+            "unitTypeId": "UnitType#4",
+            "unitTypeName": "Shop"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#136",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#13",
+            "unitLabel": "401",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#137",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#14",
+            "unitLabel": "402",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#138",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#15",
+            "unitLabel": "403",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#139",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#16",
+            "unitLabel": "404",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#140",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#33",
+            "unitLabel": "201",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#141",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#34",
+            "unitLabel": "202",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          }
+        ],
+        "maxFromBalance": 235,
+        "notes": null,
+        "owner": {
+          "email": "fadumo.owner@hamarhomes.test",
+          "id": "User#3",
+          "name": "Fadumo Ali Nur",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 7880,
+        "paidAmount": 0,
+        "payments": [],
+        "periodEnd": "2025-03-31T00:00:00.000Z",
+        "periodKey": "2025-03",
+        "periodStart": "2025-03-01T00:00:00.000Z",
+        "status": "PENDING",
+        "summary": {
+          "rows": [
+            {
+              "amount": 60,
+              "description": "Owner Service Charge — 3+1",
+              "rate": 30,
+              "unitTypeName": "3+1",
+              "units": 2
+            },
+            {
+              "amount": 160,
+              "description": "Owner Service Charge — 4+1",
+              "rate": 40,
+              "unitTypeName": "4+1",
+              "units": 4
+            },
+            {
+              "amount": 15,
+              "description": "Owner Service Charge — Shop",
+              "rate": 15,
+              "unitTypeName": "Shop",
+              "units": 1
+            }
+          ],
+          "totalAmount": 235,
+          "totalUnits": 7
+        },
+        "totalAmount": 235,
+        "unitCount": 7
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "detail:OSC-2025-0016": {
+    "body": {
+      "data": {
+        "balance": 80,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledById": null,
+        "createdAt": "t#4",
+        "dueDate": "2025-03-25T00:00:00.000Z",
+        "id": "OwnerInvoice#22",
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0016",
+        "isOverdue": false,
+        "lines": [
+          {
+            "amount": 20,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#142",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#21",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#143",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#22",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#144",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#23",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#145",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#24",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          }
+        ],
+        "maxFromBalance": 80,
+        "notes": null,
+        "owner": {
+          "email": "mohamed.owner@hamarhomes.test",
+          "id": "User#4",
+          "name": "Mohamed Hassan Abdi",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 4087.84,
+        "paidAmount": 0,
+        "payments": [],
+        "periodEnd": "2025-03-31T00:00:00.000Z",
+        "periodKey": "2025-03",
+        "periodStart": "2025-03-01T00:00:00.000Z",
+        "status": "PENDING",
+        "summary": {
+          "rows": [
+            {
+              "amount": 80,
+              "description": "Owner Service Charge — 2+1",
+              "rate": 20,
+              "unitTypeName": "2+1",
+              "units": 4
+            }
+          ],
+          "totalAmount": 80,
+          "totalUnits": 4
+        },
+        "totalAmount": 80,
+        "unitCount": 4
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "detail:OSC-2025-0017": {
+    "body": {
+      "data": {
+        "balance": 15,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledById": null,
+        "createdAt": "t#5",
+        "dueDate": "2025-03-25T00:00:00.000Z",
+        "id": "OwnerInvoice#23",
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0017",
+        "isOverdue": false,
+        "lines": [
+          {
+            "amount": 15,
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "id": "OwnerInvoiceLine#146",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 15,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#17",
+            "unitLabel": "G01",
+            "unitTypeId": "UnitType#4",
+            "unitTypeName": "Shop"
+          }
+        ],
+        "maxFromBalance": 15,
+        "notes": null,
+        "owner": {
+          "email": "nimco.owner@hamarhomes.test",
+          "id": "User#7",
+          "name": "Nimco Abdi Warsame",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 2200,
+        "paidAmount": 0,
+        "payments": [],
+        "periodEnd": "2025-03-31T00:00:00.000Z",
+        "periodKey": "2025-03",
+        "periodStart": "2025-03-01T00:00:00.000Z",
+        "status": "PENDING",
+        "summary": {
+          "rows": [
+            {
+              "amount": 15,
+              "description": "Owner Service Charge — Shop",
+              "rate": 15,
+              "unitTypeName": "Shop",
+              "units": 1
+            }
+          ],
+          "totalAmount": 15,
+          "totalUnits": 1
+        },
+        "totalAmount": 15,
+        "unitCount": 1
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "detail:OSC-2025-0018": {
+    "body": {
+      "data": {
+        "balance": 315,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledById": null,
+        "createdAt": "t#6",
+        "dueDate": "2025-03-25T00:00:00.000Z",
+        "id": "OwnerInvoice#24",
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0018",
+        "isOverdue": false,
+        "lines": [
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#147",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#5",
+            "unitLabel": "201",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#148",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#35",
+            "unitLabel": "203",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#149",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#36",
+            "unitLabel": "204",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#150",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#37",
+            "unitLabel": "301",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#151",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#38",
+            "unitLabel": "302",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#152",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#39",
+            "unitLabel": "303",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#153",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#40",
+            "unitLabel": "304",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 40,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#154",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#41",
+            "unitLabel": "305",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "amount": 25,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#155",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z",
+            "rate": 25,
+            "rateSource": "MANUAL",
+            "unitId": "Unit#42",
+            "unitLabel": "306",
+            "unitTypeId": null,
+            "unitTypeName": "Other"
+          }
+        ],
+        "maxFromBalance": 315,
+        "notes": null,
+        "owner": {
+          "email": "khadija.owner@hamarhomes.test",
+          "id": "User#5",
+          "name": "Khadija Abdullahi Farah",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 3978.91,
+        "paidAmount": 0,
+        "payments": [],
+        "periodEnd": "2025-03-31T00:00:00.000Z",
+        "periodKey": "2025-03",
+        "periodStart": "2025-03-01T00:00:00.000Z",
+        "status": "PENDING",
+        "summary": {
+          "rows": [
+            {
+              "amount": 90,
+              "description": "Owner Service Charge — 3+1",
+              "rate": 30,
+              "unitTypeName": "3+1",
+              "units": 3
+            },
+            {
+              "amount": 200,
+              "description": "Owner Service Charge — 4+1",
+              "rate": 40,
+              "unitTypeName": "4+1",
+              "units": 5
+            },
+            {
+              "amount": 25,
+              "description": "Owner Service Charge — Other",
+              "rate": 25,
+              "unitTypeName": "Other",
+              "units": 1
+            }
+          ],
+          "totalAmount": 315,
+          "totalUnits": 9
+        },
+        "totalAmount": 315,
+        "unitCount": 9
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "draft:abdikarim": {
+    "body": {
+      "data": {
+        "existingInvoice": null,
+        "lines": [
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#25",
+            "unitLabel": "201",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#26",
+            "unitLabel": "202",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#27",
+            "unitLabel": "203",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#28",
+            "unitLabel": "204",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 15,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#20",
+            "unitLabel": "G04",
+            "unitTypeId": "UnitType#4",
+            "unitTypeName": "Shop"
+          }
+        ],
+        "owner": {
+          "email": "abdikarim.owner@hamarhomes.test",
+          "id": "User#6",
+          "name": "Abdikarim Yusuf Hersi",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 3040.16,
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "unitsWithoutRate": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "draft:abdirahman": {
+    "body": {
+      "data": {
+        "existingInvoice": null,
+        "lines": [
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 55,
+            "rateSource": "OVERRIDE",
+            "unitId": "Unit#1",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 0,
+            "rateSource": "OVERRIDE",
+            "unitId": "Unit#2",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#3",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#4",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#6",
+            "unitLabel": "202",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#7",
+            "unitLabel": "203",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#8",
+            "unitLabel": "204",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#9",
+            "unitLabel": "301",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#10",
+            "unitLabel": "302",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#11",
+            "unitLabel": "303",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#12",
+            "unitLabel": "304",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#29",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#30",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#31",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#32",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          }
+        ],
+        "owner": {
+          "email": "abdirahman.owner@hamarhomes.test",
+          "id": "User#2",
+          "name": "Abdirahman Warsame Ali",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 13359.41,
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "unitsWithoutRate": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "draft:fadumo": {
+    "body": {
+      "data": {
+        "existingInvoice": null,
+        "lines": [
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 15,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#18",
+            "unitLabel": "G02",
+            "unitTypeId": "UnitType#4",
+            "unitTypeName": "Shop"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#13",
+            "unitLabel": "401",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#14",
+            "unitLabel": "402",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#15",
+            "unitLabel": "403",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#16",
+            "unitLabel": "404",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#33",
+            "unitLabel": "201",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#34",
+            "unitLabel": "202",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          }
+        ],
+        "owner": {
+          "email": "fadumo.owner@hamarhomes.test",
+          "id": "User#3",
+          "name": "Fadumo Ali Nur",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 7880,
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "unitsWithoutRate": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "draft:khadija": {
+    "body": {
+      "data": {
+        "existingInvoice": null,
+        "lines": [
+          {
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#5",
+            "unitLabel": "201",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#35",
+            "unitLabel": "203",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#36",
+            "unitLabel": "204",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#37",
+            "unitLabel": "301",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#38",
+            "unitLabel": "302",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#39",
+            "unitLabel": "303",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#40",
+            "unitLabel": "304",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": 40,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#41",
+            "unitLabel": "305",
+            "unitTypeId": "UnitType#3",
+            "unitTypeName": "4+1"
+          },
+          {
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "rate": null,
+            "rateSource": "NONE",
+            "unitId": "Unit#42",
+            "unitLabel": "306",
+            "unitTypeId": null,
+            "unitTypeName": "Other"
+          }
+        ],
+        "owner": {
+          "email": "khadija.owner@hamarhomes.test",
+          "id": "User#5",
+          "name": "Khadija Abdullahi Farah",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 3978.91,
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "unitsWithoutRate": 1
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "draft:mohamed": {
+    "body": {
+      "data": {
+        "existingInvoice": null,
+        "lines": [
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#21",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#22",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#23",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#24",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          }
+        ],
+        "owner": {
+          "email": "mohamed.owner@hamarhomes.test",
+          "id": "User#4",
+          "name": "Mohamed Hassan Abdi",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 4087.84,
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "unitsWithoutRate": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "draft:nimco": {
+    "body": {
+      "data": {
+        "existingInvoice": null,
+        "lines": [
+          {
+            "buildingId": "Building#2",
+            "buildingName": "Bakara Plaza",
+            "rate": 15,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#17",
+            "unitLabel": "G01",
+            "unitTypeId": "UnitType#4",
+            "unitTypeName": "Shop"
+          }
+        ],
+        "owner": {
+          "email": "nimco.owner@hamarhomes.test",
+          "id": "User#7",
+          "name": "Nimco Abdi Warsame",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 2200,
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "unitsWithoutRate": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "generate": {
+    "body": {
+      "data": {
+        "created": [
+          {
+            "id": "OwnerInvoice#19",
+            "invoiceNumber": "OSC-2025-0013",
+            "ownerName": "Abdikarim Yusuf Hersi",
+            "totalAmount": 135
+          },
+          {
+            "id": "OwnerInvoice#20",
+            "invoiceNumber": "OSC-2025-0014",
+            "ownerName": "Abdirahman Warsame Ali",
+            "totalAmount": 385
+          },
+          {
+            "id": "OwnerInvoice#21",
+            "invoiceNumber": "OSC-2025-0015",
+            "ownerName": "Fadumo Ali Nur",
+            "totalAmount": 235
+          },
+          {
+            "id": "OwnerInvoice#22",
+            "invoiceNumber": "OSC-2025-0016",
+            "ownerName": "Mohamed Hassan Abdi",
+            "totalAmount": 80
+          },
+          {
+            "id": "OwnerInvoice#23",
+            "invoiceNumber": "OSC-2025-0017",
+            "ownerName": "Nimco Abdi Warsame",
+            "totalAmount": 15
+          }
+        ],
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "skipped": [
+          {
+            "ownerId": "User#5",
+            "ownerName": "Khadija Abdullahi Farah",
+            "reason": "1 unit(s) have no service charge rate — create this invoice manually"
+          }
+        ]
+      },
+      "message": "Created 5 owner invoice(s)",
+      "success": true
+    },
+    "status": 201
+  },
+  "manual:khadija": {
+    "body": {
+      "data": {
+        "balance": 315,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "t#6",
+        "dueDate": "2025-03-25T00:00:00.000Z",
+        "id": "OwnerInvoice#24",
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0018",
+        "notes": null,
+        "owner": {
+          "email": "khadija.owner@hamarhomes.test",
+          "id": "User#5",
+          "name": "Khadija Abdullahi Farah",
+          "phone": "+252616666886"
+        },
+        "paidAmount": 0,
+        "periodEnd": "2025-03-31T00:00:00.000Z",
+        "periodKey": "2025-03",
+        "periodStart": "2025-03-01T00:00:00.000Z",
+        "status": "PENDING",
+        "totalAmount": 315,
+        "unitCount": 9
+      },
+      "message": "Owner invoice created",
+      "success": true
+    },
+    "status": 201
+  },
+  "preview": {
+    "body": {
+      "data": {
+        "period": {
+          "defaultDueDate": "2025-03-10T00:00:00.000Z",
+          "end": "2025-03-31T00:00:00.000Z",
+          "key": "2025-03",
+          "start": "2025-03-01T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "existingInvoice": null,
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi",
+              "phone": "+252616666886"
+            },
+            "status": "READY",
+            "totalAmount": 135,
+            "unitCount": 5,
+            "unitsWithoutRate": 0
+          },
+          {
+            "existingInvoice": null,
+            "owner": {
+              "email": "abdirahman.owner@hamarhomes.test",
+              "id": "User#2",
+              "name": "Abdirahman Warsame Ali",
+              "phone": "+252616666886"
+            },
+            "status": "READY",
+            "totalAmount": 385,
+            "unitCount": 15,
+            "unitsWithoutRate": 0
+          },
+          {
+            "existingInvoice": null,
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur",
+              "phone": "+252616666886"
+            },
+            "status": "READY",
+            "totalAmount": 235,
+            "unitCount": 7,
+            "unitsWithoutRate": 0
+          },
+          {
+            "existingInvoice": null,
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah",
+              "phone": "+252616666886"
+            },
+            "status": "MISSING_RATES",
+            "totalAmount": 290,
+            "unitCount": 9,
+            "unitsWithoutRate": 1
+          },
+          {
+            "existingInvoice": null,
+            "owner": {
+              "email": "mohamed.owner@hamarhomes.test",
+              "id": "User#4",
+              "name": "Mohamed Hassan Abdi",
+              "phone": "+252616666886"
+            },
+            "status": "READY",
+            "totalAmount": 80,
+            "unitCount": 4,
+            "unitsWithoutRate": 0
+          },
+          {
+            "existingInvoice": null,
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame",
+              "phone": "+252616666886"
+            },
+            "status": "READY",
+            "totalAmount": 15,
+            "unitCount": 1,
+            "unitsWithoutRate": 0
+          }
+        ],
+        "totals": {
+          "amount": 850,
+          "owners": 6,
+          "ready": 5,
+          "units": 32
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  }
+}

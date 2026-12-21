@@ -35,21 +35,29 @@ import {
   getCompanyWaafiPayCredentials,
   getErrorMessage,
   getUserFriendlyWaafiMessage,
+  normalizeWaafiPaymentState,
   normalizeWaafiPhoneNumber,
   initiatePurchase,
   isPaymentSuccessful,
   isWaafiFailureCode,
   isWaafiPaymentCompletedState,
+  isWaafiRefusalCode,
   mapResponseCodeToStatus,
   resolveFailedWaafiStatus,
   reversePurchase,
   truncateWaafiAmount,
   validateWaafiReferenceId,
   waafiMessageContextFromResponse,
-  WAAFI_STALE_PROCESSING_MS,
+  WaafiOutcomeUnknown,
+  databaseNow,
+  isWaafiStale,
+  webhookAmountMatches,
   type WaafiPayResponse,
 } from "@/services/waafipay.service";
 import type { WaafiPayWebhookPayload } from "@/services/waafipay-webhook.service";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
+import { createAuditLog } from "@/lib/audit-log-writer";
+import { ALARM_SOURCE, markAlarmSeen } from "@/services/alarms/alarm-feed.service";
 
 export class WaafiPayInvoiceError extends Error {
   constructor(
@@ -106,6 +114,14 @@ function recordRefusedApproval(
 export const WAAFI_APPROVED_NOT_RECORDED = {
   FINALIZE_FAILED: "FINALIZE_FAILED",
   CANCEL_REFUSED: "CANCEL_REFUSED",
+  /** A reversal may have reached WaafiPay and its outcome is not known. */
+  REFUND_OUTCOME_UNKNOWN: "REFUND_OUTCOME_UNKNOWN",
+  /** WaafiPay returned the money and it could not be recorded here. */
+  REFUND_NOT_RECORDED: "REFUND_NOT_RECORDED",
+  /** A purchase may have reached WaafiPay and its outcome is not known; the attempt stays in the way of a new one. */
+  OUTCOME_UNKNOWN: "OUTCOME_UNKNOWN",
+  /** WaafiPay's signed message says otherwise than an administrator's settlement. */
+  SETTLEMENT_CONTRADICTED: "SETTLEMENT_CONTRADICTED",
 } as const;
 
 class WaafiApprovedNotRecorded extends Error {
@@ -151,7 +167,7 @@ function recordApprovedNotRecorded(
  * RC5 (N2): the approval a transaction's stored provider answer holds, in
  * either stored shape, or null:
  * - top-level { responseCode "2001", params.state SUCCESS/APPROVED }: the
- *   synchronous purchase answer, or the legacy callback's body;
+ *   synchronous purchase answer, or a body the old unsigned callback stored;
  * - { webhook, mapped }: the signed, amount-checked webhook's pre-finalize write.
  * The amount refusal's evidence { webhook, refused } is never an approval.
  */
@@ -169,7 +185,7 @@ function storedWaafiApproval(raw: unknown): WaafiPayResponse | null {
 
 /**
  * RC5 (N2): finalize an approval from a path that answers the caller with the
- * error (the synchronous pay call, the signed webhook, the legacy callback).
+ * error (the synchronous pay call, the signed webhook).
  * If finalize throws after an approval, the WAAFI_APPROVED_NOT_RECORDED row is
  * written and the error is rethrown, so the caller answers exactly as before.
  * Usually the row is still in flight (reconcile and poll retry it); after a
@@ -180,8 +196,8 @@ function storedWaafiApproval(raw: unknown): WaafiPayResponse | null {
 export async function finalizeWaafiApprovalOrAlarm(
   tx: { companyId: string; referenceId: string; amount: number; currency: string },
   waafiResponse: WaafiPayResponse,
-  via: "the synchronous pay call" | "the signed webhook" | "the legacy callback",
-  options: { lateApprovalVerified?: boolean } = {},
+  via: "the synchronous pay call" | "the signed webhook" | "an administrator's settlement",
+  options: { lateApprovalVerified?: boolean; inBooking?: InBooking } = {},
 ): ReturnType<typeof finalizeWaafiPayTransaction> {
   try {
     return await finalizeWaafiPayTransaction(tx.referenceId, waafiResponse, options);
@@ -234,30 +250,11 @@ function recordOverpayment(
     ),
   });
 }
-/** Gateway amounts are truncated to cents (truncateWaafiAmount); this absorbs Float noise only. */
-const WAAFI_AMOUNT_TOLERANCE = 0.005;
 /** The tolerance the payment allocation allows (charges.ts TOLERANCE). */
 const WAAFI_OVERPAY_TOLERANCE = 0.02;
 
 const isUniqueViolation = (err: unknown) =>
   !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
-
-/**
- * M1: does a webhook's amount (and currency, when given) match what the
- * transaction asked the customer to pay? A missing amount does not match.
- */
-export function webhookAmountMatches(
-  expected: { amount: number; currency: string },
-  reported: { amount?: unknown; currency?: unknown },
-): boolean {
-  const amount = typeof reported.amount === "string" ? Number(reported.amount) : reported.amount;
-  if (typeof amount !== "number" || !Number.isFinite(amount)) return false;
-  if (Math.abs(amount - expected.amount) > WAAFI_AMOUNT_TOLERANCE) return false;
-  if (reported.currency != null && String(reported.currency).trim().toUpperCase() !== expected.currency.trim().toUpperCase()) {
-    return false;
-  }
-  return true;
-}
 
 export function generateWaafiReferenceId(invoiceId: string): string {
   const suffix = Date.now().toString(36);
@@ -495,11 +492,77 @@ async function markWaafiTransactionTerminal(
   return written.status;
 }
 
-function isWaafiTransactionStale(updatedAt: Date): boolean {
-  return Date.now() - updatedAt.getTime() > WAAFI_STALE_PROCESSING_MS;
+/** What the payer and staff are told while WaafiPay's answer is not known. On the attempt, it is also its mark. */
+export const WAAFI_OUTCOME_UNKNOWN_MESSAGE = "We are checking this payment with WaafiPay. Do not pay again.";
+
+const OUTCOME_UNKNOWN_INSTRUCTION =
+  "The attempt stays open, and no new one can start on this Invoice. Look in WaafiPay's portal, then use " +
+  "\"Settle with WaafiPay\" on the Invoice: money taken records the payment once, not taken lets the payer try again. " +
+  "WaafiPay's own signed message, if it comes, settles it by itself.";
+
+type InFlightRow = {
+  id: string;
+  companyId: string;
+  referenceId: string;
+  amount: number;
+  currency: string;
+  status: WaafiPayTransactionStatus;
+  responseMsg: string | null;
+  outcomeUnknownAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+/**
+ * THE OUTCOME IS NOT KNOWN (round 2): an attempt in flight that is marked so, or that has had no final answer for longer
+ * than every limit, by the database's clock. Nothing ends it by itself: the call that sent it has stopped waiting, but
+ * the payer may have approved.
+ */
+async function isOutcomeUnknown(tx: InFlightRow, now?: Date): Promise<boolean> {
+  if (!IN_FLIGHT_STATUSES.includes(tx.status)) return false;
+  if (tx.outcomeUnknownAt) return true;
+  return isWaafiStale(tx.createdAt, now ?? (await databaseNow()));
 }
 
-/** Fail stale or errored in-flight transactions so new attempts are not blocked. */
+/**
+ * Mark it, and raise the alarm once: the mark is a compare-and-set on the row as it was read, so of two that find it at
+ * once, one raises it.
+ */
+async function markOutcomeUnknown(tx: InFlightRow, why: string): Promise<void> {
+  if (tx.outcomeUnknownAt) return;
+  const marked = await prisma.waafiPayTransaction.updateMany({
+    where: { id: tx.id, status: { in: IN_FLIGHT_STATUSES }, updatedAt: tx.updatedAt },
+    // The column decides; the message is what the screens show.
+    data: { outcomeUnknownAt: new Date(), responseMsg: WAAFI_OUTCOME_UNKNOWN_MESSAGE },
+  });
+  if (marked.count === 0) return;
+  await recordApprovedNotRecorded(
+    tx,
+    WAAFI_APPROVED_NOT_RECORDED.OUTCOME_UNKNOWN,
+    `WaafiPay was asked for ${tx.amount} ${tx.currency} and its answer is not known: ${why}. ${OUTCOME_UNKNOWN_INSTRUCTION}`,
+  );
+}
+
+/** WaafiPay answered the purchase request (its answer is stored): only then may an attempt in flight be cancelled. */
+const waafiHasAnswered = (tx: { responseCode: string | null; outcomeUnknownAt: Date | null }) => !!tx.responseCode && !tx.outcomeUnknownAt;
+
+const notAnsweredYet = (tx: { referenceId: string; id: string; status: WaafiPayTransactionStatus; phone: string; amount: number }) =>
+  new WaafiPayInvoiceError(
+    "WaafiPay has not answered this payment yet, so it cannot be cancelled: the payer may still approve it. Wait for WaafiPay's answer, and do not pay again.",
+    "NOT_ANSWERED_YET",
+    409,
+    { referenceId: tx.referenceId, transactionId: tx.id, status: tx.status, phone: tx.phone, amount: tx.amount, cancellable: false },
+  );
+
+const outcomeUnknownError = (tx: { referenceId: string; id: string; status: WaafiPayTransactionStatus; phone: string; amount: number }) =>
+  new WaafiPayInvoiceError(
+    "We are checking an earlier payment of this invoice with WaafiPay. Do not pay again: it is settled when WaafiPay answers, or by an administrator.",
+    "OUTCOME_UNKNOWN",
+    409,
+    { referenceId: tx.referenceId, transactionId: tx.id, status: tx.status, phone: tx.phone, amount: tx.amount, cancellable: false },
+  );
+
+/** Settle what WaafiPay has answered, and mark what it has not answered for too long. Nothing in flight is ended by age. */
 export async function reconcileInFlightWaafiTransactions(
   invoiceId: string,
 ): Promise<void> {
@@ -509,6 +572,7 @@ export async function reconcileInFlightWaafiTransactions(
       status: { in: ["PENDING", "PROCESSING"] },
     },
   });
+  const now = inFlight.length ? await databaseNow() : new Date();
 
   for (const tx of inFlight) {
     const raw = tx.rawResponse as WaafiPayResponse | null;
@@ -546,13 +610,8 @@ export async function reconcileInFlightWaafiTransactions(
       continue;
     }
 
-    if (isWaafiTransactionStale(tx.updatedAt)) {
-      await markWaafiTransactionTerminal(
-        tx.id,
-        "5309",
-        "Payment timed out — no response received within 5 minutes",
-        raw,
-      );
+    if (await isOutcomeUnknown(tx, now)) {
+      await markOutcomeUnknown(tx, "nothing final came back from WaafiPay within every limit");
     }
   }
 }
@@ -561,12 +620,17 @@ function isWaafiPayPaymentMethod(name?: string | null): boolean {
   return name?.trim().toLowerCase() === "waafipay";
 }
 
+/** Written inside the database transaction that books the money; committed says it was. */
+type InBooking = { write: (db: Prisma.TransactionClient) => Promise<void>; committed: boolean };
+
 async function reverseFinancialPaymentForRefund(input: {
   companyId: string;
   paymentId: string;
   refundAmount: number;
   reason?: string;
   waafiRawResponse?: WaafiPayResponse | null;
+  /** Round 3: written in the same database transaction as the refund's books (the settlement's audit entry). */
+  inBooking?: InBooking;
 }): Promise<{
   paymentId: string;
   invoiceId?: string | null;
@@ -619,20 +683,25 @@ async function reverseFinancialPaymentForRefund(input: {
   // Marked refunded, the refund out of its Cash & Bank Account, its rent share
   // off the Owner Ledger, its Journal Entry reversed and its Invoice refreshed:
   // all in one transaction.
-  const { invoice: updatedInvoice } = await withCashAndBankTransaction((db) =>
-    refundPaymentInBooks(db, {
+  // Once: WaafiPay's answer and its own refund message can both be here at the same moment.
+  const inBooking = input.inBooking ?? settledBooking({ ...payment, referenceId: payment.gatewayReference ?? "", invoiceId: payment.invoiceId ?? "", currency: "USD" }, input.waafiRawResponse);
+  const { invoice: updatedInvoice, alreadyRefunded } = await withCashAndBankTransaction(async (db) => {
+    const booked = await refundPaymentInBooks(db, {
       companyId: input.companyId,
       payment,
       refundAmount: input.refundAmount,
       notes: updatedNotes,
       reason: input.reason ?? "WaafiPay refund",
       cashDescription: `WaafiPay refund ${payment.receiptNumber}`,
-    }),
-  );
+    });
+    if (!booked.alreadyRefunded) await inBooking?.write(db);
+    return booked;
+  });
+  if (inBooking && !alreadyRefunded) inBooking.committed = true;
   await afterPaymentCommitted(updatedInvoice);
   const invoiceBalance: number | undefined = updatedInvoice?.balance;
 
-  if (payment.gatewayReference) {
+  if (payment.gatewayReference && !alreadyRefunded) {
     const waafiTx = await prisma.waafiPayTransaction.findUnique({
       where: { referenceId: payment.gatewayReference },
     });
@@ -667,6 +736,161 @@ async function reverseFinancialPaymentForRefund(input: {
     invoiceId: payment.invoiceId,
     invoiceBalance,
   };
+}
+
+const REFUND_INSTRUCTION =
+  "Do not send the refund again and do not record it by hand: look in WaafiPay's portal, then use " +
+  "\"Settle with WaafiPay\" on the payment (returned records the refund once, not returned lets it be asked again). " +
+  "When WaafiPay's own refund message arrives, the system records it.";
+
+/** The provider's answer to the reversal, as refundWaafiPayPayment and the refund message store it. */
+const storedRefundAnswer = (raw: unknown): WaafiPayResponse | null => {
+  const refund = raw && typeof raw === "object" ? (raw as { refund?: WaafiPayResponse }).refund : undefined;
+  return refund ?? null;
+};
+const withRefundAnswer = (raw: unknown, refund: object) =>
+  ({ ...(raw && typeof raw === "object" ? raw : {}), refund }) as unknown as Prisma.InputJsonValue;
+
+const REFUSED_STATES = ["DECLINED", "REJECTED", "FAILED", "CANCELLED", "CANCELED"];
+
+/** What WaafiPay said about a reversal. Anything that is not a clear yes or a clear no is unknown. */
+function reversalOutcome(response: WaafiPayResponse): "RETURNED" | "REFUSED" | "UNKNOWN" {
+  if (isPaymentSuccessful(response)) return "RETURNED";
+  const state = normalizeWaafiPaymentState(extractWaafiPaymentState(response));
+  return isWaafiRefusalCode(response.responseCode ?? "") || REFUSED_STATES.includes(state) ? "REFUSED" : "UNKNOWN";
+}
+
+/** The purchase's own stored answer, without what a refund added to it. */
+const purchaseOnly = (raw: unknown): Prisma.InputJsonObject => {
+  const { refund: _refund, refundDeclinedAt: _declined, ...purchase } = (raw && typeof raw === "object" ? raw : {}) as Prisma.JsonObject;
+  return purchase as Prisma.InputJsonObject;
+};
+
+/** The refund may be asked for again: WaafiPay certainly did not return the money. */
+const releaseRefundClaim = (txId: string, rawResponse?: Prisma.InputJsonValue) =>
+  prisma.waafiPayTransaction.updateMany({
+    where: { id: txId, status: WaafiPayTransactionStatus.COMPLETED },
+    data: { refundClaimedAt: null, rawResponse },
+  });
+
+/**
+ * WaafiPay says the refund did not happen: give the claim back, if its outcome was unknown until now. While the
+ * reversal is still waiting for its answer, the refusal is kept on the row (refundDeclinedAt), never lost: when that
+ * answer turns out unknown, the refusal decides it (sendReversal).
+ */
+async function releaseUnknownRefund(txId: string): Promise<void> {
+  const now = await prisma.waafiPayTransaction.findUniqueOrThrow({
+    where: { id: txId },
+    select: { rawResponse: true, refundClaimedAt: true },
+  });
+  const answer = storedRefundAnswer(now.rawResponse);
+  if (answer && isPaymentSuccessful(answer)) return;
+  if (answer) {
+    await releaseRefundClaim(txId, purchaseOnly(now.rawResponse));
+  } else if (now.refundClaimedAt && isWaafiStale(now.refundClaimedAt, await databaseNow())) {
+    await releaseRefundClaim(txId, purchaseOnly(now.rawResponse));
+  } else if (now.refundClaimedAt) {
+    await prisma.waafiPayTransaction.updateMany({
+      where: { id: txId, status: WaafiPayTransactionStatus.COMPLETED, refundClaimedAt: now.refundClaimedAt },
+      data: { rawResponse: { ...purchaseOnly(now.rawResponse), refundDeclinedAt: new Date().toISOString() } },
+    });
+  }
+}
+
+/**
+ * ONE REVERSAL PER PAYMENT. Taking the claim is one conditional write, made before WaafiPay is called, so two requests
+ * cannot both send one. It is given back only when the reversal certainly failed. Returns the stored answer instead
+ * when WaafiPay has already returned the money and only the recording is left to do.
+ */
+async function claimRefund(tx: { id: string; companyId: string; referenceId: string }): Promise<WaafiPayResponse | null> {
+  const claimed = await prisma.waafiPayTransaction.updateMany({
+    where: {
+      id: tx.id,
+      status: WaafiPayTransactionStatus.COMPLETED,
+      OR: nullOrUnsetArms("refundClaimedAt", "WaafiPayTransaction"),
+    },
+    data: { refundClaimedAt: new Date() },
+  });
+  if (claimed.count > 0) return null;
+
+  const now = await prisma.waafiPayTransaction.findUniqueOrThrow({
+    where: { id: tx.id },
+    select: { status: true, rawResponse: true, refundClaimedAt: true },
+  });
+  if (now.status === WaafiPayTransactionStatus.REFUNDED) {
+    throw new WaafiPayInvoiceError("This payment has already been refunded", "ALREADY_REFUNDED");
+  }
+  const answer = storedRefundAnswer(now.rawResponse);
+  if (answer && isPaymentSuccessful(answer)) return answer;
+  // Claimed, no answer, and too old to be still waiting for one: the process that sent it stopped. Nobody was told.
+  if (!answer && now.refundClaimedAt && isWaafiStale(now.refundClaimedAt, await databaseNow())) {
+    await recordApprovedNotRecorded(
+      tx,
+      WAAFI_APPROVED_NOT_RECORDED.REFUND_OUTCOME_UNKNOWN,
+      `A refund was started on ${now.refundClaimedAt.toISOString()} and its outcome was never stored. ${REFUND_INSTRUCTION}`,
+    );
+  }
+  throw new WaafiPayInvoiceError(
+    "A refund of this payment has already been sent to WaafiPay and its outcome is not known yet. It is not sent again. Check with WaafiPay.",
+    "REFUND_IN_PROGRESS",
+    409,
+  );
+}
+
+/** Send the one reversal. Returns WaafiPay's answer only when the money was returned. */
+async function sendReversal(
+  tx: { id: string; companyId: string; referenceId: string; amount: number; currency: string; rawResponse: Prisma.JsonValue | null },
+  transactionId: string,
+  description: string,
+): Promise<WaafiPayResponse> {
+  let response: WaafiPayResponse | null = null;
+  let why = "WaafiPay gave no clear answer";
+  try {
+    response = await reversePurchase({ companyId: tx.companyId, transactionId, description });
+  } catch (error) {
+    if (!(error instanceof WaafiOutcomeUnknown)) {
+      await releaseRefundClaim(tx.id);
+      throw error;
+    }
+    why = error.message;
+  }
+
+  const outcome = response ? reversalOutcome(response) : "UNKNOWN";
+  if (response && outcome === "RETURNED") return response;
+  if (response && outcome === "REFUSED") {
+    await releaseRefundClaim(tx.id);
+    throw new WaafiPayInvoiceError(
+      getUserFriendlyWaafiMessage(
+        response.responseCode ?? "",
+        waafiMessageContextFromResponse(response),
+      ),
+      "REFUND_FAILED",
+      502,
+      { responseCode: response.responseCode },
+    );
+  }
+
+  // A refusal WaafiPay sent while this call waited for its answer decides it (round 2, point 4).
+  const now = await prisma.waafiPayTransaction.findUniqueOrThrow({ where: { id: tx.id }, select: { rawResponse: true, refundClaimedAt: true } });
+  const declinedAt = (now.rawResponse as { refundDeclinedAt?: string } | null)?.refundDeclinedAt;
+  if (declinedAt && now.refundClaimedAt && new Date(declinedAt) >= now.refundClaimedAt) {
+    await releaseRefundClaim(tx.id, purchaseOnly(now.rawResponse));
+    throw new WaafiPayInvoiceError("WaafiPay declined the refund. Nothing was returned; it can be asked again.", "REFUND_FAILED", 502);
+  }
+  await recordApprovedNotRecorded(
+    tx,
+    WAAFI_APPROVED_NOT_RECORDED.REFUND_OUTCOME_UNKNOWN,
+    `A refund of ${tx.amount} ${tx.currency} was sent to WaafiPay and its outcome is not known: ${why}. ${REFUND_INSTRUCTION}`,
+  );
+  await prisma.waafiPayTransaction.updateMany({
+    where: { id: tx.id, status: WaafiPayTransactionStatus.COMPLETED },
+    data: { rawResponse: withRefundAnswer(now.rawResponse, { outcome: "UNKNOWN", why, answer: response }) },
+  });
+  throw new WaafiPayInvoiceError(
+    "WaafiPay did not confirm the refund. The money may or may not have been returned. Do not send it again: check with WaafiPay.",
+    "REFUND_OUTCOME_UNKNOWN",
+    504,
+  );
 }
 
 export async function refundWaafiPayPayment(input: {
@@ -741,7 +965,7 @@ export async function refundWaafiPayPayment(input: {
     );
   }
 
-  const refundAmount = truncateWaafiAmount(input.amount ?? payment.amount);
+  const refundAmount = input.amount ?? payment.amount;
   if (refundAmount <= 0) {
     throw new WaafiPayInvoiceError(
       "Refund amount must be greater than zero",
@@ -752,6 +976,13 @@ export async function refundWaafiPayPayment(input: {
     throw new WaafiPayInvoiceError(
       "Refund amount cannot exceed the paid amount",
       "INVALID_AMOUNT",
+    );
+  }
+  // API_REVERSAL takes no amount: WaafiPay returns the whole payment whatever is recorded here.
+  if (refundAmount < payment.amount) {
+    throw new WaafiPayInvoiceError(
+      "WaafiPay can only return the whole payment. Refund all of it, or hand back a part in cash and record that.",
+      "PARTIAL_REFUND_NOT_SUPPORTED",
     );
   }
 
@@ -781,35 +1012,35 @@ export async function refundWaafiPayPayment(input: {
    */
   await assertBooksOpenFor(prisma, input.companyId, payment.paidAt, "This Payment");
 
-  const waafiResponse = await reversePurchase({
-    companyId: input.companyId,
-    transactionId,
-    description: `Refund ${payment.receiptNumber}`,
-  });
+  const returnedBefore = await claimRefund(waafiTx);
+  const waafiResponse = returnedBefore ?? (await sendReversal(waafiTx, transactionId, `Refund ${payment.receiptNumber}`));
 
-  const reversalSucceeded =
-    waafiResponse.responseCode === "2001" &&
-    isPaymentSuccessful(waafiResponse);
-
-  if (!reversalSucceeded) {
-    throw new WaafiPayInvoiceError(
-      getUserFriendlyWaafiMessage(
-        waafiResponse.responseCode ?? "",
-        waafiMessageContextFromResponse(waafiResponse),
-      ),
-      "REFUND_FAILED",
-      502,
-      { responseCode: waafiResponse.responseCode },
+  let reversed: Awaited<ReturnType<typeof reverseFinancialPaymentForRefund>>;
+  try {
+    // Stored before it is recorded: if the recording fails, the next request records it and sends nothing.
+    if (!returnedBefore) {
+      await prisma.waafiPayTransaction.update({
+        where: { id: waafiTx.id },
+        data: { rawResponse: withRefundAnswer(waafiTx.rawResponse, waafiResponse) },
+      });
+    }
+    reversed = await reverseFinancialPaymentForRefund({
+      companyId: input.companyId,
+      paymentId: payment.id,
+      refundAmount,
+      reason: "Refund processed via WaafiPay",
+      waafiRawResponse: waafiResponse,
+    });
+  } catch (error) {
+    await recordApprovedNotRecorded(
+      waafiTx,
+      WAAFI_APPROVED_NOT_RECORDED.REFUND_NOT_RECORDED,
+      `WaafiPay returned ${waafiTx.amount} ${waafiTx.currency}, but the refund could not be recorded: ` +
+        `${error instanceof Error ? error.message : String(error)}. Press Refund again once the cause is fixed: ` +
+        `nothing more is sent to WaafiPay, it is only recorded.`,
     );
+    throw error;
   }
-
-  const reversed = await reverseFinancialPaymentForRefund({
-    companyId: input.companyId,
-    paymentId: payment.id,
-    refundAmount,
-    reason: "Refund processed via WaafiPay",
-    waafiRawResponse: waafiResponse,
-  });
 
   return {
     paymentId: reversed.paymentId,
@@ -819,6 +1050,218 @@ export async function refundWaafiPayPayment(input: {
     invoiceBalance: reversed.invoiceBalance,
   };
 }
+
+// ----- round 2: settle with WaafiPay -----
+/** What an administrator found in WaafiPay's portal. */
+export const WAAFI_SETTLEMENT = {
+  TAKEN: "TAKEN",
+  NOT_TAKEN: "NOT_TAKEN",
+  RETURNED: "RETURNED",
+  NOT_RETURNED: "NOT_RETURNED",
+} as const;
+export type WaafiSettlement = (typeof WAAFI_SETTLEMENT)[keyof typeof WAAFI_SETTLEMENT];
+type Settled = { outcome: WaafiSettlement; waafiTransactionId?: string; reason: string; byUserId: string; at: string; by?: { name?: string; email?: string; role?: string } };
+
+/** Round 3: the settlement's audit entry, written in the transaction that books it (or decides it). */
+function writeSettlementAudit(
+  db: Prisma.TransactionClient,
+  tx: { referenceId: string; companyId: string; invoiceId: string; amount: number; currency: string },
+  settled: Settled,
+): Promise<void> {
+  return createAuditLog(
+    {
+      action: "WAAFIPAY_SETTLED",
+      entityType: "WaafiPayTransaction",
+      entityId: tx.referenceId,
+      companyId: tx.companyId,
+      userId: settled.byUserId,
+      userName: settled.by?.name,
+      userEmail: settled.by?.email,
+      userRole: settled.by?.role,
+      description: `Settled with WaafiPay as ${settled.outcome}: ${settled.reason}`,
+      metadata: { invoiceId: tx.invoiceId, amount: tx.amount, currency: tx.currency, ...settled },
+    },
+    db,
+  ).then(() => undefined);
+}
+
+/**
+ * What books a settled answer writes its audit entry with: the settlement's own, from the answer it books, whoever books
+ * it (the settlement itself, or reconcile and poll after a process died between the two writes).
+ */
+const settledBooking = (
+  tx: { referenceId: string; companyId: string; invoiceId: string; amount: number; currency: string },
+  answer: unknown,
+): InBooking | undefined => {
+  const settled = answer && typeof answer === "object" ? (answer as { settled?: Settled }).settled : undefined;
+  return settled ? { committed: false, write: (db) => writeSettlementAudit(db, tx, settled) } : undefined;
+};
+
+/** The administrator's settlement a stored answer carries: of the payment (top level), or of its refund. */
+const settlementOf = (raw: unknown, of: "payment" | "refund"): Settled | null => {
+  const r = (raw && typeof raw === "object" ? raw : {}) as { settled?: Settled; refund?: { settled?: Settled }; refundSettled?: Settled };
+  return (of === "payment" ? r.settled : (r.refund?.settled ?? r.refundSettled)) ?? null;
+};
+
+/** WaafiPay's signed message says otherwise than the administrator did. Never undoes anything by itself. */
+function recordContradiction(tx: { companyId: string; referenceId: string }, settled: Settled, said: string): Promise<void> {
+  return recordApprovedNotRecorded(
+    tx,
+    WAAFI_APPROVED_NOT_RECORDED.SETTLEMENT_CONTRADICTED,
+    `An administrator settled this with WaafiPay as ${settled.outcome} on ${settled.at} (${settled.reason}), and WaafiPay's ` +
+      `signed message now says ${said}. Nothing was undone. Check WaafiPay's portal again and put it right by hand.`,
+  );
+}
+
+/**
+ * Round 3: WaafiPay's transaction number already on another Invoice payment, of any company. (The platform's own
+ * subscription payments go to another merchant account, so a number there is never one of these.)
+ */
+async function refuseTransactionNumberInUse(waafiTransactionId: string, ownId: string): Promise<void> {
+  const taken = await prisma.waafiPayTransaction.findFirst({ where: { waafiRequestId: waafiTransactionId, id: { not: ownId } }, select: { referenceId: true } });
+  if (taken) {
+    throw new WaafiPayInvoiceError(
+      "That WaafiPay transaction number is already on another payment. Check the number in WaafiPay's portal.",
+      "TRANSACTION_NUMBER_IN_USE",
+      409,
+    );
+  }
+}
+
+const settleConflict = () =>
+  new WaafiPayInvoiceError(
+    "This was settled a moment ago, by another administrator or by WaafiPay's own message. Look at it again.",
+    "SETTLE_CONFLICT",
+    409,
+  );
+
+/**
+ * SETTLE WITH WAAFIPAY (round 2). An administrator has looked in WaafiPay's own portal and says what happened to a payment
+ * or a refund whose outcome is not known. Taken or returned is booked once, by the paths that book WaafiPay's own
+ * answers; not taken or not returned gives the claim back. The settlement is one conditional write on the row as it was
+ * read, so of two administrators, or an administrator and WaafiPay's signed message, one decides. Then the audit entry,
+ * and the alarm is closed.
+ */
+export async function settleWaafiPayTransaction(input: {
+  companyId: string;
+  invoiceId: string;
+  referenceId: string;
+  outcome: WaafiSettlement;
+  waafiTransactionId?: string;
+  reason: string;
+  by: { id: string; name?: string; email?: string; role?: string };
+}): Promise<{ referenceId: string; status: WaafiPayTransactionStatus; financialPaymentId?: string | null }> {
+  // refundClaimedAt is omitted from whole rows (prisma-client-options), so it is asked for by name.
+  const tx = await prisma.waafiPayTransaction.findUnique({ where: { referenceId: input.referenceId }, omit: { refundClaimedAt: false } });
+  if (!tx || tx.companyId !== input.companyId || tx.invoiceId !== input.invoiceId) {
+    throw new WaafiPayInvoiceError("Payment transaction not found", "NOT_FOUND", 404);
+  }
+  const settled: Settled = {
+    outcome: input.outcome,
+    waafiTransactionId: input.waafiTransactionId,
+    reason: input.reason,
+    byUserId: input.by.id,
+    at: new Date().toISOString(),
+    by: { name: input.by.name, email: input.by.email, role: input.by.role },
+  };
+  const ofRefund = input.outcome === WAAFI_SETTLEMENT.RETURNED || input.outcome === WAAFI_SETTLEMENT.NOT_RETURNED;
+  const notUnknown = (what: string) => new WaafiPayInvoiceError(`${what} Settle it only once we are checking it with WaafiPay.`, "NOT_UNKNOWN", 409);
+  let alarm: string;
+
+  // Round 3: WaafiPay's transaction number names one payment or one refund. Typed twice, it would book one payment of
+  // WaafiPay's twice.
+  if (input.waafiTransactionId) await refuseTransactionNumberInUse(input.waafiTransactionId, tx.id);
+
+  // Round 3: the audit entry is written in the same database transaction as what the settlement books, or decides.
+  const audit: InBooking = { committed: false, write: (db) => writeSettlementAudit(db, tx, settled) };
+  /** A decision that books nothing: the conditional write and the audit entry, together or not at all. */
+  const decide = (where: Prisma.WaafiPayTransactionWhereInput, data: Prisma.WaafiPayTransactionUpdateManyMutationInput) =>
+    withCashAndBankTransaction(async (db) => {
+      const won = await db.waafiPayTransaction.updateMany({ where, data });
+      if (won.count === 0) throw settleConflict();
+      await audit.write(db);
+    }).then(() => {
+      audit.committed = true;
+    });
+
+  if (!ofRefund) {
+    if (!IN_FLIGHT_STATUSES.includes(tx.status)) throw settleConflict();
+    if (storedWaafiApproval(tx.rawResponse) || !(await isOutcomeUnknown(tx))) {
+      throw notUnknown("WaafiPay may still answer this payment.");
+    }
+    alarm = WAAFI_APPROVED_NOT_RECORDED.OUTCOME_UNKNOWN;
+    const current = { id: tx.id, status: { in: IN_FLIGHT_STATUSES }, updatedAt: tx.updatedAt };
+    if (input.outcome === WAAFI_SETTLEMENT.TAKEN) {
+      const approval: WaafiPayResponse = {
+        responseCode: "2001",
+        responseMsg: "Settled with WaafiPay: money taken",
+        params: { state: "APPROVED", referenceId: tx.referenceId, transactionId: input.waafiTransactionId },
+        settled,
+      };
+      // Stored as an approval first, so that a process that dies here leaves it for reconcile and poll to record.
+      const won = await prisma.waafiPayTransaction.updateMany({
+        where: current,
+        data: { responseCode: "2001", responseMsg: approval.responseMsg, waafiRequestId: input.waafiTransactionId, rawResponse: approval as unknown as Prisma.InputJsonValue, outcomeUnknownAt: null },
+      });
+      if (won.count === 0) throw settleConflict();
+      await finalizeWaafiApprovalOrAlarm(tx, approval, "an administrator's settlement", { inBooking: audit });
+    } else {
+      await decide(current, {
+        status: WaafiPayTransactionStatus.FAILED,
+        responseMsg: "Settled with WaafiPay: no money taken",
+        rawResponse: { settled, before: tx.rawResponse } as unknown as Prisma.InputJsonValue,
+        completedAt: new Date(),
+        outcomeUnknownAt: null,
+      });
+    }
+  } else {
+    if (tx.status === WaafiPayTransactionStatus.REFUNDED) throw new WaafiPayInvoiceError("This payment has already been refunded", "ALREADY_REFUNDED", 409);
+    const answer = storedRefundAnswer(tx.rawResponse);
+    if (tx.status !== WaafiPayTransactionStatus.COMPLETED || !tx.refundClaimedAt || !tx.financialPaymentId || (answer && isPaymentSuccessful(answer))) {
+      throw notUnknown("No refund of this payment is waiting for WaafiPay's answer.");
+    }
+    if (!answer && !isWaafiStale(tx.refundClaimedAt, await databaseNow())) throw notUnknown("WaafiPay may still answer this refund.");
+    if (input.waafiTransactionId === tx.waafiRequestId) {
+      throw new WaafiPayInvoiceError("That is the number of the payment itself; give the number of WaafiPay's refund.", "TRANSACTION_NUMBER_IN_USE", 409);
+    }
+    alarm = WAAFI_APPROVED_NOT_RECORDED.REFUND_OUTCOME_UNKNOWN;
+    const current = { id: tx.id, status: WaafiPayTransactionStatus.COMPLETED, refundClaimedAt: tx.refundClaimedAt };
+    if (input.outcome === WAAFI_SETTLEMENT.RETURNED) {
+      const returned: WaafiPayResponse = { responseCode: "2001", responseMsg: "Settled with WaafiPay: money returned", params: { state: "APPROVED", transactionId: input.waafiTransactionId }, settled };
+      const won = await prisma.waafiPayTransaction.updateMany({
+        where: current,
+        data: { refundClaimedAt: new Date(), rawResponse: withRefundAnswer(purchaseOnly(tx.rawResponse), returned) },
+      });
+      if (won.count === 0) throw settleConflict();
+      const payment = await prisma.financialPayment.findFirstOrThrow({ where: { id: tx.financialPaymentId, companyId: tx.companyId } });
+      try {
+        await reverseFinancialPaymentForRefund({ companyId: tx.companyId, paymentId: payment.id, refundAmount: payment.amount, reason: "Refund settled with WaafiPay", waafiRawResponse: returned, inBooking: audit });
+      } catch (error) {
+        await recordApprovedNotRecorded(
+          tx,
+          WAAFI_APPROVED_NOT_RECORDED.REFUND_NOT_RECORDED,
+          `An administrator settled the refund as returned, and it could not be recorded: ${error instanceof Error ? error.message : String(error)}. Press Refund once the cause is fixed: nothing more is sent to WaafiPay.`,
+        );
+        throw error;
+      }
+    } else {
+      await decide(current, { refundClaimedAt: null, rawResponse: { ...purchaseOnly(tx.rawResponse), refundSettled: settled } as Prisma.InputJsonObject });
+    }
+  }
+
+  // Booked by another path first (WaafiPay's own message, or a payment already there): the decision still has its entry.
+  if (!audit.committed) await audit.write(prisma as unknown as Prisma.TransactionClient);
+  const open = await prisma.postingFailure.findMany({
+    where: { companyId: tx.companyId, sourceType: "WAAFI_PAY_TRANSACTION", sourceId: tx.referenceId, errorName: alarm },
+    select: { id: true },
+  });
+  for (const a of open) {
+    await markAlarmSeen({ source: ALARM_SOURCE.POSTING_FAILURE, alarmId: a.id, companyId: tx.companyId, userId: input.by.id });
+  }
+  const after = await prisma.waafiPayTransaction.findUniqueOrThrow({ where: { id: tx.id }, select: { status: true, financialPaymentId: true } });
+  return { referenceId: tx.referenceId, status: after.status, financialPaymentId: after.financialPaymentId };
+}
+// ----- end round 2 -----
 
 /**
  * R9-26 (a): the rail row holds its Invoice as an opaque id, so the four lookups below no longer
@@ -894,6 +1337,8 @@ export async function cancelWaafiPayTransaction(input: {
   companyId: string;
   invoiceId: string;
   referenceId: string;
+  /** Set when a Tenant cancels: only their own attempt. */
+  tenantId?: string;
 }): Promise<{ referenceId: string; status: WaafiPayTransactionStatus }> {
   const tx = await prisma.waafiPayTransaction.findUnique({
     where: { referenceId: input.referenceId },
@@ -902,7 +1347,8 @@ export async function cancelWaafiPayTransaction(input: {
   if (
     !tx ||
     tx.companyId !== input.companyId ||
-    tx.invoiceId !== input.invoiceId
+    tx.invoiceId !== input.invoiceId ||
+    (input.tenantId !== undefined && tx.tenantId !== input.tenantId)
   ) {
     throw new WaafiPayInvoiceError("Payment transaction not found", "NOT_FOUND", 404);
   }
@@ -931,6 +1377,14 @@ export async function cancelWaafiPayTransaction(input: {
     return { referenceId: tx.referenceId, status: tx.status };
   }
 
+  // Round 2: a cancel would end in silence an attempt the payer may have approved, and let the next one charge again.
+  if (await isOutcomeUnknown(tx)) {
+    await markOutcomeUnknown(tx, "someone tried to cancel it");
+    throw outcomeUnknownError(tx);
+  }
+  // Round 3: nor while WaafiPay has not answered at all (the call is still out). Only its answer makes a cancel safe.
+  if (!waafiHasAnswered(tx)) throw notAnsweredYet(tx);
+
   // RC4: the status the row actually holds (CANCELLED, or whatever settled it first).
   const status = await markWaafiTransactionTerminal(
     tx.id,
@@ -952,11 +1406,12 @@ export async function finalizeWaafiPayTransaction(
     /**
      * RC2: true only from the signed HPP webhook, after its amount check
      * (handleWaafiPayHppWebhook). Only then may an approval for a CANCELLED or
-     * FAILED transaction record a payment. Every other caller (the legacy
-     * ?token= callback, poll, reconcile, the synchronous purchase answer)
-     * leaves such a transaction final, as before M1.
+     * FAILED transaction record a payment. Every other caller (poll,
+     * reconcile, the synchronous purchase answer) leaves such a transaction final, as before M1.
      */
     lateApprovalVerified?: boolean;
+    /** Round 3: written in the same database transaction as the payment's books (the settlement's audit entry). */
+    inBooking?: InBooking;
   } = {},
 ): Promise<{
   transactionId: string;
@@ -1003,8 +1458,7 @@ export async function finalizeWaafiPayTransaction(
       };
     }
     // RC2: but only when the approval came from the signed, amount-checked
-    // webhook. Anything else (the legacy callback has no signature and no
-    // amount) stays final, and leaves a durable row for staff to reconcile.
+    // webhook. Anything else stays final, and leaves a durable row for staff to reconcile.
     // AMOUNT_REFUSED (round 4 Q4-4): the signed webhook has already judged this
     // one, so no path re-opens it, not even the signed webhook (R5-A1-1).
     const refusedForAmount = tx.status === WaafiPayTransactionStatus.AMOUNT_REFUSED;
@@ -1103,6 +1557,8 @@ export async function finalizeWaafiPayTransaction(
     resolveWaafiPayAccountId(tx.companyId),
   ]);
 
+  // Round 3: an answer an administrator settled carries its audit entry into the booking's own transaction.
+  const inBooking = options.inBooking ?? settledBooking(tx, response);
   const paidAt = new Date();
   const completedFields = {
     status: WaafiPayTransactionStatus.COMPLETED,
@@ -1152,6 +1608,7 @@ export async function finalizeWaafiPayTransaction(
           where: { id: tx.id },
           data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: existing.id, completedAt: new Date() },
         });
+        await inBooking?.write(db);
         return { paymentId: existing.id, created: false, invoiceAfter: null, outstanding: 0 };
       }
 
@@ -1214,8 +1671,10 @@ export async function finalizeWaafiPayTransaction(
         where: { id: tx.id },
         data: { ...completedFields, financialPaymentId: created.id },
       });
+      await inBooking?.write(db);
       return { paymentId: created.id, created: true, invoiceAfter: books.invoice, outstanding };
     });
+    if (inBooking && !outcome.amountRefused) inBooking.committed = true;
   } catch (err) {
     if (!isUniqueViolation(err)) throw err;
     // Another finalize saved this reference's payment first: use it.
@@ -1378,59 +1837,69 @@ export async function initiateInvoiceWaafiPayment(input: {
   // is sized from the Invoice as it stands now, never from the read above, so
   // the customer is not asked a second time for what they have already paid.
   // Same scope as the read above; same refusals, nothing owed first.
-  const current = await prisma.invoice.findFirst({
-    where: {
-      id: invoiceId,
-      companyId,
-      tenantId,
-      isDeleted: false,
-    },
-  });
+  const amountToAsk = async (): Promise<number> => {
+    const current = await prisma.invoice.findFirst({
+      where: {
+        id: invoiceId,
+        companyId,
+        tenantId,
+        isDeleted: false,
+      },
+    });
 
-  if (!current) {
-    throw new WaafiPayInvoiceError("Invoice not found", "INVOICE_NOT_FOUND", 404);
-  }
+    if (!current) {
+      throw new WaafiPayInvoiceError("Invoice not found", "INVOICE_NOT_FOUND", 404);
+    }
 
-  if (current.balance <= 0) {
-    throw new WaafiPayInvoiceError("Invoice has no outstanding balance", "NO_BALANCE");
-  }
+    if (current.balance <= 0) {
+      throw new WaafiPayInvoiceError("Invoice has no outstanding balance", "NO_BALANCE");
+    }
 
-  if (current.status === "CANCELLED" || current.status === "PAID") {
-    throw new WaafiPayInvoiceError(
-      "This invoice cannot accept payments",
-      "INVOICE_CLOSED",
+    if (current.status === "CANCELLED" || current.status === "PAID") {
+      throw new WaafiPayInvoiceError(
+        "This invoice cannot accept payments",
+        "INVOICE_CLOSED",
+      );
+    }
+
+    const amount = truncateWaafiAmount(
+      input.amount != null ? Math.min(input.amount, current.balance) : current.balance,
     );
-  }
 
-  const blocking = await prisma.waafiPayTransaction.findFirst({
-    where: {
-      invoiceId,
-      status: { in: ["PENDING", "PROCESSING"] },
-    },
-  });
+    if (amount <= 0) {
+      throw new WaafiPayInvoiceError("Payment amount must be greater than zero", "INVALID_AMOUNT");
+    }
+    return amount;
+  };
+  let payAmount = await amountToAsk();
 
-  if (blocking) {
-    throw new WaafiPayInvoiceError(
+  const attemptInFlight = () =>
+    prisma.waafiPayTransaction.findFirst({
+      where: {
+        invoiceId,
+        status: { in: ["PENDING", "PROCESSING"] },
+      },
+    });
+  const inProgress = (blocking: Awaited<ReturnType<typeof attemptInFlight>>) =>
+    blocking?.outcomeUnknownAt ? outcomeUnknownError(blocking) : new WaafiPayInvoiceError(
       "A payment is already in progress for this invoice. Wait for the customer to approve, or cancel the pending attempt and try again.",
       "PAYMENT_IN_PROGRESS",
       409,
-      {
-        referenceId: blocking.referenceId,
-        transactionId: blocking.id,
-        status: blocking.status,
-        phone: blocking.phone,
-        amount: blocking.amount,
-      },
+      blocking
+        ? {
+            referenceId: blocking.referenceId,
+            transactionId: blocking.id,
+            status: blocking.status,
+            phone: blocking.phone,
+            amount: blocking.amount,
+            // Round 3: "Cancel & try again" is offered only once WaafiPay has answered.
+            cancellable: waafiHasAnswered(blocking),
+          }
+        : undefined,
     );
-  }
 
-  const payAmount = truncateWaafiAmount(
-    input.amount != null ? Math.min(input.amount, current.balance) : current.balance,
-  );
-
-  if (payAmount <= 0) {
-    throw new WaafiPayInvoiceError("Payment amount must be greater than zero", "INVALID_AMOUNT");
-  }
+  const blocking = await attemptInFlight();
+  if (blocking) throw inProgress(blocking);
 
   const settings = await prisma.companyWaafiPaySettings.findUnique({
     where: { companyId },
@@ -1442,19 +1911,43 @@ export async function initiateInvoiceWaafiPayment(input: {
 
   const normalizedPhone = normalizeWaafiPhoneNumber(phone);
 
-  const tx = await prisma.waafiPayTransaction.create({
-    data: {
-      companyId,
-      invoiceId,
-      tenantId,
-      referenceId,
-      amount: payAmount,
-      currency,
-      phone: normalizedPhone,
-      status: WaafiPayTransactionStatus.PENDING,
-      initiatedByUserId,
-    },
-  });
+  // THE CLAIM. The database holds at most one attempt in flight per Invoice (one_waafi_attempt_per_invoice), so of
+  // two requests that both passed the look above, one is refused here, before WaafiPay is called. (Within one
+  // millisecond their references collide too; that is the same refusal.)
+  const tx = await prisma.waafiPayTransaction
+    .create({
+      data: {
+        companyId,
+        invoiceId,
+        tenantId,
+        referenceId,
+        amount: payAmount,
+        currency,
+        phone: normalizedPhone,
+        status: WaafiPayTransactionStatus.PENDING,
+        initiatedByUserId,
+      },
+    })
+    .catch(async (err: unknown) => {
+      if (!isUniqueViolation(err)) throw err;
+      throw inProgress(await attemptInFlight());
+    });
+
+  // An attempt that ended between the look at the Invoice and the claim may have paid it. From here on no other can.
+  try {
+    const stillOwed = await amountToAsk();
+    if (stillOwed !== payAmount) {
+      await prisma.waafiPayTransaction.update({ where: { id: tx.id }, data: { amount: stillOwed } });
+      payAmount = stillOwed;
+    }
+  } catch (error) {
+    await writeIfStillInFlight(tx.id, {
+      status: WaafiPayTransactionStatus.FAILED,
+      responseMsg: error instanceof Error ? error.message : String(error),
+      completedAt: new Date(),
+    });
+    throw error;
+  }
 
   let waafiResponse: WaafiPayResponse;
 
@@ -1468,6 +1961,25 @@ export async function initiateInvoiceWaafiPayment(input: {
       currency,
     });
   } catch (error) {
+    if (error instanceof WaafiOutcomeUnknown) {
+      // Not failed: the payer may still approve. The attempt keeps its claim and stays in the way of a new one, and
+      // staff are told at once. Also when someone cancelled it while WaafiPay was being asked: nothing came back.
+      const waiting = await writeIfStillInFlight(tx.id, {
+        status: WaafiPayTransactionStatus.PENDING,
+        responseMsg: WAAFI_OUTCOME_UNKNOWN_MESSAGE,
+        outcomeUnknownAt: new Date(),
+      });
+      const ended = waiting.written ? null : await prisma.waafiPayTransaction.findUnique({ where: { id: tx.id }, select: { rawResponse: true } });
+      if (waiting.written || (ENDED_WITHOUT_PAYMENT.includes(waiting.status) && !ended?.rawResponse)) {
+        await recordApprovedNotRecorded(
+          tx,
+          WAAFI_APPROVED_NOT_RECORDED.OUTCOME_UNKNOWN,
+          `WaafiPay was asked for ${payAmount} ${currency} and its answer is not known: ${error.message}. ${OUTCOME_UNKNOWN_INSTRUCTION}`,
+        );
+      }
+      return storedPurchaseResult(referenceId, tx.id, waiting.status);
+    }
+
     const message =
       error instanceof Error ? error.message : "Failed to initiate payment";
 
@@ -1582,6 +2094,7 @@ async function storedPurchaseResult(
     responseCode: shown?.responseCode ?? "",
     responseMsg: shown?.responseMsg ?? "",
     financialPaymentId: shown?.financialPaymentId ?? undefined,
+    outcomeUnknown: !!current?.outcomeUnknownAt,
   };
 }
 
@@ -1657,17 +2170,9 @@ async function readWaafiPayTransactionStatus(referenceId: string) {
       }));
     }
 
-    if (isWaafiTransactionStale(tx.updatedAt)) {
-      const terminalStatus = await markWaafiTransactionTerminal(
-        tx.id,
-        "5309",
-        "Payment timed out — no response received within 5 minutes",
-        raw,
-      );
-      return readWaafiTransactionWithInvoice(referenceId).then((updated) => ({
-        ...updated!,
-        status: terminalStatus,
-      }));
+    if (await isOutcomeUnknown(tx)) {
+      await markOutcomeUnknown(tx, "nothing final came back from WaafiPay within every limit");
+      return readWaafiTransactionWithInvoice(referenceId).then((updated) => updated!);
     }
   }
 
@@ -1766,6 +2271,12 @@ export async function handleWaafiPayHppWebhook(input: {
       return { handled: true, referenceId: waafiTx.referenceId };
     }
 
+    // Round 2: an administrator settled this refund; WaafiPay's word agrees, or raises a new alarm.
+    const settled = settlementOf(waafiTx.rawResponse, "refund");
+    const declined = ["DECLINED", "FAILED"].includes(paymentStatus);
+    if (settled?.outcome === WAAFI_SETTLEMENT.RETURNED && declined) await recordContradiction(waafiTx, settled, `the refund was ${paymentStatus}`);
+    if (settled?.outcome === WAAFI_SETTLEMENT.NOT_RETURNED && paymentStatus === "APPROVED") await recordContradiction(waafiTx, settled, "the money was returned");
+
     if (payment.status === "REFUNDED") {
       Logger.info("WaafiPay refund webhook duplicate — payment already refunded", {
         paymentId: payment.id,
@@ -1795,6 +2306,12 @@ export async function handleWaafiPayHppWebhook(input: {
         },
       });
     } else if (["DECLINED", "FAILED", "TIMEOUT"].includes(paymentStatus)) {
+      // A clear no to a refund whose outcome was unknown: it may be asked for again. Only for the transaction the
+      // message names (never one found by its amount), and never while a reversal may still be waiting for its answer.
+      const named =
+        (referenceId !== undefined && referenceId === waafiTx.referenceId) ||
+        (transactionId !== undefined && transactionId === extractWaafiTransactionId(waafiTx.rawResponse));
+      if (paymentStatus !== "TIMEOUT" && named) await releaseUnknownRefund(waafiTx.id);
       Logger.warn("WaafiPay refund webhook failed", {
         companyId,
         paymentId: payment.id,
@@ -1847,9 +2364,8 @@ export async function handleWaafiPayHppWebhook(input: {
     };
     // Round 4 Q4-4: the refusal is terminal. An in-flight transaction moves to
     // AMOUNT_REFUSED in the same write, never back to PENDING or PROCESSING,
-    // so the legacy callback, poll, reconcile and stale auto-fail can't reach
-    // it. The status condition is in the write itself, so a transaction that
-    // completed in the meantime is not relabelled.
+    // so poll, reconcile and stale auto-fail can't reach it. The status
+    // condition is in the write itself, so a transaction that completed in the meantime is not relabelled.
     // RC4 (ledger condition 2, R5-A1-5a): the refusal binds whatever the
     // status, so a CANCELLED or FAILED transaction (a staff cancel or the stale
     // auto-fail that came first) also moves to AMOUNT_REFUSED; a later signed
@@ -1888,13 +2404,35 @@ export async function handleWaafiPayHppWebhook(input: {
     return { handled: false, referenceId };
   }
 
+  // Round 2: an administrator settled this payment. WaafiPay's word that agrees changes nothing; one that does not
+  // raises a new alarm, and an approval is still recorded (once, below), because the money was taken.
+  const settled = settlementOf(tx.rawResponse, "payment");
+  if (settled) {
+    const approved = isPaymentSuccessful(waafiResponse);
+    if (approved !== (settled.outcome === WAAFI_SETTLEMENT.TAKEN)) {
+      await recordContradiction(tx, settled, approved ? "the money was taken" : `it was not (${paymentStatus})`);
+      if (!approved) return { handled: true, referenceId };
+    } else if (!IN_FLIGHT_STATUSES.includes(tx.status)) {
+      // Round 3: WaafiPay confirms what the administrator settled. From now on the payment is the gateway's, and is
+      // refunded, never cancelled (cancelPaymentRecord).
+      await prisma.waafiPayTransaction.update({
+        where: { id: tx.id },
+        data: { rawResponse: { ...(tx.rawResponse as Prisma.JsonObject), gatewayConfirmed: rawPayload } as unknown as Prisma.InputJsonValue, outcomeUnknownAt: null },
+      });
+      return { handled: true, referenceId };
+    }
+  }
+
   await prisma.waafiPayTransaction.update({
     where: { id: tx.id },
     data: {
       rawResponse: {
         webhook: rawPayload,
         mapped: waafiResponse,
+        ...(settled ? { settled } : {}),
       } as unknown as Prisma.InputJsonValue,
+      // WaafiPay's own signed word: the outcome is known now.
+      outcomeUnknownAt: null,
       responseCode: waafiResponse.responseCode || tx.responseCode,
       responseMsg: waafiResponse.responseMsg || tx.responseMsg,
       waafiRequestId: payload.payment?.transaction_id

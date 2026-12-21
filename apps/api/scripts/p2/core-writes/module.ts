@@ -213,6 +213,7 @@ const FINANCIAL_PM_CARVED: Record<string, string> = Object.fromEntries(
       [`PUT ${F}/invoices/:invoiceId`, inv],
       [`POST ${F}/invoices/:invoiceId/pay-waafi`, waafi],
       [`POST ${F}/invoices/:invoiceId/waafi-cancel/:referenceId`, waafi],
+      [`POST ${F}/invoices/:invoiceId/waafi-settle/:referenceId`, waafi],
       [`POST ${F}/payments/bulk`, pay],
       [`POST ${F}/payments`, pay],
       [`POST ${F}/payments/:paymentId/cancel`, pay],

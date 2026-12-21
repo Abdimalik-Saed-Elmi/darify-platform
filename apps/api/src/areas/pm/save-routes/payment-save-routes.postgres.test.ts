@@ -41,10 +41,10 @@ const PERIOD = { sep: hexId(0x6009), oct: hexId(0x6010), nov: hexId(0x6011), dec
 /** due: rent 400, deposit 300, water 25.50, power 14.50. cash: 410 of rent 410 + deposit 100 paid. waafi: paid by WaafiPay. waiting: the payer has not answered. */
 const INVOICE = { due: hexId(0x7001), company: hexId(0x7002), cash: hexId(0x7003), waafi: hexId(0x7004), waiting: hexId(0x7005), cancelled: hexId(0x7006), bakara: hexId(0x7007), foreign: hexId(0x7008), offline: hexId(0x7009) };
 const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x7103) };
-const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", platform: "plat_waiting_1" };
+const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", checking: "INV-CHECKING-1", platform: "plat_waiting_1", platformChecking: "plat_checking_1" };
 const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), empty: hexId(0x8004) };
 const METHOD = { bank: hexId(0x8101), waafi: hexId(0x8102), foreign: hexId(0x8103) };
-const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102) };
+const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102), checking: hexId(0x9103) };
 const [PLAN, VERSION, MEMBERSHIP] = [hexId(0x9201), hexId(0x9202), hexId(0x9203)];
 const [SUPPLIER, CATEGORY, PROVIDER, SALE] = [hexId(0x9301), hexId(0x9302), hexId(0x9303), hexId(0x9304)];
 const CALLBACK = { token: "callback-token-of-c", signing: "signing-secret-of-c", platform: "callback-token-of-the-platform", dlr: "delivery-token-of-c" };
@@ -152,10 +152,18 @@ async function seed(app: SaveRouteApp) {
   await add("platform_integration_settings", { id: C, waafi_enabled: true, merchant_uid: "M-P", api_user_id: "user-p", webhook_secret: CALLBACK.platform, ...secrets, ...at });
   const asked = { phone: "252615550101", currency: "USD", updated_at: NOW };
   await add("waafipay_transactions", { id: hexId(0x7201), company_id: C, reference_id: REF.waafi, invoice_id: INVOICE.waafi, tenant_id: TENANT.owned, amount: 380, status: "COMPLETED", response_code: "2001", financial_payment_id: PAYMENT.waafi, raw_response: { responseCode: "2001", params: { state: "APPROVED", transactionId: "waafi-tx-0" } }, ...asked });
-  await add("waafipay_transactions", { id: hexId(0x7202), company_id: C, reference_id: REF.waiting, invoice_id: INVOICE.waiting, tenant_id: TENANT.owned, amount: 390, status: "PENDING", ...asked });
+  // Round 3: WaafiPay has answered it (the payer has not yet), so it may be cancelled.
+  await add("waafipay_transactions", { id: hexId(0x7202), company_id: C, reference_id: REF.waiting, invoice_id: INVOICE.waiting, tenant_id: TENANT.owned, amount: 390, status: "PENDING", response_code: "2001", raw_response: { responseCode: "2001", params: { state: "PENDING" } }, ...asked });
+  // Round 2: an attempt being checked with WaafiPay (no answer within every limit), and its alarm. On the Invoice not paid
+  // online, so that no other case meets it: paying that Invoice is refused before any attempt is looked at.
+  await add("waafipay_transactions", { id: hexId(0x7204), company_id: C, reference_id: REF.checking, invoice_id: INVOICE.offline, tenant_id: TENANT.company, amount: 240, status: "PENDING", response_msg: "We are checking this payment with WaafiPay. Do not pay again.", outcome_unknown_at: NOW, ...asked });
+  await add("posting_failure", { id: hexId(0x7205), company_id: C, operation: "WAAFI_APPROVED_NOT_RECORDED", source_type: "WAAFI_PAY_TRANSACTION", source_id: REF.checking, error_name: "OUTCOME_UNKNOWN", error_message: "No answer from WaafiPay", created_at: NOW });
   await add("platform_payment", { id: PLATFORM_PAYMENT.asked, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "MANUAL", ...at });
   await add("platform_payment", { id: PLATFORM_PAYMENT.waafi, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platform, ...at });
   await add("platform_waafipay_transactions", { id: hexId(0x7203), company_id: C, reference_id: REF.platform, amount: 49.5, payment_id: PLATFORM_PAYMENT.waafi, status: "PROCESSING", ...asked });
+  // Round 3: Company D's platform attempt whose answer is not known (D has no plan, so no charge case meets it).
+  await add("platform_payment", { id: PLATFORM_PAYMENT.checking, company_id: D, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platformChecking, ...at });
+  await add("platform_waafipay_transactions", { id: hexId(0x7206), company_id: D, reference_id: REF.platformChecking, amount: 49.5, payment_id: PLATFORM_PAYMENT.checking, status: "PENDING", outcome_unknown_at: NOW, ...asked });
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "HAMAR", dlr_webhook_secret: CALLBACK.dlr, ...at });
   await add("sms_message", { id: hexId(0x9401), company_id: C, to_phone: "252615550101", body: "Rent is due", sender_id: "HAMAR", status: "SENT", provider_message_id: "sms-1", created_by_id: ADMIN.id });
 
@@ -415,6 +423,42 @@ const cases: SaveRouteCase[] = [
     ],
   })),
   {
+    // Round 2: settle with WaafiPay. Administrators only: on the manager's mount the handler refuses the sender itself.
+    route: "POST /financial/invoices/:invoiceId/waafi-settle/:referenceId",
+    mounts: ["admin"],
+    params: { invoiceId: INVOICE.offline, referenceId: REF.checking },
+    body: { outcome: "NOT_TAKEN", reason: "Nothing in WaafiPay's portal" },
+    status: 200,
+    audit: { action: "WAAFIPAY_SETTLED", entity_type: "WaafiPayTransaction", entity_id: REF.checking, user_id: ADMIN.id },
+    writes: { waafipay_transactions: "~1", books_alarm_seen: "+1" },
+    strangers: foreignSays("Payment transaction not found"),
+    saved({ changes, answer }) {
+      expect(answer.body?.data).toMatchObject({ referenceId: REF.checking, status: "FAILED" });
+      expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.checking, status: "FAILED", financial_payment_id: null });
+      expect(changes.books_alarm_seen.added[0]).toMatchObject({ source: "POSTING_FAILURE", alarm_id: hexId(0x7205), company_id: C, seen_by_id: ADMIN.id });
+    },
+    refuses: [
+      { why: "money taken with no WaafiPay transaction number", body: { outcome: "TAKEN", reason: "Seen in the portal" }, status: 400, error: /waafiTransactionId/ },
+      { why: "no reason", body: { outcome: "NOT_TAKEN" }, status: 400, error: /reason/ },
+      { why: "an attempt WaafiPay may still answer", params: { invoiceId: INVOICE.waiting, referenceId: REF.waiting }, status: 409, error: /WaafiPay may still answer this payment/ },
+      { why: "another Invoice's reference", params: { referenceId: REF.waafi }, status: 404, error: "Payment transaction not found" },
+    ],
+  },
+  {
+    route: "POST /financial/invoices/:invoiceId/waafi-settle/:referenceId",
+    mounts: ["manager"],
+    params: { invoiceId: INVOICE.offline, referenceId: REF.checking },
+    body: { outcome: "NOT_TAKEN", reason: "Nothing in WaafiPay's portal" },
+    status: 403,
+    audit: [],
+    writes: {},
+    strangers: { [FOREIGN_MANAGER]: [403, "Only an administrator can settle a payment with WaafiPay"], [OTHER_BUILDING]: [403, "Only an administrator can settle a payment with WaafiPay"] },
+    saved({ answer }) {
+      expect(answer.body).toMatchObject({ success: false, error: "Only an administrator can settle a payment with WaafiPay" });
+    },
+    refuses: [],
+  },
+  {
     route: "POST /financial/owner-invoices/:ownerInvoiceId/payments",
     params: madeId("ownerInvoiceId", "ownerInvoice"),
     body: { amount: 20.5, source: "OWNER_BALANCE", paidAt: "2026-12-10" },
@@ -669,7 +713,8 @@ const cases: SaveRouteCase[] = [
       expect(membership).toMatchObject({ company_id: C, plan_id: PLAN, plan_version_id: VERSION, start_date: "2026-12-20T00:00:00", end_date: "2027-01-20T00:00:00" });
       expect(changes.company.changed[0].after).toMatchObject({ id: C, current_membership_id: membership.id });
     },
-    refuses: [{ why: "a payment that does not exist", params: { paymentId: NOBODY }, status: 400, error: /No record was found for an update/ }],
+    // Round 1: a payment that does not exist is not found, before anything is written (it was a 400 from Prisma's update).
+    refuses: [{ why: "a payment that does not exist", params: { paymentId: NOBODY }, status: 404, error: "Payment not found" }],
   },
   {
     route: "POST /companies/:id/pay-subscription-waafi",
@@ -677,20 +722,41 @@ const cases: SaveRouteCase[] = [
     params: { id: C },
     body: PHONE,
     waafi: "waiting",
-    status: 200,
+    // Round 2: one platform attempt in flight per Company. The Company's seeded attempt (REF.platform) still waits, so a
+    // second request is answered 409 and WaafiPay is not asked (it was a 200 and a second attempt). The request that goes
+    // out is proved in waafi-once-cases.ts.
+    status: 409,
     audit: [],
-    writes: { platform_payment: "+1", platform_waafipay_transactions: "+1" },
-    saved({ changes, app, answer }) {
-      const [tx] = changes.platform_waafipay_transactions.added;
-      expect(app.waafi.asked).toMatchObject([{ service: "API_PURCHASE", params: { merchantUid: "M-P", payerInfo: { accountNo: "252615550101" }, transactionInfo: { referenceId: tx.reference_id, amount: 59.5 } } }]);
-      expect(changes.platform_payment.added[0]).toMatchObject({ id: tx.payment_id, company_id: C, type: "SUBSCRIPTION", method: "WAAFIPAY", amount: 59.5, status: "PENDING", reference_id: tx.reference_id });
-      expect(tx).toMatchObject({ company_id: C, amount: 59.5, status: "PROCESSING" });
+    writes: {},
+    saved({ app, answer }) {
+      expect(app.waafi.asked).toEqual([]);
+      expect(answer.body).toMatchObject({ code: "PAYMENT_IN_PROGRESS", data: { referenceId: REF.platform, paymentId: PLATFORM_PAYMENT.waafi } });
       expect(answer.text).not.toContain(API_KEY);
     },
     refuses: [
       { why: "no phone", body: {}, status: 400, error: '{"phone":["Invalid input: expected string, received undefined"]}' },
       { why: "a promo code", body: { ...PHONE, promoCodeId: NOBODY }, status: 400, error: /^Promo codes are switched off/ },
       { why: "a Company with no plan", params: { id: D }, status: 400, error: "Company has no assigned plan" },
+    ],
+  },
+  {
+    // Round 3: a platform administrator settles as not taken a platform attempt whose answer is not known.
+    route: "POST /companies/:id/waafi-settle/:referenceId",
+    mounts: ["global"],
+    params: { id: D, referenceId: REF.platformChecking },
+    body: { reason: "Nothing in WaafiPay's portal" },
+    status: 200,
+    audit: { action: "PLATFORM_WAAFIPAY_SETTLED", entity_type: "PlatformWaafiPayTransaction", entity_id: REF.platformChecking, user_id: PLATFORM.id, company_id: D },
+    writes: { platform_waafipay_transactions: "~1", platform_payment: "~1" },
+    saved({ changes, answer }) {
+      expect(answer.body?.data).toEqual({ referenceId: REF.platformChecking, status: "FAILED" });
+      expect(changes.platform_waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.platformChecking, status: "FAILED", outcome_unknown_at: null });
+      expect(changes.platform_payment.changed[0].after).toMatchObject({ id: PLATFORM_PAYMENT.checking, status: "FAILED" });
+    },
+    refuses: [
+      { why: "no reason", body: {}, status: 400, error: /at least 3 characters/ },
+      { why: "an attempt WaafiPay may still answer", params: { id: C, referenceId: REF.platform }, status: 409, error: /not being checked with WaafiPay/ },
+      { why: "another Company's reference", params: { id: C, referenceId: REF.platformChecking }, status: 404, error: "Payment transaction not found" },
     ],
   },
   {
@@ -748,14 +814,16 @@ const cases: SaveRouteCase[] = [
       { why: "a signature ten minutes old", headers: signed("event-1", CALLBACK.signing, new Date(NOW.getTime() - 600_000)), status: 400, error: "invalid webhook" },
       { why: "a merchant nobody is", body: { ...report(REF.waiting, "APPROVED", 390), merchant_uid: "M-NONE" }, status: 403, error: "forbidden" },
       { why: "the older form with no token", body: { responseCode: "2001", params: { state: "APPROVED", referenceId: REF.waiting } }, status: 403, error: "forbidden" },
-      { why: "the older form with no reference", query: `token=${CALLBACK.token}`, body: { responseCode: "2001" }, status: 400, error: "missing referenceId" },
+      // Round 1: the older, unsigned form is refused whatever it holds, the Company's token too.
+      { why: "the older form with no reference", query: `token=${CALLBACK.token}`, body: { responseCode: "2001" }, status: 403, error: "forbidden" },
     ],
   },
   {
     route: "POST /waafipay/platform",
     mounts: ["webhooks"],
     query: `token=${CALLBACK.platform}`,
-    body: { responseCode: "2001", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId: REF.platform } },
+    // Round 1: paid only for the amount and currency asked; an approval that names neither is not paid.
+    body: { responseCode: "2001", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId: REF.platform, txAmount: "49.50", currency: "USD" } },
     status: 200,
     audit: { action: "SUBSCRIPTION_PAYMENT_COMPLETED", entity_type: "PlatformPayment", entity_id: PLATFORM_PAYMENT.waafi, company_id: C },
     writes: { platform_waafipay_transactions: "~1", platform_payment: "~1", company_membership: "+1", company: "~1" },
@@ -875,13 +943,13 @@ const also = [
     },
   },
   {
-    title: "WaafiPay's callback in its older form: one payment, and told again no second",
+    // Round 1: the older form carries no signature, so it pays nothing, however often it is told; the signed message pays.
+    title: "WaafiPay's callback in its older form: refused, and told again still nothing",
     async run(app: SaveRouteApp) {
       const before = await app.rows();
       for (let i = 0; i < 2; i++) {
-        expect((await ok(app.request(null, "POST", `/webhooks/waafipay/callback?token=${CALLBACK.token}`, { responseCode: "2001", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId: REF.waiting, txAmount: "390.00" } }))).text).toBe("OK");
-        expect(await addedIn(app, before, "financial_payment")).toMatchObject([{ invoice_id: INVOICE.waiting, amount: 390, gateway_reference: REF.waiting }]);
-        expect(figures(await app.rows())[`invoice ${INVOICE.waiting}`]).toBe("paid 39000, balance 0, PAID");
+        expect((await ok(app.request(null, "POST", `/webhooks/waafipay/callback?token=${CALLBACK.token}`, { responseCode: "2001", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId: REF.waiting, txAmount: "390.00" } }), 403)).text).toContain("forbidden");
+        expect(changesOf(before, await app.rows())).toEqual({});
       }
     },
   },
@@ -967,15 +1035,19 @@ const also = [
     },
   },
   {
-    title: "WaafiPay does not answer: no payment; its late approval is then recorded, once",
+    // Rounds 1 and 2: an answer that never came is not a failure. The attempt waits, being checked, with the alarm raised,
+    // and the payer is told not to pay again (it was a 502 and a FAILED attempt).
+    title: "WaafiPay does not answer: no payment, the payer is told it is being checked; its late approval is then recorded, once",
     async run(app: SaveRouteApp) {
       const before = await app.rows();
       app.waafi.answers = "cut";
-      await ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE), 502);
+      const answer = await ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE));
+      expect(answer.body).toMatchObject({ data: { status: "PENDING", userMessage: "We are checking this payment with WaafiPay. Do not pay again." } });
       const cut = changesOf(before, await app.rows());
-      expect(Object.keys(cut)).toEqual(["waafipay_transactions"]);
+      expect(Object.keys(cut).sort()).toEqual(["posting_failure", "waafipay_transactions"]);
+      expect(cut.posting_failure.added[0]).toMatchObject({ error_name: "OUTCOME_UNKNOWN" });
       const [tx] = cut.waafipay_transactions.added;
-      expect(tx).toMatchObject({ status: "FAILED", amount: 740, financial_payment_id: null });
+      expect(tx).toMatchObject({ status: "PENDING", amount: 740, financial_payment_id: null });
       for (const event of ["event-1", "event-2"]) {
         await ok(app.request(null, "POST", "/webhooks/waafipay/callback", report(String(tx.reference_id), "APPROVED", 740), signed(event)));
         expect(await addedIn(app, before, "financial_payment")).toMatchObject([{ amount: 740, invoice_id: INVOICE.due, gateway_reference: tx.reference_id }]);
@@ -996,7 +1068,10 @@ const also = [
       const before = await app.rows();
       app.waafi.answers = "declined";
       await ok(app.request(ADMIN, "POST", `/admin/financial/payments/${PAYMENT.waafi}/refund-waafi`, {}), 502);
-      expect(changesOf(before, await app.rows())).toEqual({});
+      // Round 1: the one refund is claimed before WaafiPay is asked, and given back when it refuses: the row is as it was.
+      const changes = changesOf(before, await app.rows());
+      expect(Object.keys(changes)).toEqual(["waafipay_transactions"]);
+      expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waafi, status: "COMPLETED", refund_claimed_at: null, financial_payment_id: PAYMENT.waafi });
     },
   },
   {
@@ -1023,11 +1098,11 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/accounting/payments/",
-  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments/|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$))",
+  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments/|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-cancel|waafi-settle)(/|$))",
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
   "(admin|manager)/settings/waafipay(/|$)",
-  "global/companies/:id/(one-time-payment|subscription-payment|pay-subscription-waafi|payments/)",
+  "global/companies/:id/(one-time-payment|subscription-payment|pay-subscription-waafi|payments/|waafi-settle/)",
   "global/settings/integrations/waafipay(/|$)",
   "tenant/invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$)",
   "webhooks/",

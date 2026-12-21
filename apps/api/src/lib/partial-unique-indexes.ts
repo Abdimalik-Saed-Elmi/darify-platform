@@ -72,6 +72,25 @@ export const PARTIAL_UNIQUE_INDEXES: PartialUniqueIndex[] = [
     extraFilter: { state: "HELD" },
   },
   // ----- end brief 14 D -----
+  {
+    // PostgreSQL's is in prisma/migrations-postgres/0008. The second of two requests that both found no attempt in
+    // flight is answered 409 PAYMENT_IN_PROGRESS (initiateInvoiceWaafiPayment).
+    collection: "waafipay_transactions",
+    name: "one_waafi_attempt_per_invoice",
+    // companyId adds nothing to the rule (an Invoice has one Company); { invoiceId: 1 } is already a plain index's key.
+    key: { companyId: 1, invoiceId: 1 },
+    reason: "one WaafiPay attempt in flight per Invoice, claimed before WaafiPay is called",
+    extraFilter: { status: { $in: ["PENDING", "PROCESSING"] } },
+  },
+  {
+    // The same rule for the platform's subscription payments, per Company (PlatformWaafiPayController). PostgreSQL's is
+    // in prisma/migrations-postgres/0008.
+    collection: "platform_waafipay_transactions",
+    name: "one_platform_waafi_attempt_per_company",
+    key: { companyId: 1 },
+    reason: "one WaafiPay subscription payment in flight per Company, claimed before WaafiPay is called",
+    extraFilter: { status: { $in: ["PENDING", "PROCESSING"] } },
+  },
 ];
 
 /** The M14 index's name: the target of the P2002 that answers a concurrent second charge. */
@@ -163,7 +182,9 @@ export async function applyPartialUniqueIndexes(
     const filter = partialFilterFor(index, cutoff);
     const existing = await listIndexes(run, index.collection);
     const byName = existing.find((i) => i.name === index.name);
-    const byKey = existing.find((i) => i.name !== index.name && same(i.key, index.key));
+    // A plain, non-unique index on the same key (Prisma's @@index, e.g. platform_waafipay_transactions.companyId) may
+    // stand beside the partial unique one: MongoDB keeps both, as their options differ (measured on 8.2). A unique one may not.
+    const byKey = existing.find((i) => i.name !== index.name && same(i.key, index.key) && (i.unique === true || i.partialFilterExpression !== undefined));
     if (byName) {
       const matches = same(byName.key, index.key) && byName.unique === true && same(byName.partialFilterExpression ?? null, filter);
       reports.push(

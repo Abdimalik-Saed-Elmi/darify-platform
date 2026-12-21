@@ -10,6 +10,7 @@ import {
   adminGetWaafiPaymentStatus,
   adminCancelWaafiPayment,
   adminPayInvoiceWaafi,
+  adminSettleWaafiPayment,
   getWaafiPayAvailability,
 } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import {
@@ -124,6 +125,11 @@ financialRoutes.get(
 financialRoutes.post(
   "/invoices/:invoiceId/waafi-cancel/:referenceId",
   adminCancelWaafiPayment,
+);
+// Administrators only: the handler refuses a manager (this router serves the manager's mount too).
+financialRoutes.post(
+  "/invoices/:invoiceId/waafi-settle/:referenceId",
+  adminSettleWaafiPayment,
 );
 financialRoutes.get("/waafipay/availability", getWaafiPayAvailability);
 
