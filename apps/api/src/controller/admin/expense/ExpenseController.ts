@@ -746,7 +746,7 @@ export const createExpense = async (req: Request, res: Response) => {
       if (denyIfManagerBuildingDenied(req, res, resolvedBuildingId)) return;
     }
 
-    const expense = await withCashAndBankTransaction(async (tx) => {
+    const { expense, warning } = await withCashAndBankTransaction(async (tx) => {
       const created = await tx.expense.create({
         data: {
           title: title.trim(),
@@ -767,8 +767,9 @@ export const createExpense = async (req: Request, res: Response) => {
         include: expenseInclude,
       });
 
-      // Cash & Bank, Owner Charge and Journal Entry, in this transaction.
-      await syncExpenseMoney(tx, {
+      // Cash & Bank, Owner Charge and Journal Entry, in this transaction. A cash account that cannot pay it refuses
+      // it here (400, rolled back); any other account below zero comes back as `warning`.
+      const money = await syncExpenseMoney(tx, {
         companyId,
         expenseId: created.id,
         before: null,
@@ -776,13 +777,14 @@ export const createExpense = async (req: Request, res: Response) => {
         recordedById: (req as AuthRequest).user?.id,
       });
 
-      return created;
+      return { expense: created, warning: money.warning };
     });
 
     return res.status(201).json({
       success: true,
       data: expense,
       message: "Expense created successfully",
+      ...(warning ? { warning } : {}),
     });
   } catch (error) {
     if (respondHttpError(res, error)) return;
@@ -973,7 +975,7 @@ export const updateExpense = async (req: Request, res: Response) => {
       });
     }
 
-    const expense = await withCashAndBankTransaction(async (tx) => {
+    const { expense, warning } = await withCashAndBankTransaction(async (tx) => {
       const current = await readExpenseToChange(tx, req, res, { companyId, expenseId, whenCancelled: CANCELLED_CANNOT_CHANGE });
       if (editedFromAnotherState(existing, current)) {
         throw httpError(409, "The expense was changed by someone else; reload it and try again");
@@ -984,8 +986,9 @@ export const updateExpense = async (req: Request, res: Response) => {
         include: expenseInclude,
       });
 
-      // Cash & Bank difference, Owner Charge, and Journal Entry re-posted if its lines changed.
-      await syncExpenseMoney(tx, {
+      // Cash & Bank difference, Owner Charge, and Journal Entry re-posted if its lines changed. A raise or a move a
+      // cash account cannot pay is refused here (400, rolled back); any other account below zero comes back as `warning`.
+      const money = await syncExpenseMoney(tx, {
         companyId,
         expenseId: updated.id,
         before: booksState(current),
@@ -993,13 +996,14 @@ export const updateExpense = async (req: Request, res: Response) => {
         recordedById: (req as AuthRequest).user?.id,
       });
 
-      return updated;
+      return { expense: updated, warning: money.warning };
     });
 
     return res.status(200).json({
       success: true,
       data: expense,
       message: "Expense updated successfully",
+      ...(warning ? { warning } : {}),
     });
   } catch (error) {
     if (respondHttpError(res, error)) return;

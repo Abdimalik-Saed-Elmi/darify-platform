@@ -51,7 +51,7 @@ export type Row = Record<string, unknown>;
 export type Snapshot = Record<string, Row[]>;
 export type Changes = Record<string, { added: Row[]; removed: Row[]; changed: Array<{ before: Row; after: Row }> }>;
 /** `text` is the answer as sent; `body` is null when it is not JSON (a webhook answers "OK"). */
-export type Answer = { status: number; text: string; body: { success?: boolean; data?: any; error?: unknown; message?: string; code?: string } | null };
+export type Answer = { status: number; text: string; body: { success?: boolean; data?: any; error?: unknown; message?: string; code?: string; warning?: any } | null };
 /** What an answer says went wrong: its `error` (as JSON when it names fields), or the whole text when it is not JSON. */
 export const said = (a: Answer): string => (a.body === null ? a.text : typeof a.body.error === "string" ? a.body.error : JSON.stringify(a.body.error ?? a.body));
 
