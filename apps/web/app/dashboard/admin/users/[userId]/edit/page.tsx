@@ -16,6 +16,7 @@ import type { CompanyUserRow } from "../../types";
 import { UserFormPage } from "../../_components/UserFormPage";
 import { UserFormSkeleton } from "../../_components/UserFormSkeleton";
 import type { UserFormValues } from "../../_components/UserForm";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 export default function EditAdminUserPage() {
   const router = useRouter();
@@ -76,7 +77,7 @@ export default function EditAdminUserPage() {
       if (values.role === "TENANT") {
         body.tenantId = values.tenantId;
       }
-      if (values.password.length >= 8) {
+      if (values.password.length >= PASSWORD_MIN) {
         body.password = values.password;
       }
       const res = await apiFetch(`/api/v1/admin/users/${userId}`, {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"; // ✅ Import useRouter
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "react-hot-toast";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 interface Props {
   token: string;
@@ -19,6 +20,12 @@ export default function ResetPasswordForm({ token }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+
+    if (password.length < PASSWORD_MIN) {
+      toast.error(PASSWORD_TOO_SHORT);
+      setLoading(false);
+      return;
+    }
 
     if (password !== confirmPassword) {
       toast.error("Passwords do not match.");
@@ -66,7 +73,8 @@ export default function ResetPasswordForm({ token }: Props) {
           <div>
             <Input
               type="password"
-              placeholder="New Password"
+              placeholder={`New Password (at least ${PASSWORD_MIN} characters)`}
+              minLength={PASSWORD_MIN}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

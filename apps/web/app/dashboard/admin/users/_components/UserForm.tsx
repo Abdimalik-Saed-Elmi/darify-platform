@@ -22,6 +22,7 @@ import type { Building } from "../../buildings/_components/types";
 import type { TenantRow } from "../../tenants/_components/types";
 import { userDisplayTenantName, type CompanyUserRow } from "../types";
 import { usePortal } from "@/lib/portal";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 const baseInput =
   "border-slate-200 bg-white focus-visible:ring-slate-900/10 focus-visible:border-slate-400";
@@ -122,7 +123,7 @@ export function UserForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === "edit" && password.length > 0 && password.length < 8) return;
+    if (mode === "edit" && password.length > 0 && password.length < PASSWORD_MIN) return;
     onSubmit({
       name: name.trim(),
       email: email.trim(),
@@ -189,11 +190,11 @@ export function UserForm({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                minLength={8}
+                minLength={PASSWORD_MIN}
                 autoComplete="new-password"
               />
               <p className="text-xs text-slate-500">
-                At least 8 characters. Share securely with the user.
+                At least {PASSWORD_MIN} characters. Share securely with the user.
               </p>
             </div>
           ) : (
@@ -208,9 +209,9 @@ export function UserForm({
                 autoComplete="new-password"
                 placeholder="Leave blank to keep current password"
               />
-              {password.length > 0 && password.length < 8 && (
+              {password.length > 0 && password.length < PASSWORD_MIN && (
                 <p className="text-xs text-amber-700">
-                  Password must be at least 8 characters.
+                  {PASSWORD_TOO_SHORT}.
                 </p>
               )}
             </div>
@@ -413,7 +414,7 @@ export function UserForm({
             buildingsBlockingSubmit ||
             !managerAssignmentsOk ||
             !tenantAssignmentOk ||
-            (mode === "edit" && password.length > 0 && password.length < 8)
+            (mode === "edit" && password.length > 0 && password.length < PASSWORD_MIN)
           }
         >
           {submitting

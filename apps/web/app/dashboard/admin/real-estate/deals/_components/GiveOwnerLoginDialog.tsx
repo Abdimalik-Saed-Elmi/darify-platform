@@ -3,7 +3,7 @@
 // Follows: app/dashboard/admin/owners/_components/BulkAssignUnitsDialog.tsx `BulkAssignConflictsDialog` (pattern 16, the
 // confirm-then-resend refusal: a 409 with a `code` opens an AlertDialog over the first dialog, whose amber action calls the
 // first request again) and app/dashboard/admin/owners/new/page.tsx (the Email and Password fields of a new owner, with their
-// rules: a valid email, a password of at least 8 characters). The refusal block is FeedbackBlock from
+// rules: a valid email, a password of the length lib/password-rules.ts names). The refusal block is FeedbackBlock from
 // financial/invoices/_components/CreateInvoiceForm.tsx:1597-1636, copied locally (pattern 16 rule).
 // Brief 15 B: the handover refuses BUYER_HAS_NO_OWNER_LOGIN; this gives the buyer's EXISTING Person an owner login
 // (POST /persons/:personId/owner-login), then hands over again. The name and phone come from the Person on the API side.
@@ -27,6 +27,7 @@ import {
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 /** The handover's refusal for a buyer with no owner login (API: areas/core/ownership.service.ts, R6-I-2). */
 export const BUYER_HAS_NO_OWNER_LOGIN = "BUYER_HAS_NO_OWNER_LOGIN";
@@ -75,7 +76,7 @@ function GiveOwnerLoginBody({
     mutationFn: async () => {
       const next: Record<string, string> = {};
       if (!email.trim()) next.email = "Email is required";
-      if (!password || password.length < 8) next.password = "Password must be at least 8 characters";
+      if (!password || password.length < PASSWORD_MIN) next.password = PASSWORD_TOO_SHORT;
       setErrors(next);
       if (Object.keys(next).length) throw new Error("Validation failed");
       const res = await apiFetch(ownerLoginPath(personId), { method: "POST", body: JSON.stringify({ email: email.trim(), password }) });
@@ -127,7 +128,7 @@ function GiveOwnerLoginBody({
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Min. 8 characters"
+            placeholder={`Min. ${PASSWORD_MIN} characters`}
             className="rounded-xl"
           />
           {errors.password && <p className="text-xs text-red-600">{errors.password}</p>}

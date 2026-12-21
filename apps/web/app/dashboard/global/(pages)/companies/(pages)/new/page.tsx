@@ -46,6 +46,7 @@ import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { saleSentence, type PlanRow, type SaleOverride } from "./sale-sentence";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 type CompanyFormData = {
     country: string;
@@ -234,7 +235,7 @@ export default function NewCompanyPage() {
         const pw = formData.password;
         if (!pw) return 0;
         let s = 0;
-        if (pw.length >= 8) s += 25;
+        if (pw.length >= PASSWORD_MIN) s += 25;
         else if (pw.length >= 6) s += 15;
         if (/[A-Z]/.test(pw)) s += 25;
         if (/[0-9]/.test(pw)) s += 25;

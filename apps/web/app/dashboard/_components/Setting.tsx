@@ -24,6 +24,7 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from '@/lib/password-rules';
 
 const SettingsPage = () => {
   const [darkMode, setDarkMode] = useState(false);
@@ -38,8 +39,8 @@ const SettingsPage = () => {
       toast.error('New passwords do not match');
       return;
     }
-    if (newPassword.length < 8) {
-      toast.error('Password must be at least 8 characters long');
+    if (newPassword.length < PASSWORD_MIN) {
+      toast.error(PASSWORD_TOO_SHORT);
       return;
     }
     toast.success('Password updated successfully!');
@@ -186,7 +187,7 @@ const SettingsPage = () => {
                 <div className="p-4 bg-[#f8f9fa] rounded-lg">
                   <h4 className="font-medium text-[#333333] mb-2">Password Requirements</h4>
                   <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• At least 8 characters long</li>
+                    <li>• At least {PASSWORD_MIN} characters long</li>
                     <li>• Contains uppercase and lowercase letters</li>
                     <li>• Contains at least one number</li>
                     <li>• Contains at least one special character</li>

@@ -172,7 +172,7 @@ means the firewall of step 2 is off, or your provider's firewall lets more in: c
     sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/starting-data.js
     sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js
 
-The second asks for an e-mail, a name and, twice, a password that is not shown: 8 characters or more, with a capital, a
+The second asks for an e-mail, a name and, twice, a password that is not shown: 10 characters or more, with a capital, a
 small letter, a number and a special character. **See** `Created the platform administrator`. There is no ready-made
 login. Sign in at `https://app.YOURDOMAIN` with it, and check the prices on the Plans screen.
 
@@ -327,6 +327,11 @@ window. If no code arrives, use the way back below.
   screen. For a platform administrator, on the server:
 
       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --code-off THEIR-EMAIL
+
+- **A login is locked after five wrong passwords.** It opens by itself 15 minutes after the fifth. An administrator
+  unlocks it at once on the Users screen; for the only platform administrator, on the server:
+
+      sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --unlock THEIR-EMAIL
 
 - **The only platform administrator's password is lost.** Make a new one, with another e-mail, and then close the old
   login. The last platform administrator is never closed, so the order matters:

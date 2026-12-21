@@ -1,17 +1,18 @@
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { newPasswordRule } from "@/lib/password-rule";
+import { newPasswordSchema } from "@/lib/password-rules";
 import prisma from "@/lib/prisma";
 import { nextSession } from "@/lib/token-blacklist";
 import Logger from "@/utils/logger";
 import { AuthRequest } from "@/middlewares/auth";
+import { SIGN_IN_REFUSED, giveBack, spendTry } from "@/lib/sign-in-lock";
 import { auditOwnPasswordChange } from "./password-change-audit";
 
 // Password validation schema
 const resetPasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: newPasswordRule,
+  newPassword: newPasswordSchema,
   confirmPassword: z.string().min(1, "Please confirm your new password"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "New passwords do not match",
@@ -91,7 +92,15 @@ export const resetPassword = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    // Verify current password
+    // The current password is a password try of the login like a sign-in's: spent before it is compared, and none is
+    // compared while the login is locked (src/lib/sign-in-lock.ts).
+    if (!(await spendTry(prisma, userId))) {
+      return res.status(423).json({
+        success: false,
+        error: SIGN_IN_REFUSED,
+        code: "LOGIN_LOCKED",
+      });
+    }
     const isCurrentPasswordValid = await bcrypt.compare(
       currentPassword,
       user.password
@@ -104,6 +113,7 @@ export const resetPassword = async (req: AuthRequest, res: Response) => {
         code: "INVALID_CURRENT_PASSWORD",
       });
     }
+    await giveBack(prisma, userId);
 
     // Check if new password is the same as current password
     const isSamePassword = await bcrypt.compare(newPassword, user.password);
@@ -127,6 +137,9 @@ export const resetPassword = async (req: AuthRequest, res: Response) => {
         updatedAt: new Date(),
         // Every session of the login ends with the old password, this one included.
         sessionVersion: await nextSession(prisma, userId),
+        // A password set unlocks the login.
+        failedSignIns: 0,
+        signInLockedUntil: null,
       },
     });
 

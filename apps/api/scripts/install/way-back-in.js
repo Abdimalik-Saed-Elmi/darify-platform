@@ -3,6 +3,7 @@
  *
  *   node scripts/install/way-back-in.js --code-off <e-mail>   no code at sign-in for this person any more
  *   node scripts/install/way-back-in.js --close <e-mail>      closes this login; never the last platform administrator's
+ *   node scripts/install/way-back-in.js --unlock <e-mail>     ends the lock after five wrong passwords, now
  *
  * The last platform administrator's password is lost? First dist/prisma/create-platform-admin.js --another, then --close.
  *
@@ -12,6 +13,14 @@
 const { Stop, openDatabase, connect, run } = require("./postgres");
 
 const WAYS = {
+  "--unlock": {
+    done: (u) => !u.failedSignIns && !u.signInLockedUntil,
+    data: { failedSignIns: 0, signInLockedUntil: null },
+    before: (u) => ({ failedSignIns: u.failedSignIns, signInLockedUntil: u.signInLockedUntil }),
+    description: (u) => `Unlocked sign-in for ${u.email}, from the server`,
+    said: (u) => `${u.email} can sign in again.`,
+    already: (u) => `${u.email} is not locked already.`,
+  },
   "--code-off": {
     done: (u) => !u.twoFactorEnabled,
     data: { twoFactorEnabled: false },
@@ -41,7 +50,7 @@ async function wayBackIn(db, option, email) {
   const way = WAYS[option];
   const user = await db.user.findFirst({
     where: { email: { equals: email.trim(), mode: "insensitive" } },
-    select: { id: true, email: true, name: true, role: true, companyId: true, twoFactorEnabled: true, isDeleted: true, isActive: true },
+    select: { id: true, email: true, name: true, role: true, companyId: true, twoFactorEnabled: true, isDeleted: true, isActive: true, failedSignIns: true, signInLockedUntil: true },
   });
   if (!user) throw new Stop(`No login has the e-mail ${email}.`);
   if (way.done(user)) {
@@ -74,7 +83,7 @@ async function wayBackIn(db, option, email) {
 if (require.main === module) {
   run(async () => {
     const [, , option, email] = process.argv;
-    if (!WAYS[option] || !email || process.argv.length > 4) throw new Stop("Use: way-back-in.js --code-off <e-mail>, or --close <e-mail>");
+    if (!WAYS[option] || !email || process.argv.length > 4) throw new Stop("Use: way-back-in.js --code-off <e-mail>, --close <e-mail>, or --unlock <e-mail>");
     const db = connect(await openDatabase());
     try {
       return await wayBackIn(db, option, email);

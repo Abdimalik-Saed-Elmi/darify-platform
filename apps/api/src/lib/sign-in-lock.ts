@@ -1,0 +1,94 @@
+import { usePostgres } from "./db-provider";
+
+/*
+ * THE LOCK AFTER WRONG PASSWORDS (the owner, 21 December 2026): 5 wrong passwords lock a login for 15 minutes; a
+ * correct sign-in clears the count. Wrong codes from the authenticator app count the same way.
+ *
+ * The count is in the login's own row (user.failed_sign_ins, user.sign_in_locked_until), so a restart forgets nothing.
+ *
+ * A TRY IS SPENT BEFORE THE PASSWORD IS COMPARED, in one statement that both checks the lock and adds one. So wrong tries
+ * that arrive together cannot compare more passwords than the count allows: of twenty at once, five are compared and the
+ * fifth sets the lock; the others are refused unread. A try that turns out right is given back (`giveBack`) when the
+ * sign-in does not finish there (a code is still to come, the login is switched off), and cleared when it does
+ * (failedSignIns 0 and signInLockedUntil null, written with the sign-in's own lastLogin; every write that sets a
+ * password, and an unlock, writes the same two keys). Raw statements on both databases: the count is not a
+ * change to the login, so updatedAt stays as it was.
+ *
+ * Every sign-in that names no login spends a try on an id no row has: the same statements, the same answer, and about
+ * the same time, so the answer does not tell which addresses exist.
+ */
+export const SIGN_IN_TRIES = 5;
+export const SIGN_IN_LOCK_MINUTES = 15;
+/** What a refused sign-in says, whatever the reason: the address, the password or the lock. */
+export const SIGN_IN_REFUSED = `Invalid email or password. After ${SIGN_IN_TRIES} wrong tries a login is locked for ${SIGN_IN_LOCK_MINUTES} minutes.`;
+
+/** An id no login has: a sign-in that names nobody spends its try on it. */
+export const NOBODY = "000000000000000000000000";
+
+type Raw = {
+  $executeRawUnsafe?: (query: string, ...values: unknown[]) => Promise<number>;
+  $runCommandRaw?: (command: Record<string, unknown>) => Promise<unknown>;
+};
+
+/** A moment passed as text, as the column holds it: UTC without a zone (Prisma's DateTime on PostgreSQL). */
+const UTC = (param: string) => `(${param}::timestamptz AT TIME ZONE 'UTC')`;
+const mongoId = (id: string) => ({ $oid: /^[0-9a-f]+$/i.test(id) && id.length === NOBODY.length ? id : NOBODY });
+const modified = (out: unknown) => Number((out as { nModified?: number })?.nModified ?? 0);
+
+/**
+ * Spends one try of the login, unless it is locked. True: the password may be compared. False: it is locked (or there is
+ * no such login), and nothing is compared. The try that reaches SIGN_IN_TRIES sets the lock in the same statement.
+ */
+export async function spendTry(db: unknown, userId: string): Promise<boolean> {
+  const now = new Date();
+  const until = new Date(now.getTime() + SIGN_IN_LOCK_MINUTES * 60_000);
+  const raw = db as Raw;
+  if (usePostgres) {
+    // A lock that has run out starts the count again at this try.
+    const next = `CASE WHEN "sign_in_locked_until" IS NOT NULL THEN 1 ELSE "failed_sign_ins" + 1 END`;
+    const n = await raw.$executeRawUnsafe!(
+      `UPDATE "user" SET "failed_sign_ins" = ${next},
+         "sign_in_locked_until" = CASE WHEN ${next} >= ${SIGN_IN_TRIES} THEN ${UTC("$3")} ELSE NULL END
+       WHERE "id" = $1 AND ("sign_in_locked_until" IS NULL OR "sign_in_locked_until" <= ${UTC("$2")})`,
+      userId,
+      now.toISOString(),
+      until.toISOString(),
+    );
+    return n === 1;
+  }
+  const lockedBefore = { $ne: [{ $ifNull: ["$signInLockedUntil", null] }, null] };
+  const out = await raw.$runCommandRaw!({
+    update: "User",
+    updates: [
+      {
+        q: { _id: mongoId(userId), $or: [{ signInLockedUntil: null }, { signInLockedUntil: { $lte: { $date: now.toISOString() } } }] },
+        u: [
+          { $set: { failedSignIns: { $cond: [lockedBefore, 1, { $add: [{ $ifNull: ["$failedSignIns", 0] }, 1] }] } } },
+          { $set: { signInLockedUntil: { $cond: [{ $gte: ["$failedSignIns", SIGN_IN_TRIES] }, { $toDate: until.getTime() }, null] } } },
+        ],
+      },
+    ],
+  });
+  return modified(out) === 1;
+}
+
+/** Gives back a try spent on a right password, when that sign-in does not finish there; a lock it set is lifted. */
+export async function giveBack(db: unknown, userId: string): Promise<void> {
+  const raw = db as Raw;
+  if (usePostgres) {
+    await raw.$executeRawUnsafe!(
+      `UPDATE "user" SET "failed_sign_ins" = "failed_sign_ins" - 1, "sign_in_locked_until" = NULL WHERE "id" = $1 AND "failed_sign_ins" > 0`,
+      userId,
+    );
+    return;
+  }
+  await raw.$runCommandRaw!({
+    update: "User",
+    updates: [{ q: { _id: mongoId(userId), failedSignIns: { $gt: 0 } }, u: { $inc: { failedSignIns: -1 }, $set: { signInLockedUntil: null } } }],
+  });
+}
+
+/** Whether the login is locked now (read without spending a try). */
+export function isLocked(user: { signInLockedUntil?: Date | null }): boolean {
+  return !!user.signInLockedUntil && user.signInLockedUntil.getTime() > Date.now();
+}

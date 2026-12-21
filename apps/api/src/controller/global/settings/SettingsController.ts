@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 // Get system settings
 export const getSystemSettings = async (req: Request, res: Response) => {
@@ -32,7 +33,7 @@ export const getSystemSettings = async (req: Request, res: Response) => {
         sessionTimeout: 30,
         maxLoginAttempts: 5,
         twoFactorRequired: false,
-        passwordMinLength: 8,
+        passwordMinLength: PASSWORD_MIN,
         passwordRequireSpecial: true,
       },
     };

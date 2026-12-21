@@ -401,7 +401,7 @@ const cases: SaveRouteCase[] = [
     },
     refuses: [
       { why: "no address", body: { ...NEW_LOGIN, email: undefined }, status: 400, error: '{"email":["Email is required"]}' },
-      { why: "a short password", body: { ...NEW_LOGIN, password: "short" }, status: 400, error: /^\{"password":\["Password must be at least 8 characters"/ },
+      { why: "a short password", body: { ...NEW_LOGIN, password: "short" }, status: 400, error: /^\{"password":\["Password must be at least 10 characters"/ },
       { why: "an address in use in another Company", body: { ...NEW_LOGIN, email: UTIL_D.email }, status: 400, error: "Email already registered" },
       { why: "a login of the provider already", body: { assignExistingUserId: UTIL_BOTH.id }, status: 400, error: "User is already assigned to this service provider" },
       { why: "another Company's login", body: { assignExistingUserId: UTIL_D.id }, status: 400, error: "Selected user is not an active service provider admin in this company" },

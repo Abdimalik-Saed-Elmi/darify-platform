@@ -317,6 +317,15 @@ const RULED: Record<string, { status: number; body: unknown }> = {
     },
   },
 };
+/**
+ * A refusal whose words the owner has changed since the recording, and nothing else: the recorded sentence, and the one
+ * said now. The status, the rest of the body and every row are still compared with the recording.
+ * The owner, 21 December 2026: passwords are at least 10 characters (src/lib/password-rules.ts).
+ */
+const RULED_TEXT: Record<string, [recorded: string, now: string]> = {
+  "staff create 400, a password too short": ["Too small: expected string to have >=8 characters", "Password must be at least 10 characters"],
+};
+
 /** Content-Length and ETag follow the body. */
 const headersBut = (headers: unknown) => (headers as Array<[string, string]>).filter(([n]) => !["content-length", "etag"].includes(n.toLowerCase()));
 
@@ -337,19 +346,28 @@ const MOVED = [
 ];
 
 /**
- * A column added after the recording: the login's session version (PostgreSQL migration 0009). Setting a login's
- * password adds one to it, so the one scenario that sets a password leaves it at 1 and no other scenario writes it.
- * That is asserted here; then it is left out, and everything else is compared with the recording byte for byte. It
- * shows in a body only because the FAKE client returns whole rows for a nested `select` (see the recording's comment);
- * the real client hides it from every answer (FROZEN_RESPONSE_OMIT).
+ * Columns added after the recording: the login's session version (PostgreSQL migration 0009) and its count of wrong
+ * passwords (0010). Setting a login's password adds one to the version and clears the count; retiring a login (or
+ * switching it off) adds one to the version. So the scenario that sets a password leaves the version at 1, the count at
+ * 0 and no lock, the scenarios that retire one leave its version at 1, and no other scenario writes them. That is
+ * asserted here; then they are left out, and everything else is compared with the recording byte for byte. They show
+ * in a body only because the FAKE client returns whole rows for a nested `select` (see the recording's comment); the
+ * real client hides them from every answer (FROZEN_RESPONSE_OMIT).
  */
 const SETS_A_PASSWORD = new Set(["staff put 200, the login's password and name changed"]);
+const ENDS_SESSIONS = new Set([...SETS_A_PASSWORD, "staff put 200, the login taken away", "staff delete 200, one with a login and payroll lines"]);
 function sinceRecording(name: string, body: string, rows: unknown): { body: string; bytes: number; rows: unknown } {
   const logins = (rows as { user: Array<Record<string, unknown>> }).user;
   const written = logins.filter((u) => "sessionVersion" in u).map((u) => [u.id, u.sessionVersion]);
-  expect(written, `${name}: the session version`).toEqual(SETS_A_PASSWORD.has(name) ? [[users.staffLogin.id, 1]] : []);
-  for (const u of logins) delete u.sessionVersion;
-  const stripped = body.replace(/"sessionVersion":\d+,/g, "");
+  expect(written, `${name}: the session version`).toEqual(ENDS_SESSIONS.has(name) ? [[users.staffLogin.id, 1]] : []);
+  const cleared = logins.filter((u) => "failedSignIns" in u || "signInLockedUntil" in u).map((u) => [u.id, u.failedSignIns, u.signInLockedUntil]);
+  expect(cleared, `${name}: the count of wrong passwords`).toEqual(SETS_A_PASSWORD.has(name) ? [[users.staffLogin.id, 0, null]] : []);
+  for (const u of logins) {
+    delete u.sessionVersion;
+    delete u.failedSignIns;
+    delete u.signInLockedUntil;
+  }
+  const stripped = body.replace(/"sessionVersion":\d+,/g, "").replace(/"failedSignIns":0,"signInLockedUntil":null,/g, "");
   return { body: stripped, bytes: Buffer.byteLength(body) - Buffer.byteLength(stripped), rows };
 }
 
@@ -393,14 +411,23 @@ describe("#214: every designation and staff route through the gateway answers it
       const got = comparable(gatewayAnswers[i].answer);
       expect(gatewayAnswers[i].request, rec.name).toEqual(rec.request);
       const added = sinceRecording(rec.name, Buffer.from(got.body, "base64").toString("utf8"), plain(gatewayAnswers[i].rows));
-      const recorded = Buffer.from(rec.answer.body, "base64").toString("utf8");
-      expect({ name: rec.name, status: got.status, headers: added.bytes ? headersBut(got.headers) : got.headers, body: added.body }).toEqual({
+      const words = RULED_TEXT[rec.name];
+      let recorded = Buffer.from(rec.answer.body, "base64").toString("utf8");
+      if (words) {
+        expect(recorded, `${rec.name}: the recorded words`).toContain(words[0]);
+        recorded = recorded.replace(words[0], words[1]);
+      }
+      const reworded = added.bytes || words;
+      expect({ name: rec.name, status: got.status, headers: reworded ? headersBut(got.headers) : got.headers, body: added.body }).toEqual({
         name: rec.name,
         status: rec.answer.status,
-        headers: added.bytes ? headersBut(rec.answer.headers) : rec.answer.headers,
+        headers: reworded ? headersBut(rec.answer.headers) : rec.answer.headers,
         body: recorded,
       });
-      if (added.bytes) {
+      if (words) {
+        const length = (h: unknown) => Number((h as Array<[string, string]>).find(([n]) => n.toLowerCase() === "content-length")?.[1]);
+        expect(length(got.headers), rec.name).toBe(Buffer.byteLength(recorded));
+      } else if (added.bytes) {
         const length = (h: unknown) => Number((h as Array<[string, string]>).find(([n]) => n.toLowerCase() === "content-length")?.[1]);
         expect(length(got.headers), rec.name).toBe(length(rec.answer.headers) + added.bytes);
       } else {

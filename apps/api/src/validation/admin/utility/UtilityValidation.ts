@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PASSWORD_TOO_SHORT, passwordSchema } from "@/lib/password-rules";
 
 export const utilityTypeSchema = z.enum(["ELECTRICITY", "WATER", "WASTE"]);
 
@@ -17,7 +18,7 @@ const utilityRateFields = {
 export const utilityCompanyInitialUserSchema = z.object({
   name: z.string().min(1, "Name is required").max(255),
   email: z.string().email("Invalid email").max(255),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: passwordSchema,
   phone: z.string().min(7).max(50).optional().or(z.literal("")),
   loginEnabled: z.boolean().optional(),
 });
@@ -50,10 +51,10 @@ export const utilityCompanyCreateSchema = z
       });
     }
     if (!data.initialUser) return;
-    if (!data.initialUser.password || data.initialUser.password.length < 8) {
+    if (!data.initialUser.password) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Password must be at least 8 characters",
+        message: PASSWORD_TOO_SHORT,
         path: ["initialUser", "password"],
       });
     }
@@ -81,7 +82,7 @@ export const utilityUserCreateSchema = z
   .object({
     name: z.string().min(1, "Name is required").max(255).optional(),
     email: z.string().email("Invalid email").max(255).optional(),
-    password: z.string().min(8, "Password must be at least 8 characters").optional(),
+    password: passwordSchema.optional(),
     phone: z.string().min(7).max(50).optional().or(z.literal("")),
     loginEnabled: z.boolean().optional(),
     /** Assign an existing UTILITY_ADMIN instead of creating a new account. */
@@ -103,10 +104,10 @@ export const utilityUserCreateSchema = z
         path: ["email"],
       });
     }
-    if (!data.password || data.password.length < 8) {
+    if (!data.password) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Password must be at least 8 characters",
+        message: PASSWORD_TOO_SHORT,
         path: ["password"],
       });
     }
@@ -115,7 +116,7 @@ export const utilityUserCreateSchema = z
 export const utilityUserUpdateSchema = z.object({
   name: z.string().min(1).max(255).optional(),
   email: z.string().email().max(255).optional(),
-  password: z.string().min(8).optional(),
+  password: passwordSchema.optional(),
   phone: z.string().max(50).optional().nullable(),
   loginEnabled: z.boolean().optional(),
   isActive: z.boolean().optional(),

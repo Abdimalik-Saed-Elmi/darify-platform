@@ -73,7 +73,8 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/lib/config.ts",
     "src/lib/env-validation.ts",
     "src/lib/connect-database.ts", // the server's first connection; the logger and db-provider only
-    "src/lib/password-rule.ts", // imports zod only
+    "src/lib/password-rules.ts", // imports zod only
+    "src/lib/sign-in-lock.ts", // the lock after wrong passwords; db-provider only
     "src/lib/login-email.ts", // a login address refused by the unique index; imports nothing
     "src/utils/money.ts",
     "src/utils/exact-sum.ts", // Ticket 92: correctly rounded float summation; pure, no model, no import - kernel as money.ts

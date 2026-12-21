@@ -1,5 +1,5 @@
 -- =====================================================================================
--- 0010_one_active_platform_email_template.sql
+-- 0011_one_active_platform_email_template.sql
 --
 -- ONE PLATFORM E-MAIL TEMPLATE OF A TYPE IS IN USE. Hand-written, not generated. Applied with the other raw DDL by
 -- scripts/postgres-boot/apply-raw-ddl.js.

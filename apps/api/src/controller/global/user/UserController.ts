@@ -7,6 +7,8 @@ import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import { usePostgres } from "@/lib/db-provider";
 import { UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
+import { passwordSchema } from "@/lib/password-rules";
+import { isLocked } from "@/lib/sign-in-lock";
 
 // Define custom interface for authenticated requests
 interface Request extends ExpressRequest {
@@ -23,7 +25,7 @@ interface Request extends ExpressRequest {
 export const userSchema = z.object({
   // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
   email: z.string().email().toLowerCase(),
-  password: z.string().min(8),
+  password: passwordSchema,
   name: z.string().min(2),
   role: z.nativeEnum(UserRole),
   phone: z.string().optional(),
@@ -298,7 +300,12 @@ export const updateUser = async (req: Request, res: Response) => {
     }
     return tx.user.update({
       where: { id },
-      data: { ...updateData, ...((isPasswordChange || switchedOff) && { sessionVersion: await nextSession(tx, id) }) },
+      data: {
+        ...updateData,
+        ...((isPasswordChange || switchedOff) && { sessionVersion: await nextSession(tx, id) }),
+        // A new password unlocks the login.
+        ...(isPasswordChange && { failedSignIns: 0, signInLockedUntil: null }),
+      },
       select: {
         id: true,
         email: true,
@@ -470,6 +477,48 @@ export const deleteUser = async (req: Request, res: Response) => {
       success: false,
       error: "Failed to delete user",
     });
+  }
+};
+
+/**
+ * POST /api/v1/global/user/unlock/:id
+ * Ends the lock after wrong passwords (src/lib/sign-in-lock.ts) of any live login, the platform's or a Company's, and
+ * its count of wrong tries. Its sessions are not touched.
+ */
+export const unlockUser = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const user = await prisma.user.findFirst({
+      where: { id, isDeleted: false },
+      select: { id: true, email: true, name: true, companyId: true, failedSignIns: true, signInLockedUntil: true },
+    });
+    if (!user) return res.status(404).json({ success: false, error: "User not found" });
+    const wasLocked = isLocked(user);
+    await prisma.user.update({ where: { id }, data: { failedSignIns: 0, signInLockedUntil: null } });
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "USER",
+      entityId: id,
+      oldData: { failedSignIns: user.failedSignIns ?? 0, signInLockedUntil: user.signInLockedUntil ?? null },
+      newData: { failedSignIns: 0, signInLockedUntil: null },
+      description: `Unlocked sign-in for ${user.email}`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: user.companyId ?? undefined,
+      metadata: { wasLocked },
+    });
+    return res.status(200).json({
+      success: true,
+      data: { id, wasLocked },
+      message: wasLocked ? "Sign-in unlocked" : "Sign-in was not locked; the count of wrong tries is cleared",
+    });
+  } catch (error) {
+    console.error("Error unlocking user sign-in:", error);
+    return res.status(500).json({ success: false, error: "Failed to unlock sign-in" });
   }
 };
 

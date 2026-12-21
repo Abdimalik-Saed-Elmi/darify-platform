@@ -59,7 +59,7 @@ describe("the time zone list (R10-R10(a))", () => {
   });
   it("registration defaults to Africa/Mogadishu and refuses a zone not on the list", () => {
     const base = { name: "Hamar Homes", email: "a@x.test", phone: "0612345678", country: "Somalia", city: "Mogadishu",
-      currency: "USD", superAdminName: "Ahmed", superAdminEmail: "s@x.test", password: "12345678",
+      currency: "USD", superAdminName: "Ahmed", superAdminEmail: "s@x.test", password: "a-long-password",
     };
     expect(companyCreateSchema.parse(base).timezone).toBe("Africa/Mogadishu");
     expect(companyCreateSchema.parse({ ...base, timezone: "Africa/Nairobi" }).timezone).toBe("Africa/Nairobi");

@@ -197,7 +197,7 @@ export const confirmPasswordResetWithOtp = async (
     await prisma.user.update({
       where: { id: userId },
       // Every session of the login ends with the old password, this one included: it signs in again.
-      data: { password: hashedPassword, sessionVersion: await nextSession(prisma, userId) },
+      data: { password: hashedPassword, sessionVersion: await nextSession(prisma, userId), failedSignIns: 0, signInLockedUntil: null },
     });
 
     if (otpValidation.loginOTP) {

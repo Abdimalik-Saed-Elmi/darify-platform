@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "@/lib/password-rules";
 
 const optionalTrimmed = z
   .union([z.string(), z.null(), z.undefined()])
@@ -19,7 +20,7 @@ export const ownerCreateSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
   email: z.string().trim().email("Valid email is required").toLowerCase(),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: passwordSchema,
   phone: optionalTrimmed,
 });
 
@@ -38,7 +39,7 @@ export const ownerBootstrapSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
   email: z.string().trim().email("Valid email is required").toLowerCase(),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: passwordSchema,
   phone: optionalTrimmed,
   startDate: z.coerce.date(),
   endDate: z.coerce.date().optional().nullable(),

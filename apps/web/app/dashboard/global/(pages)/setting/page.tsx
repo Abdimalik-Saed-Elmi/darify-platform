@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { apiFetch } from "@/lib/api";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 type SystemSettings = {
   general: {
@@ -102,7 +103,7 @@ export default function SystemSettingsPage() {
       sessionTimeout: 30,
       maxLoginAttempts: 5,
       twoFactorRequired: false,
-      passwordMinLength: 8,
+      passwordMinLength: PASSWORD_MIN,
       passwordRequireSpecial: true,
     },
   });

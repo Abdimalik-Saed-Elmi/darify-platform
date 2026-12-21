@@ -33,6 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 type Props = { companyId: string };
 
@@ -128,11 +129,11 @@ export function UtilityUserList({ companyId }: Props) {
       }
 
       if (!name.trim() || !email.trim()) throw new Error("Name and email are required");
-      if (!editing && password.length < 8) {
-        throw new Error("Password must be at least 8 characters");
+      if (!editing && password.length < PASSWORD_MIN) {
+        throw new Error(PASSWORD_TOO_SHORT);
       }
-      if (editing && password && password.length < 8) {
-        throw new Error("Password must be at least 8 characters");
+      if (editing && password && password.length < PASSWORD_MIN) {
+        throw new Error(PASSWORD_TOO_SHORT);
       }
 
       const body: Record<string, unknown> = {

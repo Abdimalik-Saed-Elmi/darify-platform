@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { AlertCircle, ArrowRight, Building2, Users, Check } from 'lucide-react'
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from '@/lib/password-rules';
 
 type BranchFormData = {
   name: string
@@ -84,7 +85,7 @@ export default function NewBranchPage() {
   const evaluatePasswordStrength = (password: string) => {
     if (!password) return 0
     let strength = 0
-    if (password.length >= 8) strength += 25
+    if (password.length >= PASSWORD_MIN) strength += 25
     else if (password.length >= 6) strength += 15
     if (/[A-Z]/.test(password)) strength += 25
     if (/[0-9]/.test(password)) strength += 25
@@ -115,8 +116,8 @@ export default function NewBranchPage() {
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(manager.email))
       newErrors.managerEmail = 'Please enter a valid email'
     if (!manager.password.trim()) newErrors.password = 'Password is required'
-    else if (manager.password.length < 6)
-      newErrors.password = 'Password must be at least 6 characters'
+    else if (manager.password.length < PASSWORD_MIN)
+      newErrors.password = PASSWORD_TOO_SHORT
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -435,7 +436,7 @@ export default function NewBranchPage() {
                     <label className="text-sm font-semibold text-slate-900">Password *</label>
                     <Input
                       type="password"
-                      placeholder="Minimum 6 characters"
+                      placeholder={`Minimum ${PASSWORD_MIN} characters`}
                       value={manager.password}
                       onChange={(e) => handleManagerInputChange('password', e.target.value)}
                       className="rounded-lg border-slate-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500/20"

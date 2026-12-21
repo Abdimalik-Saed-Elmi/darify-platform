@@ -133,7 +133,8 @@ export class PrismaStaff implements StaffPort {
   }
   async updateLogin(userId: string, data: { name: string; role: string; isActive: boolean }, password?: string): Promise<void> {
     const hashed = password ? await bcrypt.hash(password, 10) : undefined;
-    const ended = hashed ? await nextSession(prisma, userId) : undefined;
+    // A new password, or the login switched off, ends every session it had, as on the Company's user routes.
+    const ended = hashed || !data.isActive ? await nextSession(prisma, userId) : undefined;
     // Written out key by key, so that src/architecture/user-email-write-sites.ts can read that no email is among them.
     await prisma.user.update({
       where: { id: userId },
@@ -142,13 +143,15 @@ export class PrismaStaff implements StaffPort {
         role: data.role as UserRole,
         isActive: data.isActive,
         isDeleted: false,
-        // A new password ends every session the login had.
-        ...(hashed ? { password: hashed, sessionVersion: ended } : {}),
+        ...(ended !== undefined ? { sessionVersion: ended } : {}),
+        // A new password also unlocks the login.
+        ...(hashed ? { password: hashed, failedSignIns: 0, signInLockedUntil: null } : {}),
       },
     });
   }
   async retireLogin(userId: string): Promise<void> {
-    await prisma.user.update({ where: { id: userId }, data: { isActive: false, isDeleted: true } });
+    // Retired, the login's sessions end with it.
+    await prisma.user.update({ where: { id: userId }, data: { isActive: false, isDeleted: true, sessionVersion: await nextSession(prisma, userId) } });
   }
   async create(data: Record<string, unknown>): Promise<StaffView> {
     return prisma.employee.create({ data: data as never, select: EMPLOYEE_SELECT });
