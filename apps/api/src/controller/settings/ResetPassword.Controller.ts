@@ -93,7 +93,8 @@ export const resetPassword = async (req: AuthRequest, res: Response) => {
 
     // The current password is a password try of the login like a sign-in's: spent before it is compared, and none is
     // compared while the login is locked (src/lib/sign-in-lock.ts).
-    if (!(await spendTry(prisma, userId))) {
+    const spent = await spendTry(prisma, userId);
+    if (!spent) {
       return res.status(423).json({
         success: false,
         error: SIGN_IN_REFUSED,
@@ -112,7 +113,7 @@ export const resetPassword = async (req: AuthRequest, res: Response) => {
         code: "INVALID_CURRENT_PASSWORD",
       });
     }
-    await giveBack(prisma, userId);
+    await giveBack(prisma, userId, spent);
 
     // Check if new password is the same as current password
     const isSamePassword = await bcrypt.compare(newPassword, user.password);

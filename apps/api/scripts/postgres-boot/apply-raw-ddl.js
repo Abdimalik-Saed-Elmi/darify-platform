@@ -63,6 +63,8 @@ const DDL_FILES = [
   path.join(MIGRATIONS_DIR, "0009_login_session_version.sql"),
   // Five wrong passwords lock a login for fifteen minutes.
   path.join(MIGRATIONS_DIR, "0010_sign_in_lock.sql"),
+  // A login's authenticator app; administrators' sessions end so they set it up.
+  path.join(MIGRATIONS_DIR, "0011_authenticator_app.sql"),
 ];
 const DDL = DDL_FILES[0]; // kept for the report field of the same name
 const EXCEPTIONS = path.join(__dirname, "raw-ddl-exceptions.json");
