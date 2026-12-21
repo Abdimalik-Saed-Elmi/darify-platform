@@ -121,7 +121,7 @@ export async function setAccountOpening(
   if (!start) throw new JournalRuleError("Set the System Start Date first: opening balances are dated on it");
   const raw = typeof input.amount === "number" ? input.amount : Number(String(input.amount ?? "").trim());
   if (!Number.isFinite(raw)) throw new JournalRuleError("The opening balance must be a number");
-  // In cents, or refused before anything is written: it was rounded at posting without a word.
+  // In cents, or refused before anything is written: posting would round it, so it is checked here.
   if (roundMoney(raw) !== raw) throw new JournalRuleError("The opening balance must be a number with at most two decimals");
 
   const result = await syncJournalEntry(tx, {

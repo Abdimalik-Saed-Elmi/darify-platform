@@ -54,11 +54,13 @@ export const leaseCreateSchema = z
     contractNumber: optionalTrimmed,
     startDate: z.coerce.date(),
     endDate: z.coerce.date().optional().nullable(),
-    rentAmount: z.coerce.number().min(0, "Rent amount cannot be negative"),
+    /** In cents, or refused (strictMoneyAround): the rent feeds every invoice of the lease. */
+    rentAmount: strictMoneyAround(z.coerce.number().min(0, "Rent amount cannot be negative")),
     paymentFrequency: z.nativeEnum(PaymentFrequency).optional(),
     billingPeriodMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
     billingDay: z.coerce.number().int().min(1).max(28).optional().nullable(),
-    securityDeposit: z.coerce.number().min(0).optional().nullable(),
+    /** In cents, or refused: the deposit feeds the deposit invoice and the deposit settlement. */
+    securityDeposit: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
     currency: optionalTrimmed,
     status: z.nativeEnum(LeaseStatus).optional(),
     isHistorical: z.boolean().optional(),
@@ -114,6 +116,10 @@ export const leaseUpdateSchema = z
     contractNumber: optionalTrimmed,
     startDate: z.coerce.date().optional(),
     endDate: z.coerce.date().optional().nullable(),
+    /**
+     * Not strictMoneyAround here: the edit form sends back what the lease holds. The edit compares the rent and the
+     * deposit with the stored ones (moneyEditValue) and refuses a newly typed figure with more than two decimals.
+     */
     rentAmount: z.coerce.number().min(0).optional(),
     paymentFrequency: z.nativeEnum(PaymentFrequency).optional(),
     billingPeriodMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),

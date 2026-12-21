@@ -70,7 +70,7 @@ export const ownerInvoicePaymentCreateSchema = z
   .object({
     /**
      * Money paid on an Owner Invoice: more than zero and in cents. More than two decimals is refused 400
-     * (strictMoneyAround, the shared money rule), never rounded: 291.675 would otherwise be recorded as 291.68.
+     * (strictMoneyAround, the shared money rule), never rounded: 291.675 is refused, not recorded as 291.68.
      */
     amount: strictMoneyAround(z.coerce.number().positive("Amount must be greater than zero")),
     source: z.enum(["OWNER_BALANCE", "ACCOUNT"]),

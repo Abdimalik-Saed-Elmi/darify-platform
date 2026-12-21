@@ -29,6 +29,8 @@ import {
   salaryStructureCreateSchema,
   salaryStructureUpdateSchema,
 } from "@/validation/admin/hrm/HrmValidation";
+import { leaseCreateSchema } from "@/validation/admin/lease/LeaseValidation";
+import { moneyEditValue } from "@/validation/admin/unit-type/UnitTypeValidation";
 import {
   utilityBillBulkCreateSchema,
   utilityBillCreateSchema,
@@ -89,17 +91,40 @@ const refuses = (schema: z.ZodType, ok: Record<string, unknown>, bad: Record<str
   expect(schema.safeParse(ok).success, JSON.stringify(schema.safeParse(ok).error?.issues)).toBe(true);
 };
 
+describe("an edit keeps the stored figure sent back unchanged, and refuses a newly typed third decimal (moneyEditValue)", () => {
+  it("in cents: taken as sent", () => {
+    expect(moneyEditValue(300.01, 300)).toBe(300.01);
+    expect(moneyEditValue(0, null)).toBe(0);
+  });
+  it("the stored figure with its float tail, sent back: the stored figure is kept", () => {
+    const tail = 500 + 291.67;
+    expect(moneyEditValue(tail, tail)).toBe(tail);
+    expect(moneyEditValue(791.6700000000002, tail)).toBe(tail);
+  });
+  it("a newly typed third decimal is refused, even when it is the stored figure once rounded to cents", () => {
+    expect(moneyEditValue(300.005, 300)).toBeNull();
+    expect(moneyEditValue(300.004, 300)).toBeNull();
+    expect(moneyEditValue(791.674, 500 + 291.67)).toBeNull();
+    expect(moneyEditValue(1.005, null)).toBeNull();
+    expect(moneyEditValue(Number.NaN, Number.NaN)).toBeNull();
+  });
+});
+
 describe("the route schemas refuse a third decimal (strictMoneyAround)", () => {
   const pay = { invoiceId: "i", tenantId: "t", amount: 100, paymentMethodId: "m", accountId: "a", paymentMonth: "2025-03", paidAt: "2025-03-10" };
-  it("a Payment's billedAmount and discountValue", () => {
-    refuses(paymentCreateSchema, { ...pay, billedAmount: 300.01 }, { billedAmount: 300.005 });
+  it("a Payment's discountValue; its billedAmount is read from the stored total, so a float tail passes", () => {
     refuses(paymentCreateSchema, { ...pay, discountValue: 1.01 }, { discountValue: "1.005" });
+    expect(paymentCreateSchema.safeParse({ ...pay, billedAmount: 500 + 291.67 }).success).toBe(true);
   });
-  it("an Invoice's rent, total and deposit on create and edit", () => {
+  it("an Invoice's rent on create; an edit is judged against the stored figures (moneyEditValue)", () => {
     const inv = { tenantId: "t", unitId: "u", includeRent: true, rentAmount: 300, dueDate: "2025-04-05", periodStartDate: "2025-04-01", periodEndDate: "2025-04-30" };
     refuses(invoiceCreateSchema, inv, { rentAmount: 300.005 });
-    refuses(invoiceUpdateSchema, { rentAmount: 300.01 }, { rentAmount: 300.005 });
-    refuses(invoiceUpdateSchema, { securityDepositAmount: 1.01 }, { securityDepositAmount: 1.005 });
+    expect(invoiceUpdateSchema.safeParse({ rentAmount: 500 + 291.67, totalAmount: 500 + 291.67 }).success).toBe(true);
+  });
+  it("a Lease's rent and security deposit on create", () => {
+    const lease = { startDate: "2025-04-01", rentAmount: 300, securityDeposit: 300, tenants: [{ tenantId: "t" }] };
+    refuses(leaseCreateSchema, lease, { rentAmount: 300.005 });
+    refuses(leaseCreateSchema, lease, { securityDeposit: "100.005" });
   });
   it("a Transfer and a Cash & Bank Account's opening balance", () => {
     refuses(bankDepositCreateSchema, { amount: 100.01, depositedAt: "2025-03-10", fromAccountId: "a", toAccountId: "b" }, { amount: 100.005 });

@@ -155,10 +155,14 @@ export const invoiceUpdateSchema = z
     tenantId: z.string().min(1).optional(),
     unitId: z.string().min(1).optional(),
     leaseId: z.string().nullable().optional(),
-    /** In cents, as on create (strictMoneyAround). */
-    rentAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
-    totalAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
-    securityDepositAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
+    /**
+     * Not strictMoneyAround here: the edit form sends back what the invoice holds, and an invoice saved before the
+     * two-decimal rule can carry a floating-point tail. The edit compares each figure with the stored one
+     * (moneyEditValue): the unchanged figure is kept, and a newly typed one with more than two decimals is refused.
+     */
+    rentAmount: z.coerce.number().min(0).optional(),
+    totalAmount: z.coerce.number().min(0).optional(),
+    securityDepositAmount: z.coerce.number().min(0).optional(),
     includeRent: z.boolean().optional(),
     includeSecurityDeposit: z.boolean().optional(),
     rentPeriod: rentPeriodEnum.optional(),
@@ -266,8 +270,11 @@ export const paymentCreateSchema = z.object({
    * the shared money rule), never rounded: 499.995 would otherwise settle a balance of 500.00.
    */
   amount: strictMoneyAround(z.coerce.number().positive()),
-  /** What the Invoice billed, as the form read it: in cents, as the amount is (strictMoneyAround). */
-  billedAmount: strictMoneyAround(z.coerce.number().optional()),
+  /**
+   * What the Invoice billed. The forms read it from the stored invoice total, which may carry a floating-point tail,
+   * so it is not held to two decimals. A Payment on an Invoice records the Invoice's own total, not this figure.
+   */
+  billedAmount: z.coerce.number().optional(),
   /** User-selected rent portion (optional; defaults applied by recorder). In cents, as the amount is. */
   allocatedRent: strictMoneyAround(z.coerce.number().min(0).optional()),
   /** User-selected security deposit portion (optional). */
@@ -330,7 +337,7 @@ export const paymentRefundWaafiSchema = z.object({
 export const bankDepositCreateSchema = z.object({
   /**
    * The money a Transfer moves: more than zero and in cents. More than two decimals is refused 400
-   * (strictMoneyAround), never rounded: 100.005 would otherwise leave one Account and land in the other as 100.01.
+   * (strictMoneyAround), never rounded: both Accounts move by exactly the typed amount.
    */
   amount: strictMoneyAround(z.coerce.number().positive()),
   depositedAt: z.coerce.date(),

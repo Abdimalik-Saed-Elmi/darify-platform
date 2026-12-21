@@ -8,6 +8,7 @@ import {
 } from "@/services/financial/rent-postings.service";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { moneyEditValue, STRICT_RATE_MESSAGE } from "@/validation/admin/unit-type/UnitTypeValidation";
 import {
   denyIfManagerBuildingDenied,
   denyIfManagerTenantDenied,
@@ -396,6 +397,20 @@ async function editInvoice(
 
   if (existing.status === "CANCELLED") {
     return refuse(409, "Cancelled invoices cannot be edited");
+  }
+
+  // In cents, or the stored figure sent back unchanged (moneyEditValue): a newly typed figure with more than
+  // two decimals is refused before anything is written, never rounded.
+  for (const [key, stored] of [
+    ["rentAmount", existing.rentAmount],
+    ["totalAmount", existing.totalAmount],
+    ["securityDepositAmount", existing.securityDepositAmount],
+  ] as const) {
+    const sent = body[key];
+    if (sent === undefined) continue;
+    const value = moneyEditValue(sent, stored);
+    if (value === null) return refuse(400, STRICT_RATE_MESSAGE, { field: key });
+    body[key] = value;
   }
 
   // In cents, as recomputeInvoiceTotals sums the same Payments.

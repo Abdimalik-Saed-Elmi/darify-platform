@@ -133,7 +133,7 @@ export function planSupplierPayment(
   if (bill.status === "PAID" || round2(bill.balance) <= 0) throw new SupplierRuleError("This bill is already paid");
   if (!clean(input.accountId)) throw new SupplierRuleError("Choose the Cash & Bank Account it is paid from");
   const typed = toAmount(input.amount) ?? 0;
-  // In cents, or refused (never rounded): 100.005 would otherwise leave the Cash & Bank Account as 100.01.
+  // In cents, or refused (never rounded): the Cash & Bank Account moves by exactly the typed amount.
   if (round2(typed) !== typed) throw new SupplierRuleError("The amount must be a number with at most two decimals");
   const amount = typed;
   if (amount <= 0) throw new SupplierRuleError("Enter an amount more than zero");

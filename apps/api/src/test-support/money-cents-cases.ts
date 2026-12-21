@@ -32,8 +32,14 @@ const MONEY_TABLES = [
   "invoice", "financialPayment", "account", "accountTransaction", "bankDeposit", "journalEntry", "journalLine", "ledgerAccount",
   "expense", "supplier", "supplierBill", "supplierPayment", "ownerLedgerTransaction", "ownerInvoice", "ownerInvoiceLine",
   "ownerInvoicePayment", "allowance", "deduction", "salaryStructure", "salaryAdvance", "payroll", "posSale", "posTenantPayment",
-  "bulkUtilityBill", "bulkUtilityBillPayment",
+  "bulkUtilityBill", "bulkUtilityBillPayment", "lease",
 ] as const;
+
+/**
+ * A figure saved before the two-decimal rule, with a floating-point tail: 500 + 291.67 is 791.6700000000001.
+ * Edit forms and the payment forms send such a figure back exactly as it is stored.
+ */
+const TAIL = 500 + 291.67;
 
 export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
   const db = () => engine().prisma;
@@ -127,10 +133,21 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
 
   // ---- Payments: billedAmount and discountValue (the amount and allocations are #274's) -----------------------------
 
-  it("a Payment whose billedAmount is 300.005 is refused 400, and nothing is written", async () => {
+  it("a 791.67 Payment on an Invoice stored as 791.6700000000001 is recorded when the form sends that billedAmount", async () => {
+    expect(TAIL).not.toBe(791.67);
+    const id = await openInvoice(TAIL);
+    const payments = ctl(await import("@/controller/admin/financial/PaymentController"));
+    created(await call(payments.createPayment, payBody(id, { amount: 791.67, billedAmount: TAIL })), "payment");
+    const payment = await db().financialPayment.findFirstOrThrow({ where: { invoiceId: id } });
+    expect(payment.amount).toBe(791.67);
+    expect(payment.billedAmount).toBe(TAIL);
+  });
+
+  it("a Payment on an Invoice records the Invoice's own total as billed, not the body's billedAmount", async () => {
     const id = await openInvoice();
     const payments = ctl(await import("@/controller/admin/financial/PaymentController"));
-    await refusedAndNothingWritten(() => call(payments.createPayment, payBody(id, { billedAmount: 300.005 })));
+    created(await call(payments.createPayment, payBody(id, { billedAmount: 300.005 })), "payment");
+    expect((await db().financialPayment.findFirstOrThrow({ where: { invoiceId: id } })).billedAmount).toBe(300);
   });
 
   it("a Payment whose discountValue is 1.005 is refused 400, and nothing is written", async () => {
@@ -153,6 +170,50 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
     const id = await openInvoice();
     const invoices = ctl(await import("@/controller/admin/financial/InvoiceController"));
     await refusedAndNothingWritten(() => call(invoices.updateInvoice, { rentAmount: 300.005 }, { invoiceId: id }));
+  });
+
+  it("an Invoice edited to 300.004 over a stored 300.00 is refused: equal once rounded to cents is not unchanged", async () => {
+    const id = await openInvoice();
+    const invoices = ctl(await import("@/controller/admin/financial/InvoiceController"));
+    await refusedAndNothingWritten(() => call(invoices.updateInvoice, { rentAmount: 300.004, totalAmount: 300.004 }, { invoiceId: id }));
+  });
+
+  it("an Invoice stored as 791.6700000000001 is edited with its rent and total sent back unchanged", async () => {
+    const id = await openInvoice(TAIL);
+    const invoices = ctl(await import("@/controller/admin/financial/InvoiceController"));
+    created(await call(invoices.updateInvoice, { rentAmount: TAIL, totalAmount: TAIL, notes: "Sent back as stored" }, { invoiceId: id }), "edit");
+    const after = await db().invoice.findUniqueOrThrow({ where: { id } });
+    expect(after.notes).toBe("Sent back as stored");
+    expect(Math.abs(after.totalAmount - 791.67)).toBeLessThan(0.00001);
+    expect(Math.abs((after.rentAmount ?? 0) - 791.67)).toBeLessThan(0.00001);
+  });
+
+  // ---- Leases: the rent and the security deposit feed the invoices and the deposit settlement ---------------------
+
+  it("a Lease created with a rent of 300.005, or a deposit of 100.005, is refused 400, and nothing is written", async () => {
+    const unit = (await db().unit.create({ data: { companyId: ids.company, buildingId: ids.building, unitNumber: "302", floorNumber: 3 } })).id;
+    const leases = ctl(await import("@/controller/admin/lease/LeaseController"));
+    const body = (extra: Record<string, unknown>) => ({
+      startDate: "2025-04-01", endDate: "2026-03-31", rentAmount: 300, securityDeposit: 300, paymentFrequency: "MONTHLY",
+      billingPeriodMonths: 1, status: "ACTIVE", leasePeriodMonths: 12, numberOfMonths: 12, tenants: [{ tenantId: ids.tenant, role: "PRIMARY" }], ...extra,
+    });
+    await refusedAndNothingWritten(() => call(leases.createLeaseForUnit, body({ rentAmount: 300.005 }), { unitId: unit }));
+    await refusedAndNothingWritten(() => call(leases.createLeaseForUnit, body({ securityDeposit: 100.005 }), { unitId: unit }));
+  });
+
+  it("a Lease edited to a rent of 300.005, or a deposit of 100.005, is refused 400, and nothing is written", async () => {
+    const leases = ctl(await import("@/controller/admin/lease/LeaseController"));
+    await refusedAndNothingWritten(() => call(leases.updateLease, { rentAmount: 300.005 }, { leaseId: ids.lease }));
+    await refusedAndNothingWritten(() => call(leases.updateLease, { securityDeposit: 100.005 }, { leaseId: ids.lease }));
+  });
+
+  it("a Lease stored with a rent of 791.6700000000001 is edited with that rent sent back unchanged", async () => {
+    await db().lease.update({ where: { id: ids.lease }, data: { rentAmount: TAIL } });
+    const leases = ctl(await import("@/controller/admin/lease/LeaseController"));
+    created(await call(leases.updateLease, { rentAmount: TAIL, notes: "Sent back as stored" }, { leaseId: ids.lease }), "lease edit");
+    const after = await db().lease.findUniqueOrThrow({ where: { id: ids.lease } });
+    expect(after.notes).toBe("Sent back as stored");
+    expect(after.rentAmount).toBe(TAIL);
   });
 
   // ---- Cash & Bank: a Transfer, an Account's opening balance ------------------------------------------------------
@@ -201,7 +262,7 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
     await refusedAndNothingWritten(() => call(finance.recordOwnerPayout, { amount: 50.005, accountId: ids.till }, { ownerId: ids.owner }));
   });
 
-  // ---- Suppliers: bills, payments, payouts (they were rounded with round2) -----------------------------------------
+  // ---- Suppliers: bills, payments, payouts (refused in the pure rules) ----------------------------------------------
 
   it("a Supplier Bill of 100.005, and a payment of 10.005 on a bill, are refused 400, and nothing is written", async () => {
     const suppliers = ctl(await import("@/controller/admin/supplier/SupplierAccountController"));
