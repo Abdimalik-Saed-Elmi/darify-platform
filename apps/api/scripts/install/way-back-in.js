@@ -2,8 +2,10 @@
  * THE WAYS BACK IN, typed on the server when a person cannot sign in (deploy/README.md, "The way back in").
  *
  *   node scripts/install/way-back-in.js --code-off <e-mail>   no code at sign-in for this person any more
- *   node scripts/install/way-back-in.js --close <e-mail>      closes this login, so a new platform administrator can be made
+ *   node scripts/install/way-back-in.js --close <e-mail>      closes this login; never the last platform administrator's
  *   node scripts/install/way-back-in.js --unlock <e-mail>     ends the lock after five wrong passwords, now
+ *
+ * The last platform administrator's password is lost? First dist/prisma/create-platform-admin.js --another, then --close.
  *
  * Each change is written together with its audit record, in one transaction: both or neither. The record names the
  * server as the one who made it, and says what was before and after. Run twice, it changes nothing the second time.
@@ -34,45 +36,61 @@ const WAYS = {
     description: (u) => `Closed the login ${u.email}, from the server`,
     said: (u) => `The login ${u.email} is closed.`,
     already: (u) => `The login ${u.email} is closed already.`,
+    /** Two of these at once, each closing the other's: the second waits for the first, then counts. */
+    async refuse(tx, u) {
+      if (u.role !== "GLOBAL_ADMIN") return;
+      await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock(hashtext('sukaan:platform-admins'))");
+      if (await tx.user.count({ where: { role: "GLOBAL_ADMIN", isDeleted: false, isActive: true, id: { not: u.id } } })) return;
+      throw new Stop(`${u.email} is the last platform administrator, so it stays open. Make another first: dist/prisma/create-platform-admin.js --another`);
+    },
   },
 };
 
-run(async () => {
-  const [, , option, email] = process.argv;
+async function wayBackIn(db, option, email) {
   const way = WAYS[option];
-  if (!way || !email || process.argv.length > 4) throw new Stop("Use: way-back-in.js --code-off <e-mail>, --close <e-mail>, or --unlock <e-mail>");
-  const db = connect(await openDatabase());
-  try {
-    const user = await db.user.findFirst({
-      where: { email: { equals: email.trim(), mode: "insensitive" } },
-      select: { id: true, email: true, name: true, role: true, companyId: true, twoFactorEnabled: true, isDeleted: true, isActive: true, failedSignIns: true, signInLockedUntil: true },
-    });
-    if (!user) throw new Stop(`No login has the e-mail ${email}.`);
-    if (way.done(user)) {
-      console.log(way.already(user));
-      return 0;
-    }
-    await db.$transaction([
-      db.user.update({ where: { id: user.id }, data: way.data }),
-      db.auditLog.create({
-        data: {
-          action: "UPDATE",
-          entityType: "USER",
-          entityId: user.id,
-          oldData: way.before(user),
-          newData: way.data,
-          description: way.description(user),
-          userName: "the server (deploy/run.sh)",
-          userRole: "SERVER",
-          companyId: user.companyId,
-          metadata: { from: "server", command: `way-back-in.js ${option}` },
-        },
-      }),
-    ]);
-    console.log(way.said(user));
-    console.log("Written to the audit log.");
+  const user = await db.user.findFirst({
+    where: { email: { equals: email.trim(), mode: "insensitive" } },
+    select: { id: true, email: true, name: true, role: true, companyId: true, twoFactorEnabled: true, isDeleted: true, isActive: true, failedSignIns: true, signInLockedUntil: true },
+  });
+  if (!user) throw new Stop(`No login has the e-mail ${email}.`);
+  if (way.done(user)) {
+    console.log(way.already(user));
     return 0;
-  } finally {
-    await db.$disconnect();
   }
-});
+  await db.$transaction(async (tx) => {
+    await way.refuse?.(tx, user);
+    await tx.user.update({ where: { id: user.id }, data: way.data });
+    await tx.auditLog.create({
+      data: {
+        action: "UPDATE",
+        entityType: "USER",
+        entityId: user.id,
+        oldData: way.before(user),
+        newData: way.data,
+        description: way.description(user),
+        userName: "the server (deploy/run.sh)",
+        userRole: "SERVER",
+        companyId: user.companyId,
+        metadata: { from: "server", command: `way-back-in.js ${option}` },
+      },
+    });
+  });
+  console.log(way.said(user));
+  console.log("Written to the audit log.");
+  return 0;
+}
+
+if (require.main === module) {
+  run(async () => {
+    const [, , option, email] = process.argv;
+    if (!WAYS[option] || !email || process.argv.length > 4) throw new Stop("Use: way-back-in.js --code-off <e-mail>, --close <e-mail>, or --unlock <e-mail>");
+    const db = connect(await openDatabase());
+    try {
+      return await wayBackIn(db, option, email);
+    } finally {
+      await db.$disconnect();
+    }
+  });
+}
+
+module.exports = { wayBackIn };

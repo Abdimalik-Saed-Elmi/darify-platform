@@ -243,8 +243,16 @@ Paste the line there, save and close. Back on the server, answer `yes` once:
 
     BACKUP_COPY_TO=keeper@OTHER-MACHINE
 
-Each night adds what is not there yet, into `/home/keeper/sukaan-backups`. Nothing there is ever deleted or written
-over, so clean that machine yourself, as an administrator of it.
+Each night adds what is not there yet, into `/home/keeper/sukaan-backups`, and checks that what is there is still the
+same as here. No backup there is ever deleted or written over, so clean that machine yourself, as an administrator of it.
+
+The folder takes up to 50 GB and 10000 files. Past either, the new backup is still made on this server, but its copy is
+refused and the night is not reported, so the watching service e-mails you. Remove old backups there, or change the
+numbers behind `gb=` and `files=` at the start of the line in `authorized_keys`.
+
+**If a night says that names "hold something else":** look at those files on the other machine as its administrator, and
+move them away. The next night copies the backup. When an update changed the line, a night says to put it there again:
+replace the old one with what `--key-line` prints.
 
 ### Switch it on and try it
 
@@ -325,10 +333,11 @@ window. If no code arrives, use the way back below.
 
       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --unlock THEIR-EMAIL
 
-- **The only platform administrator's password is lost.** Close that login and make a new one, with another e-mail:
+- **The only platform administrator's password is lost.** Make a new one, with another e-mail, and then close the old
+  login. The last platform administrator is never closed, so the order matters:
 
+      sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js --another
       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --close THEIR-EMAIL
-      sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js
 
 **See** `Written to the audit log.`: each of these is recorded there, as made from the server. "No login has the e-mail"
 means what it says: check the spelling.

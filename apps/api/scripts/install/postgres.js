@@ -31,7 +31,7 @@ function databaseUrl() {
     throw new Stop("DATABASE_URL_POSTGRES names a schema; the install commands only use the schema public.");
   }
   // A database on another machine is reached only with its certificate checked against the file that names it.
-  const here = ["127.0.0.1", "localhost", "[::1]", ""].includes(url.hostname) || url.searchParams.has("host");
+  const here = ["127.0.0.1", "localhost", "::1"].includes(hostOf(url)) || hostOf(url).startsWith("/");
   const checked = url.searchParams.get("sslmode") === "require" && url.searchParams.get("sslaccept") === "strict" && url.searchParams.get("sslcert");
   if (!here && !checked) {
     throw new Stop(
@@ -39,6 +39,11 @@ function databaseUrl() {
     );
   }
   return url;
+}
+
+/** The machine, or the folder of this machine's socket, that the client goes to: ?host= comes before the address's own. */
+function hostOf(url) {
+  return (url.searchParams.getAll("host").at(-1) || url.hostname).replace(/^\[|\]$/g, "") || "localhost";
 }
 
 const databaseName = (url) => decodeURIComponent(url.pathname.slice(1));
@@ -70,7 +75,7 @@ async function openDatabase() {
 function libpqEnv(url) {
   const env = {
     ...process.env,
-    PGHOST: url.hostname.replace(/^\[|\]$/g, ""),
+    PGHOST: hostOf(url),
     PGPORT: url.port || "5432",
     PGUSER: decodeURIComponent(url.username),
     PGPASSWORD: decodeURIComponent(url.password),
