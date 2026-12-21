@@ -31,6 +31,7 @@ import { adminToast } from "@/lib/admin-toast";
 import { cn } from "@/lib/utils";
 import type { DesignationRow, EmployeeRow } from "../../_components/types";
 import { DateInput } from "@/components/ui/date-input";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 const baseInput =
   "h-10 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:border-slate-900";
@@ -497,7 +498,8 @@ export function StaffForm({ mode, employeeId }: Props) {
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder={mode === "create" ? "Enter password" : "Enter new password"}
+                        minLength={PASSWORD_MIN}
+                        placeholder={`${mode === "create" ? "Enter password" : "Enter new password"} (at least ${PASSWORD_MIN} characters)`}
                         className={baseInput}
                       />
                     </Field>

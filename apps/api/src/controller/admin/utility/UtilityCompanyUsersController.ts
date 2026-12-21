@@ -383,7 +383,7 @@ export const updateUtilityCompanyUser = async (req: Request, res: Response) => {
         }),
         ...(loginEnabled !== undefined && { isActive: loginEnabled }),
         // A new password, or the login switched off, ends every session it had.
-        ...(hashedPassword && { password: hashedPassword }),
+        ...(hashedPassword && { password: hashedPassword, failedSignIns: 0, signInLockedUntil: null }),
         ...((hashedPassword || loginEnabled === false) && { sessionVersion: await nextSession(prisma, userId) }),
       },
       select: utilityUserListSelect,

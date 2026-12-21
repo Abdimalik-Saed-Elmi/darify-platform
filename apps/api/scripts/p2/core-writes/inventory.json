@@ -4,7 +4,7 @@
     "classes.json": "93335b0530421bf224d0d32c0de73817c8d74e336a0166b2b2ace3047709edc4",
     "observations.json": "ec119adda9697467920a1ed1ff1dc14becec8a5d553be13e52dc5fd39f8055f1",
     "docs/scripts/money-verdicts/verdicts.json": "9f5f2a95b84233ed4732708ac80084378dbcd1ac4f9f553c6fc50a2960f83833",
-    "apps/api/scripts/m2/route-inventory.json": "b7472bcbd47d3adc2138ad85697555d4a7ced2f64e245eb0f546b2acb6de96a6"
+    "apps/api/scripts/m2/route-inventory.json": "49930e39afd6e9dbb7b769efbe955fbec66ba9177bf344e4b30fa6869da88169"
   },
   "totals": {
     "registrations": 0,

@@ -24,6 +24,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 type Step = "request" | "confirm";
 
@@ -42,7 +43,7 @@ type PasswordStrength = {
 
 function scorePassword(password: string): PasswordStrength {
   const checks = {
-    length: password.length >= 8,
+    length: password.length >= PASSWORD_MIN,
     uppercase: /[A-Z]/.test(password),
     lowercase: /[a-z]/.test(password),
     number: /[0-9]/.test(password),
@@ -379,7 +380,7 @@ export function PasswordResetOtpPanel({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
                     {(
                       [
-                        ["length", "8+ characters"],
+                        ["length", `${PASSWORD_MIN}+ characters`],
                         ["uppercase", "Uppercase letter"],
                         ["lowercase", "Lowercase letter"],
                         ["number", "Number"],

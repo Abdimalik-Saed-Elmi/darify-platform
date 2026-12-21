@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Shield, Mail, User, CheckCircle, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 // Simple User type matching our UserController
 type User = {
@@ -67,7 +68,7 @@ export default function NewUserPage() {
     let strength = 0;
     
     // Length check
-    if (password.length >= 8) strength += 30;
+    if (password.length >= PASSWORD_MIN) strength += 30;
     if (password.length >= 12) strength += 20;
     
     // Character variety checks aligned with backend validation
@@ -151,8 +152,8 @@ export default function NewUserPage() {
     // Password validation matching backend requirements
     if (!formData.password) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
+    } else if (formData.password.length < PASSWORD_MIN) {
+      newErrors.password = PASSWORD_TOO_SHORT;
     } else if (!/[A-Z]/.test(formData.password) && !/[0-9]/.test(formData.password)) {
       newErrors.password = "Password must contain at least one uppercase letter or number";
     }

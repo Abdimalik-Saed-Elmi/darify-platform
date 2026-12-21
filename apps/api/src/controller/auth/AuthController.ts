@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -11,6 +12,8 @@ import { logFailedLoginAttempt } from '../../lib/audit-logger';
 import { createOTP, validateOTP, markOTPAsUsed } from '../../services/otpService';
 import { sendOtpCode } from '../../services/otp-delivery.service';
 import { decodeStoredUrl } from '@/lib/sanitize';
+import { NOBODY, SIGN_IN_REFUSED, giveBack, isLocked, spendTry } from '@/lib/sign-in-lock';
+import { PASSWORD_MAX } from '@/lib/password-rules';
 import { withCacheBust } from '@/utils/cache-bust-url';
 
 // Login validation schema
@@ -21,7 +24,7 @@ const loginSchema = z.object({
     .toLowerCase(),
   password: z.string()
     .min(1, 'Password is required')
-    .max(100, 'Password too long'),
+    .max(PASSWORD_MAX, 'Password too long'),
   rememberMe: z.boolean().optional().default(false),
   domain: z.string().optional().default('skyport.so')
 });
@@ -54,7 +57,7 @@ function isEnvOtpRequired(userRole: string): boolean {
   return false;
 }
 
-function completeLoginResponse(
+async function completeLoginResponse(
   res: Response,
   req: Request,
   user: {
@@ -99,10 +102,11 @@ function completeLoginResponse(
     path: '/',
   });
 
-  prisma.user
+  // A sign-in that finishes clears the wrong tries before it (src/lib/sign-in-lock.ts), before it is answered.
+  await prisma.user
     .update({
       where: { id: user.id },
-      data: { lastLogin: new Date() },
+      data: { lastLogin: new Date(), failedSignIns: 0, signInLockedUntil: null },
     })
     .catch((err) => {
       console.error('Failed to update lastLogin timestamp:', err);
@@ -215,6 +219,9 @@ const generateToken = (payload: JWTPayload, rememberMe: boolean = false): string
   });
 };
 
+/** A bcrypt hash of a random value at the cost of a real one (10): compared when there is no password to compare. */
+const STAND_IN_HASH = bcrypt.hashSync(crypto.randomBytes(18).toString('base64'), 10);
+
 /**
  * User Login
  * Authenticates user credentials and returns JWT token
@@ -249,39 +256,23 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
       }
     });
 
-    // Check if user exists
-    if (!user) {
-      // Log failed login attempt
-      await logFailedLoginAttempt(req, email, 'User not found');
-      
-      return res.status(401).json({
-        success: false,
-        error: 'Invalid email or password',
-        code: 'INVALID_CREDENTIALS'
-      });
+    /*
+     * One try of the login is spent before its password is compared, and a locked login compares none
+     * (src/lib/sign-in-lock.ts). An address no login has spends its try on an id no row has and is compared with a
+     * stand-in hash of the same cost: an unknown address, a wrong password, a deleted login and a locked one take the
+     * same steps and get the same answer.
+     */
+    const allowed = await spendTry(prisma, user?.id ?? NOBODY);
+    const isPasswordValid = await bcrypt.compare(password, allowed && user ? user.password : STAND_IN_HASH);
+    if (!user || !allowed || !isPasswordValid || user.isDeleted) {
+      const reason = !user ? 'User not found' : !allowed ? 'Login locked' : !isPasswordValid ? 'Invalid password' : 'User deleted';
+      await logFailedLoginAttempt(req, email, reason);
+      return res.status(401).json({ success: false, error: SIGN_IN_REFUSED, code: 'INVALID_CREDENTIALS' });
     }
-
-    // Verify password (bcrypt is intentionally slow for security)
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      // Log failed login attempt
-      await logFailedLoginAttempt(req, email, 'Invalid password');
-      
-      return res.status(401).json({
-        success: false,
-        error: 'Invalid email or password',
-        code: 'INVALID_CREDENTIALS'
-      });
-    }
-
-    if (user.isDeleted) {
-      await logFailedLoginAttempt(req, email, 'User deleted');
-      return res.status(401).json({
-        success: false,
-        error: 'Invalid email or password',
-        code: 'INVALID_CREDENTIALS'
-      });
-    }
+    // The password is right. The try is cleared when the sign-in finishes (completeLoginResponse); on every other way
+    // out below (a code still to come, a refusal) it is given back, so a right password never counts as a wrong one.
+    let finished = false;
+    try {
 
     if (!user.isActive) {
       await logFailedLoginAttempt(req, email, 'User inactive');
@@ -325,6 +316,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
         console.log(`[Login Performance] ${email}: ${duration}ms (OTP skipped)`);
       }
 
+      finished = true;
       return completeLoginResponse(res, req, user, rememberMe, buildingIds, companyAccess);
     }
 
@@ -356,6 +348,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
       if (!delivery.ok && delivery.noChannel && !ownSecondStep) {
         console.warn(`[Login 2FA] ${email}: LOGIN_ENV asks for a code and this server has no channel to send it: ${delivery.error}`);
         const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
+        finished = true;
         return completeLoginResponse(res, req, user, rememberMe, buildingIds, companyAccess);
       }
       if (!delivery.ok) {
@@ -404,6 +397,9 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
       });
     }
 
+    } finally {
+      if (!finished) await giveBack(prisma, user.id);
+    }
   } catch (error) {
     console.error('Login error:', error);
     
@@ -710,6 +706,8 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
     // Validate OTP
     const otpValidation = await validateOTP(email, otp, 'login');
     if (!otpValidation.valid) {
+      // A wrong code for a code that was sent counts as a wrong try of the login, as a wrong password does.
+      if (otpValidation.wrongCode && otpValidation.userId) await spendTry(prisma, otpValidation.userId);
       return res.status(401).json({
         success: false,
         error: otpValidation.error || 'Invalid OTP',
@@ -720,13 +718,18 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
     // Fetch user with company and branch
     const user = await prisma.user.findUnique({
       where: { email },
-      omit: { sessionVersion: false },
+      omit: { sessionVersion: false, signInLockedUntil: false },
       include: {
         company: {
           select: COMPANY_AUTH_SELECT,
         },
       }
     });
+
+    // A login locked since its code was sent (wrong tries elsewhere) does not finish signing in with it.
+    if (user && isLocked(user)) {
+      return res.status(401).json({ success: false, error: SIGN_IN_REFUSED, code: 'INVALID_CREDENTIALS' });
+    }
 
     if (!user || user.isDeleted) {
       return res.status(404).json({
@@ -801,10 +804,10 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
       path: '/'
     });
 
-    // Update lastLogin
-    prisma.user.update({
+    // Update lastLogin, and clear the wrong tries before it (src/lib/sign-in-lock.ts), before it is answered.
+    await prisma.user.update({
       where: { id: user.id },
-      data: { lastLogin: new Date() }
+      data: { lastLogin: new Date(), failedSignIns: 0, signInLockedUntil: null }
     }).catch((err) => {
       console.error('Failed to update lastLogin timestamp:', err);
     });

@@ -30,6 +30,7 @@ import { useSession } from "next-auth/react";
 import { IntegrationSetupSection } from "./settings/IntegrationSetupCards";
 import { PasswordResetOtpPanel } from "./settings/PasswordResetOtpPanel";
 import { cn } from "@/lib/utils";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 interface PasswordStrength {
   score: number;
@@ -132,7 +133,7 @@ const SettingsPage = () => {
 
   useEffect(() => {
     const checks = {
-      length: newPassword.length >= 8,
+      length: newPassword.length >= PASSWORD_MIN,
       uppercase: /[A-Z]/.test(newPassword),
       lowercase: /[a-z]/.test(newPassword),
       number: /[0-9]/.test(newPassword),
@@ -163,7 +164,7 @@ const SettingsPage = () => {
   const handlePasswordChange = async () => {
         if (!currentPassword) return toast.error("Current password is required");
         if (!newPassword) return toast.error("New password is required");
-        if (newPassword.length < 8) return toast.error("Password must be at least 8 characters long");
+        if (newPassword.length < PASSWORD_MIN) return toast.error(PASSWORD_TOO_SHORT);
         if (!/[A-Z]/.test(newPassword)) return toast.error("Password must contain at least one uppercase letter");
         if (!/[a-z]/.test(newPassword)) return toast.error("Password must contain at least one lowercase letter");
         if (!/[0-9]/.test(newPassword)) return toast.error("Password must contain at least one number");
@@ -173,7 +174,7 @@ const SettingsPage = () => {
         if (newPassword !== confirmPassword) return toast.error("New passwords do not match");
     if (passwordStrength.score < 5) {
             return toast.error(
-                "Password must meet all requirements (8+ chars, uppercase, lowercase, number, special character)"
+                `Password must meet all requirements (${PASSWORD_MIN}+ chars, uppercase, lowercase, number, special character)`
             );
     }
 

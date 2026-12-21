@@ -750,6 +750,11 @@ model User {
   /// Migration 0009: the number every token of this login carries. Setting or changing the password adds one, so
   /// every earlier session ends. Hidden from responses (prisma-client-options.ts); the sign-in check selects it.
   sessionVersion                   Int                       @default(0) @map("session_version")
+  /// Migration 0010: wrong passwords (and wrong app codes) in a row; 5 lock the login until signInLockedUntil, 15
+  /// minutes on. A correct sign-in, a password set and an unlock clear both (src/lib/sign-in-lock.ts). Hidden from
+  /// responses (prisma-client-options.ts).
+  failedSignIns                    Int                       @default(0) @map("failed_sign_ins")
+  signInLockedUntil                DateTime?                 @map("sign_in_locked_until")
   createdAt                        DateTime                  @default(now()) @map("created_at")
   updatedAt                        DateTime                  @updatedAt @map("updated_at")
   companyId                        String?                   @map("company_id")

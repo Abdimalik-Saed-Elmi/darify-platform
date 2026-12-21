@@ -15,6 +15,9 @@ vi.mock("@/utils/logger", () => ({
 }));
 vi.mock("@/lib/config", () => ({ JWT_Secret: "a-long-enough-value-for-this-suite-only" }));
 vi.mock("@/lib/audit-logger", () => ({ logFailedLoginAttempt: async () => undefined }));
+// The count of wrong passwords is a raw statement the fake client has no stand-in for; it is proved on both databases
+// (src/lib/sign-in-lock.mongo.test.ts, the auth-users save-routes suite on PostgreSQL). Here every try may be spent.
+vi.mock("@/lib/sign-in-lock", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sign-in-lock")>()), spendTry: async () => true, giveBack: async () => undefined }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
 vi.mock("@/services/otp-delivery.service", () => ({ sendOtpCode: async () => undefined, getCompanyOtpChannelAvailability: async () => ({}) }));
 vi.mock("@/services/integration/platform-email-template.service", () => ({

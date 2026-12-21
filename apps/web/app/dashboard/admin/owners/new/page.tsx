@@ -26,6 +26,7 @@ import { ArrowLeft, UserPlus } from "lucide-react";
 import Link from "@/lib/portal-link";
 import type { BuildingOption } from "../_components/types";
 import type { UnitRow } from "../../units/_components/types";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 type FormState = {
   name: string;
@@ -106,8 +107,8 @@ export default function NewOwnerPage() {
       const next: Record<string, string> = {};
       if (!form.name.trim()) next.name = "Name is required";
       if (!form.email.trim()) next.email = "Email is required";
-      if (!form.password || form.password.length < 8) {
-        next.password = "Password must be at least 8 characters";
+      if (!form.password || form.password.length < PASSWORD_MIN) {
+        next.password = PASSWORD_TOO_SHORT;
       }
       if (
         form.unitId &&
@@ -252,7 +253,7 @@ export default function NewOwnerPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, password: e.target.value }))
                   }
-                  placeholder="Min. 8 characters"
+                  placeholder={`Min. ${PASSWORD_MIN} characters`}
                   className="rounded-xl"
                 />
                 {errors.password && (

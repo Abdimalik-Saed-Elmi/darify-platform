@@ -27,6 +27,8 @@ import {
   PASSWORD_RESET_REFUSED,
   passwordResetRefusal,
 } from "@/areas/platform/access/password-reset-roles";
+import { passwordProblem } from "@/lib/password-rules";
+import { isLocked } from "@/lib/sign-in-lock";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -384,6 +386,9 @@ export const createCompanyUser = async (req: Request, res: Response) => {
     const assignmentIds: string[] = Array.isArray(assignments)
       ? [...new Set(assignments.map((id: unknown) => String(id).trim()).filter(Boolean))]
       : [];
+
+    const passwordRefusal = passwordProblem(String(password));
+    if (passwordRefusal) return res.status(400).json({ success: false, error: passwordRefusal });
 
     if (userRole === UserRole.MANAGER && assignmentIds.length === 0) {
       return res.status(400).json({
@@ -805,12 +810,8 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     let hashedPassword: string | undefined;
     if (password) {
-      if (String(password).length < 8) {
-        return res.status(400).json({
-          success: false,
-          error: "Password must be at least 8 characters",
-        });
-      }
+      const problem = passwordProblem(String(password));
+      if (problem) return res.status(400).json({ success: false, error: problem });
       hashedPassword = await bcrypt.hash(String(password), 10);
     }
 
@@ -830,7 +831,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
           // No `email`. The refusal above means a changed address never reaches this point, and an
           // unchanged one has nothing to write. Writing it anyway would tell the next reader the
           // address is editable here, which is how this route stayed open while I reported it shut.
-          ...(hashedPassword && { password: hashedPassword }),
+          ...(hashedPassword && { password: hashedPassword, failedSignIns: 0, signInLockedUntil: null }),
           // A new password, or the login switched off, ends every session it had, in this same write.
           ...((hashedPassword || (isActive !== undefined && !isActive)) && { sessionVersion: await nextSession(tx, userId) }),
         },
@@ -1097,6 +1098,58 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
       success: false,
       error: "Failed to update user status",
     });
+  }
+};
+
+/**
+ * PATCH /api/v1/admin/users/:userId/unlock
+ * Ends the lock after wrong passwords (src/lib/sign-in-lock.ts) and the count of wrong tries, for a login this
+ * administrator manages; on the manager mount, the same logins a manager may switch off. Its sessions are not touched.
+ */
+export const unlockCompanyUser = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const { userId } = req.params;
+    const user = await prisma.user.findFirst({
+      where: companyUsersWhere(req, companyId, { id: userId }),
+      select: { id: true, role: true, email: true, failedSignIns: true, signInLockedUntil: true },
+    });
+    if (!user) {
+      return res.status(404).json({ success: false, error: "User not found" });
+    }
+    if (denyIfManagerOwnerLogin(req, res, user.role)) return;
+    if (denyIfManagerStaffLogin(req, res, user.role)) return;
+
+    const wasLocked = isLocked(user);
+    await prisma.user.update({ where: { id: userId }, data: { failedSignIns: 0, signInLockedUntil: null } });
+
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "USER",
+      entityId: userId,
+      oldData: { failedSignIns: user.failedSignIns ?? 0, signInLockedUntil: user.signInLockedUntil ?? null },
+      newData: { failedSignIns: 0, signInLockedUntil: null },
+      description: `Unlocked sign-in for ${user.email}`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId,
+      metadata: { wasLocked },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: { id: userId, wasLocked },
+      message: wasLocked ? "Sign-in unlocked" : "Sign-in was not locked; the count of wrong tries is cleared",
+    });
+  } catch (error) {
+    logger.error("Error unlocking user sign-in:", error);
+    return res.status(500).json({ success: false, error: "Failed to unlock sign-in" });
   }
 };
 

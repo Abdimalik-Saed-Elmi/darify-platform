@@ -7,6 +7,7 @@ import {
   deleteCompanyUser,
   toggleCompanyUserTwoFactor,
   toggleCompanyUserStatus,
+  unlockCompanyUser,
 } from "@/controller/admin/user/CompanyUsers.Controller";
 
 const router = Router();
@@ -18,6 +19,7 @@ router.get("/:userId", getCompanyUserById);
 router.put("/:userId", updateCompanyUser);
 router.patch("/:userId/two-factor", toggleCompanyUserTwoFactor);
 router.patch("/:userId/status", toggleCompanyUserStatus);
+router.patch("/:userId/unlock", unlockCompanyUser);
 router.delete("/:userId", deleteCompanyUser);
 
 export default router;

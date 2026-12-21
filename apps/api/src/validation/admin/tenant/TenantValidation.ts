@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "@/lib/password-rules";
 
 const optionalTrimmed = z
   .union([z.string(), z.null(), z.undefined()])
@@ -107,6 +108,6 @@ export const tenantBulkImportSchema = z.object({
 export const tenantCreateUserSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   email: z.string().trim().email("Valid email is required"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: passwordSchema,
   phone: optionalTrimmed,
 });

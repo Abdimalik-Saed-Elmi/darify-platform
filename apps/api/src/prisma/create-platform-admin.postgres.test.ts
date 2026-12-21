@@ -33,7 +33,7 @@ describe.skipIf(!PG_URL)("the first platform administrator", { timeout: 120_000 
   }, 60_000);
 
   it("refuses the passwords the app refuses, naming the rule and never the password", async () => {
-    for (const password of ["Short-1", "no-capital-1", "NO-SMALL-1", "No-number-x", "NoSpecial123"]) {
+    for (const password of ["Short-1", "Nine-ch1!", "no-capital-1", "NO-SMALL-1", "No-number-x", "NoSpecial123"]) {
       const e = await create({ ...GOOD, password }).catch((x: Error) => x);
       expect(e).toBeInstanceOf(Error);
       expect((e as Error).message).toMatch(/^password: Password must/);
@@ -82,6 +82,24 @@ describe.skipIf(!PG_URL)("the first platform administrator", { timeout: 120_000 
       expect(both.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
       expect(await live()).toHaveLength(1);
     }
+    log.mockRestore();
+  });
+
+  it("the way back in unlocks a login locked after wrong passwords, with its audit record; run again, it changes nothing", async () => {
+    const { wayBackIn } = createRequire(__filename)("../../scripts/install/way-back-in.js") as {
+      wayBackIn: (db: Raw, option: string, email: string) => Promise<number>;
+    };
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const [{ email, id }] = await prisma.user.findMany({ where: { role: "GLOBAL_ADMIN", isDeleted: false, isActive: true }, select: { email: true, id: true } });
+    await raw.$executeRawUnsafe(`UPDATE "${SCHEMA}"."user" SET failed_sign_ins = 5, sign_in_locked_until = now() + interval '10 minutes' WHERE id = $1`, id);
+    const written = await prisma.auditLog.count();
+    expect(await wayBackIn(raw, "--unlock", email.toUpperCase())).toBe(0);
+    expect(await prisma.user.findUnique({ where: { id }, select: { failedSignIns: true, signInLockedUntil: true } })).toEqual({ failedSignIns: 0, signInLockedUntil: null });
+    const [audit] = await prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { createdAt: "desc" }, take: 1 });
+    expect(audit).toMatchObject({ description: `Unlocked sign-in for ${email}, from the server`, newData: { failedSignIns: 0, signInLockedUntil: null } });
+    expect(await wayBackIn(raw, "--unlock", email)).toBe(0);
+    expect(await prisma.auditLog.count()).toBe(written + 1);
+    expect(log).toHaveBeenLastCalledWith(`${email} is not locked already.`);
     log.mockRestore();
   });
 

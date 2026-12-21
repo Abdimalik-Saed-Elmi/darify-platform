@@ -19,6 +19,7 @@ import {
   tenantDisplayPhone,
 } from "@/lib/tenant-display";
 import type { TenantDetailData, TenantRow } from "./types";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 export type TenantCreateUserValues = {
   name: string;
@@ -85,7 +86,7 @@ export function TenantCreateUserForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) return;
+    if (password.length < PASSWORD_MIN) return;
     onSubmit({
       name: name.trim(),
       email: email.trim(),
@@ -94,7 +95,7 @@ export function TenantCreateUserForm({
     });
   };
 
-  const passwordOk = password.length >= 8;
+  const passwordOk = password.length >= PASSWORD_MIN;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
@@ -193,8 +194,8 @@ export function TenantCreateUserForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={8}
-              placeholder="Minimum 8 characters"
+              minLength={PASSWORD_MIN}
+              placeholder={`Minimum ${PASSWORD_MIN} characters`}
             />
             <button
               type="button"

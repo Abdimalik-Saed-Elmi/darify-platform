@@ -40,6 +40,7 @@ import {
   type UtilityCompanyRow,
   type UtilityType,
 } from "./types";
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
 const baseInput =
   "h-10 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:border-slate-900";
@@ -178,8 +179,8 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
           if (!memberName.trim() || !memberEmail.trim()) {
             throw new Error("Member name and email are required when creating an account");
           }
-          if (memberPassword.length < 8) {
-            throw new Error("Password must be at least 8 characters");
+          if (memberPassword.length < PASSWORD_MIN) {
+            throw new Error(PASSWORD_TOO_SHORT);
           }
         }
       }
@@ -769,8 +770,8 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
                               value={memberPassword}
                               onChange={(e) => setMemberPassword(e.target.value)}
                               required={createUserAccount && userMode === "new"}
-                              minLength={8}
-                              placeholder="Minimum 8 characters"
+                              minLength={PASSWORD_MIN}
+                              placeholder={`Minimum ${PASSWORD_MIN} characters`}
                             />
                           </div>
                         </div>

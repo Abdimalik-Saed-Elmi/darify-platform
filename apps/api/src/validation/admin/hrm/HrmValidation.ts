@@ -2,6 +2,7 @@ import { z } from "zod";
 // Payroll money (salaries, allowances, deductions, advances) is in cents: more than two decimals is refused 400 by the
 // shared money rule, never rounded (strictMoneyAround).
 import { strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { passwordSchema } from "@/lib/password-rules";
 
 const statusActiveSchema = z.boolean().optional();
 
@@ -93,7 +94,7 @@ export const employeeCreateSchema = z.object({
   bankAccountName: z.string().optional(),
   loginEnabled: z.boolean().optional(),
   username: z.string().optional(),
-  password: z.string().min(8).optional(),
+  password: passwordSchema.optional(),
   isActive: z.boolean().optional(),
   twoFactorEnabled: z.boolean().optional(),
 });
@@ -101,7 +102,7 @@ export const employeeCreateSchema = z.object({
 export const employeeUpdateSchema = employeeCreateSchema
   .partial()
   .extend({
-    password: z.string().min(8).optional().or(z.literal("")),
+    password: passwordSchema.optional().or(z.literal("")),
   });
 
 export const payrollCreateSchema = z.object({
