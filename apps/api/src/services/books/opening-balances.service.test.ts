@@ -49,7 +49,7 @@ async function setup() {
   db.seed("company", { id: C, currency: "USD" });
   db.seed("account", { id: "cash", companyId: C, name: "Cash box", balance: 1000, isDeleted: false, isActive: true });
   db.seed("accountTransaction", { companyId: C, accountId: "cash", type: "CREDIT", amount: 1000, createdAt: day("2026-08-01") });
-  db.seed("user", { id: "o1", companyId: C, name: "Faadumo", updatedAt: day("2026-08-01") });
+  db.seed("user", { id: "o1", companyId: C, name: "Faadumo", isDeleted: false, updatedAt: day("2026-08-01") });
   db.seed("tenant", { id: "t1", companyId: C, displayName: "Amina", isDeleted: false });
   db.seed("employee", { id: "e1", companyId: C, fullName: "Cali" });
   db.seed("building", { id: "b1", companyId: C, name: "Tower A" });
