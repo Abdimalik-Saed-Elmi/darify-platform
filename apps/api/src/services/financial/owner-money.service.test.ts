@@ -25,7 +25,7 @@ async function setup() {
   db.defaults.ownerLedgerTransaction = { isDeleted: false };
   db.seed("account", { id: "cash", companyId: C, name: "Cash box", balance: 1000, isDeleted: false, isActive: true });
   db.seed("booksSettings", { companyId: C, booksStartDate: start, chartVersion: 0, lastManualJournalNumber: 0 });
-  db.seed("user", { id: "o1", companyId: C, name: "Faadumo", role: "PROPERTY_OWNER", updatedAt: day("2026-09-01") });
+  db.seed("user", { id: "o1", companyId: C, name: "Faadumo", role: "PROPERTY_OWNER", isDeleted: false, updatedAt: day("2026-09-01") });
   await ensureChartOfAccounts(db.direct, C);
   const run = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
     withCashAndBankTransaction(work, { client: db.runner });

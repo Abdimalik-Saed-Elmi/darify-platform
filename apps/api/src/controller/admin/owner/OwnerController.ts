@@ -5,9 +5,8 @@ import prisma from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { UserRole } from "@prisma/client";
 import logger from "@/utils/logger";
-import { formatMoney } from "@/utils/money";
-import { companyCurrency } from "@/services/company-currency";
-import { getOwnerBalance } from "@/services/owner-ledger.service";
+import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { OwnerDeleteRefused, OwnerNotFound, softDeleteSettledOwner } from "@/services/financial/owner-money.service";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
@@ -470,37 +469,19 @@ export const deleteOwner = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
 
-    const ownershipCount = await prisma.ownership.count({
-      where: {
-        ownerId,
-        companyId,
-        isDeleted: false,
-      },
-    });
-
-    if (ownershipCount > 0) {
-      return res.status(400).json({
-        success: false,
-        error:
-          "Cannot delete owner while ownership records exist. Remove or delete ownerships first.",
-        data: { activeOwnershipCount: ownershipCount },
-      });
+    // The Ownership rows and the Owner Ledger balance are read under the Owner's claim, in the transaction that deletes
+    // the login, so a top-up or credit at the same instant is either seen there or finds the Owner deleted.
+    try {
+      await withCashAndBankTransaction((tx) => softDeleteSettledOwner(tx, { companyId, ownerId }));
+    } catch (error) {
+      if (error instanceof OwnerDeleteRefused) {
+        return res.status(error.statusCode).json({ success: false, error: error.message, data: error.data });
+      }
+      if (error instanceof OwnerNotFound) {
+        return res.status(error.statusCode).json({ success: false, error: error.message });
+      }
+      throw error;
     }
-
-    // Money still on the Owner Ledger (owed to the Owner, or by the Owner) keeps the Owner, with or without a Unit.
-    const balance = await getOwnerBalance(ownerId, companyId);
-    if (Math.round(balance * 100) !== 0) {
-      return res.status(400).json({
-        success: false,
-        error: `Cannot delete an owner whose Owner Ledger balance is ${formatMoney(balance, await companyCurrency(companyId))}. Pay it out or settle it first.`,
-        data: { balance },
-      });
-    }
-
-    await prisma.user.update({
-      where: { id: ownerId },
-      data: { isDeleted: true },
-    });
     // Brief 16 (R10-B4 (a)): "A Person is never deleted by a login deletion." Only the login goes. The
     // sync no longer carries the deleted flag (ensureOwnerPerson), so the Person behind the login stays
     // live (it may be a sale party or a tenant profile's Person) and keeps naming the soft-deleted login,
