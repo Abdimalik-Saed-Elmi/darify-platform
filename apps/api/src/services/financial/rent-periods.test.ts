@@ -69,6 +69,14 @@ describe("serialize / parse", () => {
     expect(parsed[1].kind).toBe("CURRENT");
   });
 
+  it("keeps what a line was billed under, and drops what does not hold it", () => {
+    const billed = { ...period(2026, 9, 491.67, "CURRENT"), fullRent: 500, discountType: "FIXED", discountAmount: 100 };
+    const [kept] = parseRentPeriods(JSON.parse(JSON.stringify(serializeRentPeriods([billed]))))!;
+    expect(kept).toMatchObject({ amount: 491.67, fullRent: 500, discountType: "FIXED", discountAmount: 100 });
+    const [junk] = parseRentPeriods([{ periodStart: "2026-09-01", periodEnd: "2026-09-30", amount: 500, fullRent: "500", discountType: 7, discountAmount: null }])!;
+    expect(Object.keys(junk).sort()).toEqual(["amount", "dueDate", "kind", "periodEnd", "periodStart"]);
+  });
+
   it("treats null / empty / junk as no stored periods", () => {
     expect(parseRentPeriods(null)).toBeNull();
     expect(parseRentPeriods([])).toBeNull();

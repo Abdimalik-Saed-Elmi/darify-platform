@@ -7,8 +7,9 @@
  */
 import type { PrismaSchema } from "../../../src/architecture/prisma-schema";
 import { CannotStart } from "../counts/read-only";
-import type { Declaration } from "../declaration";
+import { ID_INSIDE, NO_ROW, type Declaration } from "../declaration";
 import { settled } from "./before";
+import type { Kept } from "./rows";
 import { Target } from "./target";
 
 /** How often it was found in one column. */
@@ -17,11 +18,17 @@ export interface Found {
   column: string;
   rows: number;
   ids: number;
+  /** How many of them under each declared kind that names no row here, such as SYSTEM_FEE. */
+  kinds?: Record<string, number>;
 }
+/** In each list a column is there once. */
 export interface NoneLeftReport {
   /** Old ids of rows that were read, and of deleted records in a column that names one. Each is a failure. */
   left: Found[];
-  /** Old ids the load carried on purpose, under a kind of free text, and listed as kept. */
+  /**
+   * Old ids the load carried on purpose and listed as kept: under a kind that is not declared, where
+   * free text may be one, or under a declared kind that names no row here.
+   */
   carried: Found[];
   /**
    * Inside text: the old id of a record deleted for good, which history still names. The load listed
@@ -44,9 +51,14 @@ interface Place {
   /** SQL for the text to search. */
   value: string;
   carried: boolean;
-  /** An id column: the load gives it a new id even when the record was deleted. */
+  /** The value is an id, not text with one inside: the load gives a deleted record a new id as well. */
   isId: boolean;
+  /** Set when the place is one declared kind that names no row here. */
+  kind?: string;
 }
+
+/** A server may end long statements by itself. Half an answer is none, and these may take minutes. */
+const NO_TIME_LIMIT = `SET LOCAL statement_timeout = 0`;
 
 /** Every column that can hold text. Numbers, dates, yes/no and fixed lists of words cannot hold an id. */
 const COLUMNS = `
@@ -68,21 +80,46 @@ function nameOf(postgres: PrismaSchema, label: string): { table: string; column:
   return { table: collection, column: /@map\("(\w+)"\)/.exec(attributes)?.[1] ?? name };
 }
 
-/** The texts to search in one column: two where the load carried some rows of it on purpose. */
+const quoted = (words: readonly string[]) =>
+  words.map((word) => `'${word.replace(/'/g, "''")}'`).join(", ");
+
+/**
+ * The texts to search in one column. Where a column beside it decides what the value is, its rows are
+ * split by that column, which PostgreSQL reads itself: the load's own list is never enough to call an
+ * old id carried. What fits none of the kinds below is searched as an id, so every row is searched.
+ */
 function placesOf(
   d: Declaration,
   postgres: PrismaSchema,
 ): (table: string, column: string) => Place[] {
-  const carriedBy = new Map(
-    Object.entries(d.idsBySibling)
-      .filter(([, { unknownIsCarried }]) => unknownIsCarried)
-      .map(([label]) => {
-        const { table, column } = nameOf(postgres, label);
-        const [model, name] = label.split(".");
-        const isKept = `EXISTS (SELECT 1 FROM data_import.kept k WHERE k.model = '${model}'
-          AND k.column_name = '${name}' AND k.kind = 'free-text-kind' AND k.old_id = t.legacy_id)`;
-        return [`${table}.${column}`, isKept];
-      }),
+  type Part = Pick<Place, "carried" | "isId" | "kind"> & { when: string };
+  const partsOf = new Map(
+    Object.entries(d.idsBySibling).map(([label, { by, to, unknownIsCarried }]) => {
+      const { table, column } = nameOf(postgres, label);
+      const [model, name] = label.split(".");
+      const beside = nameOf(postgres, `${model}.${by}`).column;
+      const isOneOf = (kinds: readonly string[]) =>
+        `COALESCE(t."${beside}"::text IN (${quoted(kinds)}), false)`;
+      const isListed = (kept: Kept["kind"]) =>
+        `EXISTS (SELECT 1 FROM data_import.kept k WHERE k.model = '${model}'
+          AND k.column_name = '${name}' AND k.kind = '${kept}' AND k.old_id = t.legacy_id)`;
+      const kindsOf = (target: string) => Object.keys(to).filter((kind) => to[kind] === target);
+      const inside = kindsOf(ID_INSIDE);
+      const parts: Part[] = kindsOf(NO_ROW).map((kind) => ({
+        when: `(${isOneOf([kind])} AND ${isListed("no-row-kind")})`,
+        carried: true,
+        isId: true,
+        kind,
+      }));
+      if (inside.length) parts.push({ when: isOneOf(inside), carried: false, isId: false });
+      if (unknownIsCarried)
+        parts.push({
+          when: `(NOT ${isOneOf(Object.keys(to))} AND ${isListed("free-text-kind")})`,
+          carried: true,
+          isId: true,
+        });
+      return [`${table}.${column}`, parts];
+    }),
   );
   const idColumns = new Set(
     [...Object.values(d.idsByTarget).flat(), ...Object.keys(d.idsBySibling)].map((label) => {
@@ -91,18 +128,32 @@ function placesOf(
     }),
   );
   return (table, column) => {
-    const isId = idColumns.has(`${table}.${column}`);
     const value = `t."${column}"::text`;
-    const isKept = carriedBy.get(`${table}.${column}`);
-    if (!isKept) return [{ table, column, value, carried: false, isId }];
-    return [true, false].map((carried) => ({
-      table,
-      column,
-      value: `CASE WHEN ${carried ? "" : "NOT "}${isKept} THEN ${value} END`,
-      carried,
-      isId,
-    }));
+    const parts = partsOf.get(`${table}.${column}`) ?? [];
+    const isId = idColumns.has(`${table}.${column}`);
+    const rest = parts.length
+      ? `CASE WHEN NOT (${parts.map((p) => p.when).join(" OR ")}) THEN ${value} END`
+      : value;
+    return [
+      { table, column, value: rest, carried: false, isId },
+      ...parts.map(({ when, ...part }) => ({
+        ...part,
+        table,
+        column,
+        value: `CASE WHEN ${when} THEN ${value} END`,
+      })),
+    ];
   };
+}
+
+/** Adds to the column's line in a list, or begins it. */
+function add(list: Found[], { table, column, kind }: Place, rows: number, ids: number): void {
+  let found = list.find((f) => f.table === table && f.column === column);
+  if (!found) list.push((found = { table, column, rows: 0, ids: 0 }));
+  // A row is in one place of a column only, so its rows may be added up.
+  found.rows += rows;
+  found.ids += ids;
+  if (kind) found.kinds = { ...found.kinds, [kind]: (found.kinds?.[kind] ?? 0) + ids };
 }
 
 /**
@@ -133,6 +184,7 @@ function searchSql(table: string, places: readonly Place[]): string {
 export async function noneLeft(options: {
   targetUrl: string | undefined;
   targetName: string | undefined;
+  progress?: (line: string) => void;
 }): Promise<NoneLeftReport> {
   const started = Date.now();
   const { declaration, postgres } = settled().input;
@@ -159,7 +211,9 @@ export async function noneLeft(options: {
 
     // Every old id there is: of the rows that landed, and of those that were read and refused.
     const withOldId = all.filter((c) => c.column === "legacy_id").map((c) => c.table);
+    options.progress?.("listing the old ids");
     await target.transaction(async (tx) => {
+      await tx.$executeRawUnsafe(NO_TIME_LIMIT);
       await tx.$executeRawUnsafe(
         `CREATE TEMPORARY TABLE old_id (id text COLLATE "C" PRIMARY KEY, deleted boolean NOT NULL)`,
       );
@@ -187,21 +241,26 @@ export async function noneLeft(options: {
     >;
     const oldIds = await target.transaction(async (tx) => {
       await tx.$executeRawUnsafe(`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await tx.$executeRawUnsafe(NO_TIME_LIMIT);
       // PostgreSQL would compile each of these statements first, which takes far longer than running it.
       await tx.$executeRawUnsafe(`SET LOCAL jit = off`);
-      for (const table of tables) {
+      for (const [i, table] of tables.entries()) {
+        options.progress?.(`searching ${table} (table ${i + 1} of ${tables.length})`);
         const here = searched
           .filter((c) => c.table === table)
           .flatMap((c) => places(table, c.column));
         for (const { place, kind, rows, ids } of await tx.$queryRawUnsafe<
           { place: number; kind: "old" | "deleted" | "unknown"; rows: number; ids: number }[]
         >(searchSql(table, here))) {
-          const { column, carried } = here[place];
-          const found = { table, column, rows, ids };
-          if (kind === "unknown") report.unknown.push(found);
-          else if (carried) report.carried.push(found);
-          else if (kind === "deleted") report.deleted.push(found);
-          else report.left.push(found);
+          const list =
+            kind === "unknown"
+              ? report.unknown
+              : here[place].carried
+                ? report.carried
+                : kind === "deleted"
+                  ? report.deleted
+                  : report.left;
+          add(list, here[place], rows, ids);
         }
       }
       const [{ n }] = await tx.$queryRawUnsafe<{ n: number }[]>(

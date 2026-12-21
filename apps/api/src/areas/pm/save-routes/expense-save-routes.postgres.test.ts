@@ -1,0 +1,1085 @@
+/**
+ * THE SAVE ROUTES OF EXPENSES, INVOICES, OWNER INVOICES AND ACCOUNTING STILL ON EXPRESS, ON A REAL POSTGRESQL.
+ *
+ * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
+ * mount that serves it. After the cases, `also` proves what takes more than one request: an edit undoes the old figures
+ * and makes the new ones once, a record undone leaves every figure where it was, and a run made twice makes nothing new.
+ *
+ * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
+ * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
+ */
+import { expect } from "vitest";
+import { hexId } from "@/test-support/pg-race";
+import { booked, changesOf, day, figures, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+
+const C = hexId(0xc0a); // Hamar Homes
+const D = hexId(0xd0a); // another Company
+const E = hexId(0xe0a); // a Company whose books hold nothing yet
+const person = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa000 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
+const ADMIN = person(1, "Ahmed", "ADMIN", C);
+const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
+const OTHER_MANAGER = person(3, "Yusuf", "MANAGER", C); // of BAKARA
+const D_ADMIN = person(4, "Farah", "ADMIN", D);
+const D_MANAGER = person(5, "Liban", "MANAGER", D);
+const E_ADMIN = person(6, "Idil", "ADMIN", E);
+const TENANT_USER = person(7, "Amina", "TENANT", C);
+const NIMCO = person(8, "Nimco", "PROPERTY_OWNER", C);
+const FARTUN = person(9, "Fartun", "PROPERTY_OWNER", C);
+const LUUL = person(10, "Luul", "PROPERTY_OWNER", C); // of a Unit in BAKARA
+const D_OWNER = person(11, "Deeqa", "PROPERTY_OWNER", D);
+
+const HODAN = hexId(0xb01);
+const BAKARA = hexId(0xb02);
+const D_BUILDING = hexId(0xb03);
+const E_BUILDING = hexId(0xb04);
+const KEYS = ["nimco", "fartun", "company", "bakara", "foreign", "fresh"] as const;
+type Key = (typeof KEYS)[number];
+const ids = (from: number) => Object.fromEntries(KEYS.map((k, i) => [k, hexId(from + i)])) as Record<Key, string>;
+const UNIT = ids(0x1001);
+const TENANT = ids(0x2001);
+const PERSON = ids(0x3001);
+const LEASE = ids(0x4001);
+const companyOf = (k: Key) => (k === "foreign" ? D : k === "fresh" ? E : C);
+const buildingOf = (k: Key) => ({ nimco: HODAN, fartun: HODAN, company: HODAN, bakara: BAKARA, foreign: D_BUILDING, fresh: E_BUILDING })[k];
+
+/** due: rent 400, nothing paid. part: 150.50 of its 400 is paid. paid: all of it. old and freshOld: dated before the books start. freshNew: dated after. */
+const INVOICE = { due: hexId(0x7001), part: hexId(0x7002), paid: hexId(0x7003), cancelled: hexId(0x7004), bakara: hexId(0x7005), foreign: hexId(0x7006), old: hexId(0x7007), freshOld: hexId(0x7008), freshNew: hexId(0x7009) };
+const PERIOD = { oct: hexId(0x6010), nov: hexId(0x6011), dec: hexId(0x6012) };
+const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003) };
+const METHOD = hexId(0x8101);
+const CATEGORY = { repairs: hexId(0x8201), unused: hexId(0x8202), foreign: hexId(0x8203), off: hexId(0x8204) };
+/** charged: 80 for NIMCO's Unit, taken from her balance. plain: 45.50 of the Company's own. */
+const EXPENSE = { charged: hexId(0x8301), plain: hexId(0x8302), cancelled: hexId(0x8303), bakara: hexId(0x8304), foreign: hexId(0x8305) };
+const LEDGER = { bank: hexId(0x8401), capital: hexId(0x8402), loans: hexId(0x8403), office: hexId(0x8404), receivable: hexId(0x8405), custom: hexId(0x8406), off: hexId(0x8407), foreignBank: hexId(0x8408), foreignCapital: hexId(0x8409), foreignLoans: hexId(0x840a) };
+const PROVIDER = { water: hexId(0x8501), power: hexId(0x8502), waste: hexId(0x8503) };
+const SUPPLIER = { own: hexId(0x8601), foreign: hexId(0x8602) };
+const NOBODY = hexId(0xffff);
+/** Ids the app makes in the seed. */
+const made = { journal: "", foreignJournal: "", expenseEntry: "", ownerInvoice: "", ownerInvoicePart: "", ownerInvoiceCancelled: "", ownerInvoiceBakara: "", ownerInvoiceForeign: "" };
+const madeId = (param: string, of: keyof typeof made) => ({ get [param]() { return made[of]; } }) as Record<string, string>;
+
+async function seed(app: SaveRouteApp) {
+  const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
+  const at = { updated_at: day("2026-11-20") };
+  for (const [id, name, start] of [[C, "Hamar Homes", "2026-01-01"], [D, "Banadir Homes", "2026-01-01"], [E, "Daru Homes", "2026-06-01"]]) {
+    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+    await add("company_settings", { id, company_id: id, ...at });
+    await add("books_settings", { id, company_id: id, books_start_date: day(start), utility_supplier_version: 1, ...at });
+    await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+    for (const kind of ["INVOICE", "RECEIPT"]) await add("document_number_counter", { id: `${kind}-${id}`, company_id: id, kind, period: kind === "INVOICE" ? "26" : "2026", last_number: 0, ...at });
+  }
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, E_ADMIN, TENANT_USER, NIMCO, FARTUN, LUUL, D_OWNER]) {
+    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, phone: u.role === "PROPERTY_OWNER" ? "+252615550102" : null, ...at });
+  }
+  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [E_BUILDING, E, "Daru House", null]] as const) {
+    await add("building", { id, company_id: companyId, name, ...at });
+    if (manager) await add("staff_assignment", { id, company_id: companyId, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
+  }
+  // The Units of the three Owners of C pay 10% of their rent for the service, and these amounts a month to the Company.
+  const owners = { nimco: [NIMCO, 35.5], fartun: [FARTUN, 24.25], bakara: [LUUL, 27.5], foreign: [D_OWNER, 21] } as const;
+  const rent = { nimco: 400, fartun: 320, company: 250.5, bakara: 270, foreign: 260, fresh: 210.5 };
+  for (const key of KEYS) {
+    const [company_id, id] = [companyOf(key), UNIT[key]];
+    const owner = key in owners ? owners[key as keyof typeof owners] : null;
+    await add("unit", { id, company_id, building_id: buildingOf(key), unit_number: key, floor_number: 1, status: "OCCUPIED", ...at });
+    await add("pm_rental_profiles", { id, unit_id: id, company_id, status: "OCCUPIED", service_charge_override: owner?.[1] ?? null, ...at });
+    await add("pm_unit_letting_guards", { id, company_id });
+    await add("core_persons", { id: PERSON[key], company_id, kind: "INDIVIDUAL", origin: "RECORDED", name: key, phone: "+252615550101", ...at });
+    await add("tenant", { id: TENANT[key], company_id, person_id: PERSON[key], display_name: `Tenant of ${key}`, contact_phone: "+252615550101", is_active: true, ...at });
+    await add("lease", { id: LEASE[key], company_id, unit_id: id, status: "ACTIVE", start_date: day(key === "company" ? "2026-11-01" : "2026-01-01"), end_date: day("2027-10-31"), rent_amount: rent[key], security_deposit: key === "company" ? 200 : key === "nimco" ? 300 : null, billing_period_months: 1, currency: "USD", ...at });
+    await add("lease_tenant", { id: LEASE[key], company_id, lease_id: LEASE[key], tenant_id: TENANT[key], role: "PRIMARY", ...at });
+    if (!owner) continue;
+    await add("core_persons", { id: owner[0].id, company_id, user_id: owner[0].id, kind: "INDIVIDUAL", origin: "RECORDED", name: owner[0].name, ...at });
+    await add("ownership", { id, company_id, unit_id: id, owner_id: owner[0].id, person_id: owner[0].id, start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
+    await add("pm_management_mandates", { id, company_id, unit_id: id, ownership_id: id, representative_owner_user_id: owner[0].id, representative_person_id: owner[0].id, start_date: day("2025-01-01"), is_active: true, ...at });
+    await add("unit_fee_settings", { id, company_id, unit_id: id, mandate_id: id, service_fee_type: "PERCENTAGE", service_fee_value: 10, ...at });
+  }
+  for (const [key, month, paid] of [["oct", "10", 400], ["nov", "11", 150.5], ["dec", "12", 0]] as const) {
+    await add("rent_schedule", { id: PERIOD[key], company_id: C, lease_id: LEASE.nimco, period_start_date: day(`2026-${month}-01`), period_end_date: day(`2026-${month}-30`), due_date: day(`2026-${month}-05`), expected_amount: 400, paid_amount: paid, status: paid === 400 ? "PAID" : paid ? "PARTIALLY_PAID" : "OVERDUE", ...at });
+  }
+  await add("account", { id: CASH.bank, company_id: C, name: "Main bank", type: "BANK", balance: 0, ...at });
+  await add("account", { id: CASH.mobile, company_id: C, name: "EVC wallet", type: "MOBILE_MONEY", balance: 0, ...at });
+  await add("account", { id: CASH.foreign, company_id: D, name: "Other bank", type: "BANK", balance: 0, ...at });
+  await add("payment_method", { id: METHOD, company_id: C, name: "Bank transfer", ...at });
+  await add("supplier", { id: SUPPLIER.own, company_id: C, name: "Juba Repairs", ...at });
+  await add("supplier", { id: SUPPLIER.foreign, company_id: D, name: "Other Repairs", ...at });
+  await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: (await import("@/utils/sms-credentials-crypto")).encryptSmsSecret("stand-in"), sender_id: "HAMAR", ...at });
+  for (const [id, type, rate, fixed] of [[PROVIDER.water, "WATER", 1.5, null], [PROVIDER.power, "ELECTRICITY", 0.4, null], [PROVIDER.waste, "WASTE", null, 5.25]] as const) {
+    await add("utility_company", { id, company_id: C, name: `Own ${type.toLowerCase()}`, type, is_own_company_utility: true, rate_per_unit: rate, fixed_amount: fixed, ...at });
+  }
+
+  const prisma = (await import("@/lib/prisma")).default;
+  const { ensureChartOfAccounts } = await import("@/services/books/books.service");
+  for (const [id, company_id, name] of [[CATEGORY.repairs, C, "Roof and walls"], [CATEGORY.unused, C, "Gardening"], [CATEGORY.off, C, "Old category"], [CATEGORY.foreign, D, "Roof and walls"]]) {
+    await add("expense_category", { id, company_id, name, is_active: id !== CATEGORY.off, ...at });
+  }
+  for (const company of [C, D, E]) await ensureChartOfAccounts(prisma, company);
+  // The Ledger Accounts the requests name get ids of their own.
+  const rename = (id: string, where: string) => app.raw.$executeRawUnsafe(`UPDATE ledger_account SET id = '${id}' WHERE ${where}`);
+  for (const [id, company, key] of [[LEDGER.capital, C, "CAPITAL"], [LEDGER.loans, C, "LOANS"], [LEDGER.office, C, "OFFICE"], [LEDGER.receivable, C, "RENT_RECEIVABLE"], [LEDGER.foreignCapital, D, "CAPITAL"], [LEDGER.foreignLoans, D, "LOANS"]]) await rename(id, `company_id = '${company}' AND system_key = '${key}'`);
+  await rename(LEDGER.bank, `cash_and_bank_account_id = '${CASH.bank}'`);
+  await rename(LEDGER.foreignBank, `cash_and_bank_account_id = '${CASH.foreign}'`);
+  await add("ledger_account", { id: LEDGER.custom, company_id: C, kind: "EXPENSE", name: "Ferry costs", code: "5950", is_active: true, unique_key: "custom", ...at });
+  await add("ledger_account", { id: LEDGER.off, company_id: C, kind: "ASSET", name: "Old deposits", code: "1950", is_active: false, unique_key: "off", ...at });
+  await add("expense_category", { id: LEDGER.custom, company_id: C, name: "Ferry costs", ledger_account_id: LEDGER.custom, ...at });
+
+  for (const [id, key, month, extra] of [
+    [INVOICE.due, "nimco", "2026-12", {}],
+    [INVOICE.part, "nimco", "2026-11", {}],
+    [INVOICE.paid, "nimco", "2026-10", {}],
+    [INVOICE.cancelled, "nimco", "2026-09", { status: "CANCELLED" }],
+    [INVOICE.bakara, "bakara", "2026-12", {}],
+    [INVOICE.foreign, "foreign", "2026-12", {}],
+    [INVOICE.old, "company", "2025-12", { lease_id: null, rent_amount: 120 }],
+    [INVOICE.freshOld, "fresh", "2026-05", { rent_amount: 300 }],
+    [INVOICE.freshNew, "fresh", "2026-08", {}],
+  ] as const) {
+    const row = { rent_amount: rent[key], status: "OVERDUE", lease_id: LEASE[key] as string | null, ...extra };
+    await add("invoice", {
+      id, company_id: companyOf(key), invoice_number: `T-${id.slice(-4)}`, unit_id: UNIT[key], tenant_id: TENANT[key], building_id: buildingOf(key), total_amount: row.rent_amount, balance: row.rent_amount,
+      invoice_date: day(`${month}-01`), due_date: day(`${month}-05`), period_start_date: day(`${month}-01`), period_end_date: day(`${month}-28`), ...row, ...at,
+    });
+  }
+  // FARTUN's lease is billed for December too, so the automatic run finds one lease to bill.
+  await add("invoice", { id: hexId(0x700a), company_id: C, invoice_number: "T-700a", lease_id: LEASE.fartun, unit_id: UNIT.fartun, tenant_id: TENANT.fartun, building_id: HODAN, rent_amount: 320, total_amount: 320, balance: 320, status: "OVERDUE", invoice_date: day("2026-12-01"), due_date: day("2026-12-05"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at });
+
+  const { recordPaymentInBooks, syncInvoiceBooks } = await import("@/services/financial/rent-postings.service");
+  const { postCashAndBank, withCashAndBankTransaction } = await import("@/services/financial/cash-and-bank-posting.service");
+  const { createManualJournal } = await import("@/services/books/accounting.service");
+  const { syncExpenseMoney } = await import("@/services/financial/expense-money.service");
+  // What the Companies start with, and a Manual Journal of 60 paid for the office.
+  const put = (companyId: string, date: string, memo: string, debit: string, credit: string, amount: number) =>
+    withCashAndBankTransaction((tx) => createManualJournal(tx, companyId, { date, memo, lines: [{ ledgerAccountId: debit, debit: amount }, { ledgerAccountId: credit, credit: amount }] }, ADMIN.id));
+  await put(C, "2026-01-02", "Put in by the partners", LEDGER.bank, LEDGER.capital, 1000);
+  made.foreignJournal = (await put(D, "2026-01-02", "Put in by the partners", LEDGER.foreignBank, LEDGER.foreignCapital, 500)).id;
+  made.journal = (await put(C, "2026-11-15", "Office chairs", LEDGER.office, LEDGER.bank, 60)).id;
+
+  await prisma.$transaction(async (tx) => {
+    for (const id of [INVOICE.due, INVOICE.part, INVOICE.paid, INVOICE.bakara, hexId(0x700a)]) await syncInvoiceBooks(tx, { companyId: C, invoiceId: id });
+    await syncInvoiceBooks(tx, { companyId: D, invoiceId: INVOICE.foreign });
+  });
+  for (const [id, invoiceId, amount, month] of [[hexId(0x7101), INVOICE.paid, 400, "2026-10"], [hexId(0x7102), INVOICE.part, 150.5, "2026-11"]] as const) {
+    await prisma.$transaction(async (tx) => {
+      const payment = await tx.financialPayment.create({
+        data: { id, companyId: C, invoiceId, tenantId: TENANT.nimco, unitId: UNIT.nimco, leaseId: LEASE.nimco, amount, billedAmount: amount, allocatedRent: amount, receiptNumber: `T-${id.slice(-4)}`, paymentMonth: month, paidAt: day(`${month}-05`), accountId: CASH.bank, paymentMethodId: METHOD },
+      });
+      await postCashAndBank(tx, { companyId: C, entries: [{ accountId: CASH.bank, type: "CREDIT", amount }], referenceType: "PAYMENT", referenceId: id });
+      await recordPaymentInBooks(tx, { companyId: C, payment, allocation: { RENT: amount, SECURITY_DEPOSIT: 0, WATER: 0, ELECTRICITY: 0, WASTE: 0 } });
+    });
+  }
+
+  for (const [id, companyId, title, amount, buildingId, unitId, date] of [
+    [EXPENSE.charged, C, "Roof repair", 80, HODAN, UNIT.nimco, "2026-11-20"],
+    [EXPENSE.plain, C, "Gate paint", 45.5, HODAN, null, "2026-11-21"],
+    [EXPENSE.cancelled, C, "Typed twice", 12, HODAN, null, "2026-11-22"],
+    [EXPENSE.bakara, C, "Stairs light", 30, BAKARA, null, "2026-11-23"],
+    [EXPENSE.foreign, D, "Roof repair", 22, D_BUILDING, null, "2026-11-20"],
+  ] as const) {
+    await withCashAndBankTransaction(async (tx) => {
+      const row = await tx.expense.create({ data: { id, companyId, title, amount, buildingId, unitId, isOwnerChargeable: !!unitId, expenseDate: day(date), categoryId: companyId === D ? CATEGORY.foreign : CATEGORY.repairs, accountId: companyId === D ? CASH.foreign : CASH.bank } });
+      await syncExpenseMoney(tx, { companyId, expenseId: id, before: null, after: row });
+      if (id !== EXPENSE.cancelled) return;
+      await tx.expense.update({ where: { id }, data: { cancelledAt: day("2026-11-23"), cancelReason: "Typed twice" } });
+      await syncExpenseMoney(tx, { companyId, expenseId: id, before: row, after: null, reason: "Typed twice" });
+    });
+  }
+  made.expenseEntry = (await prisma.journalEntry.findFirstOrThrow({ where: { companyId: C, sourceType: "EXPENSE", sourceId: EXPENSE.plain } })).id;
+
+  const ownerInvoices = await import("@/services/owner-invoice/owner-invoice.service");
+  const charge = async (owner: Actor, unitId: string, month: string, rate: number) =>
+    (await ownerInvoices.createOwnerInvoice({ companyId: owner.companyId!, ownerId: owner.id, month, invoiceDate: day(`${month}-01`), lines: [{ unitId, rate }], scope: null })).id;
+  made.ownerInvoiceCancelled = await charge(NIMCO, UNIT.nimco, "2026-10", 35.5);
+  await ownerInvoices.cancelOwnerInvoice({ companyId: C, invoiceId: made.ownerInvoiceCancelled, reason: "Wrong month", scope: null });
+  made.ownerInvoice = await charge(NIMCO, UNIT.nimco, "2026-11", 45);
+  made.ownerInvoicePart = await charge(FARTUN, UNIT.fartun, "2026-11", 24.25);
+  await ownerInvoices.recordOwnerInvoicePayment({ companyId: C, invoiceId: made.ownerInvoicePart, amount: 10, source: "ACCOUNT", accountId: CASH.bank, paymentMethodId: METHOD, paidAt: day("2026-11-10"), scope: null });
+  made.ownerInvoiceBakara = await charge(LUUL, UNIT.bakara, "2026-11", 27.5);
+  made.ownerInvoiceForeign = await charge(D_OWNER, UNIT.foreign, "2026-11", 21);
+
+  // C's Opening Balances are confirmed: the 120 a tenant owed before the books started.
+  const opening = await import("@/services/books/opening-balances.service");
+  await withCashAndBankTransaction((tx) => opening.confirmOpeningBalances(tx, C, {}, { createdById: ADMIN.id }));
+}
+
+// ------------------------------------------------------------------ the requests
+
+const REASON = { reason: "Typed twice by mistake" };
+const FOREIGN_ADMIN = "another Company's admin";
+const FOREIGN_MANAGER = "another Company's manager";
+const OTHER_BUILDING = "a manager of another Building";
+const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
+/** The request names no record: each Company's staff make one of their own with it. */
+const OWN_RECORD = { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, [OTHER_BUILDING]: null };
+
+const ROOF = { title: "Pump for the roof tank", amount: 120.75, categoryId: CATEGORY.repairs, branchId: HODAN, accountId: CASH.bank, expenseDate: "2026-12-08", supplierId: SUPPLIER.own, description: "Two days of work" };
+const JOURNAL = { date: "2026-12-05", memo: "Loan paid into the bank", lines: [{ ledgerAccountId: LEDGER.bank, debit: 350.25 }, { ledgerAccountId: LEDGER.loans, credit: 300 }, { ledgerAccountId: LEDGER.capital, credit: 50.25, memo: "From the partners" }] };
+const AUGUST = { tenantId: TENANT.nimco, unitId: UNIT.nimco, leaseId: LEASE.nimco, rentAmount: 400, dueDate: "2026-08-05", periodStartDate: "2026-08-01", periodEndDate: "2026-08-31", notes: "Missed in August" };
+
+/** A Manual Journal of two lines: the account debited and the account credited. */
+const journal = (debit: [string, number], credit: [string, number]) => ({ ...JOURNAL, lines: [{ ledgerAccountId: debit[0], debit: debit[1] }, { ledgerAccountId: credit[0], credit: credit[1] }] });
+const DECEMBER_RUN = { periodStart: "2026-12-01", periodEnd: "2026-12-31", selections: [{ leaseId: LEASE.company, includeSecurityDeposit: true, includeBackRent: true, utilities: [{ type: "WASTE" }] }] };
+const OWNER_DECEMBER = { ownerId: NIMCO.id, month: "2026-12", invoiceDate: "2026-12-02", dueDate: "2026-12-20", lines: [{ unitId: UNIT.nimco, rate: 62.75 }] };
+const ownerLine = (unitId: string, rate: number) => ({ ...OWNER_DECEMBER, lines: [{ unitId, rate }] });
+/** An Invoice's first day, last day and due day. */
+const dates = (i: Record<string, unknown>) => [i.period_start_date, i.period_end_date, i.due_date].map((d) => String(d).slice(0, 10));
+
+// 5910 is the Ledger Account of the category the expenses are in.
+const cases: SaveRouteCase[] = [
+  {
+    route: "POST /expenses",
+    body: ROOF,
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { expense: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
+    strangers: foreignSays("Invalid or inactive expense category", 400),
+    async saved({ changes, app }) {
+      const [expense] = changes.expense.added;
+      expect(expense).toMatchObject({ company_id: C, title: ROOF.title, description: ROOF.description, amount: 120.75, building_id: HODAN, unit_id: null, category_id: CATEGORY.repairs, account_id: CASH.bank, supplier_id: SUPPLIER.own, is_owner_chargeable: false, expense_date: "2026-12-08T00:00:00", cancelled_at: null });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 120.75, reference_id: expense.id });
+      expect(changes.journal_entry.added[0]).toMatchObject({ company_id: C, date: "2026-12-08T00:00:00", source_id: expense.id });
+      expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 120.75", "Cash & Bank -120.75"] });
+    },
+    refuses: [
+      { why: "no title", body: { ...ROOF, title: " " }, status: 400, error: "Expense title is required" },
+      { why: "a negative amount", body: { ...ROOF, amount: -5 }, status: 400, error: "Valid amount is required" },
+      { why: "no amount", body: { ...ROOF, amount: undefined }, status: 400, error: "Valid amount is required" },
+      { why: "no date", body: { ...ROOF, expenseDate: undefined }, status: 400, error: "Expense date is required" },
+      { why: "a date to come", body: { ...ROOF, expenseDate: "2026-12-12" }, status: 400, error: "Expense date cannot be in the future" },
+      { why: "a day before the books start", body: { ...ROOF, expenseDate: "2025-12-31" }, status: 400, error: "The expense date is dated before the Books Start Date (2026-01-01). Money before that date is part of the Opening Balances and cannot be recorded or changed." },
+      { why: "no category", body: { ...ROOF, categoryId: undefined }, status: 400, error: "Expense category is required" },
+      { why: "a category not in use", body: { ...ROOF, categoryId: CATEGORY.off }, status: 400, error: "Invalid or inactive expense category" },
+      { why: "another Company's category", body: { ...ROOF, categoryId: CATEGORY.foreign }, status: 400, error: "Invalid or inactive expense category" },
+      { why: "no account", body: { ...ROOF, accountId: undefined }, status: 400, error: "Choose the Cash & Bank Account the expense was paid from" },
+      { why: "another Company's account", body: { ...ROOF, accountId: CASH.foreign }, status: 400, error: "Invalid or inactive Cash & Bank Account" },
+      { why: "another Company's Building", body: { ...ROOF, branchId: D_BUILDING }, status: 400, error: "Branch not found for this company" },
+      { why: "another Company's Unit", body: { ...ROOF, branchId: undefined, unitId: UNIT.foreign }, status: 400, error: "Unit not found" },
+      { why: "another Company's supplier", body: { ...ROOF, supplierId: SUPPLIER.foreign }, status: 400, error: "Supplier not found" },
+      { why: "a Unit of another Building", body: { ...ROOF, unitId: UNIT.bakara }, status: 400, error: "Unit is not in the selected building" },
+      { why: "an Owner to charge, and no Unit", body: { ...ROOF, isOwnerChargeable: true }, status: 400, error: "Select a unit to charge the owner" },
+      { why: "an Owner to charge, and a Unit without one", body: { ...ROOF, unitId: UNIT.company, isOwnerChargeable: true }, status: 400, error: "This unit has no owner to charge" },
+      { why: "a Building of another manager", body: { ...ROOF, branchId: BAKARA }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "PUT /expenses/:expenseId",
+    params: { expenseId: EXPENSE.charged },
+    body: { amount: 95.25 },
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { expense: "~1", account: "~1", account_transaction: "+1", owner_ledger_transaction: "+1 ~1", journal_entry: "+2 ~1", journal_line: "+4" },
+    async saved({ changes, app }) {
+      expect(changes.expense.changed[0].after).toMatchObject({ id: EXPENSE.charged, amount: 95.25, account_id: CASH.bank, unit_id: UNIT.nimco, is_owner_chargeable: true });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 15.25 });
+      expect(changes.owner_ledger_transaction.changed[0].after).toMatchObject({ owner_id: NIMCO.id, type: "OWNER_CHARGE", amount: 80, is_deleted: true });
+      expect(changes.owner_ledger_transaction.added[0]).toMatchObject({ owner_id: NIMCO.id, unit_id: UNIT.nimco, type: "OWNER_CHARGE", amount: 95.25, is_deleted: false });
+      expect(await booked(app, changes)).toEqual({ EXPENSE: ["Cash & Bank -95.25", "OWNER_FUNDS_PAYABLE 95.25"], "EXPENSE 2": ["Cash & Bank 80", "OWNER_FUNDS_PAYABLE -80"] });
+    },
+    refuses: [
+      { why: "a negative amount", body: { amount: -1 }, status: 400, error: "Valid amount is required" },
+      { why: "an empty title", body: { title: "" }, status: 400, error: "Title cannot be empty" },
+      { why: "a date to come", body: { expenseDate: "2026-12-12" }, status: 400, error: "Expense date cannot be in the future" },
+      { why: "a day before the books start", body: { expenseDate: "2025-12-31" }, status: 400, error: "The expense date is dated before the Books Start Date (2026-01-01). Money before that date is part of the Opening Balances and cannot be recorded or changed." },
+      { why: "no account any more", body: { accountId: null }, status: 400, error: "Choose the Cash & Bank Account the expense was paid from" },
+      { why: "another Company's account", body: { accountId: CASH.foreign }, status: 400, error: "Invalid or inactive Cash & Bank Account" },
+      { why: "another Company's category", body: { categoryId: CATEGORY.foreign }, status: 400, error: "Invalid or inactive expense category" },
+      { why: "another Company's Building", body: { branchId: D_BUILDING }, status: 400, error: "Branch not found for this company" },
+      { why: "another Company's supplier", body: { supplierId: SUPPLIER.foreign }, status: 400, error: "Supplier not found" },
+      { why: "a Unit without an Owner to charge", body: { unitId: UNIT.company }, status: 400, error: "This unit has no owner to charge" },
+      { why: "a cancelled expense", params: { expenseId: EXPENSE.cancelled }, status: 409, error: "A cancelled expense cannot be changed" },
+      { why: "another Company's expense", params: { expenseId: EXPENSE.foreign }, status: 404, error: "Expense not found" },
+      { why: "an expense of another Building", params: { expenseId: EXPENSE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "a move to another manager's Building", body: { branchId: BAKARA }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  ...(["POST /expenses/:expenseId/cancel", "DELETE /expenses/:expenseId"] as const).map((route): SaveRouteCase => ({
+    route,
+    params: { expenseId: EXPENSE.charged },
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { expense: "~1", account: "~1", account_transaction: "+1", owner_ledger_transaction: "~1", journal_entry: "+1 ~1", journal_line: "+2" },
+    async saved({ changes, app, actor }) {
+      expect(changes.expense.changed[0].after).toMatchObject({ id: EXPENSE.charged, amount: 80, cancel_reason: REASON.reason, cancelled_by_id: actor!.id });
+      expect(changes.expense.changed[0].after.cancelled_at).not.toBeNull();
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 80 });
+      expect(changes.owner_ledger_transaction.changed[0].after).toMatchObject({ owner_id: NIMCO.id, type: "OWNER_CHARGE", amount: 80, is_deleted: true });
+      expect(await booked(app, changes)).toEqual({ EXPENSE: ["Cash & Bank 80", "OWNER_FUNDS_PAYABLE -80"] });
+    },
+    refuses: [
+      { why: "no reason", body: {}, status: 400, error: "Give a reason for cancelling this expense" },
+      { why: "a cancelled expense", params: { expenseId: EXPENSE.cancelled }, status: 409, error: "This expense is already cancelled" },
+      { why: "another Company's expense", params: { expenseId: EXPENSE.foreign }, status: 404, error: "Expense not found" },
+      { why: "an expense of another Building", params: { expenseId: EXPENSE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  })),
+  {
+    route: "DELETE /expenses/:expenseId/permanent",
+    mounts: ["admin"], // a manager is refused it: `also`, below
+    params: { expenseId: EXPENSE.cancelled },
+    status: 200,
+    audit: [],
+    writes: { expense: "-1" }, // what it moved and what moved back stay in the books
+    saved: ({ changes }) => expect(changes.expense.removed[0]).toMatchObject({ id: EXPENSE.cancelled }),
+    refuses: [
+      { why: "an expense in the books", params: { expenseId: EXPENSE.plain }, status: 409, error: "This expense is in the books. Cancel it first (its money goes back to its Cash & Bank Account), then delete it." },
+      { why: "another Company's expense", params: { expenseId: EXPENSE.foreign }, status: 404, error: "Expense not found" },
+    ],
+  },
+  {
+    route: "POST /expenses/categories",
+    body: { name: " Painting ", description: "Walls and gates" },
+    status: 201,
+    audit: [],
+    writes: { expense_category: "+1", ledger_account: "+1" },
+    strangers: OWN_RECORD,
+    saved({ changes }) {
+      const [account] = changes.ledger_account.added;
+      expect(account).toMatchObject({ company_id: C, kind: "EXPENSE", name: "Painting", is_active: true, is_built_in: false });
+      expect(changes.expense_category.added[0]).toMatchObject({ company_id: C, name: "Painting", description: "Walls and gates", ledger_account_id: account.id, is_active: true, is_deleted: false });
+    },
+    refuses: [
+      { why: "no name", body: { name: " " }, status: 400, error: "Category name is required" },
+      { why: "a name in use", body: { name: "Gardening" }, status: 400, error: "A category with this name already exists for your company" },
+      { why: "another Company's Ledger Account", body: { name: "Painting", ledgerAccountId: LEDGER.foreignLoans }, status: 400, error: "Choose an active expense Ledger Account" },
+      { why: "a Ledger Account that is not for expenses", body: { name: "Painting", ledgerAccountId: LEDGER.loans }, status: 400, error: "Choose an active expense Ledger Account" },
+    ],
+  },
+  {
+    route: "PUT /expenses/categories/:categoryId",
+    params: { categoryId: CATEGORY.unused },
+    body: { name: "Garden and trees", description: "Once a month", isActive: false },
+    status: 200,
+    audit: [],
+    writes: { expense_category: "~1" },
+    strangers: { ...foreignSays("Expense category not found"), [OTHER_BUILDING]: null },
+    saved: ({ changes }) => expect(changes.expense_category.changed[0].after).toMatchObject({ id: CATEGORY.unused, company_id: C, name: "Garden and trees", description: "Once a month", is_active: false, is_deleted: false }),
+    refuses: [
+      { why: "an empty name", body: { name: " " }, status: 400, error: "Category name cannot be empty" },
+      { why: "a name in use", body: { name: "Roof and walls" }, status: 400, error: "A category with this name already exists for your company" },
+      { why: "another Company's category", params: { categoryId: CATEGORY.foreign }, status: 404, error: "Expense category not found" },
+    ],
+  },
+  {
+    route: "DELETE /expenses/categories/:categoryId",
+    params: { categoryId: CATEGORY.unused },
+    status: 200,
+    audit: [],
+    writes: { expense_category: "~1" },
+    strangers: { ...foreignSays("Expense category not found"), [OTHER_BUILDING]: null },
+    saved: ({ changes }) => expect(changes.expense_category.changed[0].after).toMatchObject({ id: CATEGORY.unused, is_deleted: true, is_active: false }),
+    refuses: [
+      { why: "a category with expenses", params: { categoryId: CATEGORY.repairs }, status: 400, error: "Cannot delete category that has expenses. Remove or reassign expenses first." },
+      { why: "another Company's category", params: { categoryId: CATEGORY.foreign }, status: 404, error: "Expense category not found" },
+    ],
+  },
+  // ------------------------------------------------------------------ the books
+  {
+    route: "POST /accounting/ledger-accounts",
+    mounts: ["admin"],
+    body: { name: "Boat  hire", kind: "EXPENSE" },
+    status: 201,
+    audit: [],
+    writes: { ledger_account: "+1", expense_category: "+1" }, // an expense account is offered as a category
+    strangers: OWN_RECORD,
+    saved({ changes }) {
+      const [account] = changes.ledger_account.added;
+      expect(account).toMatchObject({ company_id: C, kind: "EXPENSE", name: "Boat hire", code: "5960", is_built_in: false, is_active: true });
+      expect(changes.expense_category.added[0]).toMatchObject({ company_id: C, name: "Boat hire", ledger_account_id: account.id });
+    },
+    refuses: [
+      { why: "no name", body: { kind: "ASSET" }, status: 400, error: "Ledger Account name is required" },
+      { why: "a kind that is not one", body: { name: "Boat hire", kind: "BOAT" }, status: 400, error: "Choose the kind: asset, liability, equity, revenue or expense" },
+      { why: "a name in use", body: { name: "ferry costs", kind: "ASSET" }, status: 400, error: "There is already a Ledger Account called “ferry costs”" },
+    ],
+  },
+  {
+    route: "PATCH /accounting/ledger-accounts/:ledgerAccountId",
+    mounts: ["admin"],
+    params: { ledgerAccountId: LEDGER.custom },
+    body: { name: "Ferries and boats", isActive: false },
+    status: 200,
+    audit: [],
+    writes: { ledger_account: "~1", expense_category: "~1" },
+    strangers: foreignSays("Ledger Account not found"),
+    saved({ changes }) {
+      expect(changes.ledger_account.changed[0].after).toMatchObject({ id: LEDGER.custom, name: "Ferries and boats", is_active: false });
+      expect(changes.expense_category.changed[0].after).toMatchObject({ ledger_account_id: LEDGER.custom, is_active: false });
+    },
+    refuses: [
+      { why: "an empty name", body: { name: "" }, status: 400, error: "Ledger Account name is required" },
+      { why: "a name in use", body: { name: "Loans" }, status: 400, error: "There is already a Ledger Account called “Loans”" },
+      { why: "a built-in account to switch off", params: { ledgerAccountId: LEDGER.loans }, body: { isActive: false }, status: 400, error: "Built-in Ledger Accounts cannot be deactivated" },
+      { why: "a Cash & Bank account to rename", params: { ledgerAccountId: LEDGER.bank }, status: 400, error: "Rename the Cash & Bank Account itself; its Ledger Account follows" },
+      { why: "another Company's account", params: { ledgerAccountId: LEDGER.foreignLoans }, status: 404, error: "Ledger Account not found" },
+    ],
+  },
+  {
+    route: "PUT /accounting/ledger-accounts/:ledgerAccountId/opening",
+    mounts: ["admin"],
+    params: { ledgerAccountId: LEDGER.loans },
+    body: { amount: 500.4 },
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { journal_entry: "+1", journal_line: "+2" },
+    strangers: foreignSays("Ledger Account not found"),
+    async saved({ changes, app }) {
+      expect(changes.journal_entry.added[0]).toMatchObject({ company_id: C, source_id: LEDGER.loans, created_by_id: ADMIN.id });
+      expect(await booked(app, changes)).toEqual({ ACCOUNT_OPENING: ["LOANS -500.4", "OPENING_BALANCES 500.4"] });
+    },
+    refuses: [
+      { why: "words for an amount", body: { amount: "a lot" }, status: 400, error: "The opening balance must be a number" },
+      { why: "a Cash & Bank account", params: { ledgerAccountId: LEDGER.bank }, status: 400, error: /^A Cash & Bank Account's opening balance is set on the account itself/ },
+      { why: "an expense account", params: { ledgerAccountId: LEDGER.office }, status: 400, error: /^Income and expense accounts start each period at zero/ },
+      { why: "an account filled from the records", params: { ledgerAccountId: LEDGER.receivable }, status: 400, error: /^This account is filled from your records/ },
+      { why: "another Company's account", params: { ledgerAccountId: LEDGER.foreignLoans }, status: 404, error: "Ledger Account not found" },
+    ],
+  },
+  {
+    route: "POST /accounting/manual-journals",
+    mounts: ["admin"],
+    body: JOURNAL,
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { journal_entry: "+1", journal_line: "+3", books_settings: "~1", account: "~1", account_transaction: "+1" },
+    strangers: foreignSays("Ledger Account not found"),
+    async saved({ changes, app }) {
+      expect(changes.journal_entry.added[0]).toMatchObject({ company_id: C, is_manual: true, number: 3, memo: JOURNAL.memo, total_amount: 350.25, date: "2026-12-05T00:00:00", created_by_id: ADMIN.id });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 350.25 });
+      expect(await booked(app, changes)).toEqual({ MANUAL: ["CAPITAL -50.25", "Cash & Bank 350.25", "LOANS -300"] });
+    },
+    refuses: [
+      { why: "sides that do not balance", body: journal([LEDGER.bank, 350.25], [LEDGER.loans, 350]), status: 400, error: "The Journal Entry does not balance: debits 350.25, credits 350.00" },
+      { why: "a negative amount", body: journal([LEDGER.bank, -5], [LEDGER.loans, -5]), status: 400, error: "Journal Entry amounts cannot be negative" },
+      { why: "amounts of nothing", body: journal([LEDGER.bank, 0], [LEDGER.loans, 0]), status: 400, error: "A Journal Entry needs at least two lines with an amount" },
+      { why: "no memo", body: { ...JOURNAL, memo: "" }, status: 400, error: "A Manual Journal needs a memo saying what it records" },
+      { why: "no date", body: { ...JOURNAL, date: undefined }, status: 400, error: "A Manual Journal needs a date (YYYY-MM-DD)" },
+      { why: "a date to come", body: { ...JOURNAL, date: "2026-12-12" }, status: 400, error: "A Manual Journal cannot be dated in the future" },
+      { why: "a day before the books start", body: { ...JOURNAL, date: "2025-12-31" }, status: 400, error: /Books Start Date/ },
+      { why: "more than the bank holds", body: journal([LEDGER.loans, 5000], [LEDGER.bank, 5000]), status: 400, error: "Insufficient balance in Main bank" },
+      { why: "an account that is switched off", body: journal([LEDGER.off, 5], [LEDGER.loans, 5]), status: 400, error: "“Old deposits” is deactivated" },
+      { why: "another Company's account", body: journal([LEDGER.bank, 5], [LEDGER.foreignLoans, 5]), status: 404, error: "Ledger Account not found" },
+    ],
+  },
+  {
+    route: "POST /accounting/manual-journals/:entryId/reverse",
+    mounts: ["admin"],
+    params: madeId("entryId", "journal"),
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { journal_entry: "+1 ~1", journal_line: "+2", account: "~1", account_transaction: "+1" },
+    strangers: foreignSays("Manual Journal not found"),
+    async saved({ changes, app }) {
+      const [reversal] = changes.journal_entry.added;
+      expect(reversal).toMatchObject({ company_id: C, reversal_of_id: made.journal, total_amount: 60, reason: REASON.reason });
+      expect(changes.journal_entry.changed[0].after).toMatchObject({ id: made.journal, reversed_by_id: reversal.id });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 60 });
+      expect(await booked(app, changes)).toEqual({ MANUAL: ["Cash & Bank 60", "OFFICE -60"] });
+    },
+    refuses: [
+      { why: "no reason", body: {}, status: 400, error: "Give a reason for the Reversal" },
+      { why: "an entry an expense made", params: madeId("entryId", "expenseEntry"), status: 404, error: "Manual Journal not found" },
+      { why: "another Company's journal", params: madeId("entryId", "foreignJournal"), status: 404, error: "Manual Journal not found" },
+    ],
+  },
+  {
+    route: "POST /accounting/opening-balances/confirm",
+    mounts: ["admin"],
+    actor: E_ADMIN,
+    body: { amounts: { RENT_RECEIVABLE: 280.5 }, memo: "Checked with the tenant" }, // the records say 300
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { journal_entry: "+1", journal_line: "+2" },
+    strangers: OWN_RECORD,
+    async saved({ changes, app, answer }) {
+      const [entry] = changes.journal_entry.added;
+      expect(entry).toMatchObject({ id: answer.body?.data.entryId, company_id: E, total_amount: 280.5, created_by_id: E_ADMIN.id });
+      expect(await booked(app, changes)).toEqual({ OPENING_BALANCES: ["OPENING_BALANCES -280.5", "RENT_RECEIVABLE 280.5"] });
+    },
+    refuses: [
+      { why: "a line that does not exist", body: { amounts: { BOATS: 5 } }, status: 400, error: "Unknown Opening Balance line “BOATS”" },
+      { why: "words for an amount", body: { amounts: { RENT_RECEIVABLE: "a lot" } }, status: 400, error: "The amount for “Tenant Receivable” must be a number" },
+      { why: "nothing owed and nothing held", body: { amounts: { RENT_RECEIVABLE: 0 } }, status: 400, error: "Every Opening Balance is zero: there is nothing to post" },
+    ],
+  },
+  {
+    route: "POST /accounting/opening-balances/reopen",
+    mounts: ["admin"],
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { journal_entry: "+1 ~1", journal_line: "+2" },
+    strangers: { [FOREIGN_ADMIN]: [400, "The Opening Balances are not confirmed"] },
+    async saved({ changes, app }) {
+      expect(changes.journal_entry.added[0]).toMatchObject({ company_id: C, reason: REASON.reason, reversal_of_id: changes.journal_entry.changed[0].after.id });
+      expect(await booked(app, changes)).toEqual({ OPENING_BALANCES: ["OPENING_BALANCES 120", "RENT_RECEIVABLE -120"] });
+    },
+    refuses: [{ why: "no reason", body: {}, status: 400, error: "Give a reason for re-opening the Opening Balances" }],
+  },
+  {
+    route: "PUT /accounting/settings",
+    mounts: ["admin"],
+    actor: E_ADMIN,
+    body: { booksStartDate: "2026-05-01" }, // both Invoices of E are now dated after the start
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { books_settings: "~1", journal_entry: "+2", journal_line: "+4" },
+    strangers: { [FOREIGN_ADMIN]: [400, "The Books Start Date is locked: Journal Entries have already been posted"] },
+    async saved({ changes, app }) {
+      expect(changes.books_settings.changed[0].after).toMatchObject({ company_id: E, books_start_date: "2026-05-01T00:00:00" });
+      expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_INCOME -210.5", "RENT_RECEIVABLE 210.5"], "INVOICE 2": ["RENT_INCOME -300", "RENT_RECEIVABLE 300"] });
+    },
+    refuses: [
+      { why: "no date", body: {}, status: 400, error: "Books Start Date must be a date (YYYY-MM-DD)" },
+      { why: "a day that does not exist", body: { booksStartDate: "2026-02-30" }, status: 400, error: "Books Start Date must be a real date" },
+      { why: "a day to come", body: { booksStartDate: "2026-12-12" }, status: 400, error: "Books Start Date cannot be in the future" },
+    ],
+  },
+  {
+    route: "POST /accounting/system-start/change",
+    mounts: ["admin"],
+    body: { date: "2025-12-01", ...REASON },
+    status: 200,
+    money: true,
+    audit: [],
+    // The Opening Balances are opened again, and the Invoice they came from is booked on its own day.
+    writes: { books_settings: "~1", journal_entry: "+2 ~1", journal_line: "+4" },
+    strangers: OWN_RECORD,
+    async saved({ changes, app }) {
+      expect(changes.books_settings.changed[0].after).toMatchObject({ company_id: C, books_start_date: "2025-12-01T00:00:00" });
+      expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_INCOME -120", "RENT_RECEIVABLE 120"], OPENING_BALANCES: ["OPENING_BALANCES 120", "RENT_RECEIVABLE -120"] });
+    },
+    refuses: [
+      { why: "no reason", body: { date: "2025-12-01" }, status: 400, error: "Give a reason for changing the System Start Date" },
+      { why: "the day it is already", body: { date: "2026-01-01", ...REASON }, status: 400, error: "That is already the System Start Date" },
+      { why: "a day to come", body: { date: "2026-12-12", ...REASON }, status: 400, error: "Books Start Date cannot be in the future" },
+      { why: "a day after a Manual Journal", body: { date: "2026-02-01", ...REASON }, status: 400, error: "1 Manual Journal(s) are dated before 2026-02-01 (MJ-0001). Reverse them first, then change the date." },
+    ],
+  },
+  {
+    route: "POST /accounting/catch-up",
+    mounts: ["admin"],
+    actor: E_ADMIN,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { journal_entry: "+1", journal_line: "+2" }, // the Invoice dated after the start; the other is for the Opening Balances
+    strangers: OWN_RECORD,
+    async saved({ changes, app, answer }) {
+      expect(answer.body?.data.posted).toMatchObject({ total: 1, counts: { INVOICE: 1 }, failed: [], remaining: 0 });
+      expect(changes.journal_entry.added[0]).toMatchObject({ company_id: E, source_id: INVOICE.freshNew, date: "2026-08-01T00:00:00" });
+      expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_INCOME -210.5", "RENT_RECEIVABLE 210.5"] });
+    },
+    refuses: [],
+  },
+  // ------------------------------------------------------------------ Invoices
+  {
+    route: "POST /financial/invoices",
+    // Rent 400, the whole deposit of 300, water 10 x 1.50, power 50 x 0.40 and waste 5.25.
+    body: { ...AUGUST, includeSecurityDeposit: true, utilities: [{ type: "WATER", currentReading: 10 }, { type: "ELECTRICITY", currentReading: 50 }, { type: "WASTE" }] },
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { invoice: "+1", utility_charge: "+3", document_number_counter: "~1", journal_entry: "+1", journal_line: "+4" },
+    strangers: foreignSays("Tenant not found", 400),
+    async saved({ changes, app, actor }) {
+      const [invoice] = changes.invoice.added;
+      expect(invoice).toMatchObject({
+        company_id: C, invoice_number: "INV-26-000001", tenant_id: TENANT.nimco, unit_id: UNIT.nimco, lease_id: LEASE.nimco, building_id: HODAN,
+        rent_amount: 400, security_deposit_amount: 300, includes_security_deposit: true, water_amount: 15, electricity_amount: 20, waste_amount: 5.25, is_utility_only: false, total_amount: 740.25, paid_amount: 0, balance: 740.25,
+        due_date: "2026-08-05T00:00:00", period_start_date: "2026-08-01T00:00:00", period_end_date: "2026-08-31T00:00:00", notes: AUGUST.notes,
+      });
+      expect(changes.document_number_counter.changed[0].after).toMatchObject({ company_id: C, kind: "INVOICE", last_number: 1 });
+      expect(Object.fromEntries(changes.utility_charge.added.map((u) => (expect(u).toMatchObject({ invoice_id: invoice.id, lease_id: LEASE.nimco, created_by_id: actor!.id }), [u.type, [u.units_used, u.amount]])))).toEqual({ WATER: [10, 15], ELECTRICITY: [50, 20], WASTE: [null, 5.25] });
+      expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_RECEIVABLE 740.25", "SECURITY_DEPOSITS_HELD -300", "UNCOLLECTED_OWNER_RENT -400", "UTILITY_INCOME -40.25"] });
+    },
+    refuses: [
+      { why: "a rent of nothing", body: { ...AUGUST, rentAmount: 0 }, status: 400, error: '{"rentAmount":["Rent amount must be greater than 0 when including rent"]}' },
+      { why: "a negative rent", body: { ...AUGUST, rentAmount: -400 }, status: 400, error: /^\{"rentAmount":\["Too small: expected number to be >=0"/ },
+      { why: "nothing to bill", body: { ...AUGUST, includeRent: false }, status: 400, error: '{"includeRent":["Choose at least one charge: rent, security deposit, water, electricity or waste"]}' },
+      { why: "no due day", body: { ...AUGUST, dueDate: undefined }, status: 400, error: /^\{"dueDate":/ },
+      { why: "one service twice", body: { ...AUGUST, utilities: [{ type: "WASTE" }, { type: "WASTE" }] }, status: 400, error: '{"utilities":["Each service can appear only once on an invoice"]}' },
+      { why: "a deposit, and no lease", body: { ...AUGUST, leaseId: undefined, includeSecurityDeposit: true }, status: 400, error: "A lease is required to invoice a security deposit" },
+      { why: "a deposit the lease does not have", body: { ...AUGUST, tenantId: TENANT.fartun, unitId: UNIT.fartun, leaseId: LEASE.fartun, includeSecurityDeposit: true }, status: 400, error: "This lease has no security deposit to invoice" },
+      { why: "a month billed already", body: { ...AUGUST, periodStartDate: "2026-12-01", periodEndDate: "2026-12-31" }, status: 409, error: "An invoice for this billing period already exists (T-7001)." },
+      { why: "another Company's tenant", body: { ...AUGUST, tenantId: TENANT.foreign }, status: 400, error: "Tenant not found" },
+      { why: "another Company's Unit", body: { ...AUGUST, unitId: UNIT.foreign }, status: 400, error: "Unit not found" },
+      { why: "another Company's lease", body: { ...AUGUST, leaseId: LEASE.foreign }, status: 400, error: "Lease not found" },
+      { why: "the lease of another Unit", body: { ...AUGUST, leaseId: LEASE.company }, status: 400, error: "Lease not found" },
+      { why: "a Unit of another Building", body: { ...AUGUST, tenantId: TENANT.bakara, unitId: UNIT.bakara, leaseId: LEASE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "PUT /financial/invoices/:invoiceId",
+    params: { invoiceId: INVOICE.due },
+    body: { rentAmount: 380.5, dueDate: "2026-12-09", notes: "Agreed on the phone" },
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { invoice: "~1", journal_entry: "+2 ~1", journal_line: "+4" },
+    strangers: foreignSays("Invoice not found"),
+    async saved({ changes, app }) {
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.due, rent_amount: 380.5, total_amount: 380.5, paid_amount: 0, balance: 380.5, due_date: "2026-12-09T00:00:00", notes: "Agreed on the phone", tenant_id: TENANT.nimco, period_start_date: "2026-12-01T00:00:00" });
+      expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_RECEIVABLE -400", "UNCOLLECTED_OWNER_RENT 400"], "INVOICE 2": ["RENT_RECEIVABLE 380.5", "UNCOLLECTED_OWNER_RENT -380.5"] });
+    },
+    refuses: [
+      { why: "nothing to change", body: {}, status: 400, error: "No fields to update" },
+      { why: "a negative rent", body: { rentAmount: -1 }, status: 400, error: '{"rentAmount":["Too small: expected number to be >=0"]}' },
+      { why: "a rent of nothing", body: { includeRent: true, rentAmount: 0 }, status: 400, error: '{"rentAmount":["Rent amount must be greater than 0 when including rent"]}' },
+      { why: "less than is paid", params: { invoiceId: INVOICE.part }, body: { rentAmount: 150.49 }, status: 400, error: "Total cannot be less than amount already paid (150.5)" },
+      { why: "another tenant, after a payment", params: { invoiceId: INVOICE.part }, body: { tenantId: TENANT.fartun }, status: 409, error: "Tenant, unit, and lease cannot be changed after payments are recorded" },
+      { why: "the rent of a paid Invoice", params: { invoiceId: INVOICE.paid }, status: 409, error: "Paid invoices can only update notes, due date, and Waafi Pay settings" },
+      { why: "a cancelled Invoice", params: { invoiceId: INVOICE.cancelled }, status: 409, error: "Cancelled invoices cannot be edited" },
+      { why: "a month billed already", body: { periodStartDate: "2026-11-01", periodEndDate: "2026-11-30" }, status: 409, error: "An invoice for this billing period already exists (T-7002)." },
+      { why: "another Company's tenant", body: { tenantId: TENANT.foreign }, status: 400, error: "Tenant not found" },
+      { why: "another Company's Unit", body: { unitId: UNIT.foreign }, status: 400, error: "Unit not found" },
+      { why: "another Company's lease", body: { leaseId: LEASE.foreign }, status: 400, error: "Lease not found" },
+      { why: "another Company's Invoice", params: { invoiceId: INVOICE.foreign }, status: 404, error: "Invoice not found" },
+      { why: "an Invoice of another Building", params: { invoiceId: INVOICE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "POST /financial/invoices/auto-generate",
+    body: {},
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { invoice: "+1", document_number_counter: "~1", journal_entry: "+1", journal_line: "+2" },
+    strangers: OWN_RECORD,
+    async saved({ changes, app, answer }) {
+      expect(answer.body?.data).toEqual({ createdCount: 1, invoiceNumbers: ["INV-26-000001"] });
+      expect(changes.invoice.added[0]).toMatchObject({ company_id: C, invoice_number: "INV-26-000001", lease_id: LEASE.company, tenant_id: TENANT.company, unit_id: UNIT.company, building_id: HODAN, rent_amount: 250.5, total_amount: 250.5, paid_amount: 0, balance: 250.5, includes_security_deposit: false });
+      expect(dates(changes.invoice.added[0])).toEqual(["2026-12-01", "2026-12-31", "2026-12-05"]);
+      expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_INCOME -250.5", "RENT_RECEIVABLE 250.5"] });
+    },
+    refuses: [{ why: "a period for services that is not one", body: { utilitiesPeriod: "NEXT_YEAR" }, status: 400, error: /^\{"utilitiesPeriod":/ }],
+  },
+  {
+    route: "POST /financial/invoices/bulk-generate",
+    // December and the missed November, 250.50 each, the deposit of 200 and waste 5.25.
+    body: DECEMBER_RUN,
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { invoice: "+1", utility_charge: "+1", document_number_counter: "~1", journal_entry: "+1", journal_line: "+4" },
+    strangers: { [FOREIGN_ADMIN]: [201, /"createdCount":0,.*"Lease not eligible"/], [FOREIGN_MANAGER]: [403, "Building not in your assignments"] },
+    async saved({ changes, app, answer }) {
+      expect(answer.body?.data).toEqual({ createdCount: 1, skippedCount: 0, invoiceNumbers: ["INV-26-000001"], errors: [] });
+      const [invoice] = changes.invoice.added;
+      expect(invoice).toMatchObject({ company_id: C, lease_id: LEASE.company, tenant_id: TENANT.company, building_id: HODAN, rent_amount: 501, security_deposit_amount: 200, includes_security_deposit: true, waste_amount: 5.25, total_amount: 706.25, paid_amount: 0, balance: 706.25 });
+      expect(dates(invoice)).toEqual(["2026-11-01", "2026-12-31", "2026-12-05"]);
+      expect((invoice.rent_periods as Array<{ amount: number }>).map((p) => p.amount)).toEqual([250.5, 250.5]);
+      expect(changes.utility_charge.added[0]).toMatchObject({ type: "WASTE", amount: 5.25, invoice_id: invoice.id, lease_id: LEASE.company });
+      expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_INCOME -501", "RENT_RECEIVABLE 706.25", "SECURITY_DEPOSITS_HELD -200", "UTILITY_INCOME -5.25"] });
+    },
+    refuses: [
+      { why: "no lease", body: { ...DECEMBER_RUN, selections: [] }, status: 400, error: '{"selections":["Too small: expected array to have >=1 items"]}' },
+      { why: "a period that ends before it starts", body: { ...DECEMBER_RUN, periodEnd: "2026-11-01" }, status: 400, error: "periodEnd must be after periodStart" },
+      { why: "a lease of another Building", body: { ...DECEMBER_RUN, selections: [{ leaseId: LEASE.company }, { leaseId: LEASE.bakara }] }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  // ------------------------------------------------------------------ Owner Invoices
+  {
+    route: "POST /financial/owner-invoices",
+    body: OWNER_DECEMBER,
+    status: 201,
+    money: true,
+    audit: { action: "CREATE", entity_type: "INVOICE", company_id: null },
+    writes: { owner_invoice: "+1", owner_invoice_line: "+1", journal_entry: "+1", journal_line: "+2" },
+    strangers: { ...foreignSays("Owner not found"), [OTHER_BUILDING]: [403, "This owner invoice covers units outside your buildings"] },
+    async saved({ changes, app, actor }) {
+      const [invoice] = changes.owner_invoice.added;
+      expect(invoice).toMatchObject({ company_id: C, owner_id: NIMCO.id, period_key: "2026-12", unit_count: 1, total_amount: 62.75, paid_amount: 0, balance: 62.75, invoice_date: "2026-12-02T00:00:00", due_date: "2026-12-20T00:00:00", created_by_id: actor!.id });
+      expect(invoice.invoice_number).toMatch(/^OSC-2026-\d{4}$/);
+      expect(changes.owner_invoice_line.added[0]).toMatchObject({ owner_invoice_id: invoice.id, unit_id: UNIT.nimco, building_id: HODAN, rate: 62.75, amount: 62.75, rate_source: "MANUAL" });
+      expect(await booked(app, changes)).toEqual({ OWNER_INVOICE: ["OWNER_RECEIVABLE 62.75", "OWNER_SERVICE_CHARGE_INCOME -62.75"] });
+    },
+    refuses: [
+      { why: "no Unit", body: { ...OWNER_DECEMBER, lines: [] }, status: 400, error: '{"lines":["Add at least one unit"]}' },
+      { why: "a negative rate", body: ownerLine(UNIT.nimco, -1), status: 400, error: '{"lines":["Too small: expected number to be >=0"]}' },
+      { why: "a total of nothing", body: ownerLine(UNIT.nimco, 0), status: 400, error: "Total must be greater than zero" },
+      { why: "one Unit twice", body: { ...OWNER_DECEMBER, lines: [...OWNER_DECEMBER.lines, ...OWNER_DECEMBER.lines] }, status: 400, error: "A unit appears on more than one line" },
+      { why: "a month that is not one", body: { ...OWNER_DECEMBER, month: "2026-13" }, status: 400, error: '{"month":["Month must be YYYY-MM"]}' },
+      { why: "a month billed already", body: { ...OWNER_DECEMBER, month: "2026-11" }, status: 409, error: /^Nimco already has owner invoice OSC-2026-\d{4} for 2026-11$/ },
+      { why: "another Owner's Unit", body: ownerLine(UNIT.fartun, 5), status: 400, error: "1 unit(s) were not owned by Nimco on 2026-12-01" },
+      { why: "another Company's Owner", body: { ...OWNER_DECEMBER, ownerId: D_OWNER.id }, status: 404, error: "Owner not found" },
+      { why: "an Owner of another Building", body: { ...ownerLine(UNIT.bakara, 5), ownerId: LUUL.id }, status: 403, error: "This owner invoice covers units outside your buildings", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "POST /financial/owner-invoices/generate",
+    body: { month: "2026-12", ownerIds: [NIMCO.id, FARTUN.id] },
+    status: 201,
+    money: true,
+    audit: { action: "CREATE", entity_type: "INVOICE", entity_id: "owner-invoices-2026-12", company_id: null },
+    writes: { owner_invoice: "+2", owner_invoice_line: "+2", journal_entry: "+2", journal_line: "+4" },
+    strangers: OWN_RECORD,
+    async saved({ changes, app, answer }) {
+      expect(answer.body?.data).toMatchObject({ skipped: [], created: [{ ownerName: "Fartun", totalAmount: 24.25 }, { ownerName: "Nimco", totalAmount: 35.5 }] });
+      expect(Object.fromEntries(changes.owner_invoice.added.map((i) => [i.owner_id, [i.period_key, i.total_amount, i.balance]]))).toEqual({ [NIMCO.id]: ["2026-12", 35.5, 35.5], [FARTUN.id]: ["2026-12", 24.25, 24.25] });
+      expect(new Set(changes.owner_invoice.added.map((i) => i.invoice_number)).size).toBe(2);
+      expect(await booked(app, changes)).toEqual({ OWNER_INVOICE: ["OWNER_RECEIVABLE 24.25", "OWNER_SERVICE_CHARGE_INCOME -24.25"], "OWNER_INVOICE 2": ["OWNER_RECEIVABLE 35.5", "OWNER_SERVICE_CHARGE_INCOME -35.5"] });
+    },
+    refuses: [
+      { why: "no month", body: {}, status: 400, error: '{"month":["Invalid input: expected string, received undefined"]}' },
+      { why: "a due day that is not one", body: { month: "2026-12", dueDate: "soon" }, status: 400, error: '{"dueDate":["Date must be YYYY-MM-DD"]}' },
+    ],
+  },
+  {
+    route: "POST /financial/owner-invoices/:ownerInvoiceId/cancel",
+    params: madeId("ownerInvoiceId", "ownerInvoice"),
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: { action: "UPDATE", entity_type: "INVOICE", company_id: null },
+    writes: { owner_invoice: "~1", journal_entry: "+1 ~1", journal_line: "+2" },
+    strangers: { ...foreignSays("Owner invoice not found"), [OTHER_BUILDING]: [403, "This owner invoice covers units outside your buildings"] },
+    async saved({ changes, app, actor }) {
+      expect(changes.owner_invoice.changed[0].after).toMatchObject({ id: made.ownerInvoice, status: "CANCELLED", total_amount: 45, paid_amount: 0, balance: 0, cancel_reason: REASON.reason, cancelled_by_id: actor!.id });
+      expect(await booked(app, changes)).toEqual({ OWNER_INVOICE: ["OWNER_RECEIVABLE -45", "OWNER_SERVICE_CHARGE_INCOME 45"] });
+    },
+    refuses: [
+      { why: "no reason", body: {}, status: 400, error: '{"reason":["Invalid input: expected string, received undefined"]}' },
+      { why: "one with a payment", params: madeId("ownerInvoiceId", "ownerInvoicePart"), status: 409, error: "Cancel this owner invoice's payments first — an owner invoice with active payments cannot be cancelled" },
+      { why: "a cancelled one", params: madeId("ownerInvoiceId", "ownerInvoiceCancelled"), status: 409, error: "Owner invoice is already cancelled" },
+      { why: "another Company's", params: madeId("ownerInvoiceId", "ownerInvoiceForeign"), status: 404, error: "Owner invoice not found" },
+      { why: "one of another Building", params: madeId("ownerInvoiceId", "ownerInvoiceBakara"), status: 403, error: "This owner invoice covers units outside your buildings", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "POST /financial/owner-invoices/:ownerInvoiceId/send",
+    params: madeId("ownerInvoiceId", "ownerInvoice"),
+    body: { channels: ["sms"] },
+    status: 200,
+    audit: [],
+    writes: { sms_message: "+1", outbound_message: "+1" },
+    strangers: { ...foreignSays("Owner invoice not found"), [OTHER_BUILDING]: [404, "Owner invoice not found"] },
+    saved({ changes, app }) {
+      expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, to_phone: "252615550102", status: "SENT", user_id: NIMCO.id });
+      expect(app.sent).toHaveLength(1);
+      expect(app.sent[0].message).toContain("45");
+      expect(changes.outbound_message.added[0]).toMatchObject({ company_id: C, channel: "SMS", to: "252615550102", body: app.sent[0].message, status: "SENT", error: null, provider_message_id: changes.sms_message.added[0].provider_message_id });
+    },
+    refuses: [
+      { why: "no channel", body: { channels: [] }, status: 400, error: '{"channels":["Too small: expected array to have >=1 items"]}' },
+      { why: "a cancelled one", params: madeId("ownerInvoiceId", "ownerInvoiceCancelled"), status: 400, error: "Cannot send a cancelled owner invoice" },
+      { why: "another Company's", params: madeId("ownerInvoiceId", "ownerInvoiceForeign"), status: 404, error: "Owner invoice not found" },
+      { why: "one of another Building", params: madeId("ownerInvoiceId", "ownerInvoiceBakara"), status: 404, error: "Owner invoice not found", mounts: ["manager"] },
+    ],
+  },
+];
+
+// ------------------------------------------------------------------ more than one request
+
+type Send = (app: SaveRouteApp) => Promise<Answer>;
+const sender = (actor: Actor, method: string, to: string | (() => string), body: unknown = {}): Send => (app) => app.request(actor, method, `/${actor.role.toLowerCase()}${typeof to === "string" ? to : to()}`, body);
+/** Sends and expects the status. */
+const ok = async (answer: Promise<Answer>, status = 200) => {
+  const a = await answer;
+  expect(a.status, a.text).toBe(status);
+  return a;
+};
+const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Promise<Changes> => {
+  const before = await app.rows();
+  await work();
+  return changesOf(before, await app.rows());
+};
+
+/** Makes something, undoes it, and finds every figure of money where it was. `undo` gets the id of the row made in `table`. */
+const undone = (title: string, table: string, make: Send, status: number, ...undo: Array<(id: string) => Send>) => ({
+  title: `${title}: every figure of money is back where it was`,
+  async run(app: SaveRouteApp) {
+    const before = await app.rows();
+    const made = await changesOfRun(app, () => ok(make(app), status));
+    expect(made[table].added).toHaveLength(1);
+    expect(figures(await app.rows())).not.toEqual(figures(before));
+    for (const step of undo) await ok(step(String(made[table].added[0].id))(app));
+    expect(figures(await app.rows())).toEqual(figures(before));
+  },
+});
+
+/** An expense changed and changed back. `moved` looks at what the first change wrote. */
+const changedBack = (title: string, id: string, change: object, back: object, moved: (changes: Changes, app: SaveRouteApp) => Promise<void>) => ({
+  title: `an expense, ${title}: the old figures are undone and the new ones made once, and changed back all is as it was`,
+  async run(app: SaveRouteApp) {
+    const before = await app.rows();
+    await moved(await changesOfRun(app, () => ok(app.request(MANAGER, "PUT", `/manager/expenses/${id}`, change))), app);
+    await ok(app.request(MANAGER, "PUT", `/manager/expenses/${id}`, back));
+    expect(figures(await app.rows())).toEqual(figures(before));
+  },
+});
+const moves = (changes: Changes) => changes.account_transaction.added.map((m) => [m.account_id, m.type, m.amount]).sort();
+
+/**
+ * The same request twice: `table` gains `rows` rows and the figures are those of one. `second` is what the later one is
+ * told. Where `atOnce` is given the two are also sent together, and `lock` is the table both wait to write.
+ */
+const twice = (title: string, [table, rows]: [string, number], first: number, second: [status: number, says: string | RegExp], send: Send, together?: { lock: string; second: [status: number, says: string | RegExp] }) =>
+  (["one after the other", ...(together ? (["both at once"] as const) : [])] as const).map((how) => ({
+    title: `the same request twice, ${how}: ${title}`,
+    async run(app: SaveRouteApp) {
+      let answers: Answer[] = [];
+      const changes = await changesOfRun(app, async () => {
+        if (how === "one after the other") return void (answers = [await send(app), await send(app)]);
+        const race = await app.atOnce(together!.lock, [() => send(app), () => send(app)]);
+        expect(race.waited, "requests under way at once").toBe(2);
+        answers = race.answers.sort((a, b) => a.status - b.status || (b.body?.data?.createdCount ?? 0) - (a.body?.data?.createdCount ?? 0) || (b.body?.data?.created?.length ?? 0) - (a.body?.data?.created?.length ?? 0));
+      });
+      const [status, says] = how === "both at once" ? together!.second : second;
+      expect([answers[0].status, answers[1].status, said(answers[1])]).toEqual([first, status, typeof says === "string" ? says : expect.stringMatching(says)]);
+      expect(changes[table]?.added).toHaveLength(rows);
+      const lists = answers.map((a) => a.body?.data?.created);
+      if (lists.every(Array.isArray)) expect(lists.flat().map((one) => one.id).sort()).toEqual(changes[table].added.map((row) => row.id).sort());
+    },
+  }));
+
+const MADE_NONE = /"createdCount":0/;
+const also = [
+  changedBack("another amount", EXPENSE.plain, { amount: 30.25 }, { amount: 45.5 }, async (changes, app) => {
+    expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 15.25]]);
+    expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 30.25", "Cash & Bank -30.25"] });
+  }),
+  changedBack("another account", EXPENSE.plain, { accountId: CASH.mobile }, { accountId: CASH.bank }, async (changes, app) => {
+    expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 45.5], [CASH.mobile, "DEBIT", 45.5]]);
+    expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 45.5", "Cash & Bank -45.5"] });
+    const ledgers = changes.journal_line.added.filter((l) => l.credit === 45.5 && l.ledger_account_id !== LEDGER.bank).map((l) => l.ledger_account_id);
+    expect(ledgers).toHaveLength(2); // the category's, undone, and the wallet's
+  }),
+  changedBack("another Owner", EXPENSE.charged, { unitId: UNIT.fartun }, { unitId: UNIT.nimco }, async (changes, app) => {
+    expect(changes.account_transaction).toBeUndefined();
+    expect(changes.owner_ledger_transaction.changed.map(({ after }) => [after.owner_id, after.amount, after.is_deleted])).toEqual([[NIMCO.id, 80, true]]);
+    expect(changes.owner_ledger_transaction.added.map((o) => [o.owner_id, o.unit_id, o.type, o.amount, o.running_balance])).toEqual([[FARTUN.id, UNIT.fartun, "OWNER_CHARGE", 80, -80]]);
+    const owners = changes.journal_line.added.filter((l) => l.owner_id).map((l) => [l.owner_id, l.debit, l.credit]);
+    expect(owners.sort()).toEqual([[NIMCO.id, 0, 80], [FARTUN.id, 80, 0]]);
+    expect(await booked(app, changes)).toEqual({ EXPENSE: ["Cash & Bank -80", "OWNER_FUNDS_PAYABLE 80"], "EXPENSE 2": ["Cash & Bank 80", "OWNER_FUNDS_PAYABLE -80"] });
+  }),
+  changedBack("no longer the Owner's", EXPENSE.charged, { isOwnerChargeable: false }, { isOwnerChargeable: true }, async (changes, app) => {
+    expect(changes.owner_ledger_transaction.added).toEqual([]);
+    expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 80", "Cash & Bank -80"], "EXPENSE 2": ["Cash & Bank 80", "OWNER_FUNDS_PAYABLE -80"] });
+  }),
+  {
+    title: "an expense, another title: no money moves",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, () => ok(app.request(ADMIN, "PUT", `/admin/expenses/${EXPENSE.charged}`, { title: "Roof repair, block A", description: "Two days" })));
+      expect(Object.keys(changes)).toEqual(["expense"]);
+      expect(changes.expense.changed[0].after).toMatchObject({ title: "Roof repair, block A", description: "Two days", amount: 80 });
+    },
+  },
+  undone("an expense charged to an Owner, then cancelled", "expense", sender(MANAGER, "POST", "/expenses", { ...ROOF, unitId: UNIT.nimco, isOwnerChargeable: true }), 201, (id) => sender(MANAGER, "POST", `/expenses/${id}/cancel`, REASON)),
+  undone("an expense cancelled, then deleted for good", "expense", sender(ADMIN, "POST", "/expenses", ROOF), 201, (id) => sender(ADMIN, "DELETE", `/expenses/${id}`, REASON), (id) => sender(ADMIN, "DELETE", `/expenses/${id}/permanent`)),
+  undone("a Manual Journal, then reversed", "journal_entry", sender(ADMIN, "POST", "/accounting/manual-journals", JOURNAL), 201, (id) => sender(ADMIN, "POST", `/accounting/manual-journals/${id}/reverse`, REASON)),
+  undone("an opening balance, then set to nothing", "journal_entry", sender(ADMIN, "PUT", `/accounting/ledger-accounts/${LEDGER.loans}/opening`, { amount: 500 }), 200, () => sender(ADMIN, "PUT", `/accounting/ledger-accounts/${LEDGER.loans}/opening`, { amount: 320 }), () => sender(ADMIN, "PUT", `/accounting/ledger-accounts/${LEDGER.loans}/opening`, { amount: 0 })),
+  undone("the Opening Balances confirmed, then opened again", "journal_entry", sender(E_ADMIN, "POST", "/accounting/opening-balances/confirm"), 201, () => sender(E_ADMIN, "POST", "/accounting/opening-balances/reopen", REASON)),
+
+  ...twice("an expense cancelled", ["account_transaction", 1], 200, [409, "This expense is already cancelled"], sender(ADMIN, "POST", `/expenses/${EXPENSE.charged}/cancel`, REASON), { lock: "expense", second: [409, "This expense is already cancelled"] }),
+  ...twice("a Manual Journal reversed", ["account_transaction", 1], 200, [400, "This Journal Entry is already reversed"], sender(ADMIN, "POST", () => `/accounting/manual-journals/${made.journal}/reverse`, REASON), { lock: "journal_entry", second: [400, "This Journal Entry is already reversed"] }),
+  ...twice("the Opening Balances confirmed", ["journal_entry", 1], 201, [400, "The Opening Balances are already confirmed. Re-open them first to change them."], sender(E_ADMIN, "POST", "/accounting/opening-balances/confirm"), { lock: "journal_entry", second: [400, "The Opening Balances are already confirmed. Re-open them first to change them."] }),
+  ...twice("the Opening Balances opened again", ["journal_entry", 1], 200, [400, "The Opening Balances are not confirmed"], sender(ADMIN, "POST", "/accounting/opening-balances/reopen", REASON), { lock: "journal_entry", second: [400, "The Opening Balances are not confirmed"] }),
+  ...twice("the waiting records posted", ["journal_entry", 1], 200, [200, /"posted":\{[^}]*"counts":\{\}/], sender(E_ADMIN, "POST", "/accounting/catch-up")),
+  ...twice("an Invoice by hand", ["invoice", 1], 201, [409, /^An invoice for this billing period already exists \(INV-26-000001\)\.$/], sender(MANAGER, "POST", "/financial/invoices", AUGUST), { lock: "document_number_counter", second: [409, /^An invoice for this billing period already exists \(INV-26-000001\)\.$/] }),
+  ...twice("the automatic run", ["invoice", 1], 201, [201, MADE_NONE], sender(ADMIN, "POST", "/financial/invoices/auto-generate"), { lock: "document_number_counter", second: [201, MADE_NONE] }),
+  ...twice("the bulk run", ["invoice", 1], 201, [201, MADE_NONE], sender(ADMIN, "POST", "/financial/invoices/bulk-generate", { ...DECEMBER_RUN, selections: [{ ...DECEMBER_RUN.selections[0], utilities: [] }] }), { lock: "document_number_counter", second: [201, MADE_NONE] }),
+  ...twice("an Owner Invoice by hand", ["owner_invoice", 1], 201, [409, /^Nimco already has owner invoice OSC-2026-\d{4} for 2026-12$/], sender(MANAGER, "POST", "/financial/owner-invoices", OWNER_DECEMBER), { lock: "owner_invoice", second: [409, "Nimco already has an owner invoice for 2026-12"] }),
+  // At once the two runs may share the Owners between them: each Owner Invoice is named by one answer only.
+  ...twice("the Owner Invoices of a month", ["owner_invoice", 3], 201, [201, /"created":\[\]/], sender(ADMIN, "POST", "/financial/owner-invoices/generate", { month: "2026-12" }), { lock: "owner_invoice", second: [201, /"created":\[/] }),
+  ...twice("an Owner Invoice cancelled", ["journal_entry", 1], 200, [409, "Owner invoice is already cancelled"], sender(ADMIN, "POST", () => `/financial/owner-invoices/${made.ownerInvoice}/cancel`, REASON)),
+
+  ...twice("a category of one name", ["expense_category", 1], 201, [400, "A category with this name already exists for your company"], sender(ADMIN, "POST", "/expenses/categories", { name: "Painting" }), { lock: "expense_category", second: [400, "A category with this name already exists for your company"] }),
+
+  {
+    /*
+     * The first is held while it posts (it waits to write journal_entry, which this test holds), and the second is sent
+     * then: it has read its sign-in and has nothing left at the database, so it is waiting for the first. While both are
+     * under way the books say a catch-up is running.
+     */
+    title: "the waiting records posted twice at once: the second waits for the first, and each is posted once",
+    async run(app: SaveRouteApp) {
+      type Middleware = (call: unknown, next: (call: unknown) => Promise<unknown>) => Promise<unknown>;
+      const prisma = (await import("@/lib/prisma")).default as unknown as { _middlewares: { use(m: Middleware): void } };
+      const calls = { started: 0, running: 0, on: true };
+      prisma._middlewares.use(async (call, next) => {
+        if (!calls.on) return next(call);
+        calls.started++;
+        calls.running++;
+        try {
+          return await next(call);
+        } finally {
+          calls.running--;
+        }
+      });
+      const [{ schema }] = await app.raw.$queryRawUnsafe<Array<{ schema: string }>>("SELECT current_schema() AS schema");
+      expect(schema).toMatch(/^save_expenses_/);
+      const waitingOnLocks = async () =>
+        (await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE $1`, `%"${schema}".%`))[0].n;
+      const until = async (what: string, done: () => boolean | Promise<boolean>) => {
+        for (let i = 0; i < 400; i++) {
+          if (await done()) return;
+          await new Promise((r) => setTimeout(r, 10));
+        }
+        throw new Error(`${what}: not within 4 s`);
+      };
+      const catchUp = () => app.request(E_ADMIN, "POST", "/admin/accounting/catch-up");
+      let answers: Answer[] = [];
+      try {
+        const changes = await changesOfRun(app, async () => {
+          let first!: Promise<Answer>;
+          let second!: Promise<Answer>;
+          await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+            await tx.$executeRawUnsafe(`LOCK TABLE "journal_entry" IN EXCLUSIVE MODE`);
+            first = catchUp();
+            await until("the first, held while it posts", async () => (await waitingOnLocks()) === 1);
+            const seen = calls.started;
+            second = catchUp();
+            let still = 0;
+            await until("the second, waiting for the first", () => (still = calls.started > seen && calls.running === 1 ? still + 1 : 0) >= 3);
+            const settings = await app.request(E_ADMIN, "GET", "/admin/accounting/settings");
+            expect([settings.status, settings.body?.data.syncing], "a catch-up is under way").toEqual([200, true]);
+          }, { timeout: 30_000 });
+          answers = await Promise.all([first, second]);
+        });
+        expect(answers.map((a) => [a.status, a.body?.data.posted.counts])).toEqual([[200, { INVOICE: 1 }], [200, {}]]);
+        expect(changes.journal_entry.added.map((e) => e.source_id)).toEqual([INVOICE.freshNew]);
+      } finally {
+        calls.on = false;
+      }
+    },
+  },
+  {
+    title: "two edits of an expense at once: one is saved, and the other is told to read it again",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("expense", [90, 70].map((amount) => () => app.request(ADMIN, "PUT", `/admin/expenses/${EXPENSE.charged}`, { amount })));
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 200, 409]);
+        expect(said(race.answers.find((a) => a.status === 409)!)).toBe("The expense was changed by someone else; reload it and try again");
+      });
+      expect(changes.account_transaction.added).toHaveLength(1);
+      expect(changes.owner_ledger_transaction.added.map((o) => o.amount)).toEqual([changes.expense.changed[0].after.amount]);
+    },
+  },
+  {
+    title: "two Manual Journals at once, each for most of what the bank holds: one is saved",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("account", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/accounting/manual-journals", journal([LEDGER.loans, 800], [LEDGER.bank, 800]))));
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 201, 400]);
+        expect(said(race.answers.find((a) => a.status === 400)!)).toBe("Insufficient balance in Main bank");
+      });
+      expect(moves(changes)).toEqual([[CASH.bank, "DEBIT", 800]]);
+    },
+  },
+  {
+    title: "the automatic and the bulk run at once: a month is billed once",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("document_number_counter", [() => app.request(ADMIN, "POST", "/admin/financial/invoices/auto-generate"), () => app.request(ADMIN, "POST", "/admin/financial/invoices/bulk-generate", { ...DECEMBER_RUN, selections: [{ leaseId: LEASE.company }] })]);
+        expect([race.waited, ...race.answers.map((a) => a.status)]).toEqual([2, 201, 201]);
+        expect(race.answers.map((a) => a.body?.data.createdCount).sort()).toEqual([0, 1]);
+      });
+      expect(changes.invoice.added.map((i) => [i.lease_id, i.total_amount])).toEqual([[LEASE.company, 250.5]]);
+    },
+  },
+  {
+    title: "records made at the same moment each get a number of their own",
+    async run(app: SaveRouteApp) {
+      const july = { ...AUGUST, dueDate: "2026-07-05", periodStartDate: "2026-07-01", periodEndDate: "2026-07-31" };
+      const race = await app.atOnce("document_number_counter", [AUGUST, july].map((body) => () => app.request(ADMIN, "POST", "/admin/financial/invoices", body)));
+      expect([race.waited, ...race.answers.map((a) => a.status)]).toEqual([2, 201, 201]);
+      expect(race.answers.map((a) => a.body?.data.invoiceNumber).sort()).toEqual(["INV-26-000001", "INV-26-000002"]);
+      const journals = await app.atOnce("books_settings", [JOURNAL, JOURNAL].map((body) => () => app.request(ADMIN, "POST", "/admin/accounting/manual-journals", body)));
+      expect([journals.waited, ...journals.answers.map((a) => a.status)]).toEqual([2, 201, 201]);
+      expect(journals.answers.map((a) => a.body?.data.number).sort()).toEqual([3, 4]);
+    },
+  },
+  {
+    title: "an Invoice that is partly paid, edited: what is paid stays, and the rest is owed",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, () => ok(app.request(MANAGER, "PUT", `/manager/financial/invoices/${INVOICE.part}`, { rentAmount: 380.25 })));
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.part, rent_amount: 380.25, total_amount: 380.25, paid_amount: 150.5, balance: 229.75, status: "PARTIALLY_PAID" });
+      expect(changes.financial_payment).toBeUndefined();
+      await ok(app.request(MANAGER, "PUT", `/manager/financial/invoices/${INVOICE.part}`, { rentAmount: 150.5 }));
+      expect(figures(await app.rows())[`invoice ${INVOICE.part}`]).toBe("paid 15050, balance 0, PAID");
+    },
+  },
+  {
+    title: "a paid Invoice: its note can change, and no money moves",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, () => ok(app.request(ADMIN, "PUT", `/admin/financial/invoices/${INVOICE.paid}`, { notes: "Paid in cash" })));
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.paid, notes: "Paid in cash", paid_amount: 400, balance: 0, status: "PAID" });
+      expect(changes.journal_entry).toBeUndefined();
+    },
+  },
+  {
+    title: "the deposit of a lease is billed once",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(ADMIN, "POST", "/admin/financial/invoices", { ...AUGUST, includeSecurityDeposit: true }), 201);
+      const july = { ...AUGUST, dueDate: "2026-07-05", periodStartDate: "2026-07-01", periodEndDate: "2026-07-31", includeSecurityDeposit: true };
+      expect(said(await ok(app.request(ADMIN, "POST", "/admin/financial/invoices", july), 400))).toBe("Security deposit has already been invoiced for this lease (paid or still open)");
+    },
+  },
+  {
+    title: "a manager's run bills the Owners of his own Buildings",
+    async run(app: SaveRouteApp) {
+      for (const [manager, owners] of [[OTHER_MANAGER, [[LUUL.id, 27.5]]], [MANAGER, [[NIMCO.id, 35.5], [FARTUN.id, 24.25]]]] as const) {
+        const changes = await changesOfRun(app, () => ok(app.request(manager, "POST", "/manager/financial/owner-invoices/generate", { month: "2026-12" }), 201));
+        expect(changes.owner_invoice.added.map((i) => [i.owner_id, i.total_amount]).sort()).toEqual(owners.map((o) => [...o]));
+      }
+    },
+  },
+  {
+    title: "an Owner Invoice cancelled: the month can be billed again, under a new number",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/cancel`, REASON));
+      const changes = await changesOfRun(app, () => ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...OWNER_DECEMBER, month: "2026-11" }), 201));
+      const old = (await app.rows()).owner_invoice.filter((i) => i.company_id === C && i.id !== changes.owner_invoice.added[0].id);
+      expect(old.map((i) => i.invoice_number)).not.toContain(changes.owner_invoice.added[0].invoice_number);
+    },
+  },
+  {
+    title: "a manager cannot delete an expense for good",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      expect(said(await ok(app.request(MANAGER, "DELETE", `/manager/expenses/${EXPENSE.cancelled}/permanent`), 403))).toBe("Only an admin can delete an expense permanently");
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "the start of the books: locked once something is posted, and moved earlier and back it leaves every figure where it was",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      expect(said(await ok(app.request(ADMIN, "PUT", "/admin/accounting/settings", { booksStartDate: "2025-12-01" }), 400))).toBe("The Books Start Date is locked: Journal Entries have already been posted");
+      expect(changesOf(before, await app.rows())).toEqual({});
+      for (const date of ["2025-12-01", "2026-01-01"]) await ok(app.request(ADMIN, "POST", "/admin/accounting/system-start/change", { date, ...REASON }));
+      await ok(app.request(ADMIN, "POST", "/admin/accounting/opening-balances/confirm"), 201);
+      expect(figures(await app.rows())).toEqual(figures(before));
+    },
+  },
+];
+
+const GROUP = new RegExp(`^\\w+ /api/v1/(admin|manager)/(${[
+  "accounting/(?!payments/)",
+  "expenses(/|$)",
+  "financial/invoices(/(auto|bulk)-generate|/:invoiceId)?$",
+  "financial/owner-invoices(/generate|/:ownerInvoiceId/(cancel|send))?$",
+].join("|")})`);
+const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
+proveSaveRoutes({
+  name: "expenses",
+  group: GROUP,
+  mounts: {
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Expense not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Expense not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." }] },
+  },
+  seed,
+  cases,
+  also,
+  named: { "DELETE /api/v1/manager/expenses/:expenseId/permanent": "Always refused to a manager; the refusal is proved in `also`." },
+});

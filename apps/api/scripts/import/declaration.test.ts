@@ -83,6 +83,8 @@ const REVIEWED = {
     "SmsMessage.dlrPayload",
     "InvoiceReminder.messages",
     "OutboundMessage.body",
+    "SmsMessage.body",
+    "Notification.body",
     "Document.url",
     "Company.logo",
     "CompanyPdfSettings.pdfHeaderLogoUrl",

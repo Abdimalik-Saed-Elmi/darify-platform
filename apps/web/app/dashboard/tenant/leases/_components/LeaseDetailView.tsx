@@ -235,6 +235,11 @@ export function LeaseDetailView({
           <p className="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">
             {formatMoney(lease.rentAmount)}
           </p>
+          {lease.discountType && lease.discountType !== "NONE" && (lease.discountAmount ?? 0) > 0 && (
+            <p className="mt-1 text-xs text-slate-500">
+              Lease discount {lease.discountType === "PERCENTAGE" ? `${lease.discountAmount}%` : formatMoney(lease.discountAmount ?? 0)}, taken off your rent invoices
+            </p>
+          )}
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">

@@ -28,7 +28,10 @@ export type SiblingTarget =
   | readonly string[]
   /** Text with an id inside it, such as `batch:<id>`: rewritten like IDS_IN_TEXT. */
   | typeof ID_INSIDE
-  /** Not the id of any row: carried unchanged. */
+  /**
+   * Not the id of any row here: carried unchanged. A value that is written like an id all the same is
+   * listed by the load, and counted by name in the check that no old id is left.
+   */
   | typeof NO_ROW
   /** No code writes an id under this value: an id there stops the import. */
   | typeof NEVER_WRITTEN;
@@ -401,17 +404,20 @@ export const DECLARATION: Declaration = {
 
   idsBySibling: {
     "JournalEntry.sourceId": { by: "sourceType", to: JOURNAL_SOURCES },
+    // The import never writes this table: it must be empty (see `empty`). A payment is named here by the
+    // reference its provider holds and not by its row's id. That reference is evidence on the payment's
+    // own row and stays as it is there, so translating it here would part the two.
     "PostingFailure.sourceId": {
       by: "sourceType",
       to: {
         ...JOURNAL_SOURCES,
         ASSOC_LEVY_RUN: "LevyRun",
         ASSOC_RECONCILIATION: "AssocReconciliation",
-        BOOKS_CATCH_UP: NO_ROW,
-        LEVY_GATEWAY_PAYMENT: NO_ROW,
+        BOOKS_CATCH_UP: NEVER_WRITTEN, // always written empty
+        LEVY_GATEWAY_PAYMENT: NO_ROW, // the provider's reference
         PM_BUILDING_ATTACHMENT: "PmBuildingAttachment",
-        SCHEDULED_JOB: NO_ROW,
-        WAAFI_PAY_TRANSACTION: NO_ROW,
+        SCHEDULED_JOB: NO_ROW, // the job's name
+        WAAFI_PAY_TRANSACTION: NO_ROW, // the transaction's referenceId
       },
     },
     "AccountTransaction.referenceId": {
@@ -544,8 +550,8 @@ export const DECLARATION: Declaration = {
         SALES_INVENTORY_ITEM: "SalesInventoryItem",
         SALES_LISTING: "Listing",
         SALES_BUILDING_ATTACHMENT: "SalesBuildingAttachment",
-        PROCESS: NO_ROW,
-        SYSTEM_FEE: NO_ROW, // neither schema has a table of system fees
+        PROCESS: NO_ROW, // a word for what went wrong
+        SYSTEM_FEE: NO_ROW, // a real id, and neither schema has a table of system fees
         CUSTOMER: NEVER_WRITTEN,
         BOOKING: NEVER_WRITTEN,
         FLIGHT: NEVER_WRITTEN,
@@ -634,7 +640,7 @@ export const DECLARATION: Declaration = {
   noIdsInside: {
     "UnitFeeSettings.additionalFees": "fee name, type and value",
     "ManagementMandate.closedFeeTerms": "fee types and values",
-    "Invoice.rentPeriods": "dates, amounts and a kind",
+    "Invoice.rentPeriods": "dates, amounts, a kind and the full rent and discount billed under",
     "InvoiceReminder.channels": "channel names",
     "InvoiceReminder.channelResults": "channel, success and error text",
     "Building.amenities": "amenity names",
@@ -653,12 +659,14 @@ export const DECLARATION: Declaration = {
     "WaafiPayWebhookEvent.eventId": "the reference the provider holds",
     "PlatformWaafiPayTransaction.rawResponse": PROVIDER,
     "PlatformWaafiPayTransaction.referenceId": "the reference the provider holds",
-    "PlatformPayment.referenceId": "the reference the provider holds, or one typed by staff",
+    "PlatformPayment.referenceId": "the reference that was sent to the provider",
     "FinancialPayment.gatewayReference": "the reference the provider holds",
     "SmsMessage.providerResponse": PROVIDER,
     "SmsMessage.dlrPayload": PROVIDER,
     "InvoiceReminder.messages": SENT_BODY,
     "OutboundMessage.body": SENT_BODY,
+    "SmsMessage.body": SENT_BODY,
+    "Notification.body": SENT_BODY,
     "Document.url": FILE_URL,
     "Company.logo": FILE_URL,
     "CompanyPdfSettings.pdfHeaderLogoUrl": FILE_URL,

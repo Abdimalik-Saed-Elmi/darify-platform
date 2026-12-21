@@ -14,8 +14,9 @@ import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
   resolveBillingPeriodMonths,
-  resolveLeasePeriodRent,
 } from '@/utils/lease-period';
+import { billedRentPeriods, invoiceUtilitiesOfRentFreePeriod, leaseRentNow, rentDiscountNoteNow } from '@/services/financial/lease-discount-history';
+import { scheduleFollowsInvoice } from '@/services/rent-schedule.service';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { invoiceDueDate } from '@/services/financial/invoice-dates';
 import { nullOrUnset } from '@/utils/mongo-filters';
@@ -38,7 +39,7 @@ export type AutoGenerateInvoicesResult = {
 
 /**
  * Create invoices for active leases for the current billing period when none
- * exists. Rent comes from the live lease (rentAmount × billing months).
+ * exists. Rent comes from the live lease, after its discount (leaseRentForPeriod).
  * Waiting Utility Charges are added for the previous month by default
  * (`utilitiesPeriod: "SAME_AS_RENT"` also adds the rent period's charges).
  */
@@ -101,8 +102,12 @@ export async function autoGenerateInvoicesForCompany(
     });
     if (!bounds) continue;
 
-    const periodRent = resolveLeasePeriodRent(lease);
-    if (!(periodRent > 0)) continue;
+    const periodRent = (await leaseRentNow(lease, bounds.periodStart)).rent;
+    if (!(periodRent > 0)) {
+      const utilities = await invoiceUtilitiesOfRentFreePeriod(companyId, lease, bounds, utilitiesPeriod);
+      if (utilities) created.push(utilities.invoiceNumber);
+      continue;
+    }
 
     // Due on the Company's Invoice Due Day of the invoice month, never before the lease starts.
     const dueDate = invoiceDueDate({
@@ -111,6 +116,7 @@ export async function autoGenerateInvoicesForCompany(
       leaseStart: lease.startDate,
     });
     const status = computeInvoiceStatus(periodRent, 0, dueDate);
+    const rentLine = { periodStart: bounds.periodStart, periodEnd: bounds.periodEnd, dueDate, amount: periodRent, kind: 'CURRENT' as const };
 
     // The period check, the number and the Invoice are one money transaction: a concurrent run, or an Invoice
     // raised by hand for the same days, makes this one re-run and find the period taken. Only this lease is skipped.
@@ -129,6 +135,7 @@ export async function autoGenerateInvoicesForCompany(
         db: tx,
       });
       if (existing) return null;
+      await scheduleFollowsInvoice(tx, lease.id, [rentLine]);
       const invoiceNumber = await generateInvoiceNumber(companyId, tx);
       return tx.invoice.create({
         data: {
@@ -149,7 +156,8 @@ export async function autoGenerateInvoicesForCompany(
           dueDate,
           periodStartDate: bounds.periodStart,
           periodEndDate: bounds.periodEnd,
-          notes: 'Auto-generated from lease rent',
+          rentPeriods: await billedRentPeriods(lease, [rentLine], tx),
+          notes: await rentDiscountNoteNow('Auto-generated from lease rent', lease, [{ periodStart: bounds.periodStart, amount: periodRent }], tx),
         },
       });
     }, { maxAttempts: INVOICE_RUN_ATTEMPTS }).catch((err: unknown) => {

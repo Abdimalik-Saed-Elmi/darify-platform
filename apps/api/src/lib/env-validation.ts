@@ -1,5 +1,7 @@
+import fs from 'fs';
 import dotenv from 'dotenv';
 import logger from './logger';
+import { usePostgres } from './db-provider';
 
 dotenv.config();
 
@@ -10,6 +12,18 @@ interface EnvVar {
   validate?: (value: string) => boolean;
   errorMessage?: string;
 }
+
+/** A PostgreSQL address with a host and a database name. Says yes or no, and never repeats the address. */
+export function isPostgresUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return ['postgresql:', 'postgres:'].includes(url.protocol) && url.hostname !== '' && url.pathname.length > 1;
+  } catch {
+    return false;
+  }
+}
+
+const isProduction = process.env.NODE_ENV === 'production';
 
 /**
  * Environment variable validation schema
@@ -23,24 +37,36 @@ const envSchema: EnvVar[] = [
     errorMessage: 'NODE_ENV must be one of: development, production, test'
   },
   {
-    name: 'DATABASE_URL',
-    required: true,
-    description: 'MongoDB database connection URL',
-    validate: (value) => {
-      // Accept MongoDB connection strings
-      return value.startsWith('mongodb://') || 
-             value.startsWith('mongodb+srv://') ||
-             value.startsWith('postgresql://') || 
-             value.startsWith('postgres://'); // Keep PostgreSQL support for backward compatibility
-    },
-    errorMessage: 'DATABASE_URL must be a valid MongoDB connection string (mongodb:// or mongodb+srv://)'
+    name: 'SUKAAN_DB',
+    required: isProduction,
+    description: 'Which database this server uses: postgres. Only outside production also mongo (the default when it is not set)',
+    validate: (value) => (isProduction ? ['postgres'] : ['postgres', 'mongo']).includes(value.toLowerCase()),
+    errorMessage: isProduction ? 'SUKAAN_DB must be postgres: production does not run on MongoDB' : 'SUKAAN_DB must be postgres or mongo'
   },
+  // Only the address of the database in use is asked for: a PostgreSQL server needs no MongoDB address.
+  usePostgres || isProduction
+    ? {
+        name: 'DATABASE_URL_POSTGRES',
+        required: true,
+        description: 'PostgreSQL database address (SUKAAN_DB is postgres)',
+        validate: isPostgresUrl,
+        errorMessage:
+          'DATABASE_URL_POSTGRES must be a PostgreSQL address with a host and a database name (postgresql://...); encode special characters in its password'
+      }
+    : {
+        name: 'DATABASE_URL',
+        required: true,
+        description: 'MongoDB database address. On a PostgreSQL server set SUKAAN_DB to postgres instead',
+        validate: (value) => value.startsWith('mongodb://') || value.startsWith('mongodb+srv://'),
+        errorMessage: 'DATABASE_URL must be a valid MongoDB connection string (mongodb:// or mongodb+srv://)'
+      },
   {
     name: 'JWT_SECRET_KEY',
     required: true,
     description: 'JWT secret key for token signing',
-    validate: (value) => value.length >= 32,
-    errorMessage: 'JWT_SECRET_KEY must be at least 32 characters long'
+    // The sample in .env.example is public, so a production server must not sign logins with it.
+    validate: (value) => value.length >= 32 && !(process.env.NODE_ENV === 'production' && value.startsWith('your-super-secret')),
+    errorMessage: 'JWT_SECRET_KEY must be at least 32 characters long and not the sample from .env.example'
   },
   {
     name: 'PORT',
@@ -105,6 +131,20 @@ const envSchema: EnvVar[] = [
     name: 'SMTP_HOST',
     required: false,
     description: 'Legacy SMTP host (company email uses Resend)',
+  },
+  {
+    name: 'SMTP_CA_FILE',
+    required: false,
+    description: 'A file with the authority of a mail server that is not signed by a public one',
+    validate: (value) => {
+      try {
+        fs.accessSync(value, fs.constants.R_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    errorMessage: 'SMTP_CA_FILE names a file that cannot be read',
   },
   {
     name: 'EMAIL_USER',

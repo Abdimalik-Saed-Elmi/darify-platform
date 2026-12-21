@@ -59,6 +59,9 @@ import {
   serializeRentPeriods,
   type StoredRentPeriod,
 } from "@/services/financial/rent-periods";
+import { paymentFrequencyMonths } from "@/utils/lease-period";
+import type { RentedLease } from "@/utils/lease-rent";
+import { billedRentPeriods, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
 
 const invoiceInclude = {
   tenant: {
@@ -148,6 +151,7 @@ export const createInvoice = async (req: Request, res: Response) => {
     if (await denyIfManagerTenantDenied(req, res, body.tenantId)) return;
 
     let leaseSecurityDeposit: number | null = null;
+    let rentedLease: (RentedLease & { id: string }) | null = null;
     if (body.leaseId) {
       const lease = await prisma.lease.findFirst({
         where: {
@@ -156,12 +160,12 @@ export const createInvoice = async (req: Request, res: Response) => {
           isDeleted: false,
           unitId: body.unitId,
         },
-        select: { id: true, securityDeposit: true },
       });
       if (!lease) {
         return res.status(400).json({ success: false, error: "Lease not found" });
       }
       leaseSecurityDeposit = lease.securityDeposit;
+      rentedLease = lease;
     } else if (body.includeSecurityDeposit) {
       return res.status(400).json({
         success: false,
@@ -299,7 +303,26 @@ export const createInvoice = async (req: Request, res: Response) => {
           dueDate: body.dueDate,
           periodStartDate: invoicePeriod.start,
           periodEndDate: invoicePeriod.end,
-          notes: body.notes,
+          ...(rentedLease && amounts.rentAmount > 0
+            ? {
+                rentPeriods: await billedRentPeriods(
+                  rentedLease,
+                  [{ periodStart: invoicePeriod.start, periodEnd: invoicePeriod.end, dueDate: body.dueDate, amount: amounts.rentAmount, kind: "CURRENT" }],
+                  tx,
+                  paymentFrequencyMonths(body.rentPeriod) ?? undefined,
+                ),
+              }
+            : {}),
+          notes:
+            rentedLease && amounts.rentAmount > 0
+              ? await rentDiscountNoteNow(
+                  body.notes,
+                  rentedLease,
+                  [{ periodStart: body.periodStartDate, amount: amounts.rentAmount }],
+                  tx,
+                  paymentFrequencyMonths(body.rentPeriod) ?? undefined,
+                )
+              : body.notes,
           allowWaafiPay: body.allowWaafiPay,
         },
         include: invoiceInclude,
@@ -552,25 +575,40 @@ async function editInvoice(
   // Rent lines of an invoice carrying several rent periods (back rent + current).
   const storedRentPeriods = parseRentPeriods(existing.rentPeriods);
   let nextRentPeriods: StoredRentPeriod[] | undefined;
+  const nextRentPeriod = body.rentPeriod ?? existing.rentPeriod;
+  // Other days or another length is another period, with its own full rent.
+  const periodEdited =
+    nextPeriodStart.getTime() !== existing.periodStartDate.getTime() ||
+    nextPeriodEnd.getTime() !== existing.periodEndDate.getTime() ||
+    nextRentPeriod !== existing.rentPeriod;
   const rentLinesTouched =
     nextRentAmount !== existing.rentAmount ||
     body.periodStartDate !== undefined ||
-    body.periodEndDate !== undefined;
+    body.periodEndDate !== undefined ||
+    periodEdited;
+  // An Invoice that billed no rent and now does takes its period as a moved one does.
+  const billsRentAnew = !existing.isUtilityOnly && (nextRentAmount ?? 0) > 0 && invoiceRentPeriods(existing).length === 0;
+  /** A rent line of the edited period as a new Invoice's is written: with the lease's full rent and discount now. */
+  const billedNow = async (amount: number) => {
+    const lease = nextLeaseId ? await tx.lease.findFirst({ where: { id: nextLeaseId, companyId, isDeleted: false } }) : null;
+    if (!lease) return null;
+    const line = { periodStart: nextPeriodStart, periodEnd: nextPeriodEnd, dueDate: nextDueDate, amount, kind: "CURRENT" as const };
+    return (await billedRentPeriods(lease, [line], tx, paymentFrequencyMonths(nextRentPeriod) ?? undefined))[0];
+  };
   if (storedRentPeriods && rentLinesTouched) {
     if (storedRentPeriods.length > 1) {
       return refuse(409, "This invoice carries several rent periods (back rent); its rent and periods cannot be edited. Cancel it and generate it again.");
     }
-    nextRentPeriods =
-      (nextRentAmount ?? 0) > 0
-        ? serializeRentPeriods([
-            {
-              ...storedRentPeriods[0],
-              periodStart: nextPeriodStart,
-              periodEnd: nextPeriodEnd,
-              amount: nextRentAmount ?? 0,
-            },
-          ])
-        : [];
+    const line = { ...storedRentPeriods[0], periodStart: nextPeriodStart, periodEnd: nextPeriodEnd, amount: nextRentAmount ?? 0 };
+    // The discount it was billed under stays; only the full rent follows the period. A line without one stays without.
+    if (line.amount > 0 && periodEdited && line.fullRent != null) {
+      const now = await billedNow(line.amount);
+      if (now?.fullRent != null) line.fullRent = now.fullRent;
+    }
+    nextRentPeriods = line.amount > 0 ? serializeRentPeriods([line]) : [];
+  } else if (!storedRentPeriods && billsRentAnew) {
+    const now = await billedNow(nextRentAmount ?? 0);
+    if (now) nextRentPeriods = [now];
   }
 
   const periodChanged =
@@ -579,9 +617,6 @@ async function editInvoice(
     body.tenantId !== undefined ||
     body.unitId !== undefined ||
     body.leaseId !== undefined;
-
-  // An Invoice that billed no rent and now does takes its period as a moved one does.
-  const billsRentAnew = !existing.isUtilityOnly && (nextRentAmount ?? 0) > 0 && invoiceRentPeriods(existing).length === 0;
 
   if (periodChanged || billsRentAnew) {
     // An edit takes no number, so nothing else would make it conflict with a create for the same period.

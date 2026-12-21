@@ -137,6 +137,48 @@ export async function resolveOtpDeliveryChannel(
   };
 }
 
+/**
+ * What LOGIN_ENV promises at sign-in and this server cannot do, in words for the person who installs it. Empty when all
+ * is well. It sends nothing and changes nothing; the server says it when it starts, and the install command at its end.
+ */
+export async function signInCodeProblems(): Promise<string[]> {
+  const mode = process.env.LOGIN_ENV || "development";
+  if (mode === "development") return [];
+  if (mode !== "production" && mode !== "test") {
+    return ["LOGIN_ENV is not production, test or empty, so it asks nobody for a code at sign-in."];
+  }
+  const problems: string[] = [];
+  const bridge = process.env.EMAIL_SEND && (process.env.NOTIFICATION_API_KEY || process.env.API_KEY);
+  try {
+    if (!(await resolvePlatformResendConfig()) && !bridge) {
+      problems.push(
+        "LOGIN_ENV asks platform administrators for a code at sign-in, but this server has no e-mail account to send it with. Until it has one, they sign in with the password alone.",
+      );
+    }
+  } catch {
+    problems.push(
+      "The platform's saved e-mail key cannot be read, so platform administrators cannot sign in: put back the SMS_CREDENTIALS_KEY it was saved with, or empty LOGIN_ENV, restart and save the e-mail key again.",
+    );
+  }
+  if (mode === "production") {
+    const companies = await prisma.company.findMany({ where: { isDeleted: false }, select: { id: true } });
+    let without = 0;
+    for (const { id } of companies) if (!(await getCompanyOtpChannelAvailability(id)).canEnable2FA) without += 1;
+    if (without) {
+      problems.push(
+        `LOGIN_ENV asks everybody for a code at sign-in, but ${without} of ${companies.length} Companies have neither their own e-mail (Resend) nor WhatsApp connected. Until they have, their users sign in with the password alone.`,
+      );
+    }
+  }
+  return problems;
+}
+
+/** The same, in the server's log. A check that fails is said too, and never stops the server. */
+export async function reportSignInCodeProblems(): Promise<void> {
+  const problems = await signInCodeProblems().catch(() => ["Whether sign-in codes can be sent could not be checked."]);
+  for (const problem of problems) logger.warn(`[SIGN-IN CODES] ${problem}`);
+}
+
 function buildOtpEmailHtml(params: {
   userName: string;
   otp: string;

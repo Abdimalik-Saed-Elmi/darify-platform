@@ -34,6 +34,7 @@ import type { CompanyDocumentItem } from "@/app/dashboard/global/(pages)/compani
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatLeaseLabel } from "@/lib/lease-display";
+import { leaseContractValue, rentAfterDiscount } from "@/lib/lease-discount";
 import {
   tenantDisplayEmail,
   tenantDisplayName,
@@ -241,14 +242,11 @@ export function LeaseDetailView({ data }: Props) {
     .reduce((s, p) => s + p.amount, 0);
 
   const months = lease.numberOfMonths ?? lease.leasePeriodMonths ?? monthsBetweenFallback(lease.startDate, lease.endDate);
-  const totalValue =
-    lease.rentAmount * months -
-    (lease.discountAmount ?? 0) +
-    (lease.securityDeposit ?? 0);
   const billingMonths = resolveBillingPeriodMonths(
     lease.billingPeriodMonths,
     lease.paymentFrequency,
   );
+  const totalValue = leaseContractValue({ ...lease, months, periodMonths: billingMonths });
   const periodRent = periodRentAmount(lease.rentAmount, billingMonths);
   const duration = calcLeaseDurationMonths(lease.startDate, lease.endDate);
   const freqLabel = billingPeriodLabel(billingMonths);
@@ -578,6 +576,18 @@ export function LeaseDetailView({ data }: Props) {
                   }
                   value={String(lease.discountAmount ?? 0)}
                   emphasis="negative"
+                />
+              )}
+              {(lease.discountAmount ?? 0) > 0 && (
+                <InfoRow
+                  label="Monthly rent after discount"
+                  value={formatCurrency(rentAfterDiscount({ ...lease, months }, 1), currency)}
+                />
+              )}
+              {(lease.discountAmount ?? 0) > 0 && billingMonths > 1 && (
+                <InfoRow
+                  label="Period rent after discount"
+                  value={formatCurrency(rentAfterDiscount({ ...lease, months }, billingMonths), currency)}
                 />
               )}
               <InfoRow

@@ -1,0 +1,17 @@
+[Unit]
+Description=Sukaan web app
+After=network-online.target sukaan-api.service
+Wants=network-online.target
+
+[Service]
+User=sukaan
+WorkingDirectory=/opt/sukaan/current/apps/web
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env node --env-file=/etc/sukaan/web.env node_modules/next/dist/bin/next start
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

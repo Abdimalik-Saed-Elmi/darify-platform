@@ -162,6 +162,9 @@ type ApartmentOption = {
   rentAmount: number;
   /** Period rent (frequency × monthly); preferred for invoice amount. */
   periodRentAmount?: number;
+  /** Set when a lease discount lowers the rent of the period: the rent before it, and what it takes off. */
+  periodFullRent?: number;
+  periodRentDiscount?: number;
   paymentFrequency?: string;
   billingPeriodMonths?: number | null;
   securityDeposit?: number;
@@ -377,6 +380,8 @@ export function CreateInvoiceForm() {
   // What
   const [charges, setCharges] = useState<Set<ChargeKey>>(new Set());
   const [rentAmount, setRentAmount] = useState("");
+  /** The rent follows the lease for the chosen period until it is typed. */
+  const [rentTouched, setRentTouched] = useState(false);
   const [meters, setMeters] = useState<Record<MeterType, MeterDraft>>(emptyMeters);
 
   // Details
@@ -454,6 +459,31 @@ export function CreateInvoiceForm() {
     [tenantContext],
   );
   const apartment = apartments.find((a) => a.unitId === unitId) ?? null;
+  // The rent of the chosen period, from the API: a lease discount can differ from one period to the next.
+  const askedMonths = rentPeriod === leaseDefaultRentPeriod ? null : rentPeriodMonths(rentPeriod);
+  const { data: rentQuotes, isFetching: loadingRent } = useQuery({
+    queryKey: ["tenant-payment-context", tenantId, "rent", periodStart, askedMonths],
+    enabled: !!tenantId && !!apartment && !!periodStart,
+    queryFn: async () => {
+      const query = new URLSearchParams({ periodStart });
+      if (askedMonths != null) query.set("rentMonths", String(askedMonths));
+      const res = await apiFetch<{ apartments: ApartmentOption[] }>(
+        `/api/v1/admin/financial/tenants/${tenantId}/payment-context?${query}`,
+      );
+      if (!res.success) throw new Error(formatApiError(res.error));
+      return res.data?.apartments ?? [];
+    },
+  });
+  const rentQuote = rentQuotes?.find((a) => a.leaseId === apartment?.leaseId) ?? null;
+  const quotedRent = rentQuote?.periodRentAmount;
+  // Taken in once for each quote, while rendering (React's "adjusting state when a prop changes").
+  const quoteKey = `${quotedRent}|${periodStart}|${rentPeriod}`;
+  const [quoteTaken, setQuoteTaken] = useState("");
+  if (quotedRent != null && !rentTouched && quoteTaken !== quoteKey) {
+    setQuoteTaken(quoteKey);
+    setRentAmount(quotedRent > 0 ? String(quotedRent) : "");
+  }
+
   const securityDeposit = apartment?.securityDeposit ?? 0;
   const depositAvailable = !!apartment?.securityDepositAvailable && securityDeposit > 0;
 
@@ -546,6 +576,7 @@ export function CreateInvoiceForm() {
     setLeaseDefaultRentPeriod(defaultPeriod);
     setRentPeriod(defaultPeriod);
     const periodAmt = apartment.periodRentAmount ?? apartment.rentAmount;
+    setRentTouched(false);
     setRentAmount(periodAmt > 0 ? String(periodAmt) : "");
     setCharges(new Set(periodAmt > 0 ? (["RENT"] as ChargeKey[]) : []));
     dueDateTouched.current = false;
@@ -625,10 +656,7 @@ export function CreateInvoiceForm() {
 
   const onRentPeriodChange = (v: string) => {
     setRentPeriod(v);
-    const months = rentPeriodMonths(v);
-    if (apartment && months != null && apartment.rentAmount > 0) {
-      setRentAmount(String(round2(apartment.rentAmount * months)));
-    }
+    setRentTouched(false);
   };
 
   // ---- Billing Periods: rent = the invoice period, utilities default to the month before ----
@@ -698,7 +726,12 @@ export function CreateInvoiceForm() {
           detail: formatRentPeriodWithMonths(rentPeriod),
           period: shortPeriod(rentPeriodValue),
           amount: rentNum > 0 ? rentNum : null,
-          problem: rentNum > 0 ? undefined : "Enter the rent amount",
+          problem:
+            loadingRent && !rentTouched
+              ? "Working out the rent of this period"
+              : rentNum > 0
+                ? undefined
+                : "Enter the rent amount",
         };
       case "DEPOSIT":
         return { key: k, label: "Security deposit", detail: "From lease", amount: securityDeposit };
@@ -1127,6 +1160,7 @@ export function CreateInvoiceForm() {
                       <MoneyField
                         value={rentAmount}
                         onChange={(v) => {
+                          setRentTouched(true);
                           setRentAmount(v);
                           setSubmitError(null);
                         }}
@@ -1135,6 +1169,12 @@ export function CreateInvoiceForm() {
                       <p className="text-xs text-slate-500">
                         Prefilled from the lease — edit if needed.
                       </p>
+                      {(rentQuote?.periodRentDiscount ?? 0) > 0 && (
+                        <p className="text-xs text-slate-500">
+                          Full rent {formatMoney(rentQuote?.periodFullRent ?? 0)}, lease discount{" "}
+                          {formatMoney(rentQuote?.periodRentDiscount ?? 0)}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-1.5">
                       <FieldLabel required>Rent period</FieldLabel>

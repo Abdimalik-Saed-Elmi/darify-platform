@@ -36,6 +36,8 @@ vi.mock("@/lib/prisma", () => ({
         return { id: `inv-${db.created.length}`, invoiceNumber: args.data.invoiceNumber };
       },
     },
+    // No rent schedules: the run's write of the period's schedule finds none.
+    rentSchedule: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     async $transaction(work: (tx: unknown) => Promise<unknown>) {
       return work(this);
     },

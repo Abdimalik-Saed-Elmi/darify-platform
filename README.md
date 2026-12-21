@@ -42,6 +42,10 @@ its history is in three repositories being merged here — see `docs/plans/MIGRA
 is no third state. A repository method cannot be called without its scope. Database-per-tenant
 was considered and rejected — `docs/plans/STACK-MIGRATION.md` §4.10 has the measured reasons.
 
+## Installing on a server
+
+`deploy/README.md`: a new server from empty to signed in, updates, going back, backups.
+
 ## How work is done here
 
 - **Nothing lands on its own author's verdict.** Money changes go one at a time, each reviewed

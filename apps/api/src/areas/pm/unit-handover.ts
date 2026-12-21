@@ -10,6 +10,7 @@ import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership
 import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
+import { leaseRentForPeriod } from "@/utils/lease-rent";
 
 /**
  * Property Management's side of the unit handover (brief 8 section I). pm reads only its own
@@ -90,7 +91,7 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
   // tenant Lease before the transfer must be on some Invoice (its period, or a rentPeriods line).
   const leases = await db.lease.findMany({
     where: { companyId, unitId, isDeleted: false, occupantType: "TENANT", rentAmount: { gt: 0 }, status: { notIn: ["PENDING", "CANCELLED"] } },
-    select: { id: true, startDate: true, endDate: true, terminatedAt: true },
+    select: { id: true, startDate: true, endDate: true, terminatedAt: true, rentAmount: true, numberOfMonths: true, leasePeriodMonths: true, discountType: true, discountAmount: true },
   });
   const unbilledBeforeTransfer: Array<{ leaseId: string; fromDay: string; toDay: string; days: number }> = [];
   for (const l of leases) {
@@ -106,7 +107,7 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
       }
       for (const sp of spans) for (const d of daysBetween(sp.s, sp.e)) covered.add(d);
     }
-    const gap = daysBetween(first, last).filter((d) => !covered.has(d));
+    const gap = daysBetween(first, last).filter((d) => !covered.has(d) && leaseRentForPeriod(l, new Date(d), 1).rent > 0); // a discount can leave nothing to bill
     if (gap.length) unbilledBeforeTransfer.push({ leaseId: l.id, fromDay: gap[0], toDay: gap[gap.length - 1], days: gap.length });
   }
   // Brief 9 B1, ledger review D7: a pre-transfer Invoice that never got its INVOICE Journal Entry

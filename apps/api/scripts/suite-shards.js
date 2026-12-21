@@ -171,6 +171,9 @@ const POSTGRES_SUITES = {
   // reads TIER2_INDEX_TEST_URL for its MongoDB.
   "scripts/import/load.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/books/ledger-totals.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The install: the database step (its own databases, p202_install_*), and the first platform administrator (its own schema).
+  "scripts/install/install-database.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/prisma/create-platform-admin.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.
   "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
@@ -222,6 +225,22 @@ const POSTGRES_SUITES = {
   "src/services/ownership-creation.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #210: the handover moves the Management Mandate and no money. Same scratch database; its own schema.
   "src/areas/core/ownership-writes/unit-handover.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of leases, rent schedules, reservations and owner logins still on Express, by real requests
+  // through the whole app. Same scratch database; its own schema.
+  "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // Lease discount checks: what the two lease saves and migrations 0002 and 0007 take and refuse. Same scratch database; its own schema.
+  "src/areas/pm/save-routes/lease-discount.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes that take, split, cancel or refund a payment, and the payment settings and callbacks. Likewise.
+  "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of expenses and their categories, invoices, owner invoices and the books. Likewise.
+  "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // Lease discounts lower the invoiced rent: every run that bills or schedules rent, and by real requests. Likewise.
+  "src/services/financial/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of owners, their money and a building's period in Property Management. Likewise.
+  "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of payroll: allowances, deductions, salary structures, advances and payrolls. Likewise.
+  "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
