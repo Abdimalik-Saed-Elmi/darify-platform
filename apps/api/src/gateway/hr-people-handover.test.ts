@@ -336,6 +336,23 @@ const MOVED = [
   "staff delete 200, one with a login and payroll lines",
 ];
 
+/**
+ * A column added after the recording: the login's session version (PostgreSQL migration 0009). Setting a login's
+ * password adds one to it, so the one scenario that sets a password leaves it at 1 and no other scenario writes it.
+ * That is asserted here; then it is left out, and everything else is compared with the recording byte for byte. It
+ * shows in a body only because the FAKE client returns whole rows for a nested `select` (see the recording's comment);
+ * the real client hides it from every answer (FROZEN_RESPONSE_OMIT).
+ */
+const SETS_A_PASSWORD = new Set(["staff put 200, the login's password and name changed"]);
+function sinceRecording(name: string, body: string, rows: unknown): { body: string; bytes: number; rows: unknown } {
+  const logins = (rows as { user: Array<Record<string, unknown>> }).user;
+  const written = logins.filter((u) => "sessionVersion" in u).map((u) => [u.id, u.sessionVersion]);
+  expect(written, `${name}: the session version`).toEqual(SETS_A_PASSWORD.has(name) ? [[users.staffLogin.id, 1]] : []);
+  for (const u of logins) delete u.sessionVersion;
+  const stripped = body.replace(/"sessionVersion":\d+,/g, "");
+  return { body: stripped, bytes: Buffer.byteLength(body) - Buffer.byteLength(stripped), rows };
+}
+
 describe("#214: every designation and staff route through the gateway answers its Express recording, byte for byte", () => {
   it("the scenarios stay under the rate limiter's window", () => {
     expect(requestsSent).toBeLessThan(100);
@@ -375,14 +392,21 @@ describe("#214: every designation and staff route through the gateway answers it
       if (RULED[rec.name]) continue; // judged by the next test
       const got = comparable(gatewayAnswers[i].answer);
       expect(gatewayAnswers[i].request, rec.name).toEqual(rec.request);
-      expect({ name: rec.name, status: got.status, headers: got.headers, body: Buffer.from(got.body, "base64").toString("utf8") }).toEqual({
+      const added = sinceRecording(rec.name, Buffer.from(got.body, "base64").toString("utf8"), plain(gatewayAnswers[i].rows));
+      const recorded = Buffer.from(rec.answer.body, "base64").toString("utf8");
+      expect({ name: rec.name, status: got.status, headers: added.bytes ? headersBut(got.headers) : got.headers, body: added.body }).toEqual({
         name: rec.name,
         status: rec.answer.status,
-        headers: rec.answer.headers,
-        body: Buffer.from(rec.answer.body, "base64").toString("utf8"),
+        headers: added.bytes ? headersBut(rec.answer.headers) : rec.answer.headers,
+        body: recorded,
       });
-      expect(got, rec.name).toEqual(rec.answer);
-      expect(plain(gatewayAnswers[i].rows), rec.name).toEqual(rec.rows);
+      if (added.bytes) {
+        const length = (h: unknown) => Number((h as Array<[string, string]>).find(([n]) => n.toLowerCase() === "content-length")?.[1]);
+        expect(length(got.headers), rec.name).toBe(length(rec.answer.headers) + added.bytes);
+      } else {
+        expect(got, rec.name).toEqual(rec.answer);
+      }
+      expect(added.rows, rec.name).toEqual(rec.rows);
     }
   });
 

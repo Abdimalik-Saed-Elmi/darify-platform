@@ -346,8 +346,19 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
         requireDelivery: false,
       });
 
+      /*
+       * WHEN THE CODE CANNOT BE SENT. A person's own second step (twoFactorEnabled) is never passed without its code,
+       * and neither is a code whose send was tried and failed: 503, no token. The one exception is the state the install
+       * and the server's start announce (otp-delivery.service.ts, signInCodeProblems): LOGIN_ENV asks for codes and
+       * this server has no channel at all for this login, so the rule is not in force yet and the password alone signs in.
+       */
+      const ownSecondStep = Boolean((user as { twoFactorEnabled?: boolean }).twoFactorEnabled);
+      if (!delivery.ok && delivery.noChannel && !ownSecondStep) {
+        console.warn(`[Login 2FA] ${email}: LOGIN_ENV asks for a code and this server has no channel to send it: ${delivery.error}`);
+        const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
+        return completeLoginResponse(res, req, user, rememberMe, buildingIds, companyAccess);
+      }
       if (!delivery.ok) {
-        // A sign-in that needs a code is never completed without one: the code could not be sent, so nobody signs in.
         console.warn(`[Login 2FA] ${email}: the sign-in code could not be sent: ${delivery.error}`);
         return res.status(503).json({
           success: false,
