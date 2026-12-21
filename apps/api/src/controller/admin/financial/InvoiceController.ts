@@ -59,6 +59,9 @@ import {
   serializeRentPeriods,
   type StoredRentPeriod,
 } from "@/services/financial/rent-periods";
+import { paymentFrequencyMonths } from "@/utils/lease-period";
+import type { RentedLease } from "@/utils/lease-rent";
+import { billedRentPeriods, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
 
 const invoiceInclude = {
   tenant: {
@@ -148,6 +151,7 @@ export const createInvoice = async (req: Request, res: Response) => {
     if (await denyIfManagerTenantDenied(req, res, body.tenantId)) return;
 
     let leaseSecurityDeposit: number | null = null;
+    let rentedLease: (RentedLease & { id: string }) | null = null;
     if (body.leaseId) {
       const lease = await prisma.lease.findFirst({
         where: {
@@ -156,12 +160,12 @@ export const createInvoice = async (req: Request, res: Response) => {
           isDeleted: false,
           unitId: body.unitId,
         },
-        select: { id: true, securityDeposit: true },
       });
       if (!lease) {
         return res.status(400).json({ success: false, error: "Lease not found" });
       }
       leaseSecurityDeposit = lease.securityDeposit;
+      rentedLease = lease;
     } else if (body.includeSecurityDeposit) {
       return res.status(400).json({
         success: false,
@@ -299,7 +303,26 @@ export const createInvoice = async (req: Request, res: Response) => {
           dueDate: body.dueDate,
           periodStartDate: invoicePeriod.start,
           periodEndDate: invoicePeriod.end,
-          notes: body.notes,
+          ...(rentedLease && amounts.rentAmount > 0
+            ? {
+                rentPeriods: await billedRentPeriods(
+                  rentedLease,
+                  [{ periodStart: invoicePeriod.start, periodEnd: invoicePeriod.end, dueDate: body.dueDate, amount: amounts.rentAmount, kind: "CURRENT" }],
+                  tx,
+                  paymentFrequencyMonths(body.rentPeriod) ?? undefined,
+                ),
+              }
+            : {}),
+          notes:
+            rentedLease && amounts.rentAmount > 0
+              ? await rentDiscountNoteNow(
+                  body.notes,
+                  rentedLease,
+                  [{ periodStart: body.periodStartDate, amount: amounts.rentAmount }],
+                  tx,
+                  paymentFrequencyMonths(body.rentPeriod) ?? undefined,
+                )
+              : body.notes,
           allowWaafiPay: body.allowWaafiPay,
         },
         include: invoiceInclude,

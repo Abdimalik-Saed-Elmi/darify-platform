@@ -438,6 +438,11 @@
       "decision": "move",
       "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts (the composition of the sales/pm/assoc handover ports). The port moves that composition into the NestJS units module's provider; this import is re-pointed there. Its assertions (handover across the three businesses on a real mongod, skipIf no local mongod) are unchanged and are not the comparator's to express."
     },
+    "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "Lease discounts on the invoiced rent, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls lease saves, invoice saves and the payment context only, none of them a buildings/core route; /units/:unitId is the parent in the path."
+    },
     "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of expenses and their categories, invoices, owner invoices and the books, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",

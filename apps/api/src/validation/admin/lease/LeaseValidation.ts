@@ -4,7 +4,7 @@ import {
   PaymentFrequency,
   LeaseTenantRole,
 } from "@prisma/client";
-import { leaseDiscountAmountField, leaseDiscountFault, leaseDiscountTypeField } from "./lease-discount";
+import { leaseDiscountAmountField, leaseDiscountFault, leaseDiscountTermFault, leaseDiscountTypeField } from "./lease-discount";
 
 const optionalTrimmed = z
   .union([z.string(), z.null(), z.undefined()])
@@ -102,7 +102,7 @@ export const leaseCreateSchema = z
       });
     }
     // An edit is judged with the stored lease (leaseDiscountAfterEdit), so only the new lease is judged here.
-    const discount = leaseDiscountFault(data);
+    const discount = leaseDiscountFault(data) ?? leaseDiscountTermFault(data, data);
     if (discount) ctx.addIssue({ code: z.ZodIssueCode.custom, message: discount.message, path: [discount.field] });
   });
 

@@ -15,6 +15,8 @@ export type TenantLeaseDetail = {
   id: string;
   status: string;
   rentAmount: number;
+  discountType?: string | null;
+  discountAmount?: number | null;
   contractNumber?: string | null;
   startDate: string;
   endDate?: string | null;

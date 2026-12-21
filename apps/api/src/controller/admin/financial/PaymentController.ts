@@ -71,9 +71,9 @@ import {
   BILLING_PERIOD_STANDARD,
   type BillingPeriodStandardValue,
   billingPeriodContaining,
-  periodRentAmount,
   resolveBillingPeriodMonths,
 } from "@/utils/lease-period";
+import { leaseRentNow } from "@/services/financial/lease-discount-history";
 import { computeOutstandingBulk } from "@/services/report/outstanding.service";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import {
@@ -1209,13 +1209,24 @@ export const refundWaafiPayment = async (req: Request, res: Response) => {
   }
 };
 
-/** Tenant context for record payment form */
+/** The rent period a form asks the rent of: its first day, and its length in months. Anything else is left out. */
+function askedRentPeriod(query: Request["query"]): { periodStart?: string; rentMonths?: number } {
+  const { periodStart, rentMonths } = query;
+  const months = Number(rentMonths);
+  return {
+    ...(typeof periodStart === "string" && /^\d{4}-\d{2}-\d{2}$/.test(periodStart) && !Number.isNaN(Date.parse(periodStart)) && { periodStart }),
+    ...(typeof rentMonths === "string" && Number.isInteger(months) && months >= 1 && months <= 120 && { rentMonths: months }),
+  };
+}
+
+/** Tenant context for the payment and invoice forms. `periodStart` and `rentMonths` choose the rent period priced. */
 export const getTenantPaymentContext = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
 
     const { tenantId } = req.params;
+    const asked = askedRentPeriod(req.query);
     const tenant = await prisma.tenant.findFirst({
       where: { id: tenantId, companyId, isDeleted: false },
       include: {
@@ -1293,25 +1304,25 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
         .filter((id): id is string => !!id),
     );
 
-    const apartments = validLeaseTenants.map((lt) => {
+    const apartments = await Promise.all(validLeaseTenants.map(async (lt) => {
       const securityDeposit = lt.lease.securityDeposit ?? 0;
       const monthlyRent = lt.lease.rentAmount;
       const months = resolveBillingPeriodMonths(
         lt.lease.billingPeriodMonths,
         lt.lease.paymentFrequency,
       );
-      const periodRent = periodRentAmount(
-        monthlyRent,
-        months ?? lt.lease.paymentFrequency,
-      );
       const suggestions = suggestedInvoicePeriod(lt.lease, billingStandard, settings.invoiceDueDay);
+      // The rent to invoice for the period asked about, else for the lease's open one, after the lease's discount.
+      const periodStart = asked.periodStart ?? suggestions?.suggestedPeriodStart;
+      const rent = await leaseRentNow(lt.lease, periodStart ? new Date(periodStart) : new Date(), prisma, asked.rentMonths);
       return {
         leaseId: lt.lease.id,
         unitId: lt.lease.unit.id,
         unitNumber: lt.lease.unit.unitNumber,
         buildingName: place(lt.lease.unit),
         rentAmount: monthlyRent,
-        periodRentAmount: periodRent,
+        periodRentAmount: rent.rent,
+        ...(rent.discount > 0 && { periodFullRent: rent.fullRent, periodRentDiscount: rent.discount }),
         paymentFrequency: lt.lease.paymentFrequency,
         billingPeriodMonths: months,
         securityDeposit,
@@ -1321,7 +1332,7 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
         invoiceDueDay: normalizeInvoiceDueDay(settings.invoiceDueDay),
         ...(suggestions ?? {}),
       };
-    });
+    }));
 
     // Prefer lease outstanding (due period rent + unpaid deposit)
     let leaseOutstandingTotal = outstandingBalance;

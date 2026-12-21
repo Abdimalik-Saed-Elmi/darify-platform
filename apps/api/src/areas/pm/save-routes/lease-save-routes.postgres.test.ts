@@ -217,7 +217,8 @@ const cases: SaveRouteCase[] = [
       expect(answer.body?.data.id).toBe(lease.id);
       expect(lease).toMatchObject({ company_id: C, unit_id: UNIT.vacant, status: "ACTIVE", rent_amount: 300, security_deposit: 300, discount_type: "FIXED", discount_amount: 20 });
       expect(changes.lease_tenant.added[0]).toMatchObject({ lease_id: lease.id, tenant_id: TENANT.free, role: "PRIMARY", company_id: C });
-      expect(changes.rent_schedule.added.map((r) => [r.lease_id, r.expected_amount])).toEqual(Array(3).fill([lease.id, 300]));
+      // 20 off the whole lease, spread over its three months; the last takes the rounding.
+      expect(changes.rent_schedule.added.map((r) => [r.lease_id, r.expected_amount]).sort((a, b) => b[1] - a[1])).toEqual([[lease.id, 293.34], [lease.id, 293.34], [lease.id, 293.32]]);
       expect(changes.unit.changed[0].after).toMatchObject({ id: UNIT.vacant, status: "OCCUPIED" });
     },
     strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"], [FOREIGN_MANAGER]: [404, "Unit not found"] },

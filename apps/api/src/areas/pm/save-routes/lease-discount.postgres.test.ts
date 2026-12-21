@@ -74,7 +74,7 @@ const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const NEW = { startDate: "2026-12-01", endDate: "2027-02-28", rentAmount: 300, tenants: [{ tenantId: TENANT }] };
 const CREATED = { lease: "+1", lease_tenant: "+1", rent_schedule: "+3", unit: "~1", pm_rental_profiles: "~1", pm_unit_letting_guards: "~1", core_unit_events: "+1" };
-const create = (sent: Record<string, unknown>, row: Record<string, unknown>, refuses: SaveRouteCase["refuses"] = []): SaveRouteCase => ({
+const create = (sent: Record<string, unknown>, row: Record<string, unknown>, expected: number[], refuses: SaveRouteCase["refuses"] = []): SaveRouteCase => ({
   route: "POST /units/:unitId/leases",
   params: { unitId: VACANT },
   body: { ...NEW, status: "ACTIVE", ...sent },
@@ -83,8 +83,8 @@ const create = (sent: Record<string, unknown>, row: Record<string, unknown>, ref
   audit: { action: "CREATE", entity_type: "LEASE" },
   saved({ changes }) {
     expect(changes.lease.added[0]).toMatchObject({ unit_id: VACANT, rent_amount: 300, ...row });
-    // The discount is stored only: the rent schedules hold the full rent.
-    expect(changes.rent_schedule.added.map((r) => r.expected_amount)).toEqual([300, 300, 300]);
+    // The rent schedules hold the rent after the discount.
+    expect(changes.rent_schedule.added.map((r) => r.expected_amount).sort().reverse()).toEqual(expected);
   },
   strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"], [FOREIGN_MANAGER]: [404, "Unit not found"] },
   refuses,
@@ -109,9 +109,11 @@ const NO_TYPE = amount("A discount amount needs a discount type: FIXED or PERCEN
 const NEGATIVE = amount("Discount cannot be negative");
 const NO_PERCENTAGE = amount("Enter the discount percentage");
 const NO_AMOUNT = amount("Enter the discount amount");
+const NOT_A_NUMBER = amount("Discount must be a number");
+const NO_MONTHS = amount("A fixed discount is spread over the months of the lease: enter the number of months or an end date");
 
 const cases: SaveRouteCase[] = [
-  create({ discountType: "PERCENTAGE", discountAmount: 100 }, { discount_type: "PERCENTAGE", discount_amount: 100 }, [
+  create({ discountType: "PERCENTAGE", discountAmount: 100 }, { discount_type: "PERCENTAGE", discount_amount: 100 }, [0, 0, 0], [
     badNew("a type that does not exist", { discountType: "SPECIAL", discountAmount: 5 }, TYPE),
     badNew("more than 100 percent", { discountType: "PERCENTAGE", discountAmount: 100.5 }, OVER),
     badNew("a percentage of nothing", { discountType: "PERCENTAGE" }, NO_PERCENTAGE),
@@ -120,14 +122,22 @@ const cases: SaveRouteCase[] = [
     badNew("a negative fixed discount", { discountType: "FIXED", discountAmount: -1 }, NEGATIVE),
     badNew("an amount with NONE", { discountType: "NONE", discountAmount: 50 }, NO_TYPE),
     badNew("an amount with no type", { discountAmount: 50 }, NO_TYPE),
+    badNew("an empty text as the amount", { discountType: "FIXED", discountAmount: "" }, NOT_A_NUMBER),
+    badNew("a yes as the amount", { discountType: "PERCENTAGE", discountAmount: true }, NOT_A_NUMBER),
+    badNew("a fixed discount with no months", { endDate: null, discountType: "FIXED", discountAmount: 20 }, NO_MONTHS),
   ]),
-  create({ discountType: "FIXED", discountAmount: 20 }, { discount_type: "FIXED", discount_amount: 20 }),
-  create({ discountType: "NONE" }, { discount_type: "NONE", discount_amount: null }),
-  create({}, { discount_type: null, discount_amount: null }),
-  edit(LEASE.fixed50, { discountType: "PERCENTAGE" }, { discount_type: "PERCENTAGE", discount_amount: 50 }, {
+  create({ discountType: "FIXED", discountAmount: 20 }, { discount_type: "FIXED", discount_amount: 20 }, [293.34, 293.34, 293.32]),
+  create({ discountType: "NONE" }, { discount_type: "NONE", discount_amount: null }, [300, 300, 300]),
+  create({}, { discount_type: null, discount_amount: null }, [300, 300, 300]),
+  edit(LEASE.fixed50, { discountType: "PERCENTAGE", discountAmount: 5 }, { discount_type: "PERCENTAGE", discount_amount: 5 }, {
     refuses: [
       badEdit("a type that does not exist", LEASE.fixed50, { discountType: "SPECIAL" }, TYPE),
-      badEdit("150 made a percentage", LEASE.fixed150, { discountType: "PERCENTAGE" }, OVER),
+      badEdit("150 made a percentage", LEASE.fixed150, { discountType: "PERCENTAGE", discountAmount: 150 }, OVER),
+      badEdit("money made a percentage with no amount", LEASE.fixed50, { discountType: "PERCENTAGE" }, NO_PERCENTAGE),
+      badEdit("a percentage made money with no amount", LEASE.percent10, { discountType: "FIXED" }, NO_AMOUNT),
+      badEdit("an empty text as the amount", LEASE.fixed50, { discountAmount: "" }, NOT_A_NUMBER),
+      badEdit("a yes as the amount", LEASE.fixed50, { discountAmount: true }, NOT_A_NUMBER),
+      badEdit("the months of a fixed discount removed", LEASE.fixed50, { endDate: null }, NO_MONTHS),
       badEdit("150 on a percentage", LEASE.percent10, { discountAmount: 150 }, OVER),
       badEdit("a percentage emptied", LEASE.percent10, { discountAmount: null }, NO_PERCENTAGE),
       badEdit("an amount on a lease with no type", LEASE.plain, { discountAmount: 50 }, NO_TYPE),

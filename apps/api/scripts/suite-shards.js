@@ -234,6 +234,9 @@ const POSTGRES_SUITES = {
   "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of expenses and their categories, invoices, owner invoices and the books. Likewise.
   "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // Lease discounts lower the invoiced rent: every run that bills or schedules rent, and by real requests. Likewise.
+  "src/services/financial/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
