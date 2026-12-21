@@ -1113,13 +1113,13 @@ function recordContradiction(tx: { companyId: string; referenceId: string }, set
   );
 }
 
-/** Round 3: WaafiPay's transaction number already on another payment, of this platform or a property company. */
+/**
+ * Round 3: WaafiPay's transaction number already on another Invoice payment, of any company. (The platform's own
+ * subscription payments go to another merchant account, so a number there is never one of these.)
+ */
 async function refuseTransactionNumberInUse(waafiTransactionId: string, ownId: string): Promise<void> {
-  const [invoiceSide, platformSide] = await Promise.all([
-    prisma.waafiPayTransaction.findFirst({ where: { waafiRequestId: waafiTransactionId, id: { not: ownId } }, select: { referenceId: true } }),
-    prisma.platformWaafiPayTransaction.findFirst({ where: { waafiRequestId: waafiTransactionId, id: { not: ownId } }, select: { referenceId: true } }),
-  ]);
-  if (invoiceSide || platformSide) {
+  const taken = await prisma.waafiPayTransaction.findFirst({ where: { waafiRequestId: waafiTransactionId, id: { not: ownId } }, select: { referenceId: true } });
+  if (taken) {
     throw new WaafiPayInvoiceError(
       "That WaafiPay transaction number is already on another payment. Check the number in WaafiPay's portal.",
       "TRANSACTION_NUMBER_IN_USE",

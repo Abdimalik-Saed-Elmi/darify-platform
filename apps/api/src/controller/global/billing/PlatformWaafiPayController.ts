@@ -8,7 +8,6 @@ import {
   type Prisma,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { createPlatformPayment } from "@/services/platform-payment.service";
 import { applyPromoDiscount } from "@/services/promo-code.service";
 import { completePlatformPayment } from "@/services/membership.service";
@@ -98,7 +97,7 @@ async function settleNotTaken(req: Request, res: Response) {
     return res.status(409).json({ success: false, code: "NOT_UNKNOWN", error: "This payment is not being checked with WaafiPay; nothing to settle." });
   }
   const settled = { outcome: "NOT_TAKEN", reason, byUserId: user?.id ?? null, at: new Date().toISOString() };
-  const won = await withCashAndBankTransaction(async (db) => {
+  const won = await prisma.$transaction(async (db) => {
     const moved = await db.platformWaafiPayTransaction.updateMany({
       where: { id: tx.id, status: { in: [WaafiPayTransactionStatus.PENDING, WaafiPayTransactionStatus.PROCESSING] }, updatedAt: tx.updatedAt },
       data: {
