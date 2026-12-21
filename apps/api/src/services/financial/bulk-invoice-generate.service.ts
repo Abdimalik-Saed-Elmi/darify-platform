@@ -28,6 +28,7 @@ import {
   computeInvoiceStatus,
 } from "@/services/financial/account-ledger.service";
 import {
+  INVOICE_RUN_ATTEMPTS,
   isRentPeriodTaken,
   loadRentCoverageInvoices,
 } from "@/services/financial/invoice.service";
@@ -48,6 +49,7 @@ import {
   resolveInvoiceAmounts,
 } from "@/services/financial/security-deposit-invoice.service";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
+import { nullOrUnset } from "@/utils/mongo-filters";
 import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
@@ -239,7 +241,7 @@ export async function getBulkInvoicePreview(
     isArchived: false,
     status: { in: [LeaseStatus.ACTIVE, LeaseStatus.PENDING] as LeaseStatus[] },
     startDate: { lte: pEnd },
-    OR: [{ endDate: null }, { endDate: { gte: pStart } }],
+    OR: [nullOrUnset("endDate", "Lease"), { endDate: { gte: pStart } }],
     tenants: {
       some: {
         isActive: true,
@@ -355,9 +357,11 @@ export async function getBulkInvoicePreview(
     // Due on the Company's Invoice Due Day of the invoice month (never before the lease starts).
     const dueDate = invoiceDueDate({ invoiceMonth: pStart, dueDay, leaseStart });
 
-    // Rent invoices of the lease: every rent period they carry (back rent +
-    // current) counts as invoiced, so it is never offered again.
-    const coverage = await loadRentCoverageInvoices({ companyId, leaseId: lease.id });
+    // Rent invoices of the lease (or of its tenant + unit, naming no lease): every rent
+    // period they carry (back rent + current) counts as invoiced, so it is never offered again.
+    const coverage = await loadRentCoverageInvoices({
+      companyId, leaseId: lease.id, tenantId: primaryTenant.id, unitId: lease.unitId, orUnlinked: true,
+    });
     const existingCurrent = findCoveringInvoice(coverage, { periodStart: pStart, periodEnd: pEnd });
 
     const depositAmount = Number(lease.securityDeposit) || 0;
@@ -624,6 +628,9 @@ async function createLeaseInvoice(input: {
       const coverage = await loadRentCoverageInvoices({
         companyId: input.companyId,
         leaseId: input.lease.id,
+        tenantId: input.tenantId,
+        unitId: input.lease.unitId,
+        orUnlinked: true,
         db: tx,
       });
       const rentPeriods: RentPeriod[] = [];
@@ -695,7 +702,7 @@ async function createLeaseInvoice(input: {
         await tx.utilityCharge.create({ data: { ...charge, invoiceId: invoice.id } });
       }
       return invoice;
-    });
+    }, { maxAttempts: INVOICE_RUN_ATTEMPTS });
   } catch (err) {
     if (isRentPeriodTaken(err)) return { created: false };
     if (!isUtilityChargePeriodTaken(err)) throw err;

@@ -100,6 +100,9 @@ const FIELDS = [
   // SalesInventoryItem rows, so it is measured on a lane copy with P2-12's plant in it: two rows with the
   // key ABSENT, one with an EXPLICIT null, three with a date (docs/docs/findings/P2-12-business-doors/measure).
   { model: "SalesInventoryItem", field: "effectiveTo", need: "null", via: "inventory-item.service.ts activeInventoryItem (POST /sales/buildings/:buildingId/attachment/end)" },
+  // The invoicing runs: measured on the Phase 5 import of its live-shaped test data, with rows planted in each state.
+  { model: "Lease", field: "endDate", need: "null", via: "auto-invoice.service.ts, bulk-invoice-generate.service.ts, occupancy.service.ts" },
+  { model: "Invoice", field: "leaseId", need: "null", via: "invoice.service.ts loadRentCoverageInvoices (orUnlinked)" },
 ];
 // --only=Model.field,Model.field measures a subset (a lane whose model set holds only those); absent = all.
 const ONLY = (flag("only") || "").split(",").filter(Boolean);

@@ -282,6 +282,17 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     expect(total(billed), "24.99 given in the quarter, 75.01 over the nine months left").toBe(5900);
   });
 
+  it("a month billed by an Invoice of the tenant and Unit that names no Lease counts: the term still gives the whole discount", async () => {
+    const home = await letUnit(FIXED);
+    const hand = await byHand(home, 1, { leaseId: undefined, rentAmount: 500 });
+    expect(hand.status, JSON.stringify(hand.body.error)).toBe(201);
+    expect(hand.body.data.leaseId ?? null).toBeNull();
+    for (let month = 1; month <= 12; month++) await auto(month);
+    const billed = [hand.body.data.rentAmount as number, ...(await rents(home.lease))];
+    expect(billed).toHaveLength(12);
+    expect(total(billed), "January billed at 500 by hand, the whole 100 over the eleven months the lease billed").toBe(5900);
+  });
+
   it("days moved by an edit, the length kept: the line keeps the full rent it was billed under, whatever the lease's rent is now", async () => {
     const home = await letUnit(FIXED);
     await auto(1);
