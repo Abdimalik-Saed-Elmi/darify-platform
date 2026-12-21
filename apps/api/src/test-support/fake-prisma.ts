@@ -859,6 +859,9 @@ export class FakePrisma {
         return { ok: 1, n: matched, nModified: modified };
       }
 
+      // databaseNow (waafipay.service): the database's clock, which here is this fake's own (the one createdAt is stamped by).
+      if (command?.hello === 1) return { ok: 1, localTime: { $date: now().toISOString() } } as never;
+
       throw new Error(
         `FakePrisma.$runCommandRaw: not implemented for { ${Object.keys(command ?? {}).join(", ")} }. ` +
           `Implement it here rather than letting a test pass over a command that did not run.`,

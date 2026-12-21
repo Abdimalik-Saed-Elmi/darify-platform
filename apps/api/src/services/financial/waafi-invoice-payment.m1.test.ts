@@ -23,8 +23,8 @@ import { assertNotOverpaid } from "@/services/financial/rent-postings.service";
 import {
   finalizeWaafiPayTransaction,
   handleWaafiPayHppWebhook,
-  webhookAmountMatches,
 } from "./waafi-invoice-payment.service";
+import { truncateWaafiAmount, webhookAmountMatches } from "@/services/waafipay.service";
 
 const C = "000000000000000000000c01";
 const INV = "000000000000000000000101";
@@ -119,6 +119,11 @@ describe("M1: the webhook amount is checked", () => {
     expect(webhookAmountMatches({ amount: 100, currency: "USD" }, { amount: "abc" })).toBe(false);
     expect(webhookAmountMatches({ amount: 100, currency: "USD" }, { amount: "100.00", currency: "usd" })).toBe(true);
     expect(webhookAmountMatches({ amount: 0.3, currency: "USD" }, { amount: 0.1 + 0.2 })).toBe(true);
+  });
+  it("truncateWaafiAmount: whole cents stay themselves, anything between them goes down", () => {
+    for (let cents = 0; cents <= 200_000; cents++) if (truncateWaafiAmount(cents / 100) !== cents / 100) expect.fail(`${cents / 100} became ${truncateWaafiAmount(cents / 100)}`);
+    expect([19.99, 0.29, 1.15, 4.35, 8_500_000.07].map(truncateWaafiAmount)).toEqual([19.99, 0.29, 1.15, 4.35, 8_500_000.07]);
+    expect([0.009, 19.999, 1.1499, 33.333333].map(truncateWaafiAmount)).toEqual([0, 19.99, 1.14, 33.33]);
   });
 });
 

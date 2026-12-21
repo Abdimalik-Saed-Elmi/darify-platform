@@ -510,19 +510,23 @@ export function buildPlan(input: PlanInput): Plan {
       });
       return;
     }
-    const filter = (index.where ?? "")
-      .split(/\s+AND\s+/)
-      .filter(Boolean)
-      .map((term) => {
-        const column = declaredName(index.table, /"(\w+)"/.exec(term)![1]);
-        const voidedWhen = BEFORE_IT_IS_FILLED[column];
-        if (voidedWhen && /= false$/.test(term.trim())) return { $ne: ["$status", voidedWhen] };
-        return condition(term, (c) => {
-          const source = byColumn.get(declaredName(index.table, c));
-          if (!source) throw new Error(`${index.name} reads ${c}, which has no source field`);
-          return source.name;
-        });
-      });
+    const field = (c: string) => {
+      const source = byColumn.get(declaredName(index.table, c));
+      if (!source) throw new Error(`${index.name} reads ${c}, which has no source field`);
+      return source.name;
+    };
+    const alternatives = /\)\s*OR\s*\(/.test(index.where ?? "");
+    const filter = alternatives
+      ? [conditions(index.where!, field)]
+      : (index.where ?? "")
+          .split(/\s+AND\s+/)
+          .filter(Boolean)
+          .map((term) => {
+            const column = declaredName(index.table, /"(\w+)"/.exec(term)![1]);
+            const voidedWhen = BEFORE_IT_IS_FILLED[column];
+            if (voidedWhen && /= false$/.test(term.trim())) return { $ne: ["$status", voidedWhen] };
+            return condition(term, field);
+          });
     const label = `${model}.${columns.map((c) => c.split(".")[1]).join("+")}`;
     const keys = sources.map((s) => s!.name);
     repeated(model, count("duplicate", model, label), filter, keys, keys);

@@ -1,5 +1,4 @@
 import type { Prisma } from "@prisma/client";
-import type { WaafiPayResponse } from "@/services/waafipay.service";
 import type { WaafiPayWebhookPayload } from "@/services/waafipay-webhook.service";
 
 /**
@@ -12,8 +11,7 @@ import type { WaafiPayWebhookPayload } from "@/services/waafipay-webhook.service
  *
  * What the rail keeps for itself, in the controller, before anything is handed
  * over: which Company the call is for (the token or the merchant), the signing
- * secret and the signature of a signed event, the legacy callback's token, and
- * the duplicate-event check. What the handler keeps: everything about its own
+ * secret and the signature of the event, and the duplicate-event check. What the handler keeps: everything about its own
  * document, including the refusals that depend on it (an approval for another
  * amount than the transaction asked for, an approval after the transaction
  * ended). Those sit in the module's handler today exactly where they sat before
@@ -35,21 +33,10 @@ export const PAYMENT_RAIL_KIND = {
 export type PaymentRailKind = (typeof PAYMENT_RAIL_KIND)[keyof typeof PAYMENT_RAIL_KIND];
 export const PAYMENT_RAIL_KINDS: readonly PaymentRailKind[] = Object.values(PAYMENT_RAIL_KIND);
 
-/** A rail transaction as far as a handler needs it to record an approval. */
-export type RailTransaction = { companyId: string; referenceId: string; amount: number; currency: string };
-
-/** Where an approval came from; it is written into the row staff read when the approval could not be recorded. */
-export type RailApprovalOrigin = "the synchronous pay call" | "the signed webhook" | "the legacy callback";
-
 export type PaymentRailHandler = {
   /** The area (code-area-map) whose documents these transactions pay for. Diagnostics only. */
   area: string;
   kind: PaymentRailKind;
-  /**
-   * The unsigned legacy callback reported this answer for the transaction: record the Payment if it
-   * is an approval the module accepts, or end the transaction. Throws what the module throws.
-   */
-  finalizeApproval(tx: RailTransaction, response: WaafiPayResponse, origin: RailApprovalOrigin): Promise<unknown>;
   /**
    * A signed event (the controller has verified the signature and that it is not a duplicate):
    * an authorization or a refund. The module finds its own transaction and document.
@@ -59,12 +46,6 @@ export type PaymentRailHandler = {
     payload: WaafiPayWebhookPayload;
     rawPayload: Prisma.InputJsonValue;
   }): Promise<{ handled: boolean; referenceId?: string }>;
-  /**
-   * True for an error the module raised on purpose while handling the legacy callback (its document
-   * cannot take the payment, and the like): the rail logs it and still answers the provider 200.
-   * Anything else is rethrown and answered 500, so the provider delivers again.
-   */
-  isExpectedRefusal(error: unknown): error is Error;
 };
 
 const handlers = new Map<PaymentRailKind, PaymentRailHandler>();

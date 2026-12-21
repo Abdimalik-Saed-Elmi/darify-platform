@@ -5,6 +5,7 @@ import {
   type Prisma,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { usePostgres } from "@/lib/db-provider";
 import {
   deriveMembershipStatus,
   getExpiringSoonDays,
@@ -204,8 +205,9 @@ export async function extendMembershipPeriod(input: {
   companyId: string;
   planId?: string;
   startDate?: Date;
+  tx?: Prisma.TransactionClient;
 }) {
-  const company = await prisma.company.findUnique({
+  const company = await (input.tx ?? prisma).company.findUnique({
     where: { id: input.companyId },
     select: {
       currentPlanId: true,
@@ -233,6 +235,7 @@ export async function extendMembershipPeriod(input: {
     // Extending is renewing, whether the client paid early, on time or late.
     intent: "renew",
     startDate,
+    tx: input.tx,
   });
 }
 
@@ -329,27 +332,50 @@ export async function processExpiredMemberships(opts?: {
   return { expired, disabled, errors };
 }
 
-export async function handleSubscriptionPaymentCompleted(paymentId: string) {
-  const payment = await prisma.platformPayment.findUnique({
-    where: { id: paymentId },
-    include: { company: { select: { id: true, currentPlanId: true } } },
-  });
+/**
+ * A PLATFORM PAYMENT IS PAID ONCE, AND BUYS ITS MEMBERSHIP ONCE, whoever says so first: WaafiPay's callback, a person's
+ * "mark paid", or both at the same moment. Marking it paid is a conditional write in the transaction that makes the
+ * membership, so either both are there or neither. Already paid: the payment and the membership it bought, unchanged.
+ * Null when the payment does not exist, or is not `companyId`'s.
+ */
+export async function completePlatformPayment(input: { paymentId: string; companyId?: string; referenceId?: string }) {
+  const mine = { id: input.paymentId, ...(input.companyId ? { companyId: input.companyId } : {}) };
+  const work = async (tx: Prisma.TransactionClient) => {
+    const marked = await tx.platformPayment.updateMany({
+      where: { ...mine, status: { not: PlatformPaymentStatus.PAID } },
+      data: {
+        status: PlatformPaymentStatus.PAID,
+        completedAt: new Date(),
+        ...(input.referenceId ? { referenceId: input.referenceId } : {}),
+      },
+    });
+    const payment = await tx.platformPayment.findFirst({ where: mine });
+    if (!payment) return null;
+    if (marked.count === 0) {
+      const bought = payment.membershipId
+        ? await tx.companyMembership.findUnique({ where: { id: payment.membershipId }, include: { plan: true } })
+        : null;
+      return { payment, membership: bought, paidNow: false };
+    }
 
-  if (!payment || payment.status !== PlatformPaymentStatus.PAID) return null;
-  if (payment.type !== PlatformPaymentType.SUBSCRIPTION) return null;
+    const company = await tx.company.findUnique({ where: { id: payment.companyId }, select: { currentPlanId: true } });
+    if (payment.type !== PlatformPaymentType.SUBSCRIPTION || !company?.currentPlanId) {
+      return { payment, membership: null, paidNow: true };
+    }
+    const membership = await extendMembershipPeriod({ companyId: payment.companyId, planId: company.currentPlanId, tx });
+    await tx.platformPayment.update({ where: { id: payment.id }, data: { membershipId: membership.id } });
+    return { payment, membership, paidNow: true };
+  };
 
-  const planId = payment.company.currentPlanId;
-  if (!planId) return null;
-
-  const membership = await extendMembershipPeriod({
-    companyId: payment.companyId,
-    planId,
-  });
-
-  await prisma.platformPayment.update({
-    where: { id: paymentId },
-    data: { membershipId: membership.id },
-  });
-
-  return membership;
+  // Two at once: the database refuses the second writer (P2034), which then runs again and finds it paid. The books'
+  // runner does the same for money documents; billing does not import the books.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      // The types are the MongoDB client's, which has no isolation level.
+      return await prisma.$transaction(work, usePostgres ? ({ isolationLevel: "RepeatableRead" } as object) : undefined);
+    } catch (err) {
+      if ((err as { code?: unknown } | null)?.code !== "P2034" || attempt >= 5) throw err;
+      await new Promise((resolve) => setTimeout(resolve, Math.random() * 20 * attempt));
+    }
+  }
 }

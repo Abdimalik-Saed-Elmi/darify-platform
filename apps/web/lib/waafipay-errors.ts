@@ -367,6 +367,18 @@ export type WaafiPaymentInProgressData = {
 
   amount?: number;
 
+  /** Being checked with WaafiPay (OUTCOME_UNKNOWN): no new attempt is offered. */
+
+  checking?: boolean;
+
+
+
+  /** Round 3: false while WaafiPay has not answered the attempt; "Cancel & try again" is not offered then. */
+
+
+
+  cancellable?: boolean;
+
 };
 
 
@@ -447,4 +459,42 @@ export function isWaafiPaymentSuccessful(input: {
 
 }
 
+/** Round 2: the API's codes for an outcome being checked with WaafiPay, in plain words. */
 
+export const WAAFI_CHECKING_MESSAGE =
+
+  "We are checking this payment with WaafiPay. Do not pay again.";
+
+
+
+export const WAAFI_CHECKING_CODES: Record<string, string> = {
+
+  OUTCOME_UNKNOWN: WAAFI_CHECKING_MESSAGE,
+
+  REFUND_IN_PROGRESS:
+
+    "A refund of this payment is already on its way to WaafiPay. Wait for its answer; do not refund again.",
+
+  NOT_ANSWERED_YET:
+
+
+
+    "WaafiPay has not answered this payment yet, so it cannot be cancelled. Wait for its answer, and do not pay again.",
+
+
+
+  REFUND_OUTCOME_UNKNOWN:
+
+    "We are checking this refund with WaafiPay. Do not refund again or record it by hand.",
+
+};
+
+
+
+/** The plain words for an API code, if it is one of the checking codes. */
+
+export function waafiCheckingMessage(code?: string): string | undefined {
+
+  return code ? WAAFI_CHECKING_CODES[code] : undefined;
+
+}
