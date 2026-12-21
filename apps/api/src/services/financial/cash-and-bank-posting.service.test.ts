@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import {
+  doublingPause,
   onCashAndBankPosted,
   postCashAndBank,
   postOpeningBalance,
@@ -360,6 +361,30 @@ describe("withCashAndBankTransaction", () => {
       withCashAndBankTransaction(work, { client: db.runner, maxAttempts: 3 }),
     ).rejects.toBe(conflict);
     expect(work).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits the given pause before each re-run, told how many attempts were made", async () => {
+    const conflict = Object.assign(new Error("write conflict"), { code: "P2034" });
+    let calls = 0;
+    const work = vi.fn(async () => {
+      if (++calls < 4) throw conflict;
+      return "done";
+    });
+    const pause = vi.fn(() => 0);
+    await expect(withCashAndBankTransaction(work, { client: db.runner, maxAttempts: 4, pause })).resolves.toBe("done");
+    expect(pause.mock.calls).toEqual([[1], [2], [3]]);
+  });
+
+  it("a doubling pause takes a random part of first x 2^(attempt-1), never past its cap", () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      const pause = doublingPause(25, 400);
+      expect([1, 2, 3, 4, 5, 6, 9].map((n) => Math.round(pause(n)))).toEqual([25, 50, 100, 200, 400, 400, 400]);
+      random.mockReturnValue(0);
+      expect(pause(7)).toBe(0);
+    } finally {
+      random.mockRestore();
+    }
   });
 
   it("an overdraft is refused and rolled back when funds are required", async () => {
