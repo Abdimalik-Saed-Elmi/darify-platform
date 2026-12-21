@@ -15,7 +15,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import axios from "axios";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
-import { race, record, type Raw } from "./pg-race";
+import { race, record, sideErrors, type Raw } from "./pg-race";
 
 export type WaafiEngine = { name: "postgres" | "mongo"; prisma: PrismaClient; raw: Raw; schema: string };
 
@@ -352,6 +352,24 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       const two = await bill(100, 4);
       const out = await together("waafiPayTransaction.findFirst", () => pay(one), () => pay(two));
       expect(out.map((o) => o.status)).toEqual([200, 200]);
+      expect(await till()).toBe(480);
+    });
+    it("two Invoices at once, the first kept open while the second is refused again and again: both are paid", async () => {
+      const one = await bill();
+      const two = await bill(100, 4);
+      // Both write the receipt number counter and the till. MongoDB refuses the second writer at once, each time it
+      // tries while the first is open: the first is let go only once the second has been refused six times.
+      // PostgreSQL makes the second wait on the row: the first is let go as soon as it waits.
+      const mongo = engine().name === "mongo";
+      const raw = mongo ? ({ $queryRawUnsafe: async () => [{ n: sideErrors("B") >= 6 ? 1 : 0 }] } as unknown as Raw) : engine().raw;
+      const out = await race(raw, engine().schema, () => pay(one), () => pay(two));
+      record(`waafi-once-${engine().name}-two-invoices-held`, out);
+      if (!out.a.ok) throw out.a.thrown;
+      if (!out.b.ok) throw out.b.thrown;
+      expect([out.a.value.status, out.b.value.status]).toEqual([200, 200]);
+      expect(out.releasedBecause).toBe("B waits on a lock");
+      expect(out.errors.B.length).toBeGreaterThanOrEqual(mongo ? 6 : 1);
+      expect(out.errors.B.every((e) => e.code === "P2034")).toBe(true);
       expect(await till()).toBe(480);
     });
     it("paid by another request between the look at the Invoice and the claim: nothing more is asked", async () => {

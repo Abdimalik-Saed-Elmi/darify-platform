@@ -1450,11 +1450,13 @@ export async function cancelWaafiPayTransaction(input: {
 /**
  * How the transaction that records a WaafiPay payment is re-run on a write conflict. Every payment of a Company writes
  * the same rows in it: the receipt number counter, the WaafiPay account's balance, the ledger accounts. On MongoDB the
- * second of two payments at once is refused at its first such write, at once and as often as it tries while the first
- * is still open, so it waits between attempts: a doubling, random pause (25 ms, 50 ms, ... at most 400 ms), up to
- * 10 attempts, about 2.8 s in all at most. On PostgreSQL the second waits for the first's row lock and is refused when
- * the first commits (40001), so one re-run is enough for two at once. The money was already taken by WaafiPay: giving
- * up here would leave a paid tenant with an error and the payment for staff to finish.
+ * second of two payments at once is refused at its first such write, at once, and again on each attempt while the
+ * first is still open. So it waits between attempts: a doubling, random pause (25 ms, 50 ms, ... at most 400 ms), up
+ * to 10 attempts, at most about 2.4 s of pauses in all. On PostgreSQL the second waits for the first's row lock and is
+ * refused when the first commits (40001), so one re-run is enough for two at once. The receipt number stays in this
+ * transaction (a refused Payment uses none): taken before it, the balance and ledger rows would still be shared. The
+ * money was already taken by WaafiPay: giving up here would leave a paid tenant with an error and the payment for
+ * staff to finish.
  */
 export const FINALIZE_RETRY = { maxAttempts: 10, pause: doublingPause(25, 400) };
 
