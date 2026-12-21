@@ -8,8 +8,18 @@ import {
   getUtilityBillReminderContext,
   getUtilityBillSendContext,
   sendUtilityBillReminder,
+  UtilityDeliveryRefused,
 } from "@/services/utility/utility-bill-reminder.service";
 
+/**
+ * A bill of one of the login's providers, or null.
+ *
+ * The Building check applies to the Unit-keyed routes (pending-bills, statement-reminder-context,
+ * send-pending-statement), in getUnitPendingUtilityStatement. It does not apply here: the routes keyed by the
+ * provider's own bill - send-context, reminder-context and send-reminder here, and the bill send in
+ * UtilityBillController, which scopes the bill the same way - concern that provider's own customer, so the bill is
+ * reachable whichever Building its Unit is in.
+ */
 async function findAssignedBillScope(
   assignedIds: string[],
   billId: string,
@@ -159,12 +169,11 @@ export const sendUtilityBillReminderHandler = async (
       message: "Reminder sent",
     });
   } catch (error) {
+    // A bill not in a state to remind of, or an attachment that is not a PDF: the sender's to act on, not a fault.
+    if (error instanceof UtilityDeliveryRefused) {
+      return res.status(error.status).json({ success: false, error: error.message });
+    }
     logger.error("Send utility bill reminder error:", error);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to send reminder",
-      });
+    return res.status(500).json({ success: false, error: "Failed to send reminder" });
   }
 };

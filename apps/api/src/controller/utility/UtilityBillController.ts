@@ -32,6 +32,7 @@ import {
 import {
   markUtilityBillSentIfStillSendable,
   sendUtilityBillToTenant,
+  UtilityDeliveryRefused,
 } from "@/services/utility/utility-bill-reminder.service";
 
 export const billSelect = {
@@ -730,6 +731,10 @@ export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
       message: "Bill sent to tenant portal",
     });
   } catch (error) {
+    // An attachment that is not a PDF, or a bill that stopped being sendable before its messages: refused, not a fault.
+    if (error instanceof UtilityDeliveryRefused) {
+      return res.status(error.status).json({ success: false, error: error.message });
+    }
     logger.error("Send utility bill error:", error);
     return res.status(500).json({ success: false, error: "Failed to send bill" });
   }

@@ -51,7 +51,7 @@
     "mountNamingNoModuleRoute": 30,
     "walksRoutes": 49,
     "mountNamingNoneAndWalkingNone": 11,
-    "namingOnlySegments": 22,
+    "namingOnlySegments": 23,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -3424,7 +3424,9 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "moduleSegments": [],
+      "moduleSegments": [
+        "units"
+      ],
       "walksRoutes": true,
       "ownLanes": [],
       "ownLanesFrom": "none",

@@ -80,6 +80,35 @@ export async function assertUnitBuildingAssigned(
   );
 }
 
+/**
+ * Whether any of the given providers of the Company serves the Unit's Building. A provider with no Building listed
+ * serves every Building of its Company. No provider at all, or none active and not removed, serves nothing - unlike
+ * `resolveAllAssignedBuildingIds`, whose empty answer means "every Building".
+ */
+export async function unitServedByProviders(
+  parentCompanyId: string,
+  unitId: string,
+  utilityCompanyIds: string[],
+): Promise<boolean> {
+  if (!utilityCompanyIds.length) return false;
+  const providers = await prisma.utilityCompany.findMany({
+    where: {
+      id: { in: utilityCompanyIds },
+      parentCompanyId,
+      isDeleted: false,
+      isActive: true,
+    },
+    select: { assignedBuildingIds: true },
+  });
+  if (!providers.length) return false;
+  const everyBuilding = providers.some((p) => (p.assignedBuildingIds?.length ?? 0) === 0);
+  return assertUnitBuildingAssigned(
+    parentCompanyId,
+    unitId,
+    everyBuilding ? [] : [...new Set(providers.flatMap((p) => p.assignedBuildingIds ?? []))],
+  );
+}
+
 export async function validateAssignedBuildingIds(
   parentCompanyId: string,
   buildingIds: string[],

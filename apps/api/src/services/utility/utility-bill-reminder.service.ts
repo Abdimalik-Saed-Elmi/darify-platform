@@ -30,6 +30,39 @@ import {
 } from "@/services/financial/invoice-reminder.service";
 import { normalizeEmailHtmlBody } from "@/services/integration/email-template.service";
 
+/**
+ * A delivery refused for a reason the sender can act on: a bill or Unit not found or out of the provider's scope (404),
+ * a bill not in a state to send, nothing to send, or an attachment that is not a PDF (400). Nothing has been sent when it
+ * is thrown. The routes answer it with its own status and words; anything else thrown on these paths is a fault and stays
+ * a 500. The shape of `UtilityChargeError`.
+ */
+export class UtilityDeliveryRefused extends Error {
+  constructor(message: string, public readonly status: 400 | 404 = 400) {
+    super(message);
+    this.name = "UtilityDeliveryRefused";
+  }
+}
+
+/** The PDF to attach, read before anything is sent; one that is not a PDF is refused in its own words (400). */
+export function readPdfAttachment(base64: string): Buffer {
+  try {
+    return parsePdfBase64(base64);
+  } catch (err) {
+    const said = err instanceof Error && err.message ? err.message : "The PDF attachment could not be read";
+    throw new UtilityDeliveryRefused(`${said.endsWith(".") ? said : `${said}.`} Nothing was sent.`);
+  }
+}
+
+/** Why a reminder is not sent for a bill in this state: only a bill sent and unpaid is reminded of. */
+function reminderRefusal(status: string): string {
+  if (status === "DRAFT") {
+    return "This bill has not been sent yet, so there is nothing to remind the tenant of. Send the bill instead. Nothing was sent.";
+  }
+  if (status === "PAID") return "This bill is paid, so no reminder is sent. Nothing was sent.";
+  if (status === "CANCELLED") return "This bill is cancelled, so no reminder is sent. Nothing was sent.";
+  return "A reminder is sent only for a bill that has been sent and is unpaid. Nothing was sent.";
+}
+
 export type UtilityBillReminderContext = {
   bill: {
     id: string;
@@ -389,17 +422,17 @@ async function deliverUtilityBillChannels(
     input.mode,
   );
   if (!context) {
-    throw new Error("Bill not found");
+    throw new UtilityDeliveryRefused("Bill not found", 404);
   }
 
-  if (input.mode === "reminder" && !["SENT"].includes(context.bill.status)) {
-    throw new Error("Reminders can only be sent for unpaid sent bills");
+  if (input.mode === "reminder" && context.bill.status !== "SENT") {
+    throw new UtilityDeliveryRefused(reminderRefusal(context.bill.status));
   }
   if (
     input.mode === "send" &&
     !["DRAFT", "SENT"].includes(context.bill.status)
   ) {
-    throw new Error("Bill cannot be sent in its current state");
+    throw new UtilityDeliveryRefused("Only draft or sent bills can be delivered to the tenant");
   }
 
   const vars: TemplateVars = {
@@ -448,13 +481,7 @@ async function deliverUtilityBillChannels(
     : `Bill-${context.bill.billNumber}.pdf`;
   let pdfBuffer: Buffer | null = null;
   if (attachPdf && input.pdf?.base64) {
-    try {
-      pdfBuffer = parsePdfBase64(input.pdf.base64);
-    } catch (err) {
-      throw new Error(
-        err instanceof Error ? err.message : "Invalid PDF attachment",
-      );
-    }
+    pdfBuffer = readPdfAttachment(input.pdf.base64);
   }
 
   for (const channel of input.channels) {
