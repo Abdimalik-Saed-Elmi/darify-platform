@@ -66,12 +66,17 @@ describe("planOpeningBalances", () => {
   });
 
   it("applies edits, marks them, and posts a negative amount on the other side", () => {
-    const plan = planOpeningBalances(drafts(), { "cash:a1": "-25.256", OWNER_FUNDS_PAYABLE: 300 });
+    const plan = planOpeningBalances(drafts(), { "cash:a1": "-25.26", OWNER_FUNDS_PAYABLE: 300 });
     const cash = plan.lines.find((l) => l.key === "cash:a1")!;
     expect(cash).toMatchObject({ suggested: 1000, amount: -25.26, edited: true });
     expect(plan.lines.find((l) => l.key === "OWNER_FUNDS_PAYABLE")!.edited).toBe(false);
     expect(plan.journalLines.find((l) => l.cashAndBankAccountId === "a1")).toMatchObject({ credit: 25.26 });
     expect(() => normalizeJournalLines(plan.journalLines)).not.toThrow();
+  });
+
+  it("refuses an edit with more than two decimals, never rounds it", () => {
+    expect(() => planOpeningBalances(drafts(), { "cash:a1": "-25.256" })).toThrow(/at most two decimals/);
+    expect(() => planOpeningBalances(drafts(), { RENT_RECEIVABLE: 100.005 })).toThrow(/at most two decimals/);
   });
 
   it("needs no equity line when it already balances, and posts nothing when all are zero", () => {

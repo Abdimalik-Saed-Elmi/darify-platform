@@ -1,3 +1,4 @@
+import { moneyEditValue, STRICT_RATE_MESSAGE } from "@/validation/admin/unit-type/UnitTypeValidation";
 import { Request as ExpressRequest, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import {
@@ -528,6 +529,19 @@ export const updateLease = async (req: Request, res: Response) => {
 
     const body = parsed.data;
     const prevStatus = existing.status;
+
+    // In cents, or the stored figure sent back unchanged (moneyEditValue): a newly typed rent or deposit with more
+    // than two decimals is refused before anything is written, never rounded.
+    for (const [key, stored] of [
+      ["rentAmount", existing.rentAmount],
+      ["securityDeposit", existing.securityDeposit],
+    ] as const) {
+      const sent = body[key];
+      if (sent === undefined || sent === null) continue;
+      const value = moneyEditValue(sent, stored);
+      if (value === null) return res.status(400).json({ success: false, error: { [key]: [STRICT_RATE_MESSAGE] } });
+      body[key] = value;
+    }
 
     // The lease's discount as it will be after this edit, judged whole: a type or an amount may come alone.
     const discount = leaseDiscountAfterEdit(existing, body);

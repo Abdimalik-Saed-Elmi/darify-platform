@@ -107,7 +107,8 @@ export function planDiscount(raw: unknown, subtotal: number, canDiscount: boolea
   if (raw === undefined || raw === null || raw === "") return 0;
   const n = parseNumber(raw);
   if (n === null || n < 0) throw new ShopSaleRuleError("Discount must be zero or more");
-  const discount = roundMoney(n);
+  if (roundMoney(n) !== n) throw new ShopSaleRuleError("Discount must be a number with at most two decimals");
+  const discount = n;
   if (discount === 0) return 0;
   if (!canDiscount) throw new ShopSaleRuleError("You are not allowed to give a discount");
   if (discount > subtotal) throw new ShopSaleRuleError("Discount cannot be more than the subtotal");
@@ -163,7 +164,10 @@ export function planShopSale(
   let amountPaid = grandTotal;
   if (status === PosSalePaymentStatus.PARTIAL_PAID) {
     const paid = parseNumber(input.amountPaid);
-    const rounded = paid === null ? null : roundMoney(paid);
+    if (paid !== null && roundMoney(paid) !== paid) {
+      throw new ShopSaleRuleError("Part paid must be a number with at most two decimals");
+    }
+    const rounded = paid;
     if (rounded === null || !(rounded > 0) || !(rounded < grandTotal)) {
       throw new ShopSaleRuleError("Part paid must be more than zero and less than the total");
     }

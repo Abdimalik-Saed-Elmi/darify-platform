@@ -24,6 +24,10 @@ import {
   syncExpenseMoney,
   type ExpenseBooksState,
 } from "@/services/financial/expense-money.service";
+import { hasAtMostTwoDecimals } from "@/validation/admin/unit-type/UnitTypeValidation";
+
+/** An Expense is money in cents: more than two decimals is refused 400, never rounded. */
+const EXPENSE_AMOUNT_NOT_IN_CENTS = "Amount must be a number with at most two decimals";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -657,6 +661,10 @@ export const createExpense = async (req: Request, res: Response) => {
         .status(400)
         .json({ success: false, error: "Valid amount is required" });
     }
+    // In cents, or refused before anything is written (never rounded): the shared money rule's own test.
+    if (!hasAtMostTwoDecimals(amountNum)) {
+      return res.status(400).json({ success: false, error: EXPENSE_AMOUNT_NOT_IN_CENTS });
+    }
 
     const spentOn = parseExpenseDate(expenseDate);
     if (!spentOn) {
@@ -860,6 +868,9 @@ export const updateExpense = async (req: Request, res: Response) => {
         return res
           .status(400)
           .json({ success: false, error: "Valid amount is required" });
+      }
+      if (!hasAtMostTwoDecimals(amountNum)) {
+        return res.status(400).json({ success: false, error: EXPENSE_AMOUNT_NOT_IN_CENTS });
       }
       data.amount = amountNum;
       nextAmount = amountNum;

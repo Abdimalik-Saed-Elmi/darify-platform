@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalNonNegRate } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { optionalNonNegRate, strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 export const occupancyTypeSchema = z.enum([
   "OWNER_OCCUPIED",
@@ -99,7 +99,11 @@ export const unitFeeSettingsUpsertSchema = z.object({
 
 /** Owner money moves through a Cash & Bank Account: a Top-up lands in it, a Payout leaves it. */
 const ownerMoneySchema = z.object({
-  amount: z.coerce.number().positive("Amount must be positive"),
+  /**
+   * In cents: more than two decimals is refused 400 (strictMoneyAround, the shared money rule), never rounded, so
+   * the Owner Ledger, the Cash & Bank Account and the Journal Entry all carry the amount as typed.
+   */
+  amount: strictMoneyAround(z.coerce.number().positive("Amount must be positive")),
   accountId: z.string().trim().min(1, "Choose the Cash & Bank Account"),
   note: z.string().trim().max(500).optional().nullable(),
 });
