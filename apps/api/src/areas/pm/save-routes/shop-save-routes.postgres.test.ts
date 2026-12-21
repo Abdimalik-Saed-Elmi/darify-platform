@@ -38,13 +38,14 @@ const LEASE = ids(0x4601);
 const companyOf = (k: Key) => (k === "foreign" ? D : C);
 const buildingOf = (k: Key) => ({ h1: HODAN, h2: HODAN, b1: BAKARA, foreign: D_BUILDING })[k];
 
-const CASH = { bank: hexId(0x8061), till: hexId(0x8062), empty: hexId(0x8063), foreign: hexId(0x8064) };
+const CASH = { bank: hexId(0x8061), till: hexId(0x8062), empty: hexId(0x8063), foreign: hexId(0x8064), safe: hexId(0x8065) };
 const METHOD = { cash: hexId(0x8161), foreign: hexId(0x8162) };
 const UOM = { pcs: hexId(0x8261), box: hexId(0x8262), litre: hexId(0x8263), foreign: hexId(0x8264) };
 const SHOP_CATEGORY = { own: hexId(0x8361), foreign: hexId(0x8362) };
 const SUPPLY_CATEGORY = { own: hexId(0x8363), foreign: hexId(0x8364) };
 const EXPENSE_CATEGORY = { own: hexId(0x8365), foreign: hexId(0x8366) };
-const SUPPLIER = { own: hexId(0x8461), foreign: hexId(0x8462) };
+/** Juba Wholesale is owed 210.60 of utility share; Hiiraan Hardware is owed nothing. */
+const SUPPLIER = { own: hexId(0x8461), foreign: hexId(0x8462), idle: hexId(0x8463) };
 /** Still water: 10 at 0.80 on 1 December (2 sold, 1 on credit): 7 left. Last: one tin left. Legacy: 5, cost not known (2 sold). */
 const PRODUCT = { water: hexId(0x5601), last: hexId(0x5602), legacy: hexId(0x5603), spare: hexId(0x5604), foreign: hexId(0x5605) };
 /** Gloves: 40 at 0.50 on 1 December, 3 used. Bleach: 2 litres left. Legacy: 6, cost not known. */
@@ -88,7 +89,7 @@ async function seed(app: SaveRouteApp) {
   await add("core_persons", { id: hexId(0x3601), company_id: C, user_id: OWNER.id, kind: "INDIVIDUAL", origin: "RECORDED", name: OWNER.name, ...at });
   await add("ownership", { id: UNIT.h1, company_id: C, unit_id: UNIT.h1, owner_id: OWNER.id, person_id: hexId(0x3601), start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
 
-  for (const [id, company_id, name] of [[CASH.bank, C, "Main bank"], [CASH.till, C, "Shop till"], [CASH.empty, C, "Petty cash"], [CASH.foreign, D, "Other bank"]] as const) {
+  for (const [id, company_id, name] of [[CASH.bank, C, "Main bank"], [CASH.till, C, "Shop till"], [CASH.empty, C, "Petty cash"], [CASH.foreign, D, "Other bank"], [CASH.safe, C, "Office safe"]] as const) {
     await add("account", { id, company_id, name, type: "BANK", balance: 0, ...at });
   }
   await add("payment_method", { id: METHOD.cash, company_id: C, name: "Cash", ...at });
@@ -102,14 +103,15 @@ async function seed(app: SaveRouteApp) {
   await add("expense_category", { id: EXPENSE_CATEGORY.foreign, company_id: D, name: "Shop fittings", ...at });
   await add("supplier", { id: SUPPLIER.own, company_id: C, name: "Juba Wholesale", ...at });
   await add("supplier", { id: SUPPLIER.foreign, company_id: D, name: "Lido Wholesale", ...at });
+  await add("supplier", { id: SUPPLIER.idle, company_id: C, name: "Hiiraan Hardware", ...at });
 
   const prisma = (await import("@/lib/prisma")).default;
   const { ensureChartOfAccounts } = await import("@/services/books/books.service");
   for (const company of [C, D]) await ensureChartOfAccounts(prisma, company);
   const { withCashAndBankTransaction } = await import("@/services/financial/cash-and-bank-posting.service");
   const { createManualJournal } = await import("@/services/books/accounting.service");
-  // The partners put 1000 in the bank and 50 in the till; D's bank holds 500.
-  for (const [company, account, amount] of [[C, CASH.bank, 1000], [C, CASH.till, 50], [D, CASH.foreign, 500]] as const) {
+  // The partners put 1000 in the bank, 50 in the till and 400 in the safe; D's bank holds 500.
+  for (const [company, account, amount] of [[C, CASH.bank, 1000], [C, CASH.till, 50], [C, CASH.safe, 400], [D, CASH.foreign, 500]] as const) {
     const cash = await prisma.ledgerAccount.findFirstOrThrow({ where: { cashAndBankAccountId: account } });
     const capital = await prisma.ledgerAccount.findFirstOrThrow({ where: { companyId: company, systemKey: "CAPITAL" } });
     await withCashAndBankTransaction((tx) => createManualJournal(tx, company, { date: "2026-01-02", memo: "Put in by the partners", lines: [{ ledgerAccountId: cash.id, debit: amount }, { ledgerAccountId: capital.id, credit: amount }] }, company === C ? ADMIN.id : D_ADMIN.id));
@@ -686,7 +688,7 @@ const cases: SaveRouteCase[] = [
     status: 201,
     money: true,
     audit: [],
-    writes: { supplier_payment: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
+    writes: { supplier: "~1", supplier_payment: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
     strangers: foreignSays(404, "Supplier not found"),
     async saved({ changes, app }) {
       const [payment] = changes.supplier_payment.added;
@@ -702,6 +704,7 @@ const cases: SaveRouteCase[] = [
       { why: "another Company's account", body: { ...PAYOUT, accountId: CASH.foreign }, status: 404, error: "Cash & Bank Account not found or inactive" },
       { why: "another Company's payment method", body: { ...PAYOUT, paymentMethodId: METHOD.foreign }, status: 404, error: "Payment method not found" },
       { why: "another Company's Supplier", params: { supplierId: SUPPLIER.foreign }, status: 404, error: "Supplier not found" },
+      { why: "a Supplier nothing is payable to", params: { supplierId: SUPPLIER.idle }, status: 400, error: "Nothing is payable to this Supplier" },
     ],
   },
   {
@@ -747,7 +750,21 @@ const race = async (app: SaveRouteApp, table: string, requests: Array<() => Prom
 };
 const statuses = (answers: Answer[]) => answers.map((a) => a.status).sort();
 const refusal = (answers: Answer[]) => said(answers.find((a) => a.status >= 400)!);
-const net = (entries: Record<string, string[]>) => Object.values(entries).flat().reduce((n, l) => n + cents(l.split(" ").pop()), 0);
+/**
+ * The Reversals the run added, and every way one is not the exact opposite of the entry it reverses: line by line, the
+ * same Ledger Account and the opposite amount. (Every entry balances, so a sum of its lines would prove nothing.)
+ */
+async function reversals(app: SaveRouteApp, changes: Changes) {
+  const added = (changes.journal_entry?.added ?? []).filter((e) => e.reversal_of_id);
+  const faults: string[] = [];
+  for (const e of added) {
+    const of = await app.raw.$queryRawUnsafe<Row[]>(`SELECT ledger_account_id, debit, credit FROM journal_line WHERE journal_entry_id = $1`, e.reversal_of_id);
+    const lines = (rows: Row[], sign: number) => rows.map((l) => `${l.ledger_account_id} ${sign * (cents(l.debit) - cents(l.credit))}`).sort();
+    const mine = lines(changes.journal_line.added.filter((l) => l.journal_entry_id === e.id), 1);
+    if (!of.length || JSON.stringify(mine) !== JSON.stringify(lines(of, -1))) faults.push(`${e.id} does not reverse ${e.reversal_of_id}: ${mine.join(", ")}`);
+  }
+  return { reversals: added.length, faults };
+}
 const TIN = { tenantId: TENANT.h1, unitId: UNIT.h1, paymentStatus: "PAID", ...PAID_INTO, lineItems: [{ productId: PRODUCT.last, quantity: 1 }] };
 
 const also = [
@@ -790,7 +807,7 @@ const also = [
       expect(changes.stock_batch_draw.added.map((d) => d.quantity)).toEqual([-2]);
       expect(onHand(changes, "sale_product")).toEqual({ [PRODUCT.water]: 9 });
       expect(changes.journal_entry.added).toHaveLength(1);
-      expect(net(await booked(app, changes))).toBe(0);
+      expect(await reversals(app, changes)).toEqual({ reversals: 1, faults: [] });
     },
   },
   {
@@ -817,7 +834,8 @@ const also = [
       expect(changes.account_transaction.added).toHaveLength(1);
       expect(changes.stock_batch_draw.added).toHaveLength(1);
       expect(onHand(changes, "sale_product")).toEqual({ [PRODUCT.water]: 9 });
-      expect(net(await booked(app, changes))).toBe(0);
+      expect(changes.journal_entry.added).toHaveLength(1);
+      expect(await reversals(app, changes)).toEqual({ reversals: 1, faults: [] });
     },
   },
   {
@@ -890,7 +908,7 @@ const also = [
         expect(refusal(answers)).toBe("This bill is already cancelled");
       });
       expect(changes.journal_entry.added).toHaveLength(1);
-      expect(net(await booked(app, changes))).toBe(0);
+      expect(await reversals(app, changes)).toEqual({ reversals: 1, faults: [] });
     },
   },
   {
@@ -903,6 +921,28 @@ const also = [
       });
       expect(changes.supplier_payment.added.map((p) => p.amount)).toEqual([150]);
       expect(changes.account_transaction.added).toHaveLength(1);
+    },
+  },
+  {
+    title: "two payouts at once from two Cash & Bank Accounts that together pay the Supplier more than it is owed: one is paid, and the second is refused",
+    async run(app: SaveRouteApp) {
+      const pay = (accountId: string) => () => app.request(ADMIN, "POST", `/admin/supplier-accounts/${SUPPLIER.own}/payouts`, { ...PAYOUT, amount: 150, accountId });
+      let answers: Answer[] = [];
+      const changes = await changesOfRun(app, async () => {
+        answers = await race(app, "supplier_payment", [pay(CASH.bank), pay(CASH.safe)]);
+      });
+      // Soft, so that a second payout shows below as the rows it wrote.
+      expect.soft(statuses(answers)).toEqual([201, 400]);
+      const [paid] = changes.supplier_payment.added;
+      expect(changes.supplier_payment.added.map((p) => [p.supplier_id, p.amount, p.is_cancelled])).toEqual([[SUPPLIER.own, 150, false]]);
+      expect(refusal(answers)).toBe("The amount is more than the balance of $60.60");
+      expect(changes.account_transaction.added.map((t) => [t.account_id, t.type, t.amount, t.reference_id])).toEqual([[paid.account_id, "DEBIT", 150, paid.id]]);
+      expect(changes.account.changed.map((c) => [c.after.id, cents(c.before.balance) - cents(c.after.balance)])).toEqual([[paid.account_id, 15000]]);
+      expect(await booked(app, changes)).toEqual({ SUPPLIER_PAYMENT: ["Cash & Bank -150", "OWED_TO_UTILITY_PROVIDERS 150"] });
+      // What is left to pay out is 60.60, to the cent.
+      const left = await app.rows();
+      expect(said(await ok(pay(CASH.safe)(), 400))).toBe("The amount is more than the balance of $60.60");
+      expect(changesOf(left, await app.rows())).toEqual({});
     },
   },
 ].map(({ title, run }) => ({
