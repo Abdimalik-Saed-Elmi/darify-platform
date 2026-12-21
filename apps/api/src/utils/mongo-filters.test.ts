@@ -195,6 +195,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/books/books.service.ts nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])',
         'services/financial/deposit-settlement.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
+        // The discount a lease has given: read from its rent Invoices, the utility-only ones left out.
+        'services/financial/lease-discount-history.ts notTrue("isUtilityOnly", "Invoice")',
         'services/financial/waafi-invoice-payment.service.ts nullOrUnsetArms("refundClaimedAt", "WaafiPayTransaction")',
         'services/rent-schedule.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/report/building-performance.service.ts notCancelled("Expense")',
@@ -233,7 +235,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +1 activeInventoryItem (P2-12, #110).
     // -1: the waiting Utility Charges are one filter (waitingCharge), read in the transaction that bills them.
     // +1 the claim of a WaafiPay refund (migration 0008).
-    expect(found.length).toBe(42);
+    // +1: the discount a lease has given (lease-discount-history).
+    expect(found.length).toBe(43);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

@@ -1,23 +1,42 @@
 /** The discount of a lease on the screens: what it is worth, and what is wrong with it. The API holds the same rule. */
 
-/** What the discount takes off `subtotal` (monthly rent x months). */
-export function leaseDiscountValue(type: string | null | undefined, amount: number | null | undefined, subtotal: number): number {
-  if (type === "PERCENTAGE") return subtotal * ((amount ?? 0) / 100);
-  if (type === "FIXED") return amount ?? 0;
-  return 0;
-}
+/** Money to whole cents, half up, as the API rounds it (apps/api/src/utils/lease-rent.ts). */
+const toCents = (n: number) => Math.round(Number((n * 100).toPrecision(14)));
 
-/** The estimated value of the whole contract: rent less discount, and the deposit. */
-export function leaseContractValue(lease: {
+type DiscountedRent = {
   rentAmount: number;
+  /** The months of the whole lease. */
   months: number;
+  /** The months of one billing period (1 when not given): a percentage is rounded on each period's rent. */
+  periodMonths?: number | null;
   discountType?: string | null;
   discountAmount?: number | null;
-  securityDeposit?: number | null;
-}): number {
-  const subtotal = lease.rentAmount * lease.months;
-  const discount = leaseDiscountValue(lease.discountType, lease.discountAmount, subtotal);
-  return Math.max(0, subtotal - discount + (lease.securityDeposit ?? 0));
+};
+
+/** The rent of the whole lease after its discount: what its rent invoices add up to. */
+export function leaseTermRent({ rentAmount, months, periodMonths, discountType, discountAmount }: DiscountedRent): number {
+  const subtotal = rentAmount * months;
+  const amount = discountAmount ?? 0;
+  if (discountType === "PERCENTAGE") {
+    const every = periodMonths && periodMonths > 0 && months % periodMonths === 0 ? periodMonths : 1;
+    return (Math.max(0, toCents((rentAmount * every * (100 - amount)) / 100)) * (months / every)) / 100;
+  }
+  if (discountType === "FIXED") return Math.max(0, toCents(subtotal) - toCents(amount)) / 100;
+  return subtotal;
+}
+
+/** The rent of a period of `periodMonths` after the discount, as invoiced. The last invoice of the lease takes the rounding. */
+export function rentAfterDiscount({ rentAmount, months, discountType, discountAmount }: DiscountedRent, periodMonths: number): number {
+  const full = toCents(rentAmount * periodMonths);
+  const amount = discountAmount ?? 0;
+  if (discountType === "PERCENTAGE") return Math.max(0, toCents((rentAmount * periodMonths * (100 - amount)) / 100)) / 100;
+  if (discountType === "FIXED" && months > 0) return Math.max(0, full - Math.floor(toCents(amount) / months) * Math.min(periodMonths, months)) / 100;
+  return full / 100;
+}
+
+/** The estimated value of the whole contract: rent less discount, and the deposit, which is never discounted. */
+export function leaseContractValue(lease: DiscountedRent & { securityDeposit?: number | null }): number {
+  return leaseTermRent(lease) + (lease.securityDeposit ?? 0);
 }
 
 /** What is wrong with the amount typed for this type, or null. */

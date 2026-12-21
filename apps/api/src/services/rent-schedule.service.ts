@@ -17,11 +17,13 @@ import {
   nextCalendarPeriodStart,
   nextCalendarPeriodStartMonths,
   nextLeaseAnchoredPeriodStart,
-  periodRentAmount,
   resolveBillingPeriodMonths,
 } from "@/utils/lease-period";
+import { leaseRentForPeriod, type DiscountHistory } from "@/utils/lease-rent";
+import { leaseDiscountHistory } from "@/services/financial/lease-discount-history";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import { billingMonthBounds } from "@/services/financial/billing-period-match";
+import { loadRentCoverageInvoices } from "@/services/financial/invoice.service";
 import {
   findInvoiceForScheduleMonth,
   invoiceRentPeriods,
@@ -67,12 +69,14 @@ type ScheduleLease = Pick<
   | "paymentFrequency"
   | "billingDay"
   | "billingPeriodMonths"
->;
+> &
+  Partial<Pick<Lease, "numberOfMonths" | "leasePeriodMonths" | "discountType" | "discountAmount">>;
 
 /** Build rent period rows for a lease (no DB writes). */
 export function buildScheduleRowsForLease(
   lease: ScheduleLease,
   standard: BillingPeriodStandardValue | string = BILLING_PERIOD_STANDARD.LEASE_MONTHS,
+  history: DiscountHistory = [],
 ): Array<{
   periodStartDate: Date;
   periodEndDate: Date;
@@ -103,9 +107,6 @@ export function buildScheduleRowsForLease(
     paidAmount: number;
   }> = [];
 
-  const periodAmount = isWeekly
-    ? lease.rentAmount
-    : periodRentAmount(lease.rentAmount, months!);
   const leaseStart = startOfDay(lease.startDate);
   const hardEnd = lease.endDate
     ? startOfDay(lease.endDate)
@@ -153,6 +154,7 @@ export function buildScheduleRowsForLease(
       ? bounds.periodStart
       : applyBillingDay(bounds.periodStart, lease.billingDay ?? undefined);
     const dueDate = max([rawDue, leaseStart]);
+    const periodAmount = leaseRentForPeriod(lease, bounds.periodStart, undefined, history).rent;
     const status = computeInitialScheduleStatus(dueDate, 0, periodAmount);
 
     rows.push({
@@ -208,7 +210,12 @@ export async function insertGeneratedSchedules(
 ): Promise<number> {
   const resolved =
     standard ?? (await resolveCompanyBillingStandard(companyId, db));
-  const rows = buildScheduleRowsForLease(lease, resolved);
+  const history = await leaseDiscountHistory({ id: leaseId, ...lease }, db);
+  // A period that still has its schedule (one on an Invoice, kept by a regenerate) is not made twice.
+  const kept = await db.rentSchedule.findMany({ where: { leaseId, isDeleted: false }, select: { periodStartDate: true } });
+  const day = (d: Date) => Math.round(d.getTime() / 86_400_000);
+  const keptDays = new Set(kept.map((s) => day(s.periodStartDate)));
+  const rows = buildScheduleRowsForLease(lease, resolved, history).filter((r) => !keptDays.has(day(r.periodStartDate)));
   if (rows.length === 0) return 0;
 
   await db.rentSchedule.createMany({
@@ -273,17 +280,25 @@ export async function recomputeScheduleStatus(
     for (const split of splits.values()) invoiceRentPaid += split.RENT;
     rentPaid = rentPaidForPeriod(covering.periods, covering.index, invoiceRentPaid);
   }
-  const paidAmount = Math.min(rentPaid, schedule.expectedAmount);
+  // Where a lease discount is or was in play, the Invoice says what the period was charged: the schedule follows it.
+  let expectedAmount = schedule.expectedAmount;
+  const charged = covering?.period.amount ?? 0;
+  if (invoice && charged > 0 && charged !== expectedAmount) {
+    const lease = await db.lease.findFirst({ where: { id: schedule.leaseId }, select: { discountAmount: true } });
+    const billedUnderDiscount = !!covering?.period.discountType && covering.period.discountType !== "NONE";
+    if ((lease?.discountAmount ?? 0) > 0 || billedUnderDiscount) expectedAmount = charged;
+  }
+  const paidAmount = Math.min(rentPaid, expectedAmount);
   const status = computeInitialScheduleStatus(
     covering?.period.dueDate ?? invoice?.dueDate ?? schedule.dueDate,
     paidAmount,
-    schedule.expectedAmount,
+    expectedAmount,
   );
 
-  if (paidAmount === schedule.paidAmount && status === schedule.status) return;
+  if (paidAmount === schedule.paidAmount && status === schedule.status && expectedAmount === schedule.expectedAmount) return;
   await db.rentSchedule.update({
     where: { id: scheduleId },
-    data: { paidAmount, status },
+    data: { paidAmount, status, ...(expectedAmount === schedule.expectedAmount ? {} : { expectedAmount }) },
   });
 }
 
@@ -361,23 +376,23 @@ export async function softDeleteSchedulesForRegenerate(
 ): Promise<void> {
   const today = startOfDay(new Date());
 
-  if (scope === "all") {
-    await db.rentSchedule.updateMany({
-      where: { leaseId, isDeleted: false },
-      data: { isDeleted: true },
-    });
-    return;
-  }
-
   const schedules = await db.rentSchedule.findMany({
     where: { leaseId, isDeleted: false },
-    select: { id: true, dueDate: true, paidAmount: true },
+    select: { id: true, companyId: true, periodStartDate: true, dueDate: true, paidAmount: true },
   });
+  if (schedules.length === 0) return;
+  // A period on an Invoice keeps its schedule, whatever the scope: it follows its Invoice.
+  const companyId = schedules[0].companyId;
+  const invoices = await loadRentCoverageInvoices({ companyId, leaseId, db });
+  const timeZone = await companyTimeZone(db, companyId);
 
   for (const s of schedules) {
-    // Periods already (partly) paid through their Invoice keep their history.
-    if (s.paidAmount > 0) continue;
-    if (scope === "future" && isBefore(startOfDay(s.dueDate), today)) continue;
+    if (findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone)) continue;
+    if (scope !== "all") {
+      // Periods already (partly) paid keep their history.
+      if (s.paidAmount > 0) continue;
+      if (scope === "future" && isBefore(startOfDay(s.dueDate), today)) continue;
+    }
     await db.rentSchedule.update({
       where: { id: s.id },
       data: { isDeleted: true },
@@ -426,10 +441,36 @@ export async function regenerateSchedulesForLease(
 }
 
 /**
- * Keep unpaid schedule expectedAmount in sync with the live lease rent.
- * Skips periods already paid through their Invoice so paid history stays intact.
- * Batches payment lookup + status-grouped updateMany to stay inside short txs.
+ * Keep the schedules of periods not yet invoiced in step with the live lease rent, whatever their status (a period a
+ * whole discount made 0 and PAID is owed again when the discount goes). A period on an Invoice is never rewritten
+ * here: it follows its Invoice. Status-grouped updateMany keeps the transaction short.
  */
+/**
+ * The schedules of the rent lines an Invoice is about to bill, written in the Invoice's own transaction: each one of
+ * the current period takes the rent charged (its status from what is paid). A schedule of back rent is only written,
+ * not changed. Writing them makes a lease edit syncing the same schedules wait for this Invoice, or this wait for it.
+ */
+export async function scheduleFollowsInvoice(
+  db: DbClient,
+  leaseId: string,
+  lines: ReadonlyArray<{ periodStart: Date; periodEnd: Date; amount: number; kind: string }>,
+): Promise<void> {
+  for (const line of lines) {
+    const where = { leaseId, isDeleted: false, periodStartDate: { gte: addDays(line.periodStart, -1), lte: line.periodEnd } };
+    if (line.kind !== "CURRENT") {
+      await db.rentSchedule.updateMany({ where, data: { updatedAt: new Date() } });
+      continue;
+    }
+    for (const s of await db.rentSchedule.findMany({ where, select: { id: true, dueDate: true, paidAmount: true } })) {
+      const expectedAmount = line.amount;
+      await db.rentSchedule.update({
+        where: { id: s.id },
+        data: { expectedAmount, status: computeInitialScheduleStatus(s.dueDate, Math.min(s.paidAmount, expectedAmount), expectedAmount) },
+      });
+    }
+  }
+}
+
 export async function syncUnpaidScheduleAmountsFromLease(
   leaseId: string,
   companyId: string,
@@ -441,66 +482,52 @@ export async function syncUnpaidScheduleAmountsFromLease(
       rentAmount: true,
       billingPeriodMonths: true,
       paymentFrequency: true,
+      startDate: true,
+      endDate: true,
+      numberOfMonths: true,
+      leasePeriodMonths: true,
+      discountType: true,
+      discountAmount: true,
     },
   });
   if (!lease) return 0;
 
-  const months = resolveBillingPeriodMonths(
-    lease.billingPeriodMonths,
-    lease.paymentFrequency,
-  );
-  const isWeekly =
-    lease.paymentFrequency === PaymentFrequency.WEEKLY && months == null;
-  const periodAmount = isWeekly
-    ? Math.max(0, Number(lease.rentAmount) || 0)
-    : periodRentAmount(
-        Number(lease.rentAmount) || 0,
-        lease.paymentFrequency,
-        lease.billingPeriodMonths,
-      );
-
-  if (!Number.isFinite(periodAmount) || periodAmount < 0) return 0;
+  // The lease's schedules are written first, before its Invoices are read: a run invoicing one of them at the same
+  // time writes that schedule too (`scheduleFollowsInvoice`), so one of the two waits for the other, and an Invoice
+  // made meanwhile is seen here or puts its schedule right itself.
+  const touched = await db.rentSchedule.updateMany({ where: { leaseId, companyId, isDeleted: false }, data: { updatedAt: new Date() } });
+  if (touched.count === 0) return 0;
 
   const schedules = await db.rentSchedule.findMany({
-    where: {
-      leaseId,
-      companyId,
-      isDeleted: false,
-      status: {
-        in: [
-          RentScheduleStatus.PENDING,
-          RentScheduleStatus.PARTIALLY_PAID,
-          RentScheduleStatus.OVERDUE,
-        ],
-      },
-    },
-    select: { id: true, expectedAmount: true, paidAmount: true, dueDate: true },
+    where: { leaseId, companyId, isDeleted: false },
+    select: { id: true, periodStartDate: true, expectedAmount: true, paidAmount: true, dueDate: true, status: true },
   });
 
-  if (schedules.length === 0) return 0;
+  const invoices = await loadRentCoverageInvoices({ companyId, leaseId, db });
+  const timeZone = await companyTimeZone(db, companyId);
+  const history = await leaseDiscountHistory({ id: leaseId, ...lease }, db);
 
-  const idsByStatus = new Map<RentScheduleStatus, string[]>();
+  const groups = new Map<string, { status: RentScheduleStatus; expectedAmount: number; ids: string[] }>();
   for (const s of schedules) {
-    // Periods already (partly) paid through their Invoice keep their amount.
-    if (s.paidAmount > 0) continue;
+    if (findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone)) continue;
+    const periodAmount = leaseRentForPeriod(lease, s.periodStartDate, undefined, history).rent;
     if (s.expectedAmount === periodAmount) continue;
-
     const status = computeInitialScheduleStatus(
       s.dueDate,
       s.paidAmount,
       periodAmount,
     );
-    const bucket = idsByStatus.get(status);
-    if (bucket) bucket.push(s.id);
-    else idsByStatus.set(status, [s.id]);
+    const key = `${status} ${periodAmount}`;
+    const group = groups.get(key);
+    if (group) group.ids.push(s.id);
+    else groups.set(key, { status, expectedAmount: periodAmount, ids: [s.id] });
   }
 
   let updated = 0;
-  for (const [status, ids] of idsByStatus) {
-    if (ids.length === 0) continue;
+  for (const { status, expectedAmount, ids } of groups.values()) {
     const result = await db.rentSchedule.updateMany({
       where: { id: { in: ids } },
-      data: { expectedAmount: periodAmount, status },
+      data: { expectedAmount, status },
     });
     updated += result.count;
   }

@@ -1,3 +1,5 @@
+import fs from "fs";
+import tls from "tls";
 import nodemailer from "nodemailer";
 
 export type SmtpConfig = {
@@ -34,6 +36,22 @@ export function buildSmtpConfig(input: {
   };
 }
 
+/**
+ * How mail reaches its server: the server's certificate is always checked, against the public authorities, and also
+ * against the one in SMTP_CA_FILE when that setting names a file (a company's own mail server with its own authority).
+ */
+export function smtpTlsOptions(env: NodeJS.ProcessEnv = process.env): tls.ConnectionOptions {
+  const file = env.SMTP_CA_FILE?.trim();
+  if (!file) return { rejectUnauthorized: true };
+  let own: string;
+  try {
+    own = fs.readFileSync(file, "utf8");
+  } catch {
+    throw new Error(`SMTP_CA_FILE names ${file}, which cannot be read.`);
+  }
+  return { rejectUnauthorized: true, ca: [...tls.rootCertificates, own] };
+}
+
 export function createSmtpTransport(cfg: SmtpConfig) {
   return nodemailer.createTransport({
     host: cfg.host,
@@ -44,7 +62,7 @@ export function createSmtpTransport(cfg: SmtpConfig) {
         ? { user: cfg.username, pass: cfg.password }
         : undefined,
     requireTLS: cfg.useTls && !cfg.secure,
-    tls: { rejectUnauthorized: false },
+    tls: smtpTlsOptions(),
     connectionTimeout: 15_000,
     greetingTimeout: 15_000,
     socketTimeout: 15_000,
