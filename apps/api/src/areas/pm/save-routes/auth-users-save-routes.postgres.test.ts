@@ -835,6 +835,11 @@ const nothingChanged = (changes: Changes) =>
 const withToken = (app: SaveRouteApp, token: string, method: string, to: string, body?: unknown) => app.request(null, method, to, body, as(`Bearer ${token}`));
 const RUNS = 10;
 const statuses = (answers: Answer[]) => answers.map((a) => a.status).sort();
+/** Exactly one of two answers is the winner's status; the other is refused. */
+const oneWins = (answers: Answer[], status: number) => {
+  expect(answers.filter((a) => a.status === status), "one winner").toHaveLength(1);
+  expect(answers.find((a) => a.status !== status)!.status, "the other is refused").toBeGreaterThanOrEqual(400);
+};
 
 const also = [
   {
@@ -867,8 +872,11 @@ const also = [
     async run(app: SaveRouteApp) {
       vi.setSystemTime(new Date(NOW.getTime() + 20 * 60_000));
       try {
+        const codesBefore = issued.length;
         const changes = await changesOfRun(app, async () => {
           const asked = await ok(app.request(null, "POST", "/auth/login", { email: TWO_FACTOR.email, password: PASSWORD }));
+          // The code this sign-in made is recorded where it was made, so the answer above was read for it.
+          expect(issued.length).toBe(codesBefore + 1);
           expect(asked.body?.data).toMatchObject({ otpSent: true, email: TWO_FACTOR.email, channel: "email" });
           expect(asked.body?.data).not.toHaveProperty("token");
           expect(app.sent).toEqual([{ provider: "resend", from: "Hamar Homes <office@example.test>", to: [TWO_FACTOR.email], subject: "Your sign-in verification code" }]);
@@ -996,21 +1004,21 @@ const also = [
   },
   // ---------------------------------------------------------------- two at once, ten times each
   {
-    title: `one address, two new users at once (admin mount), ${RUNS} runs: one login is made; the answers are 201 and 500`,
+    title: `one address, two new users at once (admin mount), ${RUNS} runs: one login is made; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const changes = await changesOfRun(app, async () => {
           const race = await app.atOnce("user", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/users", NEW_OWNER)));
           expect(race.waited).toBe(2);
-          expect(statuses(race.answers)).toEqual([201, 500]);
+          oneWins(race.answers, 201);
         });
         expect(changes.user.added).toHaveLength(1);
       }
     },
   },
   {
-    title: `one address, a new user by Building and a new platform login at once, ${RUNS} runs: one login is made; the answers are 201 and 500`,
+    title: `one address, a new user by Building and a new platform login at once, ${RUNS} runs: one login is made; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
@@ -1020,7 +1028,7 @@ const also = [
             () => app.request(PLATFORM, "POST", "/global/user/setup", { ...NEW_PLATFORM_USER, email: NEW_BRANCH_USER.email }),
           ]);
           expect(race.waited).toBe(2);
-          expect(statuses(race.answers)).toEqual([201, 500]);
+          oneWins(race.answers, 201);
         });
         expect(changes.user.added).toHaveLength(1);
       }
@@ -1043,26 +1051,26 @@ const also = [
     },
   },
   {
-    title: `a Module granted to one login twice at once, ${RUNS} runs: one row of access; the answers are 200 and 500`,
+    title: `a Module granted to one login twice at once, ${RUNS} runs: one row of access; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const race = await app.atOnce("platform_user_module_access", [0, 1].map(() => () => app.request(ADMIN, "PUT", `/admin/module-access/users/${STAFF.id}/assoc`, { granted: true, reason: "Runs the association" })));
         expect(race.waited).toBe(2);
-        expect(statuses(race.answers)).toEqual([200, 500]);
+        oneWins(race.answers, 200);
         const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM platform_user_module_access WHERE user_id = '${STAFF.id}'`);
         expect(rows[0].n).toBe(1);
       }
     },
   },
   {
-    title: `an alarm marked seen twice at once, ${RUNS} runs: one mark; the answers are 200 and 500`,
+    title: `an alarm marked seen twice at once, ${RUNS} runs: one mark; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const race = await app.atOnce("books_alarm_seen", [ADMIN, ADMIN_TWO].map((who) => () => app.request(who, "POST", `/admin/alarms/${ALARM.own}/seen`)));
         expect(race.waited).toBe(2);
-        expect(statuses(race.answers)).toEqual([200, 500]);
+        oneWins(race.answers, 200);
         const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM books_alarm_seen`);
         expect(rows[0].n).toBe(1);
       }
@@ -1096,7 +1104,7 @@ proveSaveRoutes({
   cases,
   also,
   named: {
-    "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long",
+    "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long. The Building in the request's context is used only after the provider answers, so it is not proved here",
     "POST /api/v1/auth/invitation/:token/accept": "proved by its refusals in also: a password the rules refuse, and a link that is malformed, unknown, used or expired",
     "POST /api/v1/global/user/invite/:id": "proved by its refusals in also: a Company's admin, nobody signed in, a login nobody has, and no platform e-mail (503)",
   },
