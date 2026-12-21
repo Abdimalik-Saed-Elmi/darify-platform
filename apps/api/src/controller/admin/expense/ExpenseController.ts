@@ -775,8 +775,8 @@ export const createExpense = async (req: Request, res: Response) => {
         include: expenseInclude,
       });
 
-      // Cash & Bank, Owner Charge and Journal Entry, in this transaction. A cash account that cannot pay it refuses
-      // it here (400, rolled back); any other account below zero comes back as `warning`.
+      // Cash & Bank, Owner Charge and Journal Entry, in this transaction. A cash or mobile money account that cannot
+      // pay it refuses it here (400, rolled back); a bank account below zero comes back as `warning`.
       const money = await syncExpenseMoney(tx, {
         companyId,
         expenseId: created.id,
@@ -998,7 +998,8 @@ export const updateExpense = async (req: Request, res: Response) => {
       });
 
       // Cash & Bank difference, Owner Charge, and Journal Entry re-posted if its lines changed. A raise or a move a
-      // cash account cannot pay is refused here (400, rolled back); any other account below zero comes back as `warning`.
+      // cash or mobile money account cannot pay is refused here (400, rolled back); a bank account below zero comes
+      // back as `warning`.
       const money = await syncExpenseMoney(tx, {
         companyId,
         expenseId: updated.id,

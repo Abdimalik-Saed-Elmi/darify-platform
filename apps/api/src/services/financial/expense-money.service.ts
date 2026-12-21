@@ -7,9 +7,9 @@ import {
   bankOverBalanceMessage,
   CASH_AND_BANK_REFERENCE,
   CashAndBankRuleError,
-  cashOverBalanceMessage,
   expenseOverBalanceRule,
   isBelowZero,
+  overBalanceRefusalMessage,
   planExpenseAccountEntries,
   type MoneyOutState,
 } from "./cash-and-bank-rules";
@@ -63,8 +63,8 @@ export function expenseMoneyChanged(
   );
 }
 
-// ----- expense over the balance (owner ruling, 21 Dec 2026) -----
-/** The answer's `warning` when an Expense took an account that is not cash below zero. */
+// ----- expense over the balance (owner rulings, 21 Dec 2026) -----
+/** The answer's `warning` when an Expense took an account that warns (a bank, or a legacy kind) below zero. */
 export type ExpenseOverBalanceWarning = {
   code: "ACCOUNT_BELOW_ZERO";
   message: string;
@@ -79,12 +79,15 @@ export type ExpenseOverBalanceWarning = {
  * the atomic increment. That increment is the lock: on PostgreSQL the second of two transactions writing the account
  * row waits for the first and is re-run (40001, `withCashAndBankTransaction`); on MongoDB it is aborted and re-run
  * (write conflict). So the balance judged here is the account's at the moment of posting, never one read before.
- * A CASH account below zero throws (400), and the whole transaction rolls back; any other kind gives a warning.
+ * A CASH or MOBILE_MONEY account below zero throws (400), and the whole transaction rolls back; a BANK account (or a
+ * legacy kind) gives a warning. Only money taken out is judged: an edit that posts nothing (a new title) passes, even on
+ * an account already below zero. `sameAccountEdit`: the Expense stayed on its account, so what was taken is the increase.
  */
 async function judgeOverBalance(
   tx: Db,
   companyId: string,
   posted: PostedCashAndBankEntry[],
+  sameAccountEdit: boolean,
 ): Promise<ExpenseOverBalanceWarning | null> {
   let warning: ExpenseOverBalanceWarning | null = null;
   for (const entry of posted) {
@@ -94,7 +97,15 @@ async function judgeOverBalance(
       select: { id: true, name: true, type: true },
     });
     if (expenseOverBalanceRule(account.type) === "REFUSE") {
-      throw new CashAndBankRuleError(cashOverBalanceMessage(account.name, entry.balanceAfter, entry.amount));
+      throw new CashAndBankRuleError(
+        overBalanceRefusalMessage({
+          accountName: account.name,
+          accountType: account.type,
+          balanceAfter: entry.balanceAfter,
+          taken: entry.amount,
+          change: sameAccountEdit ? "INCREASE" : "EXPENSE",
+        }),
+      );
     }
     const balance = Math.round(entry.balanceAfter * 100) / 100;
     warning = { code: "ACCOUNT_BELOW_ZERO", message: bankOverBalanceMessage(account.name, balance), accountId: account.id, accountName: account.name, balance };
@@ -109,8 +120,8 @@ async function judgeOverBalance(
  * Expenses dated before the Books Start Date are locked (they are part of the
  * Opening Balances).
  *
- * Money taken from a CASH account beyond what it holds is refused (CashAndBankRuleError, a 400); from any other
- * account it is allowed and returned as `warning` (owner ruling, 21 Dec 2026). The check is here, not in a route,
+ * Money taken from a CASH or MOBILE_MONEY account beyond what it holds is refused (CashAndBankRuleError, a 400); from a
+ * BANK account (or a legacy kind) it is allowed and returned as `warning` (owner rulings, 21 Dec 2026). The check is here, not in a route,
  * so every caller of this service meets it.
  */
 export async function syncExpenseMoney(
@@ -142,7 +153,8 @@ export async function syncExpenseMoney(
     referenceType: CASH_AND_BANK_REFERENCE.EXPENSE,
     referenceId: input.expenseId,
   });
-  const warning = await judgeOverBalance(tx, companyId, posted);
+  const sameAccountEdit = !!before && !!after && !!before.accountId && before.accountId === after.accountId;
+  const warning = await judgeOverBalance(tx, companyId, posted, sameAccountEdit);
 
   await syncExpenseOwnerCharge(tx, {
     companyId,
