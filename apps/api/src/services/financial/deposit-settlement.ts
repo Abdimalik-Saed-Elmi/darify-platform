@@ -15,6 +15,22 @@ function amount(n: number | null | undefined): number {
   return typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
 }
 
+/** The words a typed deduction gets when it is not in cents. */
+const DEDUCTION_LABEL = { unpaidRent: "unpaid rent", damages: "damages", cleaning: "cleaning", other: "other" } as const;
+
+/**
+ * Each deduction typed at move-out is money in cents: one with more than two decimals is refused, never rounded
+ * (the route's schema refuses it 400 first; this is the rule's own check, for a caller that passes no route).
+ */
+function refuseDeductionsNotInCents(input: Partial<Record<keyof typeof DEDUCTION_LABEL, number | null>>): void {
+  for (const key of Object.keys(DEDUCTION_LABEL) as (keyof typeof DEDUCTION_LABEL)[]) {
+    const n = input[key];
+    if (typeof n === "number" && Number.isFinite(n) && Math.round(n * 100) / 100 !== n) {
+      throw new Error(`The ${DEDUCTION_LABEL[key]} deduction (${n}) must be an amount with at most two decimals`);
+    }
+  }
+}
+
 export function settleSecurityDeposit(input: {
   held: number;
   unpaidRent?: number | null;
@@ -22,6 +38,7 @@ export function settleSecurityDeposit(input: {
   cleaning?: number | null;
   other?: number | null;
 }): DepositSettlement {
+  refuseDeductionsNotInCents(input);
   const held = amount(input.held);
   const unpaidRentToOwner = amount(input.unpaidRent);
   const damagesToOwner = amount(input.damages);

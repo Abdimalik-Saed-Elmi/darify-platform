@@ -1,4 +1,7 @@
 import { z } from "zod";
+// The deposit settlement amounts (move-out deductions and the refund) are money in cents: one with more than two
+// decimals is refused 400 by the shared money rule, never rounded (planDepositSettlement refuses the same).
+import { strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
 import {
   LeaseStatus,
   PaymentFrequency,
@@ -135,14 +138,14 @@ export const leaseUpdateSchema = z
     terminationReason: optionalTrimmed,
     moveOutDate: z.coerce.date().optional().nullable(),
     terminationNotes: optionalTrimmed,
-    depositDeductionCleaning: z.coerce.number().min(0).optional().nullable(),
-    depositDeductionDamages: z.coerce.number().min(0).optional().nullable(),
-    depositDeductionUnpaidRent: z.coerce.number().min(0).optional().nullable(),
-    depositDeductionOther: z.coerce.number().min(0).optional().nullable(),
+    depositDeductionCleaning: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
+    depositDeductionDamages: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
+    depositDeductionUnpaidRent: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
+    depositDeductionOther: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
     deductionNotes: optionalTrimmed,
     refundStatus: optionalTrimmed,
     refundDate: z.coerce.date().optional().nullable(),
-    refundAmount: z.coerce.number().min(0).optional().nullable(),
+    refundAmount: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
     /** Cash & Bank Account the Security Deposit refund is paid from (required once REFUNDED). */
     refundAccountId: optionalTrimmed,
     forwardingAddress: optionalTrimmed,
@@ -186,14 +189,14 @@ export const leaseTerminateSchema = z.object({
   moveOutDate: z.coerce.date(),
   terminationReason: z.string().trim().min(1, "Termination reason is required"),
   terminationNotes: optionalTrimmed,
-  depositDeductionCleaning: z.coerce.number().min(0).optional().nullable(),
-  depositDeductionDamages: z.coerce.number().min(0).optional().nullable(),
-  depositDeductionUnpaidRent: z.coerce.number().min(0).optional().nullable(),
-  depositDeductionOther: z.coerce.number().min(0).optional().nullable(),
+  depositDeductionCleaning: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
+  depositDeductionDamages: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
+  depositDeductionUnpaidRent: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
+  depositDeductionOther: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
   deductionNotes: optionalTrimmed,
   refundStatus: optionalTrimmed,
   refundDate: z.coerce.date().optional().nullable(),
-  refundAmount: z.coerce.number().min(0).optional().nullable(),
+  refundAmount: strictMoneyAround(z.coerce.number().min(0).optional().nullable()),
   /** Cash & Bank Account the Security Deposit refund is paid from (required when REFUNDED). */
   refundAccountId: optionalTrimmed,
   forwardingAddress: optionalTrimmed,
