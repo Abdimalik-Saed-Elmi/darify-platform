@@ -430,6 +430,30 @@ const also = [
     },
   },
   {
+    title: "two payouts at once, together more than is owed: one is paid, the other is refused, and the balance stays above nothing",
+    async run(app: SaveRouteApp) {
+      const pay = sender(ADMIN, "POST", `/owners/${NIMCO.id}/payout`, { amount: 300, accountId: CASH.bank });
+      const changes = await changesOfRun(app, async () => {
+        const race = await app.atOnce("owner_ledger_transaction", [() => pay(app), () => pay(app)]);
+        expect([race.waited, ...race.answers.map((a) => a.status).sort()]).toEqual([2, 201, 409]);
+        expect(said(race.answers.find((a) => a.status === 409)!)).toBe("Insufficient balance. Current balance is $200.00");
+      });
+      expect(changes.owner_ledger_transaction.added.map((o) => [o.type, o.amount, o.running_balance])).toEqual([["OWNER_PAYOUT", 300, 200]]);
+      expect(changes.account_transaction.added.map((m) => [m.type, m.amount])).toEqual([["DEBIT", 300]]);
+      expect(changes.account.changed[0].after).toMatchObject({ id: CASH.bank, balance: 400 });
+    },
+  },
+  {
+    title: "an Owner with no Unit but money on the Owner Ledger is not deleted",
+    async run(app: SaveRouteApp) {
+      await ok(sender(ADMIN, "POST", `/owners/${SAHRA.id}/top-up`, { amount: 80, accountId: CASH.bank })(app), 201);
+      const before = await app.rows();
+      const refused = await ok(sender(ADMIN, "DELETE", `/owners/${SAHRA.id}`)(app), 400);
+      expect(said(refused)).toBe("Cannot delete an owner whose Owner Ledger balance is $80.00. Pay it out or settle it first.");
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
     title: "a Building brought into Property Management and taken out again on the next day: its Units are out, and the period is closed",
     async run(app: SaveRouteApp) {
       await ok(sender(ADMIN, "POST", `/pm/buildings/${JAZEERA}/attachment/units`, { effectiveFrom: "2026-12-01", attach: [UNIT.j3] })(app));

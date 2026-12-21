@@ -109,7 +109,6 @@ export default function EditPayrollLinePage({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [basicSalary, setBasicSalary] = useState(0);
-  const [advanceDeduction, setAdvanceDeduction] = useState(0);
   const [allowances, setAllowances] = useState<BreakdownItem[]>([]);
   const [deductions, setDeductions] = useState<BreakdownItem[]>([]);
 
@@ -127,11 +126,12 @@ export default function EditPayrollLinePage({
   useEffect(() => {
     if (!line) return;
     setBasicSalary(line.basicSalary);
-    setAdvanceDeduction(line.advanceDeduction);
     setAllowances(line.allowanceBreakdown ?? []);
     setDeductions(line.deductionBreakdown ?? []);
   }, [line]);
 
+  // Not typed: what the staff member's advances still owe, as the server works it out when the line is saved.
+  const advanceDeduction = line?.advanceDeduction ?? 0;
   const preview = useMemo(() => {
     const totalAllowances = allowances.reduce((s, a) => s + a.amount, 0);
     const totalDeductions = deductions.reduce((s, d) => s + d.amount, 0);
@@ -148,7 +148,6 @@ export default function EditPayrollLinePage({
           method: "PUT",
           body: JSON.stringify({
             basicSalary,
-            advanceDeduction,
             allowanceBreakdown: allowances,
             deductionBreakdown: deductions,
           }),
@@ -231,13 +230,10 @@ export default function EditPayrollLinePage({
             </div>
             <div>
               <Label>Advance Deduction</Label>
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                value={advanceDeduction}
-                onChange={(e) => setAdvanceDeduction(Number(e.target.value) || 0)}
-              />
+              <Input type="number" value={advanceDeduction} readOnly disabled />
+              <p className="mt-1 text-xs text-slate-500">
+                What this staff member&apos;s advances still owe. It is taken back when the line is processed.
+              </p>
             </div>
           </div>
 

@@ -34,6 +34,35 @@ async function computeGross(
   return basicSalary + total;
 }
 
+/**
+ * The allowance and deduction ids a structure names that it may not: the first refusal, or null.
+ *
+ * An id of another Company is refused (404, as for any other id of another Company). A deleted allowance or deduction
+ * of this Company is refused unless the structure already links it: the edit form sends every link the structure
+ * has, a deleted one included, and a raise must not be refused for a link nobody chose again. A deleted one is still
+ * left out of the gross and of payroll.
+ */
+async function foreignPartsRefusal(
+  companyId: string,
+  allowanceIds: string[] | undefined,
+  deductionIds: string[] | undefined,
+  linked: { allowanceIds: string[]; deductionIds: string[] } = { allowanceIds: [], deductionIds: [] },
+): Promise<string | null> {
+  const refused = (ids: string[] | undefined, rows: Array<{ id: string; isDeleted: boolean }>, kept: string[]) => {
+    const found = new Map(rows.map((r) => [r.id, r]));
+    return [...new Set(ids ?? [])].some((id) => !found.has(id) || (found.get(id)!.isDeleted && !kept.includes(id)));
+  };
+  if (allowanceIds?.length) {
+    const rows = await prisma.allowance.findMany({ where: { id: { in: allowanceIds }, companyId }, select: { id: true, isDeleted: true } });
+    if (refused(allowanceIds, rows, linked.allowanceIds)) return "Allowance not found";
+  }
+  if (deductionIds?.length) {
+    const rows = await prisma.deduction.findMany({ where: { id: { in: deductionIds }, companyId }, select: { id: true, isDeleted: true } });
+    if (refused(deductionIds, rows, linked.deductionIds)) return "Deduction not found";
+  }
+  return null;
+}
+
 async function syncJunctions(
   companyId: string,
   structureId: string,
@@ -138,6 +167,11 @@ export const createSalaryStructure = async (req: Request, res: Response) => {
         .json({ success: false, error: "Staff member not found" });
     }
 
+    const foreignPart = await foreignPartsRefusal(companyId, parsed.data.allowanceIds, parsed.data.deductionIds);
+    if (foreignPart) {
+      return res.status(404).json({ success: false, error: foreignPart });
+    }
+
     const grossSalary = await computeGross(
       companyId,
       parsed.data.basicSalary,
@@ -206,6 +240,26 @@ export const updateSalaryStructure = async (req: Request, res: Response) => {
       return res
         .status(404)
         .json({ success: false, error: "Salary structure not found" });
+    }
+
+    if (parsed.data.employeeId && parsed.data.employeeId !== existing.employeeId) {
+      const employee = await prisma.employee.findFirst({
+        where: { id: parsed.data.employeeId, companyId, isDeleted: false },
+        select: { id: true },
+      });
+      if (!employee) {
+        return res
+          .status(404)
+          .json({ success: false, error: "Staff member not found" });
+      }
+    }
+
+    const foreignPart = await foreignPartsRefusal(companyId, parsed.data.allowanceIds, parsed.data.deductionIds, {
+      allowanceIds: existing.allowances.map((a) => a.allowanceId),
+      deductionIds: existing.deductions.map((d) => d.deductionId),
+    });
+    if (foreignPart) {
+      return res.status(404).json({ success: false, error: foreignPart });
     }
 
     const allowanceIds =

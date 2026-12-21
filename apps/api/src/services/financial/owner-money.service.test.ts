@@ -7,7 +7,7 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { ensureChartOfAccounts } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { withCashAndBankTransaction } from "./cash-and-bank-posting.service";
-import { recordOwnerPayout, recordOwnerTopUp } from "./owner-money.service";
+import { OwnerBalanceShort, recordOwnerPayout, recordOwnerTopUp } from "./owner-money.service";
 
 /**
  * P2-1 criterion 7, indirect write path 2 (ledger D3), the owner-postings
@@ -25,6 +25,7 @@ async function setup() {
   db.defaults.ownerLedgerTransaction = { isDeleted: false };
   db.seed("account", { id: "cash", companyId: C, name: "Cash box", balance: 1000, isDeleted: false, isActive: true });
   db.seed("booksSettings", { companyId: C, booksStartDate: start, chartVersion: 0, lastManualJournalNumber: 0 });
+  db.seed("user", { id: "o1", companyId: C, name: "Faadumo", role: "PROPERTY_OWNER", updatedAt: day("2026-09-01") });
   await ensureChartOfAccounts(db.direct, C);
   const run = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
     withCashAndBankTransaction(work, { client: db.runner });
@@ -67,10 +68,31 @@ describe("Owner Top-up and Payout (was books/owner-postings.service.ts)", () => 
 
   it("a payout the account cannot cover is refused before any row is kept", async () => {
     const { db, run } = await setup();
+    // Owed 6,000: only the account (1,000) refuses it.
+    db.seed("ownerLedgerTransaction", { id: "seeded", companyId: C, ownerId: "o1", type: "RENT_INCOME", amount: 6000, runningBalance: 6000, createdAt: day("2026-10-02") });
     await expect(
       run((tx) => recordOwnerPayout(tx, { companyId: C, ownerId: "o1", ownerName: "Faadumo", accountId: "cash", amount: 5000, note: "Too much" })),
-    ).rejects.toThrow(/Insufficient/);
-    expect(rows(db)).toEqual([]);
+    ).rejects.toThrow(/Cash box/);
+    expect(rows(db)).toHaveLength(1);
     expect(cash(db)).toBe(1000);
+  });
+
+  it("a payout for an Owner with no login row is refused, before any row is kept", async () => {
+    const { db, run } = await setup();
+    db.seed("ownerLedgerTransaction", { id: "seeded", companyId: C, ownerId: "gone", type: "RENT_INCOME", amount: 500, runningBalance: 500, createdAt: day("2026-10-02") });
+    const refused = run((tx) => recordOwnerPayout(tx, { companyId: C, ownerId: "gone", ownerName: "Nobody", accountId: "cash", amount: 100, note: "Nov" }));
+    await expect(refused).rejects.toMatchObject({ statusCode: 404, message: "Owner not found" });
+    expect(rows(db)).toHaveLength(1);
+    expect(cash(db)).toBe(1000);
+  });
+
+  it("a payout of more than the Owner is owed is refused inside its transaction, before any row is kept", async () => {
+    const { db, run } = await setup();
+    await run((tx) => recordOwnerTopUp(tx, { companyId: C, ownerId: "o1", ownerName: "Faadumo", accountId: "cash", amount: 300, note: "Oct" }));
+    const refused = run((tx) => recordOwnerPayout(tx, { companyId: C, ownerId: "o1", ownerName: "Faadumo", accountId: "cash", amount: 300.01, note: "Too much" }));
+    await expect(refused).rejects.toBeInstanceOf(OwnerBalanceShort);
+    await expect(refused).rejects.toMatchObject({ statusCode: 409, balance: 300, message: "Insufficient balance. Current balance is $300.00" });
+    expect(rows(db)).toHaveLength(1);
+    expect(cash(db)).toBe(1300);
   });
 });

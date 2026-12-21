@@ -9,7 +9,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { denyIfManagerOwnerDenied, denyUnlessAdministrator, managerOwnershipWhere, ownerLedgerRowsFor } from "@/utils/manager-scope";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
-import { recordOwnerPayout as recordOwnerPayoutInBooks, recordOwnerTopUp as recordOwnerTopUpInBooks } from "@/services/financial/owner-money.service";
+import { OwnerBalanceShort, OwnerNotFound, recordOwnerPayout as recordOwnerPayoutInBooks, recordOwnerTopUp as recordOwnerTopUpInBooks } from "@/services/financial/owner-money.service";
 import {
   inferOccupancyType,
   reconcileOwnershipOccupancy,
@@ -474,6 +474,12 @@ export const recordOwnerPayout = async (req: Request, res: Response) => {
       message: "Owner payout recorded",
     });
   } catch (error) {
+    if (error instanceof OwnerNotFound) {
+      return res.status(error.statusCode).json({ success: false, error: error.message });
+    }
+    if (error instanceof OwnerBalanceShort) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, data: { balance: error.balance } });
+    }
     const ruleError = cashAndBankRuleMessage(error);
     if (ruleError) return res.status(400).json({ success: false, error: ruleError });
     logger.error("Error recording owner payout:", error);

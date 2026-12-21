@@ -10,6 +10,7 @@ import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-p
 import {
   cancelSalaryAdvance,
   disburseSalaryAdvance,
+  PayrollMoneyConflict,
 } from "@/services/hrm/payroll-money.service";
 import type { AuthRequest } from "@/types/authTypes";
 
@@ -176,6 +177,9 @@ export const deleteAdvance = async (req: Request, res: Response) => {
 
     return res.status(200).json({ success: true, message: "Advance cancelled" });
   } catch (error) {
+    if (error instanceof PayrollMoneyConflict) {
+      return res.status(error.statusCode).json({ success: false, error: error.message });
+    }
     logger.error("Error deleting advance:", error);
     return res
       .status(500)

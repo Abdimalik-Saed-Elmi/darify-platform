@@ -26,6 +26,27 @@ import {
 
 type Db = Prisma.TransactionClient;
 
+/**
+ * A payroll line or a salary advance that another request changed first (paid, processed or cancelled). Thrown inside
+ * the money transaction, after the conditional write that found the record no longer in the state it needs, so nothing
+ * of this request is kept. The retry of `withCashAndBankTransaction` meets the same write again, so it holds there too.
+ */
+export class PayrollMoneyConflict extends Error {
+  readonly statusCode = 409;
+  constructor(message: string) {
+    super(message);
+    this.name = "PayrollMoneyConflict";
+  }
+}
+
+export const LINE_PAID_ALREADY = "This payroll line has already been paid. Nothing was changed.";
+export const LINE_PROCESSED_ALREADY = "This payroll has already been processed";
+export const ADVANCE_CANCELLED_ALREADY = "This advance has already been cancelled. Nothing was changed.";
+export const ADVANCE_REPAID = "This advance has been repaid through payroll and cannot be cancelled. Nothing was changed.";
+const CANCELLABLE_ADVANCE = [SalaryAdvanceStatus.PENDING, SalaryAdvanceStatus.APPROVED, SalaryAdvanceStatus.PAID];
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 /** Pay a processed payroll line: mark it PAID, take the net pay out, post Salaries. */
 export async function paySalaryLine(
   tx: Db,
@@ -40,10 +61,12 @@ export async function paySalaryLine(
   },
 ): Promise<void> {
   const paidAt = input.paidAt ?? new Date();
-  await tx.payrollLine.update({
-    where: { id: input.lineId },
+  // PROCESSED -> PAID in one conditional write: of two payments of one line, only one finds it PROCESSED.
+  const claimed = await tx.payrollLine.updateMany({
+    where: { id: input.lineId, status: "PROCESSED" },
     data: { status: "PAID", paidAt, accountId: input.accountId },
   });
+  if (claimed.count !== 1) throw new PayrollMoneyConflict(LINE_PAID_ALREADY);
   await postCashAndBank(tx, {
     companyId: input.companyId,
     entries: planSalaryPaymentEntries({ accountId: input.accountId, netAmount: input.netAmount }),
@@ -103,12 +126,11 @@ export async function recoverSalaryAdvances(
    * and a sum can be derived from facts while facts cannot be derived from a sum.
    *
    * WHAT THIS IS NOT. I first justified it with "a recovery left no durable trace". That was false
-   * and the review caught it: the Payslip this route writes in the SAME transaction, twenty-five
-   * lines above the call, carries `createdAt`, `advanceDeduction` and a unique `payrollLineId`. The
-   * day, a figure and the attribution were all obtainable. What these fields add is the amount
-   * ACTUALLY recovered - the payslip's is the PLANNED deduction, computed when the line was drafted,
-   * which differs whenever an advance is raised or cancelled in between - and a record that does not
-   * have to be inferred by joining another table.
+   * and the review caught it: the Payslip written in the SAME transaction (processPayrollLineMoney)
+   * carries `createdAt`, `advanceDeduction` and a unique `payrollLineId`. The day, a figure and the
+   * attribution were all obtainable. What these fields add is the amount recovered per advance, and
+   * a record that does not have to be inferred by joining another table. (The line and its payslip
+   * now carry the amount this returns, not the deduction planned when the line was drafted.)
    *
    * AND THE BOOKS ARE ASSERTED FIRST, which is the fault path 4's review refused to land. The post
    * below is not `strict` and its result is discarded, so a recovery dated before the Books Start
@@ -129,9 +151,16 @@ export async function recoverSalaryAdvances(
     "This salary advance recovery",
     "Move the System Start Date to today or earlier on Accounting \u2192 System Start, then process the payroll again.",
   );
+  let total = 0;
   for (const a of advances) {
-    await tx.salaryAdvance.update({
-      where: { id: a.id },
+    // Only while it is still owed as read: an advance cancelled or recovered by another request meanwhile is not taken.
+    const taken = await tx.salaryAdvance.updateMany({
+      where: {
+        id: a.id,
+        isDeleted: false,
+        status: { in: [SalaryAdvanceStatus.APPROVED, SalaryAdvanceStatus.PAID] },
+        remainingBalance: a.remainingBalance,
+      },
       data: {
         remainingBalance: 0,
         status: SalaryAdvanceStatus.REPAID,
@@ -140,8 +169,9 @@ export async function recoverSalaryAdvances(
         recoveredByPayrollLineId: input.payrollLineId,
       },
     });
+    if (taken.count === 1) total += a.remainingBalance;
   }
-  const amount = Math.round(advances.reduce((s, a) => s + a.remainingBalance, 0) * 100) / 100;
+  const amount = round2(total);
   const lines = planAdvanceRecoveryJournal({ amount });
   if (lines) {
     await postJournalEntry(tx, {
@@ -209,7 +239,20 @@ export async function cancelSalaryAdvance(
     recordedById?: string | null;
   },
 ): Promise<void> {
-  const { advance, companyId } = input;
+  const { companyId } = input;
+  // Live -> CANCELLED in one conditional write: of two cancellations of one advance, only one finds it live.
+  // Only an advance still owed can be cancelled: one taken back by payroll (REPAID) or cancelled already cannot.
+  const claimed = await tx.salaryAdvance.updateMany({
+    where: { id: input.advance.id, companyId, isDeleted: false, status: { in: CANCELLABLE_ADVANCE } },
+    data: { isDeleted: true, status: SalaryAdvanceStatus.CANCELLED },
+  });
+  if (claimed.count !== 1) {
+    const now = await tx.salaryAdvance.findFirst({ where: { id: input.advance.id, companyId }, select: { status: true, isDeleted: true } });
+    throw new PayrollMoneyConflict(now && !now.isDeleted && now.status === SalaryAdvanceStatus.REPAID ? ADVANCE_REPAID : ADVANCE_CANCELLED_ALREADY);
+  }
+  // What is still owed as this transaction wrote it, not as the caller read it before.
+  const current = await tx.salaryAdvance.findUnique({ where: { id: input.advance.id }, select: { remainingBalance: true } });
+  const advance = { ...input.advance, remainingBalance: current?.remainingBalance ?? input.advance.remainingBalance };
   // Legacy advances were recorded without an AccountTransaction: nothing to give back.
   const disbursed = await tx.accountTransaction.aggregate({
     where: {
@@ -232,10 +275,6 @@ export async function cancelSalaryAdvance(
     referenceType: CASH_AND_BANK_REFERENCE.SALARY_ADVANCE,
     referenceId: advance.id,
   });
-  await tx.salaryAdvance.update({
-    where: { id: advance.id },
-    data: { isDeleted: true, status: SalaryAdvanceStatus.CANCELLED },
-  });
   const returned = entries.reduce((s, e) => s + e.amount, 0);
   const lines = planAdvanceCancellationJournal({ amountReturned: returned, accountId: advance.accountId });
   if (lines) {
@@ -248,4 +287,55 @@ export async function cancelSalaryAdvance(
       createdById: input.recordedById,
     });
   }
+}
+
+/**
+ * Process a draft payroll line: DRAFT -> PROCESSED in one conditional write (of two at once only one finds it DRAFT),
+ * the staff member's outstanding advances recovered, and the payslip written.
+ *
+ * The advance deduction is what this processing actually recovers, not what was planned when the line was drafted:
+ * an advance cancelled (or raised) in between would otherwise leave the line charging, or not charging, money the books
+ * do not move. When the two differ the line's net pay is worked out again with the recovered figure.
+ */
+export async function processPayrollLineMoney(
+  tx: Db,
+  input: { companyId: string; lineId: string; recordedById?: string | null },
+): Promise<void> {
+  const claimed = await tx.payrollLine.updateMany({
+    where: { id: input.lineId, status: "DRAFT" },
+    data: { status: "PROCESSED" },
+  });
+  if (claimed.count !== 1) throw new PayrollMoneyConflict(LINE_PROCESSED_ALREADY);
+  const line = await tx.payrollLine.findUnique({ where: { id: input.lineId } });
+  if (!line) throw new PayrollMoneyConflict(LINE_PROCESSED_ALREADY);
+
+  const recovered = await recoverSalaryAdvances(tx, {
+    companyId: input.companyId,
+    employeeId: line.employeeId,
+    payrollLineId: line.id,
+    recordedById: input.recordedById,
+  });
+  let { advanceDeduction, netSalary } = line;
+  if (round2(recovered) !== round2(advanceDeduction)) {
+    advanceDeduction = recovered;
+    netSalary = Math.max(0, round2(line.grossSalary - line.totalDeductions - recovered));
+    await tx.payrollLine.update({ where: { id: line.id }, data: { advanceDeduction, netSalary } });
+  }
+
+  await tx.payslip.create({
+    data: {
+      companyId: input.companyId,
+      payrollId: line.payrollId,
+      employeeId: line.employeeId,
+      payrollLineId: line.id,
+      basicSalary: line.basicSalary,
+      grossSalary: line.grossSalary,
+      totalAllowances: line.totalAllowances,
+      totalDeductions: line.totalDeductions,
+      advanceDeduction,
+      netSalary,
+      allowanceBreakdown: line.allowanceBreakdown ?? undefined,
+      deductionBreakdown: line.deductionBreakdown ?? undefined,
+    },
+  });
 }

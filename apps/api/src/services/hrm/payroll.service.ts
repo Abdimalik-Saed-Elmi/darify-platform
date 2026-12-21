@@ -68,7 +68,8 @@ export function computePayrollLine(
   advanceDeduction: number,
 ): PayrollLineComputation {
   const allowanceBreakdown = structure.allowances
-    .filter((a) => a.allowance.isActive && !a.allowance.isDeleted)
+    // Only the structure's own Company's: a link to another Company's allowance or deduction is never paid.
+    .filter((a) => a.allowance.isActive && !a.allowance.isDeleted && a.allowance.companyId === structure.companyId)
     .map((a) => ({
       id: a.allowance.id,
       name: a.allowance.name,
@@ -76,7 +77,7 @@ export function computePayrollLine(
     }));
 
   const deductionBreakdown = structure.deductions
-    .filter((d) => d.deduction.isActive && !d.deduction.isDeleted)
+    .filter((d) => d.deduction.isActive && !d.deduction.isDeleted && d.deduction.companyId === structure.companyId)
     .map((d) => ({
       id: d.deduction.id,
       name: d.deduction.name,

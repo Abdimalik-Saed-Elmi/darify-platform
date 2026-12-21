@@ -2,7 +2,10 @@ import { OwnerLedgerType, type Prisma } from "@prisma/client";
 import { postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planOwnerPayoutJournal, planOwnerTopUpJournal } from "@/services/books/rent-posting-plans";
-import { postOwnerLedgerEntry } from "@/services/owner-ledger.service";
+import { getOwnerBalance, postOwnerLedgerEntry } from "@/services/owner-ledger.service";
+import { usePostgres } from "@/lib/db-provider";
+import { companyCurrency } from "@/services/company-currency";
+import { formatMoney } from "@/utils/money";
 import { postCashAndBank } from "./cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE, planOwnerPayoutEntries, planOwnerTopUpEntries } from "./cash-and-bank-rules";
 
@@ -62,8 +65,54 @@ export async function recordOwnerTopUp(tx: Db, input: OwnerMoneyInput) {
   return entry;
 }
 
+/** A payout of more than the Owner Ledger holds for the Owner, found inside the payout's own transaction. */
+export class OwnerBalanceShort extends Error {
+  readonly statusCode = 409;
+  constructor(message: string, readonly balance: number) {
+    super(message);
+    this.name = "OwnerBalanceShort";
+  }
+}
+
+/** The Owner's login row is gone (deleted between the request's read and its transaction). */
+export class OwnerNotFound extends Error {
+  readonly statusCode = 404;
+  constructor() {
+    super("Owner not found");
+    this.name = "OwnerNotFound";
+  }
+}
+
+/**
+ * Inside the transaction: write the Owner's own row, so that two payouts of one Owner cannot both commit. The UPDATE
+ * writes `id` and `updatedAt`, each to the value it already holds (`updatedAt` is given, or Prisma would set it), so
+ * the row's values do not change. On PostgreSQL it takes the row lock, and the later of two REPEATABLE READ
+ * transactions fails with a serialization error. `withCashAndBankTransaction` retries it on a fresh snapshot, which
+ * reads the balance the first payout left. Should another transaction have changed the row since it was read here, this
+ * UPDATE fails and is retried the same way. The row keeps its values on both databases, so they give the same output.
+ * On MongoDB (`updatedAt` only) a write of identical values may not conflict: there, two payouts from one Cash & Bank
+ * Account still conflict on that account, and two from different accounts are not guarded.
+ */
+async function claimOwner(tx: Db, companyId: string, ownerId: string): Promise<void> {
+  const row = await tx.user.findFirst({ where: { id: ownerId, companyId }, select: { updatedAt: true } });
+  if (!row) throw new OwnerNotFound();
+  const where = { id: ownerId, companyId };
+  if (usePostgres) {
+    // PostgreSQL's types allow the id in an update; MongoDB's do not.
+    await tx.user.updateMany({ where, data: { id: ownerId, updatedAt: row.updatedAt } as unknown as Prisma.UserUpdateManyMutationInput });
+  } else {
+    await tx.user.updateMany({ where, data: { updatedAt: row.updatedAt } });
+  }
+}
+
 /** Owner Payout: Owner Ledger debit, money out of the Cash & Bank Account (never overdrawn), Owner Funds Payable down. */
 export async function recordOwnerPayout(tx: Db, input: OwnerMoneyInput) {
+  // Never below nothing: the balance is read under the Owner's claim, in this transaction, not before it.
+  await claimOwner(tx, input.companyId, input.ownerId);
+  const balance = await getOwnerBalance(input.ownerId, input.companyId, tx);
+  if (Math.round(input.amount * 100) > Math.round(balance * 100)) {
+    throw new OwnerBalanceShort(`Insufficient balance. Current balance is ${formatMoney(balance, await companyCurrency(input.companyId, tx))}`, balance);
+  }
   const entry = await postOwnerLedgerEntry(
     {
       companyId: input.companyId,
