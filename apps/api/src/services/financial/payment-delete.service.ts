@@ -47,19 +47,16 @@ export type CancelPaymentRecordOptions = {
   /** Why it is cancelled (required; shown on the cancelled Payment and its Reversal). */
   reason: string;
   cancelledById?: string | null;
-  /**
-   * false: hide it instead of listing it as Cancelled (an Invoice deleted before
-   * the books started takes its Payments with it).
-   */
+  /** false: hide it instead of listing it as Cancelled. */
   listed?: boolean;
-  /** Skip the Invoice recompute (the Invoice is being deleted). */
+  /** Skip the Invoice recompute. */
   skipInvoiceRecompute?: boolean;
   /**
    * Round 4: who asks. A payment settled with WaafiPay "taken" by an administrator's hand is cancelled only by an
    * administrator (true); a manager (false) is refused 403. Left out, it is refused as any WaafiPay payment is.
    */
   byAdministrator?: boolean;
-  /** Suffix on the Cash & Bank line (e.g. the invoice number when cascading). */
+  /** Suffix on the Cash & Bank line. */
   ledgerDescriptionSuffix?: string;
 };
 

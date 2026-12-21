@@ -16,6 +16,10 @@ import { newPasswordRule } from "../lib/password-rule";
  * It asks for the e-mail and, twice and without showing it, the password. Only without a keyboard does it read
  * PLATFORM_ADMIN_EMAIL, PLATFORM_ADMIN_PASSWORD and, if set, PLATFORM_ADMIN_NAME: a password typed into a command stays
  * in the shell's history. The password is stored hashed and is never printed. It refuses once a platform administrator exists: that one adds the others on the Users screen.
+ *
+ *   node dist/prisma/create-platform-admin.js --another
+ *
+ * makes one more although one exists, for when nobody can sign in as that one any more (deploy/README.md, "The way back in").
  */
 const DEFAULT_NAME = "Platform Administrator";
 
@@ -29,7 +33,7 @@ export type AdminInput = { email: string; password: string; name?: string };
 /** A refusal in plain words. Its message never holds what was typed. */
 export class AdminRefused extends Error {}
 
-export async function createPlatformAdmin(input: AdminInput): Promise<{ id: string; email: string }> {
+export async function createPlatformAdmin(input: AdminInput, { another = false } = {}): Promise<{ id: string; email: string }> {
   const parsed = adminSchema.safeParse({ ...input, name: input.name?.trim() || DEFAULT_NAME });
   if (!parsed.success) {
     throw new AdminRefused(parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n"));
@@ -43,7 +47,8 @@ export async function createPlatformAdmin(input: AdminInput): Promise<{ id: stri
       const sql = tx as unknown as { $executeRawUnsafe: (q: string) => Promise<number> };
       await sql.$executeRawUnsafe("SELECT pg_advisory_xact_lock(hashtext('sukaan:first-platform-admin'))");
     }
-    if (await tx.user.findFirst({ where: { role: UserRole.GLOBAL_ADMIN, isDeleted: false }, select: { id: true } })) {
+    const exists = await tx.user.findFirst({ where: { role: UserRole.GLOBAL_ADMIN, isDeleted: false }, select: { id: true } });
+    if (exists && !another) {
       throw new AdminRefused("A platform administrator already exists. Sign in as that one to add others.");
     }
     if (await tx.user.findUnique({ where: { email }, select: { id: true } })) {
@@ -54,7 +59,7 @@ export async function createPlatformAdmin(input: AdminInput): Promise<{ id: stri
       select: { id: true, email: true },
     });
     await createAuditLog(
-      { action: "CREATE", entityType: "USER", entityId: user.id, description: "Created the first platform administrator from the server", metadata: { isGlobalAdmin: true } },
+      { action: "CREATE", entityType: "USER", entityId: user.id, description: `Created ${exists ? "another" : "the first"} platform administrator from the server`, metadata: { isGlobalAdmin: true } },
       tx,
     );
     return user;
@@ -102,7 +107,9 @@ async function ask(): Promise<AdminInput> {
 }
 
 async function main() {
-  const user = await createPlatformAdmin(await ask());
+  const options = process.argv.slice(2);
+  if (options.some((o) => o !== "--another") || options.length > 1) throw new AdminRefused("Use it alone, or with --another.");
+  const user = await createPlatformAdmin(await ask(), { another: options.length === 1 });
   console.log(`Created the platform administrator ${user.email}.`);
 }
 

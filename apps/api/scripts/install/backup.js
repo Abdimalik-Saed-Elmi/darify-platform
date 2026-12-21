@@ -154,20 +154,33 @@ function removeOld(folder) {
  * in the folder sukaan-backups of that user's home.
  *
  *   list              the names that are there
+ *   sums <name>...    the sha256 of each of these that is there, so a name counts as copied only with the same content
  *   put <name> <sha>  a new file from stdin; kept only when whole (its sha256) and when no file has that name
  *
- * A file arrives under a temporary name and is hard-linked to its own, which fails when that name is taken.
+ * A file arrives under a temporary name and is hard-linked to its own, which fails when that name is taken. One arrives
+ * at a time (flock on the folder), so any temporary name found before it was left by a copy that was cut off, and goes.
+ *
+ * The line starts with the folder's limits, gb and files: past either, a new file is refused (exit 4) and nothing there
+ * is touched. They are changed in the line itself, on the machine they protect.
  */
 const RECEIVER = [
-  "umask 077; set -f; set -- $SSH_ORIGINAL_COMMAND; d=sukaan-backups; mkdir -p $d || exit 1;",
+  "gb=50 files=10000; umask 077; set -f; set -- $SSH_ORIGINAL_COMMAND; d=sukaan-backups; mkdir -p $d || exit 1;",
+  "no() { s=$1; shift; echo $* >&2; exit $s; };",
+  "ok() { case $1 in *[!A-Za-z0-9._-]*|.*) no 2 refused;; *-[0-9]*Z.dump|*-[0-9]*Z.json) ;; *) no 2 refused;; esac; };",
+  "full='sukaan-backups has reached its limit: remove old backups there, or raise gb or files in the line of this key';",
   "case $#:$1 in",
   "1:list) ls -1 $d;;",
-  "3:put) case $2 in *[!A-Za-z0-9._-]*|.*|*/*) echo refused >&2; exit 2;; *-[0-9]*Z.dump|*-[0-9]*Z.json) ;; *) echo refused >&2; exit 2;; esac;",
-  "case $3 in *[!0-9a-f]*) echo refused >&2; exit 2;; esac;",
-  "if [ -e $d/$2 ]; then echo $2 is there already, and is kept >&2; exit 3; fi;",
+  "*:sums) shift; for n; do ok $n; [ ! -f $d/$n ] || echo $(sha256sum < $d/$n | cut -c1-64) $n; done;;",
+  "3:put) ok $2; case $3 in *[!0-9a-f]*) no 2 refused;; esac;",
+  "exec 9< $d; flock -w 900 9 || no 1 'another copy is still arriving';",
+  "find $d -maxdepth 1 -name '.arriving.*' -delete;",
+  "[ ! -e $d/$2 ] || no 3 'that name is there already, and is kept';",
+  "left=$(((gb * 1048576 - $(du -sk $d | cut -f1)) * 1024));",
+  "[ $left -gt 0 ] && [ $(ls -1 $d | wc -l) -lt $files ] || no 4 $full;",
   "t=$(mktemp $d/.arriving.XXXXXX) || exit 1;",
-  "cat > $t && [ $(sha256sum < $t | cut -c1-64) = $3 ] && ln $t $d/$2; s=$?; rm -f $t; exit $s;;",
-  "*) echo This key may only add backups. >&2; exit 2;;",
+  "head -c $left > $t && [ $(sha256sum < $t | cut -c1-64) = $3 ] && ln $t $d/$2; s=$?; size=$(wc -c < $t); rm -f $t;",
+  "[ $s = 0 ] || [ $size -lt $left ] || no 4 $full; exit $s;;",
+  "*) no 2 'This key may only add backups.';;",
   "esac",
 ].join(" ");
 
@@ -209,7 +222,10 @@ const sha256Of = (file) =>
     fs.createReadStream(file).on("data", (b) => hash.update(b)).on("error", reject).on("end", () => resolve(hash.digest("hex")));
   });
 
-/** Every finished backup the other machine does not have yet: the dump first, so a summary there means its dump is. */
+/**
+ * Every finished backup the other machine does not have yet: the dump first, so a summary there means its dump is. A
+ * name that is there with other content is not this backup: the rest is still copied, and then it stops and says so.
+ */
 async function copyTo(target, folder) {
   if (!/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$/.test(target)) {
     throw new Stop("BACKUP_COPY_TO must be user@machine, such as keeper@backups.example.com, with nothing after it.");
@@ -219,15 +235,34 @@ async function copyTo(target, folder) {
   const there = new Set(listed.out.split("\n").filter(Boolean));
   const names = fs.readdirSync(folder);
   const finished = names.filter((n) => n.endsWith(".dump") && names.includes(summaryFile(n))).sort();
+  const wanted = finished.flatMap((n) => [n, summaryFile(n)]);
+  const known = wanted.filter((n) => there.has(n));
+  const sums = known.length ? await remote(target, ["sums", ...known]) : { code: 0, out: "" };
+  if (sums.code !== 0) {
+    throw new Stop(`The machine in BACKUP_COPY_TO did not say what its backups hold (exit ${sums.code}). Put the line that --key-line prints there again: it may be an older one.`);
+  }
+  const same = new Set(sums.out.split("\n"));
+  const taken = [];
   let sent = 0;
-  for (const name of finished.flatMap((n) => [n, summaryFile(n)])) {
-    if (there.has(name)) continue;
+  for (const name of wanted) {
     const file = path.join(folder, name);
-    const put = await remote(target, ["put", name, await sha256Of(file)], file);
+    const sha = await sha256Of(file);
+    if (there.has(name)) {
+      if (!same.has(`${sha} ${name}`)) taken.push(name);
+      continue;
+    }
+    const put = await remote(target, ["put", name, sha], file);
+    if (put.code === 3) {
+      taken.push(name);
+      continue;
+    }
     if (put.code !== 0) throw new Stop(`${name} could not be copied to BACKUP_COPY_TO (exit ${put.code}).`);
     sent += 1;
   }
   console.log(`Copied to BACKUP_COPY_TO: ${sent} new files.`);
+  if (taken.length) {
+    throw new Stop(`On the machine in BACKUP_COPY_TO these names hold something else than the backup made here, so it has no copy there: ${taken.join(", ")}. Look at them there and move them away; the next night copies the backup.`);
+  }
 }
 
 async function ping(address) {
