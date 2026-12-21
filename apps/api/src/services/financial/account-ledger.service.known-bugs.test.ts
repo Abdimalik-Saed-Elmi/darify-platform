@@ -125,9 +125,12 @@ describe("KNOWN BUG (pinned until Phase 1): computeInvoiceStatus reads the curre
     expect(computeInvoiceStatus(500, 0, due)).toBe("OVERDUE");
   });
 
-  it("PINS: PAID and PARTIALLY_PAID do not depend on the clock, and the paid check is exact (no tolerance)", () => {
+  it("PINS: PAID and PARTIALLY_PAID do not depend on the clock; FIXED: the paid check compares in cents", () => {
     vi.setSystemTime(new Date("2030-01-01T00:00:00Z"));
     expect(computeInvoiceStatus(500, 500, due)).toBe("PAID");
-    expect(computeInvoiceStatus(500, 499.999, due)).toBe("PARTIALLY_PAID");
+    // In cents: 499.999 is 500.00, and a total stored as 500 + 291.67 (791.6700000000001) is paid by 791.67.
+    expect(computeInvoiceStatus(500, 499.999, due)).toBe("PAID");
+    expect(computeInvoiceStatus(500 + 291.67, 791.67, due)).toBe("PAID");
+    expect(computeInvoiceStatus(500, 499.99, due)).toBe("PARTIALLY_PAID");
   });
 });

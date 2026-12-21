@@ -25,7 +25,7 @@ import {
   recordPaymentInBooks,
   refundPaymentInBooks,
 } from "@/services/financial/rent-postings.service";
-import { JournalRuleError } from "@/services/books/journal-rules";
+import { JournalRuleError, toCents } from "@/services/books/journal-rules";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
@@ -345,7 +345,8 @@ function resolvePaymentStatus(
   amount: number,
   outstanding: number,
 ): FinancialPaymentStatus {
-  return amount >= outstanding ? "PAID" : "PARTIAL";
+  // In cents: a balance stored as 791.6700000000001 is settled by 791.67.
+  return toCents(amount) >= toCents(outstanding) ? "PAID" : "PARTIAL";
 }
 
 function mapWaafiStatus(

@@ -51,6 +51,7 @@ import {
   type PreparedUtilityCharge,
 } from "@/services/utility/utility-charge.service";
 import { addChargesToInvoice } from "@/services/utility/utility-charge-rules";
+import { roundMoney, toCents } from "@/services/books/journal-rules";
 import { guardRentInvoiceUnit } from "@/services/rent-invoice-unit.service";
 import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import {
@@ -397,9 +398,10 @@ async function editInvoice(
     return refuse(409, "Cancelled invoices cannot be edited");
   }
 
-  const paidAmount = existing.payments.reduce((s, p) => s + p.amount, 0);
+  // In cents, as recomputeInvoiceTotals sums the same Payments.
+  const paidAmount = roundMoney(existing.payments.reduce((s, p) => s + p.amount, 0));
   const hasPayments = paidAmount > 0 || existing.payments.length > 0;
-  const isFullyPaid = existing.status === "PAID" || paidAmount >= existing.totalAmount;
+  const isFullyPaid = existing.status === "PAID" || toCents(paidAmount) >= toCents(existing.totalAmount);
 
   const structuralKeys = [
     "tenantId",
@@ -544,14 +546,16 @@ async function editInvoice(
       body.includeSecurityDeposit === undefined &&
       body.securityDepositAmount === undefined
     ) {
-      amounts.securityDepositAmount = existing.securityDepositAmount;
-      amounts.totalAmount = amounts.rentAmount + amounts.securityDepositAmount;
+      amounts.securityDepositAmount = roundMoney(existing.securityDepositAmount);
     }
 
-    // Utility Charges on the invoice are kept as they are.
+    // Utility Charges on the invoice are kept as they are. The total is the lines' sum in cents:
+    // 500 + 291.67 is 791.6700000000001 in floating point, which a payment of 791.67 would not settle.
     const existingCharges = invoiceChargeAmounts(existing);
-    amounts.totalAmount +=
-      existingCharges.WATER + existingCharges.ELECTRICITY + existingCharges.WASTE;
+    amounts.totalAmount = roundMoney(
+      amounts.rentAmount + amounts.securityDepositAmount +
+        existingCharges.WATER + existingCharges.ELECTRICITY + existingCharges.WASTE,
+    );
 
     if (!(amounts.totalAmount > 0)) {
       return refuse(400, "Invoice total must be greater than 0");
@@ -696,7 +700,7 @@ async function editInvoice(
     }
   }
 
-  const nextBalance = Math.max(nextTotal - paidAmount, 0);
+  const nextBalance = Math.max(roundMoney(nextTotal - paidAmount), 0);
   const nextStatus = computeInvoiceStatus(
     nextTotal,
     paidAmount,

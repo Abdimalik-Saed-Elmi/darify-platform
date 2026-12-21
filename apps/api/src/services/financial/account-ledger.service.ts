@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { uniqueViolationNamesField } from "@/lib/unique-violation";
 import { ensureDocumentNumberCounter, highestSequence, nextDocumentNumber } from "@/services/books/document-numbering";
+import { toCents } from "@/services/books/journal-rules";
 
 // The counter and its floor-on-first-use live in books (brief 8 lift): document-numbering.ts.
 export { ensureDocumentNumberCounter } from "@/services/books/document-numbering";
@@ -154,6 +155,7 @@ export async function claimInvoiceNumbering(companyId: string, tx: Db): Promise<
 /**
  * Primary payment status only. Overdue is orthogonal (due date) and shown as a
  * badge in the UI — never replace PARTIALLY_PAID with OVERDUE.
+ * Paid and total are compared in cents: a total stored as 791.6700000000001 is paid by 791.67.
  */
 export function computeInvoiceStatus(
   totalAmount: number,
@@ -162,7 +164,7 @@ export function computeInvoiceStatus(
   cancelled = false,
 ): "PENDING" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "CANCELLED" {
   if (cancelled) return "CANCELLED";
-  if (paidAmount >= totalAmount) return "PAID";
+  if (toCents(paidAmount) >= toCents(totalAmount)) return "PAID";
   if (paidAmount > 0) return "PARTIALLY_PAID";
   return dueDate < new Date() ? "OVERDUE" : "PENDING";
 }
