@@ -237,7 +237,7 @@ export type RaceOutcome<A, B> = {
   attempts: { A: number; B: number };
   options: { A: unknown[]; B: unknown[] };
   errors: { A: PrismaErrorShape[]; B: PrismaErrorShape[] };
-  /** Why A was let go: B waited on a row lock A held, B finished first, or the 3 s cap. */
+  /** Why A was let go: B waited on a row lock A held, B finished first, or the cap (3 s unless the race names one). */
   releasedBecause: "B waits on a lock" | "B finished" | "cap" | "A never reached its hold";
 };
 
@@ -257,7 +257,7 @@ async function lockWaiters(raw: Raw, schema: string): Promise<number> {
 }
 
 /** Run A and B so that both are inside their transactions before either commits (see the header). */
-export async function race<A, B>(raw: Raw, schema: string, a: () => Promise<A>, b: () => Promise<B>): Promise<RaceOutcome<A, B>> {
+export async function race<A, B>(raw: Raw, schema: string, a: () => Promise<A>, b: () => Promise<B>, capMs = 3_000): Promise<RaceOutcome<A, B>> {
   logs.A = fresh();
   logs.B = fresh();
   let reached!: () => void;
@@ -289,7 +289,7 @@ export async function race<A, B>(raw: Raw, schema: string, a: () => Promise<A>, 
         because = "B waits on a lock";
         break;
       }
-      if (Date.now() - started > 3_000) break;
+      if (Date.now() - started > capMs) break;
       await new Promise((r) => setTimeout(r, 10));
     }
     release();

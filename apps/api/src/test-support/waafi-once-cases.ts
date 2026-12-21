@@ -358,17 +358,20 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       const one = await bill();
       const two = await bill(100, 4);
       // Both write the receipt number counter and the till. MongoDB refuses the second writer at once, each time it
-      // tries while the first is open: the first is let go only once the second has been refused six times.
-      // PostgreSQL makes the second wait on the row: the first is let go as soon as it waits.
+      // tries while the first is open: the first is let go only once the second has been refused five times, the
+      // attempts every other money transaction makes (withCashAndBankTransaction's default). PostgreSQL makes the
+      // second wait on the row: the first is let go as soon as it waits. However slow the machine, the first stays
+      // open until then, or until the second ends: never let go by the clock.
       const mongo = engine().name === "mongo";
-      const raw = mongo ? ({ $queryRawUnsafe: async () => [{ n: sideErrors("B") >= 6 ? 1 : 0 }] } as unknown as Raw) : engine().raw;
-      const out = await race(raw, engine().schema, () => pay(one), () => pay(two));
-      record(`waafi-once-${engine().name}-two-invoices-held`, out);
+      const raw = mongo ? ({ $queryRawUnsafe: async () => [{ n: sideErrors("B") >= 5 ? 1 : 0 }] } as unknown as Raw) : engine().raw;
+      const started = Date.now();
+      const out = await race(raw, engine().schema, () => pay(one), () => pay(two), 40_000);
+      record(`waafi-once-${engine().name}-two-invoices-held`, { ...out, ms: Date.now() - started });
       if (!out.a.ok) throw out.a.thrown;
       if (!out.b.ok) throw out.b.thrown;
       expect([out.a.value.status, out.b.value.status]).toEqual([200, 200]);
       expect(out.releasedBecause).toBe("B waits on a lock");
-      expect(out.errors.B.length).toBeGreaterThanOrEqual(mongo ? 6 : 1);
+      expect(out.errors.B.length).toBeGreaterThanOrEqual(mongo ? 5 : 1);
       expect(out.errors.B.every((e) => e.code === "P2034")).toBe(true);
       expect(await till()).toBe(480);
     });
