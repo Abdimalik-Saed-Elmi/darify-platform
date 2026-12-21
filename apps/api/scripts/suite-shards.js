@@ -234,6 +234,10 @@ const POSTGRES_SUITES = {
   "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of expenses and their categories, invoices, owner invoices and the books. Likewise.
   "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of owners, their money and a building's period in Property Management. Likewise.
+  "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of payroll: allowances, deductions, salary structures, advances and payrolls. Likewise.
+  "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
