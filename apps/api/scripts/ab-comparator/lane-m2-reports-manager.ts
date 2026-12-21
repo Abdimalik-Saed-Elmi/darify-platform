@@ -37,8 +37,9 @@ const REPORTS_MANAGER_MONEY = (require("../m2/money-pointers-reports-manager.jso
 //
 //   3. THE SCOPE IS APPLIED BY 13 OF THE 23 HANDLERS AND NOT BY THE OTHER 10. Thirteen call
 //      `managerReportScope` (utils/manager-scope.ts:288), which narrows to the manager's buildings
-//      and refuses one that is not his. `tenant-history`, `tenant-statement`, `account-statement`,
-//      `stock-valuation`, `utility-profit` and the five `communication/*` reports do not. The plan
+//      and refuses one that is not his. `account-statement`, `stock-valuation`,
+//      `utility-profit` and the five `communication/*` reports do not; `tenant-history` and
+//      `tenant-statement` take the manager's buildings from `req.managerScope`. The plan
 //      therefore asks EVERY route that accepts `buildingId` for the building assigned to nobody:
 //      on the thirteen the expected answer is the application's refusal, and on the others whatever
 //      both sides answer is recorded. That is a fact about the application on BOTH sides, not a
@@ -191,7 +192,7 @@ export const m2ReportsManager: Lane = {
         });
       }
 
-      // ---- the two tenant reads: NO managerReportScope in either handler ----------------------
+      // ---- the two tenant reads: kept to the manager's buildings ----------------------
       const myTenants = tenants.filter((t) => !t.isDeleted && [...(buildingsOfTenant.get(id(t._id)) ?? [])].some((b) => mineSet.has(b)));
       const notMine = tenants.find((t) => !t.isDeleted && buildingsOfTenant.has(id(t._id)) && ![...(buildingsOfTenant.get(id(t._id)) ?? [])].some((b) => mineSet.has(b)));
       for (const t of myTenants.slice(0, REPORTS_MANAGER_TENANT_CAP)) {
@@ -240,7 +241,7 @@ export const m2ReportsManager: Lane = {
           route: `${R}/tenant-history`,
           name: `manager ${who}: tenant-history with the unassigned building (${String(unassigned.name)})`,
           template: `${R}/tenant-history?tenantId={Tenant:${id(myTenants[0]._id)}}&${W}&buildingId={Building:${id(unassigned._id)}}`,
-          reason: "SCOPE PROBE: the handler checks the building is the company's and never that it is the manager's.",
+          reason: "SCOPE PROBE: a building of the company that is not the manager's is refused, 403 BUILDING_ACCESS_DENIED on both sides.",
           as,
         });
 

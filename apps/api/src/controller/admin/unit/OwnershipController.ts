@@ -6,7 +6,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerOwnerLinkDenied } from "@/utils/manager-scope";
 import { runCreateOwnershipTransaction } from "@/services/ownership-creation.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { AppError } from "@/utils/errors";
@@ -132,6 +132,7 @@ export const createOwnershipForUnit = async (req: Request, res: Response) => {
         error: "Owner must have the PROPERTY_OWNER role.",
       });
     }
+    if (await denyIfManagerOwnerLinkDenied(req, res, companyId, body.ownerId)) return;
 
     // Occupancy is derived from the active Lease; body.occupancyType is ignored.
     const created = await runCreateOwnershipTransaction({
@@ -204,6 +205,9 @@ export const updateOwnership = async (req: Request, res: Response) => {
     if (denyIfManagerBuildingDenied(req, res, existing.unit.buildingId)) return;
 
     const body = parsed.data;
+    // Reactivating an ended Ownership links its Owner to the Unit again: a manager may do it only for an Owner he
+    // reaches, as when he links one through POST /units/:unitId/ownerships.
+    if (!existing.isActive && body.isActive === true && (await denyIfManagerOwnerLinkDenied(req, res, companyId, existing.ownerId))) return;
     // Occupancy is derived from the active Lease; body.occupancyType is ignored.
     // Phase 0 step 6: the core Ownership service is the only writer (ADR-004).
     // Phase 0 step 8: the Mandate follows in the same transaction (ledger review D1).

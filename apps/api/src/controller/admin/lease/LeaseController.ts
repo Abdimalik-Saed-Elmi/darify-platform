@@ -27,7 +27,8 @@ import {
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerLeaseUnitWhere } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerOwnerLinkDenied, denyIfManagerTenantDenied, managerLeaseUnitWhere } from "@/utils/manager-scope";
+import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
 import { assertUnitInCompany } from "@/utils/unit-access";
 // ----- brief 14 D -----
 import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
@@ -398,6 +399,22 @@ async function denyIfManagerOwnerOccupierProfileDenied(
   return !!reused && (await denyIfManagerTenantDenied(req, res, reused.id));
 }
 
+/**
+ * A lease on a Unit with no Owner assigns the Owner it names (lease.service.ts): for a manager, that Owner is linked as
+ * through POST /units/:unitId/ownerships, so an Owner of another Building is refused (`denyIfManagerOwnerLinkDenied`).
+ */
+async function denyIfManagerLeaseOwnerDenied(
+  req: Request,
+  res: Response,
+  companyId: string,
+  unitId: string,
+  ownerId: string | null | undefined,
+): Promise<boolean> {
+  if (!req.managerScope || !ownerId) return false;
+  if (await getActiveOwnershipForUnit(unitId, companyId)) return false;
+  return denyIfManagerOwnerLinkDenied(req, res, companyId, ownerId);
+}
+
 export const createLeaseForUnit = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
@@ -423,6 +440,7 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
     if (await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)) return;
     if (await denyIfManagerOwnerOccupierProfileDenied(req, res, { companyId, unitId, input: parsed.data })) return;
+    if (await denyIfManagerLeaseOwnerDenied(req, res, companyId, unitId, parsed.data.ownerId)) return;
 
     const created = await runCreateLeaseTransaction({
       companyId,
@@ -506,6 +524,7 @@ export const updateLease = async (req: Request, res: Response) => {
       }))
     )
       return;
+    if (hasLeaseOccupancyInput(parsed.data) && (await denyIfManagerLeaseOwnerDenied(req, res, companyId, existing.unitId, parsed.data.ownerId))) return;
 
     const body = parsed.data;
     const prevStatus = existing.status;

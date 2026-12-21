@@ -12,7 +12,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
+import { denyUnlessAdministrator, denyIfManagerBuildingDenied, managerUnitIdsOutsidePm, denyIfManagerOwnerDenied, denyIfManagerOwnerLogin, managerOwnerListWhere, managerOwnershipWhere } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
 } from "@/services/ownership-creation.service";
@@ -62,6 +62,17 @@ const ownerListSelect = {
   },
 } satisfies Prisma.UserSelect;
 
+/** The list's row. For a manager its Ownerships, first and counted, are those of his Buildings (`managerBuildingIds`). */
+function ownerListSelectFor(managerBuildingIds: string[] | undefined) {
+  if (!managerBuildingIds) return ownerListSelect;
+  const inHisBuildings = { unit: { isDeleted: false, buildingId: { in: managerBuildingIds } } };
+  return {
+    ...ownerListSelect,
+    ownerships: { ...ownerListSelect.ownerships, where: { ...ownerListSelect.ownerships.where, ...inHisBuildings } },
+    _count: { select: { ownerships: { where: { isDeleted: false, ...inHisBuildings } } } },
+  } satisfies Prisma.UserSelect;
+}
+
 /** GET /admin/owners */
 export const listOwners = async (req: Request, res: Response) => {
   try {
@@ -87,6 +98,7 @@ export const listOwners = async (req: Request, res: Response) => {
           error: "Building not found",
         });
       }
+      if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
     }
 
     // Brief 17: a manager's Owners list leaves out an owner whose only Units are outside Property
@@ -94,6 +106,10 @@ export const listOwners = async (req: Request, res: Response) => {
     // Management period). An owner with no Unit yet, or with any Unit elsewhere, stays, as before.
     // Empty for an administrator and for Buildings never ticked: the `where` is then today's.
     const outsidePm = await managerUnitIdsOutsidePm(req);
+    // A manager's list holds the Owners he reaches: a Unit in his Buildings now, or a new Owner (no Unit, no Owner
+    // Ledger entry). The counts and `meta` are of the same list. Nothing for an administrator.
+    const managed = managerOwnershipWhere(req);
+    const reached = managerOwnerListWhere(req);
 
     const where: Prisma.UserWhereInput = {
       companyId,
@@ -110,15 +126,20 @@ export const listOwners = async (req: Request, res: Response) => {
             },
           }
         : {}),
-      ...(outsidePm.length
+      ...(outsidePm.length || reached
         ? {
             AND: [
-              {
-                OR: [
-                  { ownerships: { none: { isDeleted: false } } },
-                  { ownerships: { some: { isDeleted: false, unitId: { notIn: outsidePm } } } },
-                ],
-              },
+              ...(outsidePm.length
+                ? [
+                    {
+                      OR: [
+                        { ownerships: { none: { isDeleted: false } } },
+                        { ownerships: { some: { isDeleted: false, unitId: { notIn: outsidePm } } } },
+                      ],
+                    },
+                  ]
+                : []),
+              ...(reached ? [reached] : []),
             ],
           }
         : {}),
@@ -135,7 +156,7 @@ export const listOwners = async (req: Request, res: Response) => {
     const [owners, totalItems, activeCount, withUnits] = await Promise.all([
       prisma.user.findMany({
         where,
-        select: ownerListSelect,
+        select: ownerListSelectFor(req.managerScope?.buildingIds),
         orderBy: { createdAt: "desc" },
         skip,
         take: limit,
@@ -145,7 +166,7 @@ export const listOwners = async (req: Request, res: Response) => {
       prisma.user.count({
         where: {
           ...where,
-          ownerships: { some: { isDeleted: false, isActive: true } },
+          ownerships: { some: managed ?? { isDeleted: false, isActive: true } },
         },
       }),
     ]);
@@ -198,7 +219,7 @@ export const getOwnerById = async (req: Request, res: Response) => {
         createdAt: true,
         updatedAt: true,
         ownerships: {
-          where: { isDeleted: false },
+          where: { isDeleted: false, ...(req.managerScope ? { unit: { buildingId: { in: req.managerScope.buildingIds } } } : {}) },
           // #159 (ruled, PR #58's "determinism wins"): startDate alone left ties in the database's own order,
           // which MongoDB and PostgreSQL do not share; the id makes the order total.
           orderBy: [{ startDate: "desc" }, { id: "asc" }],
@@ -220,6 +241,7 @@ export const getOwnerById = async (req: Request, res: Response) => {
     if (!owner) {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
+    if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId, { orNew: true })) return;
 
     const { getOwnerBalance } = await import("@/services/owner-ledger.service");
     const balance = await getOwnerBalance(ownerId, companyId);
@@ -361,8 +383,11 @@ export const updateOwner = async (req: Request, res: Response) => {
     if (!existing) {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
+    if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId, { orNew: true })) return;
 
     const body = parsed.data;
+    // The edit form sends isActive every time, so an unchanged one passes.
+    if (body.isActive !== undefined && body.isActive !== existing.isActive && denyIfManagerOwnerLogin(req, res, existing.role)) return;
 
     const updated = await prisma.user.update({
       where: { id: ownerId },
@@ -420,11 +445,12 @@ export const updateOwner = async (req: Request, res: Response) => {
   }
 };
 
-/** DELETE /admin/owners/:ownerId — soft-delete only when no active ownership rows remain */
+/** DELETE /admin/owners/:ownerId — administrators only; soft-delete only when no active ownership rows remain */
 export const deleteOwner = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
+    if (denyUnlessAdministrator(req, res, "Only an admin can delete an owner")) return;
 
     const { ownerId } = req.params;
     if (!ownerId) {

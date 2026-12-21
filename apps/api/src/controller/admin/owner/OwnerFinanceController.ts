@@ -7,6 +7,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { denyIfManagerOwnerDenied, denyUnlessAdministrator, managerOwnershipWhere, ownerLedgerRowsFor } from "@/utils/manager-scope";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
 import { OwnerBalanceShort, recordOwnerPayout as recordOwnerPayoutInBooks, recordOwnerTopUp as recordOwnerTopUpInBooks } from "@/services/financial/owner-money.service";
 import {
@@ -61,7 +62,16 @@ async function loadOwnerOrRespond(
   return owner;
 }
 
-/** GET /financial/owner-payments — owners with balances + recent tx */
+/**
+ * An Owner Ledger entry is shown to a manager when its Unit is in his Buildings; one with no Unit (a payout, a
+ * top-up) is not. Empty for an administrator. `balance` is always the Owner's whole ledger.
+ */
+function managerLedgerWhere(req: Request): Prisma.OwnerLedgerTransactionWhereInput {
+  const ids = req.managerScope?.buildingIds;
+  return ids ? { unit: { buildingId: { in: ids } } } : {};
+}
+
+/** GET /financial/owner-payments — owners with balances + recent tx; for a manager, as GET /owners/:ownerId/ledger */
 export const listOwnerPayments = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
@@ -78,10 +88,12 @@ export const listOwnerPayments = async (req: Request, res: Response) => {
     const { search, page = 1, limit = 50 } = parsed.data;
     const skip = (page - 1) * limit;
 
+    const managed = managerOwnershipWhere(req);
     const where: Prisma.UserWhereInput = {
       companyId,
       role: UserRole.PROPERTY_OWNER,
       isDeleted: false,
+      ...(managed ? { ownerships: { some: managed } } : {}),
       ...(search
         ? {
             OR: [
@@ -106,7 +118,7 @@ export const listOwnerPayments = async (req: Request, res: Response) => {
           isActive: true,
           _count: {
             select: {
-              ownerships: { where: { isDeleted: false, isActive: true } },
+              ownerships: { where: managed ?? { isDeleted: false, isActive: true } },
             },
           },
         },
@@ -119,7 +131,7 @@ export const listOwnerPayments = async (req: Request, res: Response) => {
         const [balance, recent] = await Promise.all([
           getOwnerBalance(owner.id, companyId),
           prisma.ownerLedgerTransaction.findMany({
-            where: { ownerId: owner.id, companyId, isDeleted: false },
+            where: { ownerId: owner.id, companyId, isDeleted: false, ...managerLedgerWhere(req) },
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             take: 5,
             select: {
@@ -144,7 +156,7 @@ export const listOwnerPayments = async (req: Request, res: Response) => {
           ...owner,
           balance,
           unitCount: owner._count.ownerships,
-          recentTransactions: recent,
+          recentTransactions: ownerLedgerRowsFor(req, recent),
         };
       }),
     );
@@ -181,6 +193,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
 
     const owner = await loadOwnerOrRespond(ownerId, companyId, res);
     if (!owner) return;
+    if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId, { orNew: true })) return;
 
     const parsed = ownerLedgerQuerySchema.safeParse(req.query);
     if (!parsed.success) {
@@ -197,7 +210,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
       await reconcileOwnershipOccupancy({ companyId, ownerId });
     }
 
-    const where = { ownerId, companyId, isDeleted: false };
+    const where = { ownerId, companyId, isDeleted: false, ...managerLedgerWhere(req) };
     const [transactions, totalItems, balance, ownerships] = await Promise.all([
       prisma.ownerLedgerTransaction.findMany({
         where,
@@ -221,7 +234,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
       prisma.ownership.findMany({
         // includeOwnerships=false (profile Ledger tab) skips this list.
         where: includeOwnerships
-          ? { ownerId, companyId, isDeleted: false }
+          ? { ownerId, companyId, isDeleted: false, ...(req.managerScope ? { unit: { buildingId: { in: req.managerScope.buildingIds } } } : {}) }
           : { id: { in: [] } },
         orderBy: { startDate: "desc" },
         select: {
@@ -292,7 +305,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
         owner,
         balance,
         ownerships: mappedOwnerships,
-        transactions,
+        transactions: ownerLedgerRowsFor(req, transactions),
       },
       pagination: {
         page,
@@ -310,11 +323,12 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
   }
 };
 
-/** POST /owners/:ownerId/top-up — record an Owner Top-up (money the Owner puts in). */
+/** POST /owners/:ownerId/top-up — record an Owner Top-up (money the Owner puts in); admin only. */
 export const recordOwnerTopUp = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
+    if (denyUnlessAdministrator(req, res, "Only an admin can record an owner top-up")) return;
 
     const { ownerId } = req.params;
     if (!ownerId) {
@@ -390,6 +404,7 @@ export const recordOwnerPayout = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
+    if (denyUnlessAdministrator(req, res, "Only an admin can record an owner payout")) return;
 
     const { ownerId } = req.params;
     if (!ownerId) {

@@ -419,7 +419,7 @@ export const getPaymentById = async (req: Request, res: Response) => {
     if (!row) {
       return res.status(404).json({ success: false, error: "Payment not found" });
     }
-    if (denyIfManagerBuildingDenied(req, res, row.unit?.building?.id)) return;
+    if (await denyIfManagerPaymentDenied(req, res, companyId, row.id, { orCancelled: true })) return;
 
     const waafiRefund = await buildWaafiRefundMeta(companyId, row);
     const ownerAccount = await getOwnerAccountForPayment(companyId, row.id);
@@ -1000,17 +1000,12 @@ export const cancelPayment = async (req: Request, res: Response) => {
         companyId,
         isDeleted: false,
       },
-      select: {
-        id: true,
-        unit: { select: { buildingId: true } },
-      },
+      select: { id: true },
     });
     if (!existing) {
       return res.status(404).json({ success: false, error: "Payment not found" });
     }
-    if (denyIfManagerBuildingDenied(req, res, existing.unit?.buildingId)) {
-      return;
-    }
+    if (await denyIfManagerPaymentDenied(req, res, companyId, existing.id)) return;
 
     const rawReason =
       (req.body && typeof req.body.reason === "string" ? req.body.reason : undefined) ??

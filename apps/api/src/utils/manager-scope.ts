@@ -234,36 +234,177 @@ export async function denyIfManagerInvoiceDenied(
   if (!req.managerScope) return false;
   const invoice = await prisma.invoice.findFirst({
     where: { id: invoiceId, companyId, isDeleted: false },
-    select: { buildingId: true, unit: { select: { buildingId: true } } },
+    select: invoicePlaceSelect,
   });
   if (!invoice) return false;
-  return denyIfManagerBuildingDenied(req, res, invoice.buildingId ?? invoice.unit?.buildingId);
+  return denyIfManagerBuildingDenied(req, res, invoiceBuildingId(invoice));
+}
+
+const invoicePlaceSelect = {
+  buildingId: true,
+  unit: { select: { buildingId: true } },
+} satisfies Prisma.InvoiceSelect;
+const paymentPlaceSelect = {
+  unit: { select: { buildingId: true } },
+  invoice: { select: invoicePlaceSelect },
+} satisfies Prisma.FinancialPaymentSelect;
+
+/** The Building of an Invoice: its own, else its Unit's. */
+function invoiceBuildingId(invoice: Prisma.InvoiceGetPayload<{ select: typeof invoicePlaceSelect }>): string | null {
+  return invoice.buildingId ?? invoice.unit?.buildingId ?? null;
+}
+
+/** The Building of a Payment: its Invoice's; with no Invoice, its Unit's; with neither, none. The one rule for it. */
+function paymentBuildingId(payment: Prisma.FinancialPaymentGetPayload<{ select: typeof paymentPlaceSelect }>): string | null {
+  return (payment.invoice && invoiceBuildingId(payment.invoice)) ?? payment.unit?.buildingId ?? null;
 }
 
 /**
- * SECURITY #124: the Building of a Payment is its Invoice's; a Payment with no Invoice uses its Unit's, and one
- * with neither is refused. An id that is no live Payment of the Company is left to the handler, as above.
+ * SECURITY #124: a Payment a manager names by id must be in one of his Buildings (`paymentBuildingId`); one in no
+ * Building is refused. An id that is no live Payment of the Company is left to the handler, as above.
+ * `orCancelled` is for the handler that also opens a cancelled Payment.
  */
 export async function denyIfManagerPaymentDenied(
   req: Request,
   res: Response,
   companyId: string,
   paymentId: string,
+  opts: { orCancelled?: boolean } = {},
 ): Promise<boolean> {
   if (!req.managerScope) return false;
   const payment = await prisma.financialPayment.findFirst({
-    where: { id: paymentId, companyId, isDeleted: false },
-    select: {
-      unit: { select: { buildingId: true } },
-      invoice: { select: { buildingId: true, unit: { select: { buildingId: true } } } },
+    where: {
+      id: paymentId,
+      companyId,
+      ...(opts.orCancelled ? { OR: [{ isDeleted: false }, { cancelledAt: { not: null } }] } : { isDeleted: false }),
     },
+    select: paymentPlaceSelect,
   });
   if (!payment) return false;
-  return denyIfManagerBuildingDenied(
-    req,
-    res,
-    payment.invoice?.buildingId ?? payment.invoice?.unit?.buildingId ?? payment.unit?.buildingId,
-  );
+  return denyIfManagerBuildingDenied(req, res, paymentBuildingId(payment));
+}
+
+/** The ids of a Tenant's live Invoices and Payments that are in these Buildings, for the tenant reports. */
+export async function tenantMoneyInBuildings(
+  companyId: string,
+  tenantId: string,
+  buildingIds: string[],
+): Promise<{ invoiceIds: string[]; paymentIds: string[] }> {
+  const where = { companyId, tenantId, isDeleted: false };
+  const [invoices, payments] = await Promise.all([
+    prisma.invoice.findMany({ where, select: { id: true, ...invoicePlaceSelect } }),
+    prisma.financialPayment.findMany({ where, select: { id: true, ...paymentPlaceSelect } }),
+  ]);
+  const inside = (buildingId: string | null) => !!buildingId && buildingIds.includes(buildingId);
+  return {
+    invoiceIds: invoices.filter((i) => inside(invoiceBuildingId(i))).map((i) => i.id),
+    paymentIds: payments.filter((p) => inside(paymentBuildingId(p))).map((p) => p.id),
+  };
+}
+
+/** Owner Payouts, Owner Top-ups and deleting an Owner are for administrators: anyone else gets the 403. */
+export function denyUnlessAdministrator(req: Request, res: Response, error: string): boolean {
+  if ((req as AuthRequest).user?.role === UserRole.ADMIN) return false;
+  res.status(403).json({ success: false, error, code: "INSUFFICIENT_PERMISSIONS" });
+  return true;
+}
+
+/** The current Ownerships that are in a manager's Buildings; undefined for an administrator. */
+export function managerOwnershipWhere(req: Request): Prisma.OwnershipWhereInput | undefined {
+  const ids = req.managerScope?.buildingIds;
+  if (!ids) return undefined;
+  return { isDeleted: false, isActive: true, unit: { isDeleted: false, buildingId: { in: ids } } };
+}
+
+/**
+ * A manager reaches an Owner only when the Owner has a Unit in one of his Buildings now. `orNew` also admits an Owner
+ * with no Ownership and no Owner Ledger entry anywhere, so that a manager can finish setting up one he has just created.
+ * undefined for an administrator.
+ */
+async function managerReachesOwner(req: Request, companyId: string, ownerId: string, orNew: boolean): Promise<boolean | undefined> {
+  const inScope = managerOwnershipWhere(req);
+  if (!inScope) return undefined;
+  const ownership = await prisma.ownership.findFirst({ where: { ...inScope, companyId, ownerId }, select: { id: true } });
+  if (ownership) return true;
+  if (!orNew) return false;
+  const where = { companyId, ownerId, isDeleted: false };
+  const [anyOwnership, anyEntry] = await Promise.all([
+    prisma.ownership.findFirst({ where, select: { id: true } }),
+    prisma.ownerLedgerTransaction.findFirst({ where, select: { id: true } }),
+  ]);
+  return !anyOwnership && !anyEntry;
+}
+
+/** The 403 for an Owner a manager does not reach (`managerReachesOwner`). */
+export async function denyIfManagerOwnerDenied(
+  req: Request,
+  res: Response,
+  companyId: string,
+  ownerId: string,
+  opts: { orNew?: boolean } = {},
+): Promise<boolean> {
+  const reaches = await managerReachesOwner(req, companyId, ownerId, !!opts.orNew);
+  if (reaches !== false) return false;
+  return denyIfManagerBuildingDenied(req, res, null);
+}
+
+/**
+ * The Owners a manager's Owners list holds: those `managerReachesOwner` admits with `orNew` (a Unit in his Buildings
+ * now, or no Ownership and no Owner Ledger entry at all). undefined for an administrator.
+ */
+export function managerOwnerListWhere(req: Request): Prisma.UserWhereInput | undefined {
+  const inScope = managerOwnershipWhere(req);
+  if (!inScope) return undefined;
+  // none FIRST: the MongoDB $lookup-alias rule of managerTenantVisibleWhere. Do not reorder.
+  return {
+    OR: [
+      { ownerships: { none: { isDeleted: false } }, ownerLedgerTransactions: { none: { isDeleted: false } } },
+      { ownerships: { some: inScope } },
+    ],
+  };
+}
+
+/**
+ * Linking an existing Owner to a Unit (a new Ownership, an assignment, a lease that assigns its Unit's Owner): a manager
+ * may link an Owner he reaches (`managerReachesOwner` with `orNew`); an Owner of another Building is linked by an
+ * administrator. An id that is no live Owner of the Company is left to the caller, which answers as before.
+ */
+export async function denyIfManagerOwnerLinkDenied(
+  req: Request,
+  res: Response,
+  companyId: string,
+  ownerId: string | null | undefined,
+): Promise<boolean> {
+  if (!req.managerScope || !ownerId) return false;
+  const owner = await prisma.user.findFirst({
+    where: { id: ownerId, companyId, role: UserRole.PROPERTY_OWNER, isDeleted: false },
+    select: { id: true },
+  });
+  if (!owner) return false;
+  if ((await managerReachesOwner(req, companyId, ownerId, true)) !== false) return false;
+  return denyUnlessAdministrator(req, res, "Only an admin can link an owner of another building to a unit");
+}
+
+/**
+ * Owner Ledger rows as a manager is shown them: without `runningBalance`, which counts the Owner's other Buildings
+ * (owner's ruling, 20 Dec 2026). The field is left out, not zeroed. Unchanged for an administrator.
+ */
+export function ownerLedgerRowsFor<T extends { runningBalance: number }>(
+  req: Request,
+  rows: T[],
+): Array<Omit<T, "runningBalance"> & { runningBalance?: number }> {
+  if (!req.managerScope) return rows;
+  return rows.map((row) => {
+    const shown: Omit<T, "runningBalance"> & { runningBalance?: number } = { ...row };
+    delete shown.runningBalance;
+    return shown;
+  });
+}
+
+/** An Owner's login (its role, password, status and deletion) is changed by an administrator, not by a manager. */
+export function denyIfManagerOwnerLogin(req: Request, res: Response, role: UserRole): boolean {
+  if (!req.managerScope || role !== UserRole.PROPERTY_OWNER) return false;
+  return denyUnlessAdministrator(req, res, "Only an admin can change or delete an owner's login");
 }
 
 export function managerLeaseUnitWhere(

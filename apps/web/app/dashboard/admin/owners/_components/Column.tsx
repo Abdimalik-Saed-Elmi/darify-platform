@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
+import { usePortal } from "@/lib/portal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,6 +38,8 @@ import type { OwnerRow } from "./types";
 
 function OwnerActions({ owner }: { owner: OwnerRow }) {
   const queryClient = useQueryClient();
+  // Deleting an owner is for administrators; the server refuses anyone else.
+  const canDelete = usePortal().kind === "admin";
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const deleteMutation = useMutation({
@@ -82,12 +85,14 @@ function OwnerActions({ owner }: { owner: OwnerRow }) {
         icon={Edit}
         className="bg-slate-500 hover:bg-slate-600"
       />
-      <ActionIconBtn
-        label="Delete owner"
-        icon={Trash2}
-        className="bg-red-500 hover:bg-red-600"
-        onClick={() => setShowDeleteDialog(true)}
-      />
+      {canDelete ? (
+        <ActionIconBtn
+          label="Delete owner"
+          icon={Trash2}
+          className="bg-red-500 hover:bg-red-600"
+          onClick={() => setShowDeleteDialog(true)}
+        />
+      ) : null}
 
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <div onClick={stopRowClick} onKeyDown={stopRowClick}>
