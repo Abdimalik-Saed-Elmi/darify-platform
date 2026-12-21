@@ -59,6 +59,8 @@ const DDL_FILES = [
   path.join(MIGRATIONS_DIR, "0007_lease_discount_needs_a_type.sql"),
   // One WaafiPay attempt in flight per Invoice, and the claim of the one refund.
   path.join(MIGRATIONS_DIR, "0008_waafipay_once.sql"),
+  // Every session of a login ends when its password is set or changed.
+  path.join(MIGRATIONS_DIR, "0009_login_session_version.sql"),
 ];
 const DDL = DDL_FILES[0]; // kept for the report field of the same name
 const EXCEPTIONS = path.join(__dirname, "raw-ddl-exceptions.json");

@@ -257,6 +257,8 @@ export type SendOtpResult =
       ok: false;
       channel: null;
       error: string;
+      /** True when this server has no channel at all for the login (nothing was tried); false when a send failed. */
+      noChannel: boolean;
       softFail: boolean;
       emailConfigured: boolean;
       whatsappConfigured: boolean;
@@ -292,6 +294,7 @@ export async function sendOtpCode(params: {
       ok: false,
       channel: null,
       error: resolved.reason || "No OTP delivery channel available.",
+      noChannel: true,
       softFail: !params.requireDelivery,
       emailConfigured: resolved.emailConfigured,
       whatsappConfigured: resolved.whatsappConfigured,
@@ -369,6 +372,7 @@ export async function sendOtpCode(params: {
           ok: false,
           channel: null,
           error: "Failed to send OTP email. Check email integration settings.",
+          noChannel: false,
           softFail: !params.requireDelivery,
           emailConfigured: resolved.emailConfigured,
           whatsappConfigured: resolved.whatsappConfigured,
@@ -388,6 +392,7 @@ export async function sendOtpCode(params: {
       ok: false,
       channel: null,
       error: "Failed to deliver OTP. Please try again or contact your administrator.",
+      noChannel: false,
       softFail: !params.requireDelivery,
       emailConfigured: resolved.emailConfigured,
       whatsappConfigured: resolved.whatsappConfigured,

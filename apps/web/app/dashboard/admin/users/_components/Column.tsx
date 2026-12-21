@@ -4,6 +4,7 @@ import { ColumnDef, FilterFn } from "@tanstack/react-table";
 import { AlertTriangle, Edit, Eye, Mail, Phone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import Link from "@/lib/portal-link";
+import { isLockedLogin, usePortal } from "@/lib/portal";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
@@ -65,6 +66,7 @@ export const filterOptions: Record<string, { label: string; value: string }[]> =
 
 function StatusToggle({ user }: { user: CompanyUserRow }) {
   const queryClient = useQueryClient();
+  const locked = isLockedLogin(usePortal(), user.role);
   const mutation = useMutation({
     mutationFn: async (isActive: boolean) => {
       const response = await apiFetch(`/api/v1/admin/users/${user.id}/status`, {
@@ -96,7 +98,7 @@ function StatusToggle({ user }: { user: CompanyUserRow }) {
     <div className="flex items-center gap-2">
       <Switch
         checked={user.isActive}
-        disabled={mutation.isPending}
+        disabled={locked || mutation.isPending}
         onCheckedChange={(checked) => mutation.mutate(checked)}
         aria-label={`Toggle status for ${user.name}`}
       />
@@ -115,6 +117,7 @@ function StatusToggle({ user }: { user: CompanyUserRow }) {
 
 function TwoFactorToggle({ user }: { user: CompanyUserRow }) {
   const queryClient = useQueryClient();
+  const locked = isLockedLogin(usePortal(), user.role);
   const mutation = useMutation({
     mutationFn: async (enabled: boolean) => {
       const response = await apiFetch(
@@ -153,7 +156,7 @@ function TwoFactorToggle({ user }: { user: CompanyUserRow }) {
     <div className="flex items-center gap-2">
       <Switch
         checked={Boolean(user.twoFactorEnabled)}
-        disabled={mutation.isPending}
+        disabled={locked || mutation.isPending}
         onCheckedChange={(checked) => mutation.mutate(checked)}
         aria-label={`Toggle two-factor auth for ${user.name}`}
       />
@@ -199,6 +202,7 @@ function assignmentLabel(user: CompanyUserRow): string {
 
 function UserActions({ user }: { user: CompanyUserRow }) {
   const queryClient = useQueryClient();
+  const locked = isLockedLogin(usePortal(), user.role);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const deleteMutation = useMutation({
@@ -236,18 +240,22 @@ function UserActions({ user }: { user: CompanyUserRow }) {
           icon={Eye}
           className="bg-sky-500 hover:bg-sky-600"
         />
-        <ActionIconBtn
-          href={`/dashboard/admin/users/${user.id}/edit`}
-          label="Edit user"
-          icon={Edit}
-          className="bg-orange-500 hover:bg-orange-600"
-        />
-        <ActionIconBtn
-          label="Delete user"
-          icon={Trash2}
-          className="bg-red-500 hover:bg-red-600"
-          onClick={() => setShowDeleteDialog(true)}
-        />
+        {!locked && (
+          <>
+            <ActionIconBtn
+              href={`/dashboard/admin/users/${user.id}/edit`}
+              label="Edit user"
+              icon={Edit}
+              className="bg-orange-500 hover:bg-orange-600"
+            />
+            <ActionIconBtn
+              label="Delete user"
+              icon={Trash2}
+              className="bg-red-500 hover:bg-red-600"
+              onClick={() => setShowDeleteDialog(true)}
+            />
+          </>
+        )}
       </div>
 
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>

@@ -4,6 +4,8 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
+import { nextSession } from "@/lib/token-blacklist";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -13,6 +15,14 @@ interface Request extends ExpressRequest {
     companyId?: string;
     name?: string;
   };
+}
+
+/** `isActive` as a form may send it: true or false, or the words "true" and "false". Anything else is refused. */
+function activeFlag(value: unknown): boolean | undefined | "refused" {
+  if (value === undefined) return undefined;
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  return "refused";
 }
 
 const getCompanyIdOrRespond = (req: Request, res: Response): string | null => {
@@ -171,7 +181,9 @@ export const createBranchUser = async (req: Request, res: Response) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await prisma.$transaction(async (tx) => {
+    let user;
+    try {
+    user = await prisma.$transaction(async (tx) => {
       const created = await tx.user.create({
         data: {
           name,
@@ -204,6 +216,11 @@ export const createBranchUser = async (req: Request, res: Response) => {
       }
       return created;
     });
+    } catch (e) {
+      // Another request registered the address between the check above and this write.
+      if (isLoginEmailTaken(e)) return res.status(400).json({ success: false, error: EMAIL_ALREADY_REGISTERED });
+      throw e;
+    }
 
     await createAuditLog({
       action: "CREATE",
@@ -256,7 +273,11 @@ export const updateBranchUser = async (req: Request, res: Response) => {
     if (!companyId) return;
 
     const { branchId, userId } = req.params;
-    const { name, phone, role, isActive } = req.body;
+    const { name, phone, role } = req.body;
+    const isActive = activeFlag(req.body.isActive);
+    if (isActive === "refused") {
+      return res.status(400).json({ success: false, error: "isActive must be true or false" });
+    }
 
     // Verify branch exists
     const branch = await prisma.building.findFirst({
@@ -318,6 +339,8 @@ export const updateBranchUser = async (req: Request, res: Response) => {
         ...(phone !== undefined && { phone }),
         ...(role && { role: role as UserRole }),
         ...(isActive !== undefined && { isActive }),
+        // Switched off, the login's sessions end: switching it on again does not bring them back.
+        ...(isActive === false && { sessionVersion: await nextSession(prisma, userId) }),
       },
       select: {
         id: true,
@@ -414,9 +437,16 @@ export const deleteBranchUser = async (req: Request, res: Response) => {
       });
     }
 
-    const deletedUser = await prisma.user.update({
-      where: { id: userId },
-      data: { isDeleted: true },
+    // The login and the Buildings it was given end together: a deleted login holds no live staff assignment.
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { isDeleted: true },
+      });
+      await tx.staffAssignment.updateMany({
+        where: { userId, companyId, isDeleted: false },
+        data: { isDeleted: true, isActive: false, endedAt: new Date() },
+      });
     });
 
     await createAuditLog({

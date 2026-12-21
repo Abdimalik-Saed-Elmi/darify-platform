@@ -31,7 +31,8 @@ import { describe, expect, it } from "vitest";
  *   - the sweep EXITS 1: do not raise anything. An absence arm with no null sibling is cause F16
  *     again, and it is REPLACED (add the null arm), never deleted.
  */
-const EXPECTED_ARMS = 30;
+// 29: an invitation's "not accepted yet" reads through nullOrUnset (mongo-filters.ts), which carries the null arm.
+const EXPECTED_ARMS = 29;
 
 const sweep = (api: string, extra: string[], out: string) =>
   spawnSync(process.execPath, [path.join(api, "scripts", "m2", "sweep-isset-without-null-arm.mjs"), ...extra, `--report=${out}`], {

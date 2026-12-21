@@ -21,7 +21,6 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
-vi.mock("@/lib/token-blacklist", () => ({ blacklistAllUserTokens: async () => undefined }));
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined, recomputeScheduleStatus: async () => undefined, scheduleFollowsInvoice: async () => undefined }));
 
 import { Prisma } from "@prisma/client";
@@ -212,10 +211,11 @@ describe("an Owner's login, through the Users pages", () => {
       if ("password" in body) expect(out.body.code).toBe("PASSWORD_RESET_NOT_PERMITTED_FOR_ROLE");
     });
   });
-  it("a manager may still deactivate another manager of his Building", async () => {
+  it("a manager may not deactivate another manager of his Building: staff logins are an admin's (403)", async () => {
     h.db.seed("staffAssignment", { companyId: C, userId: USERS.idil.id, buildingId: DAYAX, role: "MANAGER", isActive: true, isDeleted: false });
     const out = await call(toggleCompanyUserStatus, "hassan", { params: { userId: USERS.idil.id }, body: { isActive: false } });
-    expect(out.status, JSON.stringify(out.body)).toBe(200);
+    expect(out.status, JSON.stringify(out.body)).toBe(403);
+    expect(out.body).toMatchObject({ error: "Only an admin can add, change or delete a staff login", code: "INSUFFICIENT_PERMISSIONS" });
   });
 });
 

@@ -14,7 +14,6 @@ vi.mock("@/utils/logger", () => ({
   default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined },
 }));
 vi.mock("@/lib/config", () => ({ JWT_Secret: "a-long-enough-value-for-this-suite-only" }));
-vi.mock("@/lib/token-blacklist", () => ({ blacklistAllUserTokens: async () => undefined, blacklistToken: async () => undefined }));
 vi.mock("@/lib/audit-logger", () => ({ logFailedLoginAttempt: async () => undefined }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
 vi.mock("@/services/otp-delivery.service", () => ({ sendOtpCode: async () => undefined, getCompanyOtpChannelAvailability: async () => ({}) }));

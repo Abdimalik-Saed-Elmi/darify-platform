@@ -271,14 +271,25 @@ export async function markAlarmSeen(args: {
   });
   if (existing) return existing;
 
-  const mark = await prisma.alarmSeen.create({
-    data: {
-      source: args.source,
-      alarmId: args.alarmId,
-      companyId: args.companyId,
-      seenById: args.userId,
-    },
-    select: { seenAt: true, seenById: true },
-  });
-  return mark;
+  try {
+    return await prisma.alarmSeen.create({
+      data: {
+        source: args.source,
+        alarmId: args.alarmId,
+        companyId: args.companyId,
+        seenById: args.userId,
+      },
+      select: { seenAt: true, seenById: true },
+    });
+  } catch (e) {
+    // Marked by someone else at the same moment: the unique (source, alarm) index kept their mark, and this answer is
+    // that first mark, exactly as if this request had come a moment later.
+    if ((e as { code?: unknown })?.code !== "P2002") throw e;
+    const first = await prisma.alarmSeen.findFirst({
+      where: { source: args.source, alarmId: args.alarmId },
+      select: { seenAt: true, seenById: true },
+    });
+    if (!first) throw e;
+    return first;
+  }
 }

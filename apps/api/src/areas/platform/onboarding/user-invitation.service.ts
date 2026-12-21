@@ -28,6 +28,8 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
+import { nullOrUnset } from "@/utils/mongo-filters";
+import { nextSession } from "@/lib/token-blacklist";
 
 type Db = Prisma.TransactionClient;
 
@@ -61,15 +63,14 @@ export interface IssuedInvitation {
 }
 
 /**
- * "Not accepted yet", written the way Prisma on MongoDB needs it.
+ * "Not accepted yet", on either database.
  *
- * `acceptedAt` is optional and is not written when the row is created, so in the document it is
- * **missing, not null** - and `{ acceptedAt: null }` does not match a missing field. The live-Mongo
- * suite caught this on the first run (the FakePrisma world was kinder than mongod: it matched, so
- * every unit test passed while the real thing refused the very first accept with "already used").
- * The same shape is used in `alarm-feed.service.ts` for `companyId`.
+ * `acceptedAt` is optional and is not written when the row is created, so on MongoDB the document
+ * has it **missing, not null** - and `{ acceptedAt: null }` does not match a missing field there. On
+ * PostgreSQL the column is NULL and `isSet` does not exist. `nullOrUnset` gives each its arm.
+ * A function, so the arm is chosen for the client the process was built with.
  */
-const STILL_OPEN = { OR: [{ acceptedAt: null }, { acceptedAt: { isSet: false } }] };
+const stillOpen = () => nullOrUnset("acceptedAt", "UserInvitation");
 
 /**
  * Issue one. Closes every earlier open invitation for the same login (rule 1) by expiring it, so
@@ -84,7 +85,7 @@ export async function issueInvitation(
   const expiresAt = new Date(now.getTime() + INVITATION_TTL_HOURS * 60 * 60 * 1000);
 
   await db.userInvitation.updateMany({
-    where: { userId: input.userId, ...STILL_OPEN, expiresAt: { gt: now } },
+    where: { userId: input.userId, ...stillOpen(), expiresAt: { gt: now } },
     data: { expiresAt: now },
   });
 
@@ -146,12 +147,13 @@ export async function acceptInvitation(
     // The stamp is a compare-and-set on acceptedAt: two clicks of the same link race here, and the
     // second one changes no row, so it is refused rather than writing the password twice.
     const stamped = await tx.userInvitation.updateMany({
-      where: { id: invitation.id, ...STILL_OPEN },
+      where: { id: invitation.id, ...stillOpen() },
       data: { acceptedAt: now },
     });
     if (stamped.count !== 1) throw new InvitationRuleError("ALREADY_ACCEPTED", "This invitation has already been used.", 410);
 
-    await tx.user.update({ where: { id: user.id }, data: { password: passwordHash } });
+    // The password and the end of every earlier session are one write.
+    await tx.user.update({ where: { id: user.id }, data: { password: passwordHash, sessionVersion: await nextSession(tx, user.id) } });
     return { userId: user.id, companyId: user.companyId ?? null, email: user.email };
   });
 }
