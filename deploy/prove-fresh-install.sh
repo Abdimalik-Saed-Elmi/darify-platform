@@ -254,6 +254,9 @@ api_settings BACKUP_COPY_TO=keeper@127.0.0.1 BACKUP_PING_URL=http://127.0.0.1:91
 nightly=/opt/sukaan/backups/nightly
 as sh -c "mkdir -p $nightly; for d in 01 02 03 04 05 06 07 08 09 10; do touch $nightly/sukaan-202001\${d}T021500Z.dump $nightly/sukaan-202001\${d}T021500Z.json; done"
 listing() { sudo ls "$nightly"; }
+# A backup is named by its second, and backup.js refuses a name that is taken. A step that makes a backup right after
+# another one waits here first, until the clock shows a later second than when the earlier one was named.
+next_second() { local now; now="$(date -u +%s)"; while [ "$(date -u +%s)" = "$now" ]; do sleep 0.05; done; }
 pings() { if [ -e "$work/pings" ]; then wc -l < "$work/pings"; else echo 0; fi; }
 sudo systemctl enable --now --quiet sukaan-backup.timer
 [ -n "$(systemctl show -p NextElapseUSecRealtime --value sukaan-backup.timer)" ] || fail "the timer does not say when it runs next"
@@ -329,16 +332,18 @@ sudo find /home/keeper -newer "$other_file" ! -path '/home/keeper/sukaan-backups
 say "a night that fails is not reported, and removes nothing"
 before="$(listing)"
 api_settings "$(database_at "wrong-$db_password" sukaan)"
+next_second
 if sudo systemctl start sukaan-backup; then fail "a backup without its database did not fail"; fi
 [ "$(listing)" = "$before" ] || fail "a failed backup changed the folder"
 api_settings "$(database_at "$db_password" sukaan)" BACKUP_COPY_TO=nobody-here@127.0.0.1
+next_second
 if sudo systemctl start sukaan-backup; then fail "a copy that cannot be made did not fail"; fi
 [ "$(pings)" = 1 ] || fail "a failed night was reported as a good one"
 api_settings BACKUP_COPY_TO=keeper@127.0.0.1
 
 say "the other machine: a taken name is compared, what a cut-off copy left goes, and the folder has a limit"
 there=/home/keeper/sukaan-backups
-night() { run scripts/install/backup.js --nightly "$nightly" </dev/null; } # its exit code is the verdict
+night() { next_second; run scripts/install/backup.js --nightly "$nightly" </dev/null; } # its exit code is the verdict
 exit_of() { local code=0; "$@" || code=$?; echo "$code"; }
 copies() { sudo find "$there" -maxdepth 1 -type f ! -name '.*' -exec sha256sum {} + | sort -k 2; }
 is_copied() { sudo cmp "$nightly/$1" "$there/$1"; }
