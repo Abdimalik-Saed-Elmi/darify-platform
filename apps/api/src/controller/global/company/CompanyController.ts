@@ -414,9 +414,10 @@ export const createCompany = async (req: Request, res: Response) => {
       // of something that never happened, which is worse than no row at all.
     ]);
 
-    // Phase 6: THIS RESPONSE IS NOT CHANGED, on purpose. It is a frozen response (ADR-018) and a
-    // characterisation test snapshots it. The invitation was issued and e-mailed above; when no
-    // e-mail could carry it, the screen asks for a fresh one through POST /global/user/invite/:id.
+    // The response is pinned by a characterisation test (ADR-018, __characterisation__/company-core-lists.site2-setup.json):
+    // the login is answered with its public fields only (publicLogin), and `colourWarnings` is present only when there
+    // is something to say. The invitation was issued and e-mailed above; when no e-mail could carry it, the screen asks
+    // for a fresh one through POST /global/user/invite/:id.
     // CORRECTED 23 November 2026 (decision 4): that sentence used to end "and that is where the link
     // is handed over". IT IS NOT, AND NOW NOTHING IS. "An invitation link is a credential... we will
     // not hand away the key to save a configuration." That route refuses with 503 when platform
@@ -683,28 +684,36 @@ export const deleteCompany = async (req: Request, res: Response) => {
     //
     // A Company is deleted only when nothing would be left naming it. A login that is not deleted (or is still
     // active) would be left with no Company, and an Entitlement has no foreign key to hold it, so either refuses
-    // the delete as well. A login is ended from its own screen first; an Entitlement is never deleted, so a
-    // Company that has held one is switched off instead (toggle-status).
+    // the delete as well. So does every other kind of record that names the Company by its column alone, with no
+    // foreign key to refuse the delete: the books, an Association and its Levies, a Deal, a Person, and a login's
+    // Module access. A record of a kind that has a foreign key refuses through it (P2003, below). An Entitlement and
+    // the books are never deleted, so a Company that holds records is switched off instead (toggle-status).
     const byCompany = { where: { companyId: req.params.id } };
-    const inTheWayCounts = await Promise.all([
-      prisma.building.count(byCompany),
-      prisma.unitType.count(byCompany),
-      prisma.unit.count(byCompany),
-      prisma.ownership.count(byCompany),
-      prisma.facility.count(byCompany),
-      prisma.document.count(byCompany),
-      prisma.user.count({ where: { companyId: req.params.id, OR: [{ isDeleted: false }, { isActive: true }] } }),
-      prisma.entitlement.count(byCompany),
-    ]);
-    if (inTheWayCounts.some((n) => n > 0)) {
+    const counted: Array<[label: string, count: Promise<number>]> = [
+      ["building", prisma.building.count(byCompany)],
+      ["unit type", prisma.unitType.count(byCompany)],
+      ["unit", prisma.unit.count(byCompany)],
+      ["ownership", prisma.ownership.count(byCompany)],
+      ["facility", prisma.facility.count(byCompany)],
+      ["document", prisma.document.count(byCompany)],
+      ["login", prisma.user.count({ where: { companyId: req.params.id, OR: [{ isDeleted: false }, { isActive: true }] } })],
+      ["entitlement", prisma.entitlement.count(byCompany)],
+      ["books setting", prisma.booksSettings.count(byCompany)],
+      ["ledger account", prisma.ledgerAccount.count(byCompany)],
+      ["journal entry", prisma.journalEntry.count(byCompany)],
+      ["journal line", prisma.journalLine.count(byCompany)],
+      ["association", prisma.association.count(byCompany)],
+      ["levy", prisma.levy.count(byCompany)],
+      ["deal", prisma.deal.count(byCompany)],
+      ["person", prisma.person.count(byCompany)],
+      ["Module access", prisma.userModuleAccess.count(byCompany)],
+    ];
+    const inTheWay = (await Promise.all(counted.map(async ([label, count]) => ({ label, count: await count })))).filter((row) => row.count > 0);
+    if (inTheWay.length > 0) {
       // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." Same story as
       // the login above: the 500 was the Prisma error's own status, kept under ADR-018. The refusal
       // now names what is in the way. Pinned by company-delete.mongo.test.ts.
-      const labels = ["building", "unit type", "unit", "ownership", "facility", "document", "login", "entitlement"];
-      return refuseNotEmpty(
-        res,
-        labels.map((label, index) => ({ label, count: inTheWayCounts[index] ?? 0 })).filter((row) => row.count > 0),
-      );
+      return refuseNotEmpty(res, inTheWay);
     }
 
     let removed: number;
@@ -756,7 +765,7 @@ export const deleteCompany = async (req: Request, res: Response) => {
 function refuseNotEmpty(res: Response, inTheWay: Array<{ label: string; count: number }>) {
   return res.status(409).json({
     success: false,
-    error: `This company cannot be deleted: it still has ${inTheWay.map((row) => `${row.count} ${row.label}(s)`).join(", ")}. Remove them first.`,
+    error: `This company cannot be deleted: it still has ${inTheWay.map((row) => `${row.count} ${row.label}(s)`).join(", ")}. Switch the company off instead.`,
     code: "COMPANY_NOT_EMPTY",
     details: { inTheWay },
   });
