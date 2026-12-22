@@ -84,7 +84,7 @@ const NO_APP_ADMIN = person(17, "Deqa", "ADMIN", C);
 /** A manager who chose the app, and so signs in with its code. */
 const APP_MANAGER = person(18, "Ayaan", "MANAGER", C);
 /** An Owner's login setting the app up: its secret is pending until a right code confirms it. */
-const SETTING_UP = person(19, "Nimco", "PROPERTY_OWNER", C);
+const SETTING_UP = person(19, "Samira", "PROPERTY_OWNER", C);
 
 /** The keys of the seeded apps (invented, 20 bytes each). The rows hold them sealed; a test makes their codes. */
 const KEY = (n: number) => Buffer.from(`invented-app-key-${String(n).padStart(3, "0")}`, "ascii");
@@ -1229,6 +1229,24 @@ const appRow = async (app: SaveRouteApp, id: string) =>
     )
   )[0];
 const STEP = 30_000;
+/**
+ * The harness's atOnce, for requests whose first write is the lock's own raw statement (UPDATE "user" ... failed_sign_ins),
+ * which names no schema and so is not what atOnce counts as waiting: the table is held, all are sent, and it is let go
+ * only once each waits on it.
+ */
+async function allAtOnce(app: SaveRouteApp, requests: Array<() => Promise<Answer>>) {
+  const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%failed_sign_ins%'`;
+  let [waited, answers] = [0, [] as Array<Promise<Answer>>];
+  await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(`LOCK TABLE "user" IN EXCLUSIVE MODE`);
+    answers = requests.map((r) => r());
+    for (let i = 0; i < 400 && waited < requests.length; i++) {
+      await new Promise((r) => setTimeout(r, 10));
+      [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+    }
+  }, { timeout: 30_000 });
+  return { waited, answers: await Promise.all(answers) };
+}
 const APP_CODE_REFUSED = "The code is not right, or it was used already. Wrong codes count toward the lock after 5 wrong tries.";
 
 /** The authenticator app (the owner, 21 December 2026): administrators must use one, anybody else may. */
@@ -1413,7 +1431,7 @@ const appAlso = [
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const body = { email: ADMIN.email, password: PASSWORD, appCode: appCode(ADMIN, NOW.getTime()) };
-        const race = await app.atOnce("user", [0, 1].map(() => () => app.request(null, "POST", "/auth/login", body)));
+        const race = await allAtOnce(app, [0, 1].map(() => () => app.request(null, "POST", "/auth/login", body)));
         expect(race.waited).toBe(2);
         oneWins(race.answers, 200, 401, APP_CODE_REFUSED);
         expect(await appRow(app, ADMIN.id)).toMatchObject({ step: stepAt(NOW.getTime()) });
@@ -1427,12 +1445,12 @@ const appAlso = [
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
-        const same = await app.atOnce("user", [0, 1].map(() => () => app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: RECOVERY[run] })));
+        const same = await allAtOnce(app, [0, 1].map(() => () => app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: RECOVERY[run] })));
         expect(same.waited).toBe(2);
         oneWins(same.answers, 200, 401, APP_CODE_REFUSED);
         expect(same.answers.find((a) => a.status === 200)?.body?.data.recoveryCodesLeft).toBe(9);
         expect((await appRow(app, ADMIN.id)).codes).toHaveLength(9);
-        const two = await app.atOnce("user", [1, 2].map((k) => () => app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: RECOVERY[(run + k) % 10] })));
+        const two = await allAtOnce(app, [1, 2].map((k) => () => app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: RECOVERY[(run + k) % 10] })));
         expect(statuses(two.answers)).toEqual([200, 200]);
         expect(two.answers.map((a) => a.body?.data.recoveryCodesLeft).sort()).toEqual([7, 8]);
         expect((await appRow(app, ADMIN.id)).codes).toHaveLength(7);
@@ -1444,7 +1462,7 @@ const appAlso = [
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
-        const race = await app.atOnce("user", [0, 1].map(() => () => app.request(SETTING_UP, "POST", "/auth/app/confirm", { code: codeAt(PENDING_KEY, NOW.getTime()) })));
+        const race = await allAtOnce(app, [0, 1].map(() => () => app.request(SETTING_UP, "POST", "/auth/app/confirm", { code: codeAt(PENDING_KEY, NOW.getTime()) })));
         expect(race.waited).toBe(2);
         oneWins(race.answers, 200, 409, "The app was set up or changed at the same moment. Look at your settings and try again.");
         const won = race.answers.find((a) => a.status === 200)!;
@@ -1825,7 +1843,7 @@ const also = [
       let minute = 0;
       const login = async (password: string, status = 200) => {
         vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
-        return (await ok(app.request(null, "POST", "/auth/login", { email: PLATFORM_OTHER.email, password }), status)).body?.data?.token as string;
+        return (await ok(app.request(null, "POST", "/auth/login", loginBody(PLATFORM_OTHER.email, password)), status)).body?.data?.token as string;
       };
       // A token that is let in answers the probe 400 (an empty body); one that is not is refused before it.
       const probe = (token: string) => withToken(app, token, "POST", "/global/user/setup", {});
