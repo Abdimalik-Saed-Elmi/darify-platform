@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import logger from '../lib/logger';
 
 /**
- * Fields that should be redacted from logs
+ * Fields that should be redacted from logs. A key is redacted when its name, in any case, contains one of these.
  */
 const SENSITIVE_FIELDS = [
   'password',
@@ -20,6 +20,11 @@ const SENSITIVE_FIELDS = [
   'cvv',
   'ssn',
   'socialSecurityNumber',
+  // The authenticator app: its key (also inside the otpauth address), a code of it, and the recovery codes.
+  'otpauthUrl',
+  'appCode',
+  'recoveryCode',
+  'recoveryCodes',
 ];
 
 /**

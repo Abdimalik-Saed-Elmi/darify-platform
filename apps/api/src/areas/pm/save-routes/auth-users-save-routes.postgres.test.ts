@@ -1915,7 +1915,7 @@ const also = [
         const admin = await login(ADMIN_TWO.email);
         await ok(app.request(ADMIN, "PUT", `/admin/users/${ADMIN_TWO.id}`, { name: "Khadar Renamed", role: "ADMIN" }));
         await ok(withToken(app, admin, "POST", "/admin/messages", {}), 400);
-        await ok(app.request(ADMIN, "PUT", `/admin/users/${ADMIN_TWO.id}`, { role: "MANAGER" }));
+        await ok(app.request(ADMIN, "PUT", `/admin/users/${ADMIN_TWO.id}`, { role: "MANAGER", assignments: [HODAN] }));
         expect(said(await ok(withToken(app, admin, "POST", "/auth/refresh"), 401))).toBe(REVOKED);
       } finally {
         vi.setSystemTime(NOW);

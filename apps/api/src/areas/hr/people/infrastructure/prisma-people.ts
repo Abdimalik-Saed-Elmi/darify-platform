@@ -3,6 +3,7 @@ import type { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { nextSession } from "@/lib/token-blacklist";
+import { roleChangeEndsSessions } from "@/areas/platform/authenticator-app/app-store";
 import { hasDuplicateCompanyCode, hasDuplicateEmployeeCode, hasDuplicateEmployeeEmail, hasDuplicateEmployeeUserId } from "@/utils/validators";
 import { checkPlanLimit, needsStaffSeat, PlanLimitError } from "@/utils/plan-limits";
 import type { DesignationRow, DesignationsPort, EmployeeRow, StaffPort, StaffSeatRefusal, StaffView } from "../application/people";
@@ -133,8 +134,10 @@ export class PrismaStaff implements StaffPort {
   }
   async updateLogin(userId: string, data: { name: string; role: string; isActive: boolean }, password?: string): Promise<void> {
     const hashed = password ? await bcrypt.hash(password, 10) : undefined;
-    // A new password, or the login switched off, ends every session it had, as on the Company's user routes.
-    const ended = hashed || !data.isActive ? await nextSession(prisma, userId) : undefined;
+    // A new password, the login switched off, or a role taken on or left that must use the authenticator app, ends
+    // every session it had, as on the Company's user routes.
+    const held = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+    const ended = hashed || !data.isActive || roleChangeEndsSessions(held?.role, data.role) ? await nextSession(prisma, userId) : undefined;
     // Written out key by key, so that src/architecture/user-email-write-sites.ts can read that no email is among them.
     await prisma.user.update({
       where: { id: userId },

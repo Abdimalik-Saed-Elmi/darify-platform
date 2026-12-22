@@ -25,6 +25,15 @@ import { openAppSecret, recoveryCodeHash } from "./app-secret-crypto";
 export const APP_REQUIRED_ROLES: readonly UserRole[] = [UserRole.GLOBAL_ADMIN, UserRole.ADMIN];
 export const appRequiredFor = (role: string | null | undefined): boolean => APP_REQUIRED_ROLES.includes(role as UserRole);
 
+/**
+ * Whether a change of a login's role ends every session it had: the role it takes, or the one it leaves, is one that
+ * must use the app. Its sessions were signed under the other rule, so the next sign-in decides again (a manager made an
+ * administrator sets up the app first). Every route that writes a role raises the session version, in the same write,
+ * when this is true. `to` undefined: the role is not being written.
+ */
+export const roleChangeEndsSessions = (from: string | null | undefined, to: string | null | undefined): boolean =>
+  to !== undefined && to !== null && to !== from && (appRequiredFor(from) || appRequiredFor(to));
+
 /** The fields a sign-in reads to decide the app's step. Hidden from responses (prisma-client-options.ts). */
 export const APP_FIELDS_SHOWN = { appSecret: false, appEnabledAt: false } as const;
 
