@@ -448,7 +448,7 @@ sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "ALTER SYSTEM SET autovacuum_napt
   -c "ALTER SYSTEM SET autovacuum_vacuum_cost_delay = 0" -c "SELECT pg_reload_conf()" >/dev/null
 sudo -u postgres psql -v ON_ERROR_STOP=1 -qc "GRANT pg_read_all_stats TO sukaan"
 scratch_left() { sudo -u postgres psql -tAc "SELECT count(*) FROM pg_database WHERE datname LIKE 'sukaan\_restore\_test\_%'"; }
-for _ in $(seq 1 8); do run scripts/install/backup.js --test "$dump"; done
+for _ in $(seq 1 30); do run scripts/install/backup.js --test "$dump"; done
 [ "$(scratch_left)" = 0 ] || fail "a restore test left its scratch database"
 as cp "$dump" /opt/sukaan/backups/changed.dump
 as sh -c 'sed "s/\"450.5\"/\"450.51\"/" "$1" > /opt/sukaan/backups/changed.json' sh "${dump%.dump}.json"
