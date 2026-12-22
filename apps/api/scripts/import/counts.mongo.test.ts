@@ -112,12 +112,15 @@ function plant(rows: Rows, model: string, change: Document = {}, id = new Object
     row[by] = value;
     row[name] = asStored(model, name, baseIds.get(target as string)!);
   }
+  // A key of one value of a list is unique only among active rows: a healthy row is not active.
+  if (model === "PlatformEmailTemplate") row.isActive = false;
   Object.assign(row, change);
   // A key with no text, number or date of its own is unique only under a parent of its own.
   const varies = (name: string) =>
     !links.has(`${model}.${name}`) && ["String", "Int", "DateTime"].includes(typeOf(model, name));
   for (const { collection, key } of uniqueKeys) {
     if (collection !== collectionOf(model) || key.some((k) => k in change || varies(k))) continue;
+    if (!links.has(`${model}.${key[0]}`)) continue;
     const parent = plant(rows, links.get(`${model}.${key[0]}`)!);
     row[key[0]] = parent._id;
   }
@@ -186,7 +189,7 @@ function fault(rows: Rows, count: Count, job: Job): Document[] {
     case "duplicate": {
       const key = (job as Extract<Job, { do: "query" }>).key!;
       const status: Record<string, string> = { UtilityBill: "SENT", WaafiPayTransaction: "PENDING", PlatformWaafiPayTransaction: "PENDING" };
-      const alive = model in status ? { status: status[model] } : {};
+      const alive = model in status ? { status: status[model] } : model === "PlatformEmailTemplate" ? { isActive: true } : {};
       const first = plant(rows, model, alive);
       const again = Object.fromEntries(key.map((k) => [k, first[k]]));
       return [first, plant(rows, model, { ...again, ...alive })];

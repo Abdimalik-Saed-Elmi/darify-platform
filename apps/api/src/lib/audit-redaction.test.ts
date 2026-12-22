@@ -7,11 +7,14 @@ const create = vi.hoisted(() => vi.fn());
 const findMany = vi.hoisted(() => vi.fn());
 const findUnique = vi.hoisted(() => vi.fn());
 const update = vi.hoisted(() => vi.fn());
+const updateMany = vi.hoisted(() => vi.fn());
+const findFirstOrThrow = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/prisma", () => {
-  const client = {
-    auditLog: { create, findMany, findUnique, update, count: async () => 1 },
-    $transaction: (work: Promise<unknown>[]) => Promise.all(work),
+  const client: Record<string, unknown> = {
+    auditLog: { create, findMany, findUnique, findFirstOrThrow, update, updateMany, count: async () => 1 },
+    // A list of queries, or a piece of work given the client as its transaction.
+    $transaction: (work: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>)) => (typeof work === "function" ? work(client) : Promise.all(work)),
   };
   return { default: client, prisma: client };
 });
@@ -61,6 +64,8 @@ beforeEach(() => {
   findMany.mockResolvedValue([rowWithSecrets()]);
   findUnique.mockResolvedValue(rowWithSecrets());
   update.mockResolvedValue(rowWithSecrets());
+  updateMany.mockResolvedValue({ count: 1 });
+  findFirstOrThrow.mockResolvedValue(rowWithSecrets());
 });
 
 describe("redactSecrets", () => {
@@ -146,7 +151,7 @@ describe("reading a row that holds credential fields", () => {
   const id = "64b000000000000000000001";
   const answer = async (handler: (req: never, res: never) => Promise<unknown>) => {
     const res = { statusCode: 0, body: undefined as unknown, status(c: number) { this.statusCode = c; return this; }, json(b: unknown) { this.body = b; return this; } };
-    await handler({ query: {}, params: { id, entityType: "USER", entityId: "u1", userId: id }, user: { id: "u1" } } as never, res as never);
+    await handler({ query: {}, params: { id, entityType: "USER", entityId: "u1", userId: id }, user: { id: "u1" }, get: () => undefined } as never, res as never);
     return res;
   };
 

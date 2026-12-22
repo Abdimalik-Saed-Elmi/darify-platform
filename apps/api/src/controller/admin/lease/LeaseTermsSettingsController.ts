@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
+import { createAuditLog } from "@/lib/audit-log-writer";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import { LEASE_MINIMUM_DESCRIPTION, LEASE_MINIMUM_UNIT, leaseMinimumFrom, LeaseMinimumError, validateLeaseMinimum } from "@/areas/pm/lease-minimum/lease-minimum-rules";
 
@@ -63,6 +64,22 @@ export const updateLeaseTermsSettings = async (req: Request, res: Response) => {
     const settings = await prisma.companySettings.update({
       where: { companyId },
       data: { minimumLeaseLength: minimum.months },
+    });
+    const user = (req as Request & { user?: { id?: string; name?: string; email?: string; role?: string } }).user;
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "LEASE_TERMS",
+      entityId: settings.id,
+      oldData: { minimumLeaseLength: was.months, minimumLeaseUnit: LEASE_MINIMUM_UNIT },
+      newData: { minimumLeaseLength: minimum.months, minimumLeaseUnit: LEASE_MINIMUM_UNIT },
+      description: `Changed the minimum lease to ${minimum.months} month(s)`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: user?.id,
+      userName: user?.name,
+      userEmail: user?.email,
+      userRole: user?.role,
+      companyId,
     });
     return res.status(200).json({ success: true, data: serializeLeaseTerms(settings) });
   } catch (error) {

@@ -1,6 +1,7 @@
 import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
 import { auditRowForResponse } from "@/lib/audit-redaction";
+import { createAuditLog as writeAuditLog } from "@/lib/audit-log-writer";
 import { z } from "zod";
 
 // Define custom interface for authenticated requests
@@ -431,10 +432,38 @@ export const deleteAuditLog = async (req: Request, res: Response) => {
       });
     }
 
-    const auditLog = await prisma.auditLog.update({
-      where: { id: validation.data.id },
-      data: { isDeleted: true },
+    // A row is hidden once: an id nobody has, or a row already hidden, is answered 404. The conditional write makes
+    // the second of two hides at once the same answer. Hiding a row is itself recorded, in a row of its own written in
+    // the same transaction: who hid which row, and when (that row's own time).
+    const user = req.user;
+    const auditLog = await prisma.$transaction(async (tx) => {
+      const hidden = await tx.auditLog.updateMany({
+        where: { id: validation.data.id, isDeleted: false },
+        data: { isDeleted: true },
+      });
+      if (hidden.count === 0) return null;
+      const row = await tx.auditLog.findFirstOrThrow({ where: { id: validation.data.id } });
+      await writeAuditLog({
+        action: "HIDE",
+        entityType: "AUDIT_LOG",
+        entityId: row.id,
+        oldData: { isDeleted: false },
+        newData: { isDeleted: true },
+        description: `Hid the audit row ${row.id} (${row.action} ${row.entityType})`,
+        ipAddress: req.ip,
+        userAgent: req.get("User-Agent"),
+        userId: user?.id,
+        userName: user?.name,
+        userEmail: user?.email,
+        userRole: user?.role,
+        companyId: user?.companyId,
+        metadata: { hiddenAction: row.action, hiddenEntityType: row.entityType, hiddenEntityId: row.entityId, hiddenCompanyId: row.companyId },
+      }, tx);
+      return row;
     });
+    if (!auditLog) {
+      return res.status(404).json({ success: false, error: "Audit log not found" });
+    }
 
     return res.status(200).json({
       success: true,
