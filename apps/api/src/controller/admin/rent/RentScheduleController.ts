@@ -14,6 +14,7 @@ import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 // ----- the owner's ruling C (14 November 2026) -----
 import { guardRentScheduleUnit, rentSchedulePeriodMoved } from "@/services/rent-schedule-unit.service";
 import {
+  PERIOD_ENDS_BEFORE_IT_STARTS,
   rentScheduleCreateSchema,
   rentScheduleRegenerateSchema,
   rentScheduleUpdateSchema,
@@ -82,7 +83,12 @@ export const regenerateSchedules = async (req: Request, res: Response) => {
       });
     }
 
-    if (await denyIfManagerLeaseDenied(req, res, leaseId)) return;
+    // Another Company's lease is not found, whoever asks: the same answer as every other route of a lease.
+    const lease = await assertLeaseInCompany(leaseId, companyId);
+    if (!lease) {
+      return res.status(404).json({ success: false, error: "Lease not found" });
+    }
+    if (denyIfManagerBuildingDenied(req, res, lease.unit.buildingId)) return;
 
     const result = await regenerateSchedulesForLease(
       leaseId,
@@ -248,6 +254,11 @@ export const updateRentSchedule = async (req: Request, res: Response) => {
     const completed = existing.paidAmount > 0 ? 1 : 0;
 
     const body = parsed.data;
+    const periodStart = body.periodStartDate ?? existing.periodStartDate;
+    const periodEnd = body.periodEndDate ?? existing.periodEndDate;
+    if (periodEnd.getTime() < periodStart.getTime()) {
+      return res.status(400).json({ success: false, error: PERIOD_ENDS_BEFORE_IT_STARTS });
+    }
     if (
       completed > 0 &&
       (body.expectedAmount !== undefined ||

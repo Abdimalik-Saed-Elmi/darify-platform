@@ -1,26 +1,52 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { roundMoney } from "@/services/books/journal-rules";
+import { nullOrUnset } from "@/utils/mongo-filters";
+import { leaseRentParty } from "@/services/financial/invoice.service";
 
 /**
- * Security deposit is "covered" (do not offer again) when any non-cancelled,
- * non-deleted invoice for the lease already includes the deposit.
- * Cancelled invoices free the deposit to be billed again.
+ * The Invoices that bill a lease's Security Deposit: its own, and those of its active primary tenant on its Unit that
+ * name no Lease (made by hand), the same rule as the invoicing runs. One that names no Lease counts only when its period
+ * reaches the lease's term, so the next lease of the same tenant on the same Unit still bills its own deposit.
+ * Not deleted, not cancelled: a cancelled Invoice frees the deposit to be billed again.
  */
+export async function depositInvoicesWhere(
+  companyId: string,
+  leaseId: string,
+  db: Pick<Prisma.TransactionClient, "lease"> = prisma,
+): Promise<Prisma.InvoiceWhereInput> {
+  const party = await leaseRentParty(db, { id: leaseId, companyId });
+  const unlinked: Prisma.InvoiceWhereInput[] = party
+    ? [
+        {
+          tenantId: party.tenantId,
+          unitId: party.unitId,
+          AND: [nullOrUnset("leaseId", "Invoice")],
+          periodEndDate: { gte: party.startDate },
+          ...(party.endDate ? { periodStartDate: { lte: party.endDate } } : {}),
+        },
+      ]
+    : [];
+  return {
+    companyId,
+    OR: [{ leaseId }, ...unlinked],
+    isDeleted: false,
+    includesSecurityDeposit: true,
+    status: { not: "CANCELLED" },
+  };
+}
+
+/** The Security Deposit is "covered" (not offered or billed again) when an Invoice of `depositInvoicesWhere` bills it. */
 export async function isSecurityDepositCovered(
   companyId: string,
   leaseId: string,
   excludeInvoiceId?: string,
   /** The transaction that will bill the deposit, when there is one. */
-  db: Pick<Prisma.TransactionClient, "invoice"> = prisma,
+  db: Pick<Prisma.TransactionClient, "invoice" | "lease"> = prisma,
 ): Promise<boolean> {
   const existing = await db.invoice.findFirst({
     where: {
-      companyId,
-      leaseId,
-      isDeleted: false,
-      includesSecurityDeposit: true,
-      status: { not: "CANCELLED" },
+      ...(await depositInvoicesWhere(companyId, leaseId, db)),
       ...(excludeInvoiceId ? { id: { not: excludeInvoiceId } } : {}),
     },
     select: { id: true },

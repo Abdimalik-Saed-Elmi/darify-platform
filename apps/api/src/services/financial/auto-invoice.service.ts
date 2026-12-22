@@ -17,9 +17,15 @@ import {
 } from '@/utils/lease-period';
 import { billedRentPeriods, invoiceUtilitiesOfRentFreePeriod, leaseRentNow, rentDiscountNoteNow } from '@/services/financial/lease-discount-history';
 import { scheduleFollowsInvoice } from '@/services/rent-schedule.service';
+import { invoiceRentPeriods, rentPeriodsClash } from '@/services/financial/rent-periods';
+import { toCents } from '@/services/books/journal-rules';
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from '@/services/books/posting-failure.service';
+import logger from '@/utils/logger';
+import { format } from 'date-fns';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { invoiceDueDate } from '@/services/financial/invoice-dates';
 import { nullOrUnset } from '@/utils/mongo-filters';
+import { isLiveLease } from '@/services/financial/live-lease';
 import {
   businessDateOf,
   resolveCompanyTimeZone,
@@ -69,8 +75,6 @@ export async function autoGenerateInvoicesForCompany(
   const leases = await prisma.lease.findMany({
     where: {
       companyId,
-      isDeleted: false,
-      isArchived: false,
       status: LeaseStatus.ACTIVE,
       startDate: { lte: nowLocal },
       OR: [nullOrUnset('endDate', 'Lease'), { endDate: { gte: nowLocal } }],
@@ -88,7 +92,7 @@ export async function autoGenerateInvoicesForCompany(
 
   const created: string[] = [];
 
-  for (const lease of leases) {
+  for (const lease of leases.filter(isLiveLease)) {
     const primaryTenant = lease.tenants[0]?.tenant;
     if (!primaryTenant) continue;
 
@@ -125,7 +129,9 @@ export async function autoGenerateInvoicesForCompany(
     // What makes them meet is the number: every Invoice of the Company takes it from one counter row. The second
     // writer of that row is refused (MongoDB at once, PostgreSQL at REPEATABLE READ when the first commits), and its
     // re-run reads the first's Invoice. An Invoice of the tenant and Unit that names no Lease counts too.
+    let skippedFor = null as string | null;
     const createdInvoice = await withCashAndBankTransaction(async (tx) => {
+      skippedFor = null;
       const existing = await findExistingInvoiceForPeriod({
         companyId,
         tenantId: primaryTenant.id,
@@ -136,7 +142,10 @@ export async function autoGenerateInvoicesForCompany(
         orUnlinked: true,
         db: tx,
       });
-      if (existing) return null;
+      if (existing) {
+        skippedFor = existing.id;
+        return null;
+      }
       await scheduleFollowsInvoice(tx, lease.id, [rentLine]);
       const invoiceNumber = await generateInvoiceNumber(companyId, tx);
       return tx.invoice.create({
@@ -166,11 +175,54 @@ export async function autoGenerateInvoicesForCompany(
       if (isRentPeriodTaken(err)) return null;
       throw err;
     });
-    if (!createdInvoice) continue;
+    if (!createdInvoice) {
+      if (skippedFor) await alarmIfPartBilledByHand(companyId, lease.id, skippedFor, rentLine);
+      continue;
+    }
     await attachPendingUtilityCharges(createdInvoice.id, { utilitiesPeriod });
     await syncInvoiceBooksNow(companyId, createdInvoice.id);
     created.push(createdInvoice.invoiceNumber);
   }
 
   return { createdCount: created.length, invoiceNumbers: created };
+}
+
+/**
+ * The run leaves a period alone when an Invoice already bills rent on any of its days. When that Invoice names no Lease
+ * (made by hand) and bills less than the lease's rent of the period, the rest is neither billed nor shown: the Company's
+ * alarm says so, once for the lease and that Invoice, and staff decide. Never throws: the run carries on.
+ */
+async function alarmIfPartBilledByHand(
+  companyId: string,
+  leaseId: string,
+  invoiceId: string,
+  period: { periodStart: Date; periodEnd: Date; amount: number },
+): Promise<void> {
+  try {
+    const invoice = await prisma.invoice.findFirst({
+      where: { id: invoiceId, companyId },
+      select: { id: true, invoiceNumber: true, leaseId: true, periodStartDate: true, periodEndDate: true, rentAmount: true, rentPeriods: true },
+    });
+    if (!invoice || invoice.leaseId) return;
+    const billed = invoiceRentPeriods(invoice).filter((p) => rentPeriodsClash(p, period));
+    const billedCents = billed.reduce((sum, p) => sum + toCents(p.amount), 0);
+    if (billedCents >= toCents(period.amount)) return;
+    const sourceId = `${leaseId}:${invoice.id}`;
+    const raised = await prisma.postingFailure.findFirst({
+      where: { companyId, operation: POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED, sourceId },
+      select: { id: true },
+    });
+    if (raised) return;
+    const day = (d: Date) => format(d, 'yyyy-MM-dd');
+    const error = new Error(
+      `Invoice ${invoice.invoiceNumber} names no lease and bills ${(billedCents / 100).toFixed(2)} of rent for ` +
+        `${billed.map((p) => `${day(p.periodStart)} to ${day(p.periodEnd)}`).join(", ")}; the lease's rent for ` +
+        `${day(period.periodStart)} to ${day(period.periodEnd)} is ${(toCents(period.amount) / 100).toFixed(2)}. ` +
+        "The automatic run billed nothing more for this period.",
+    );
+    error.name = "PART_PERIOD_BILLED";
+    await raisePostingFailure({ companyId, operation: POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED, sourceType: "LEASE", sourceId, error });
+  } catch (err) {
+    logger.error(`Automatic invoicing: the alarm for lease ${leaseId} and Invoice ${invoiceId} could not be raised`, err);
+  }
 }

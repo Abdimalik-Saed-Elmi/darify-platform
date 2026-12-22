@@ -105,6 +105,20 @@ describe("the rent of a lease after its discount", () => {
     expect(leaseRentForPeriod(l, month(12)).rent).toBe(500);
   });
 
+  it("counts only the lines of the lease's own term: an Invoice that names no Lease is read by the next lease of the tenant too", () => {
+    // The second lease of the tenant on the Unit, July to December 2027, with 60 off. Its history also holds an Invoice
+    // that names no Lease, for March 2027: the first lease's month, which gave that lease 50 off.
+    const next = lease({ startDate: day("2027-07-01"), endDate: day("2027-12-31"), numberOfMonths: 6, discountType: "FIXED", discountAmount: 60 });
+    const march = { periodStart: day("2027-03-01"), periodEnd: day("2027-03-31") };
+    const july = { periodStart: day("2027-07-01"), periodEnd: day("2027-07-31") };
+    const rentsOf = (history: DiscountHistory) => Array.from({ length: 6 }, (_, i) => leaseRentForPeriod(next, day(`2027-${String(7 + i).padStart(2, "0")}-01`), undefined, history).rent);
+    expect(total(rentsOf([{ periods: [{ ...march, discount: 50 }], discount: 50 }])), "line by line").toBe(2940);
+    expect(total(rentsOf([{ periods: [march], discount: 50 }])), "an Invoice's total only").toBe(2940);
+    // One Invoice with March (the first lease's) and July (this one's) on it: only July's 10 is this lease's.
+    const both = rentsOf([{ periods: [{ ...march, discount: 50 }, { ...july, discount: 10 }], discount: 60 }]).slice(1);
+    expect(total(both), "the other five months share the 50 left").toBe(2450);
+  });
+
   it("counts a part month at either end as its calendar month", () => {
     // A lease from the 15th, billed by the calendar: thirteen calendar months, the first twelve with a share.
     const l = lease({ startDate: month(0, 15), discountType: "FIXED", discountAmount: 100 });

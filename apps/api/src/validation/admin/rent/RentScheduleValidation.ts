@@ -13,13 +13,20 @@ export const rentScheduleRegenerateSchema = z.object({
   scope: z.enum(["unpaid", "future", "all"]),
 });
 
-export const rentScheduleCreateSchema = z.object({
-  periodStartDate: z.coerce.date(),
-  periodEndDate: z.coerce.date(),
-  dueDate: z.coerce.date(),
-  expectedAmount: z.coerce.number().positive(),
-  notes: optionalTrimmed,
-});
+export const PERIOD_ENDS_BEFORE_IT_STARTS = "The period cannot end before it starts";
+
+export const rentScheduleCreateSchema = z
+  .object({
+    periodStartDate: z.coerce.date(),
+    periodEndDate: z.coerce.date(),
+    dueDate: z.coerce.date(),
+    expectedAmount: z.coerce.number().positive(),
+    notes: optionalTrimmed,
+  })
+  .refine((data) => data.periodEndDate.getTime() >= data.periodStartDate.getTime(), {
+    message: PERIOD_ENDS_BEFORE_IT_STARTS,
+    path: ["periodEndDate"],
+  });
 
 export const rentScheduleUpdateSchema = z
   .object({
