@@ -17,7 +17,7 @@ vi.mock("@/lib/config", () => ({ JWT_Secret: "a-long-enough-value-for-this-suite
 vi.mock("@/lib/audit-logger", () => ({ logFailedLoginAttempt: async () => undefined }));
 // The count of wrong passwords is a raw statement the fake client has no stand-in for; it is proved on both databases
 // (src/lib/sign-in-lock.mongo.test.ts, the auth-users save-routes suite on PostgreSQL). Here every try may be spent.
-vi.mock("@/lib/sign-in-lock", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sign-in-lock")>()), spendTry: async () => true, giveBack: async () => undefined }));
+vi.mock("@/lib/sign-in-lock", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sign-in-lock")>()), spendTry: async () => ({ lockedUntil: null }), giveBack: async () => undefined }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
 vi.mock("@/services/otp-delivery.service", () => ({ sendOtpCode: async () => undefined, getCompanyOtpChannelAvailability: async () => ({}) }));
 vi.mock("@/services/integration/platform-email-template.service", () => ({
@@ -100,6 +100,9 @@ const addresses = () => h.db.all("user").map((u) => String(u.email)).sort();
 
 beforeEach(() => {
   vi.stubEnv("LOGIN_ENV", "development");
+  // An administrator's right password is answered 200 with the token that sets up an authenticator app, which needs
+  // the key the app is kept with; the address matched either way, which is what this suite is about.
+  vi.stubEnv("SMS_CREDENTIALS_KEY", "invented-key-for-this-suite-only");
   vi.spyOn(console, "log").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   h.db = new FakePrisma({ schema: true });

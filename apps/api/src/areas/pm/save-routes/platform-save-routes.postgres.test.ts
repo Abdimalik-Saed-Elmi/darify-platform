@@ -33,6 +33,8 @@ import { createRequire } from "node:module";
 import bcrypt from "bcryptjs";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import { codeAt } from "@/areas/platform/authenticator-app/app-code";
+import { sealAppSecret } from "@/areas/platform/authenticator-app/app-secret-crypto";
 import { changesOf, day, NOW, proveSaveRoutes, said, Upload, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const fake = createRequire(__filename)(path.resolve(__dirname, "../../../../scripts/p2/fake-providers/fake-providers.cjs")) as { FAKE: Record<string, string> };
@@ -76,6 +78,8 @@ const TENANT_USER = person(5, "Amina", "TENANT", C);
 const OWNER_USER = person(6, "Ilhan", "PROPERTY_OWNER", C);
 /** The login whose own password the /settings routes change. */
 const SELF = person(7, "Sagal", "ADMIN", C);
+/** SELF is an administrator, so it signs in with an authenticator app: this is its key (invented). */
+const SELF_APP_KEY = Buffer.from("invented-app-key-self", "ascii");
 
 /** Every seeded login signs in with this. */
 const PASSWORD = "Seeded-pass-1!";
@@ -121,7 +125,7 @@ async function seed(app: SaveRouteApp) {
   await add("company_settings", { id: C, company_id: C, email_address: "office@example.test", from_name: "Hamar Homes", resend_api_key_encrypted: secret(fake.FAKE.resendKey), ...at });
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: secret(fake.FAKE.smsPassword), sender_id: "HAMAR", ...at });
   for (const [n, u] of [PLATFORM, ADMIN, MANAGER, D_ADMIN, TENANT_USER, OWNER_USER, SELF].entries()) {
-    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155508${String(n).padStart(2, "0")}`, is_active: true, ...at });
+    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155508${String(n).padStart(2, "0")}`, is_active: true, ...(u === SELF && { app_secret: sealAppSecret(u.id, SELF_APP_KEY), app_enabled_at: day("2026-12-01") }), ...at });
   }
   await add("building", { id: HODAN, company_id: C, name: "Hodan Towers", ...at });
   await add("staff_assignment", { id: hexId(0x6861), company_id: C, user_id: MANAGER.id, building_id: HODAN, role: "MANAGER", is_active: true, ...at });
@@ -775,7 +779,7 @@ const also = [
     async run(app: SaveRouteApp) {
       await ok(app.request(SELF, "POST", "/settings/password/confirm", { otp: otp.code, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }));
       // The change ended the session it was made in: the login signs in again, with the password it set.
-      const token = String((await ok(app.request(null, "POST", "/auth/login", { email: SELF.email, password: NEW_PASSWORD }))).body?.data.token);
+      const token = String((await ok(app.request(null, "POST", "/auth/login", { email: SELF.email, password: NEW_PASSWORD, appCode: codeAt(SELF_APP_KEY, Date.now()) }))).body?.data.token);
       const changes = await changesOfRun(app, async () => {
         const body = { otp: otp.code, newPassword: "Third-pass-3!", confirmPassword: "Third-pass-3!" };
         const again = await ok(app.request(null, "POST", "/settings/password/confirm", body, () => ({ authorization: `Bearer ${token}` })), 401);

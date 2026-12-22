@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { TenantPageShell } from "../_components/TenantPageShell";
 import { PasswordResetOtpPanel } from "@/app/dashboard/_components/settings/PasswordResetOtpPanel";
+import { AuthenticatorAppPanel } from "@/app/dashboard/_components/settings/AuthenticatorAppPanel";
 
 export default function TenantSettingsPage() {
   const { data: session } = useSession();
@@ -28,6 +29,7 @@ export default function TenantSettingsPage() {
         </div>
 
         <PasswordResetOtpPanel accountEmail={session?.user?.email ?? undefined} />
+        <AuthenticatorAppPanel />
       </div>
     </TenantPageShell>
   );

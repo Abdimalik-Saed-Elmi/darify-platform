@@ -29,6 +29,7 @@ import { apiFetch } from "@/lib/api";
 import { useSession } from "next-auth/react";
 import { IntegrationSetupSection } from "./settings/IntegrationSetupCards";
 import { PasswordResetOtpPanel } from "./settings/PasswordResetOtpPanel";
+import { AuthenticatorAppPanel } from "./settings/AuthenticatorAppPanel";
 import { cn } from "@/lib/utils";
 import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
@@ -393,9 +394,12 @@ const SettingsPage = () => {
 
             {/* TAB CONTENT */}
             {activeTab === "security" && (
-                <PasswordResetOtpPanel
-                    accountEmail={accountEmail !== "—" ? accountEmail : undefined}
-                />
+                <div className="space-y-6">
+                    <PasswordResetOtpPanel
+                        accountEmail={accountEmail !== "—" ? accountEmail : undefined}
+                    />
+                    <AuthenticatorAppPanel />
+                </div>
             )}
 
             {activeTab === "integrations" && (

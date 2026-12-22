@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnDef, FilterFn } from "@tanstack/react-table";
-import { AlertTriangle, Edit, Eye, LockOpen, Mail, Phone, Trash2 } from "lucide-react";
+import { AlertTriangle, Edit, Eye, LockOpen, Mail, Phone, Smartphone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import Link from "@/lib/portal-link";
 import { isLockedLogin, usePortal } from "@/lib/portal";
@@ -202,8 +202,10 @@ function assignmentLabel(user: CompanyUserRow): string {
 
 function UserActions({ user }: { user: CompanyUserRow }) {
   const queryClient = useQueryClient();
-  const locked = isLockedLogin(usePortal(), user.role);
+  const portal = usePortal();
+  const locked = isLockedLogin(portal, user.role);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showResetAppDialog, setShowResetAppDialog] = useState(false);
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
@@ -251,6 +253,29 @@ function UserActions({ user }: { user: CompanyUserRow }) {
     },
   });
 
+  // A lost phone: the login's authenticator app is reset and every session of it ends. An administrator then sets up a
+  // new app at the next sign-in; anybody else signs in with the password alone until they turn one on again.
+  // Only the Company's administrators may (a manager may not), so the manager portal does not offer it.
+  const resetAppMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiFetch<{ hadApp: boolean }>(`/api/v1/admin/users/${user.id}/reset-app`, { method: "PATCH" });
+      if (!response.success) {
+        throw new Error(formatApiError(response.error) || "Failed to reset the authenticator app");
+      }
+      return response.data;
+    },
+    onSuccess: (data) => {
+      adminToast({
+        title: data?.hadApp ? "Authenticator app reset" : "No authenticator app to reset",
+        description: `${user.name} is signed out everywhere.`,
+      });
+      setShowResetAppDialog(false);
+    },
+    onError: (error: Error) => {
+      adminToast({ title: "Cannot reset the authenticator app", description: error.message, variant: "destructive" });
+    },
+  });
+
   return (
     <>
       <div className="flex items-center justify-end gap-1.5">
@@ -274,6 +299,14 @@ function UserActions({ user }: { user: CompanyUserRow }) {
               className="bg-emerald-600 hover:bg-emerald-700"
               onClick={() => unlockMutation.mutate()}
             />
+            {portal.kind === "admin" && (
+              <ActionIconBtn
+                label="Reset authenticator app"
+                icon={Smartphone}
+                className="bg-slate-600 hover:bg-slate-700"
+                onClick={() => setShowResetAppDialog(true)}
+              />
+            )}
             <ActionIconBtn
               label="Delete user"
               icon={Trash2}
@@ -283,6 +316,27 @@ function UserActions({ user }: { user: CompanyUserRow }) {
           </>
         )}
       </div>
+
+      <AlertDialog open={showResetAppDialog} onOpenChange={setShowResetAppDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Smartphone className="h-5 w-5" />
+              Reset the authenticator app?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              For a lost phone. <strong>{user.name}</strong> is signed out everywhere, and the app and its recovery codes stop
+              working. An administrator sets up a new app at the next sign-in.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => resetAppMutation.mutate()} disabled={resetAppMutation.isPending}>
+              {resetAppMutation.isPending ? "Resetting…" : "Reset the app"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>

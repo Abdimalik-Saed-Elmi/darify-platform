@@ -69,7 +69,13 @@ const ALLOWED: Record<string, string> = {
 
   // ---- an update the owner ruled on, kept deliberately ----
   "src/controller/global/user/UserController.ts | update":
-    "The platform's own update, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists. It is the only update on this list.",
+    "The platform's own update, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists. It is the only update on this list that can write an address.",
+
+  // ---- updates this sweep cannot read, which write no address ----
+  "src/areas/platform/authenticator-app/app-reset.ts | update":
+    "The reset of a login's authenticator app (a lost phone). Its data is NO_APP (app-store.ts: the five app fields, each emptied) and the next session version; no address.",
+  "src/controller/auth/AppController.ts | update":
+    "A login switching its own authenticator app off. Its data is NO_APP (app-store.ts: the five app fields, each emptied); no address.",
 };
 
 /**

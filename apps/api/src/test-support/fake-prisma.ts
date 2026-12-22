@@ -25,6 +25,7 @@
  * (P2002) when every field of the index is set.
  */
 import { Prisma } from "@prisma/client";
+import { FROZEN_RESPONSE_OMIT } from "@/lib/prisma-client-options";
 
 type Doc = Record<string, unknown>;
 type State = { version: number; collections: Map<string, Doc[]> };
@@ -490,6 +491,10 @@ export class FakePrisma {
       if (f.name === "id") continue;
       const def = f.default as unknown;
       if (f.isList && def === undefined) {
+        // A list the client omits from every answer (prisma-client-options.ts) is in no answer unless a query asks for
+        // it by name. This fake does not project, so it does not give such a list a default it would then answer with;
+        // the code that reads one reads a missing list as empty.
+        if ((FROZEN_RESPONSE_OMIT as Record<string, Record<string, boolean> | undefined>)[model]?.[f.name]) continue;
         out[f.name] = [];
         continue;
       }

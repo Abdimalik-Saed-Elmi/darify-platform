@@ -22,7 +22,21 @@ export interface AuthRequest extends Request {
   };
   companyAccess?: CompanyAccessInfo;
   managerScope?: { companyId: string; buildingIds: string[] };
+  /** Set when the request was signed in with the token that may only set up the authenticator app. */
+  appEnrolment?: boolean;
 }
+
+/**
+ * THE TOKEN THAT MAY ONLY SET UP THE APP. An administrator with no authenticator app who signs in with the right password
+ * is given a token whose `purpose` is APP_ENROLMENT_PURPOSE (AuthController.ts). Every route behind `authenticate`, and
+ * `optionalAuth`, refuses a token with any purpose; only the app's own routes (authenticateForAppEnrolment) take it.
+ */
+export const APP_ENROLMENT_PURPOSE = "app-enrolment";
+export const APP_ENROLMENT_ONLY = {
+  status: 401,
+  error: "This sign-in can only set up the authenticator app. Set it up, then sign in again.",
+  code: "APP_ENROLMENT_ONLY",
+} as const;
 
 // JWT payload interface (legacy buildingId/branchId ignored — hydrated from DB)
 interface JWTPayload {
@@ -34,6 +48,8 @@ interface JWTPayload {
   branchId?: string;
   /** The login's session version when the token was signed (absent on older tokens: 0). */
   sv?: number;
+  /** A token signed for one purpose only (APP_ENROLMENT_PURPOSE); a sign-in token has none. */
+  purpose?: string;
   iat: number;
   exp: number;
 }
@@ -111,14 +127,20 @@ async function verifyTokenAndLoadActiveUser(token: string) {
     return { failure };
   }
 
-  return { user };
+  return { user, purpose: decoded.purpose };
 }
 
 /**
  * Authentication middleware
- * Verifies JWT token and attaches user data to request
+ * Verifies JWT token and attaches user data to request. A token with a purpose (the app's set-up only) is refused.
  */
-export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+export const authenticate = (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => signedIn(req, res, next, false);
+
+/** The authenticator app's own routes: a sign-in token, or the token that may only set the app up. */
+export const authenticateForAppEnrolment = (req: AuthRequest, res: Response, next: NextFunction): Promise<void> =>
+  signedIn(req, res, next, true);
+
+async function signedIn(req: AuthRequest, res: Response, next: NextFunction, enrolmentTaken: boolean): Promise<void> {
   try {
     // Log auth request
     // Auth logging is handled by morgan middleware
@@ -157,7 +179,12 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       res.status(status).json({ success: false, error, code });
       return;
     }
-    const { user } = checked;
+    const { user, purpose } = checked;
+    if (purpose !== undefined && !(enrolmentTaken && purpose === APP_ENROLMENT_PURPOSE)) {
+      const { status, error, code } = APP_ENROLMENT_ONLY;
+      res.status(status).json({ success: false, error, code });
+      return;
+    }
 
     // Read-only mode: inactive or expired membership allows login but blocks mutations
     const companyAccess = await resolveCompanyAccessForUser({
@@ -180,6 +207,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     };
 
     req.companyAccess = companyAccess;
+    if (purpose === APP_ENROLMENT_PURPOSE) req.appEnrolment = true;
 
     next();
   } catch (error) {
@@ -211,7 +239,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       code: 'AUTH_ERROR'
     });
   }
-};
+}
 
 /**
  * Authorization middleware factory
@@ -307,9 +335,10 @@ export const optionalAuth = async (req: AuthRequest, res: Response, next: NextFu
 
     // Same checks as authenticate; a revoked token or a deleted/inactive user
     // is treated as anonymous (no req.user), not rejected.
-    const { user } = await verifyTokenAndLoadActiveUser(token);
+    const { user, purpose } = await verifyTokenAndLoadActiveUser(token);
 
-    if (user) {
+    // A token with a purpose is not a sign-in: the request is treated as nobody's.
+    if (user && purpose === undefined) {
       const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
       req.user = {
         id: user.id,

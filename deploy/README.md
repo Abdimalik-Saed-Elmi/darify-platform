@@ -271,7 +271,8 @@ BACKUP_PING_URL`, the next night in the last answer, and the check green on the 
   can be brought back, and once a month copy everything to the other machine, with the provider's program or with
   `rclone`: `rclone copy STORAGE:BUCKET sukaan-files`.
 - **The two settings files.** Keep what is in `/etc/sukaan/api.env` and `web.env` in your password manager. Without
-  `SMS_CREDENTIALS_KEY` every saved e-mail, SMS and mobile money password must be entered again.
+  `SMS_CREDENTIALS_KEY` every saved e-mail, SMS and mobile money password must be entered again, and every
+  authenticator app set up again.
 - **The WhatsApp sign-in.** Connect it again by its code.
 
 ### Testing a backup
@@ -293,18 +294,31 @@ Do steps 1 to 9 on a new one, with the saved settings. Put a backup's `.dump` an
 
 Put `sukaan_restored` at the end of `DATABASE_URL_POSTGRES` and run the command of step 8 again.
 
+## The authenticator app
+
+Administrators (platform administrators, and each Company's administrators) sign in with their password and the
+6-digit code of an authenticator app on their phone; any authenticator app works. Nothing needs setting up on the
+server for it: the app's key is kept hidden with `SMS_CREDENTIALS_KEY` (step 6), so that setting must be there, and
+changing it means every app is set up again.
+
+- **The first sign-in** of an administrator shows a QR code. Scan it with the app, type the code it shows, and keep the
+  ten recovery codes that appear: each signs in once if the phone is lost. An administrator cannot switch the app off.
+- **Anybody else** (managers, owners, tenants) may turn the app on, and off again, in their settings.
+- **A wrong code** counts as a wrong password: after five, the login is locked for 15 minutes.
+
 ## Codes at sign-in
 
-Two choices are the owner's: whether a code is asked at sign-in, and of whom; and how it is sent.
+Two choices are the owner's: whether a code is asked at sign-in, and of whom; and how it is sent. Administrators are
+never sent a code: they use the authenticator app.
 
-`LOGIN_ENV` in `api.env`: empty asks only people who switched it on for themselves; `test` also platform administrators;
+`LOGIN_ENV` in `api.env`: empty asks only people who switched it on for themselves; `test` also other platform logins;
 `production` everybody. The code comes by e-mail, or by WhatsApp when the Company has that connected and the person has a
 phone number.
 
 A code is asked only of a person it can be sent to; the others sign in with their password. The server names them when
 it starts, and `release.sh` at its end. Who sends the code:
 
-- **To platform administrators:** the Resend account of step 11, or a mailbox of your own. For the mailbox, make one new
+- **To platform logins** (and to an administrator changing their password): the Resend account of step 11, or a mailbox of your own. For the mailbox, make one new
   secret and put it in both files. In `api.env`: `EMAIL_SEND=http://127.0.0.1:3000` and `NOTIFICATION_API_KEY=THE-SECRET`.
   In `web.env`: the same `NOTIFICATION_API_KEY`, `SMTP_HOST`, `SMTP_PORT` (587 or 465), `EMAIL_USER` and `EMAIL_PASS`.
   Mail checks the mail server's certificate. If that server's certificate is signed by an authority of its own, not a
@@ -332,6 +346,13 @@ window. If no code arrives, use the way back below.
   unlocks it at once on the Users screen; for the only platform administrator, on the server:
 
       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --unlock THEIR-EMAIL
+
+- **An administrator's phone is lost.** Sign in with one of the recovery codes. With none left, another administrator
+  of the same Company resets the app on the Users screen (platform staff, for a platform login), and a new app is set
+  up at the next sign-in; the reset signs that login out everywhere. A manager cannot reset it. For the only platform
+  administrator, on the server:
+
+      sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --reset-app THEIR-EMAIL
 
 - **The only platform administrator's password is lost.** Make a new one, with another e-mail, and then close the old
   login. The last platform administrator is never closed, so the order matters:
@@ -441,7 +462,7 @@ A missing or wrong setting stops the release or the API, with the setting's name
 | `JWT_SECRET_KEY` | Needed. Secret that signs logins, 32 characters or more. Changing it signs everybody out |
 | `FRONTEND_URL` | Needed. The web app's address; used in links and to allow the browser |
 | `API_PUBLIC_URL` | The API's address; needed for mobile money and SMS reports, which call it |
-| `SMS_CREDENTIALS_KEY` | Secret that hides the e-mail, SMS, WhatsApp and mobile money passwords saved in the app. Keep a copy: without it they must all be entered again |
+| `SMS_CREDENTIALS_KEY` | Secret that hides the e-mail, SMS, WhatsApp and mobile money passwords saved in the app, and the keys of [authenticator apps](#the-authenticator-app). Keep a copy: without it they must all be entered again, and every app set up again |
 | `DO_SPACES_ENDPOINT`, `_REGION`, `_BUCKET`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` | Where uploaded files are kept (S3-type storage). Without them uploads fail |
 | `BACKUP_PING_URL`, `BACKUP_COPY_TO` | [Backups](#backups): who is told when one is missing, and where the copy goes (`user@machine`) |
 | `LOGIN_ENV`, `EMAIL_SEND`, `NOTIFICATION_API_KEY` | [Codes at sign-in](#codes-at-sign-in) |
