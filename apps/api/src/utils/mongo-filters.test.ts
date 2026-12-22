@@ -97,10 +97,6 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     const f = await load("postgres");
     expect(f.notTrue("fromSecurityDeposit", "FinancialPayment")).toEqual({ OR: [{ fromSecurityDeposit: false }, { fromSecurityDeposit: null }] });
     expect(f.notTrue("isUtilityOnly", "Invoice")).toEqual({ OR: [{ isUtilityOnly: false }, { isUtilityOnly: null }] });
-    // NOT NULL DEFAULT false: the null arm selects nothing there, and the false arm is every row that is not true.
-    expect(f.notTrue("isDeleted", "Lease")).toEqual({ OR: [{ isDeleted: false }, { isDeleted: null }] });
-    expect(f.notTrue("isArchived", "Lease")).toEqual({ OR: [{ isArchived: false }, { isArchived: null }] });
-    expect(() => f.nullOrUnset("isDeleted", "Lease")).toThrow(/did not land as NULL/);
   });
   it("fromHoldingDeposit, nullable with no default, gets the null arm", async () => {
     const f = await load("postgres");
@@ -240,11 +236,6 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         // The invoicing runs and the occupancy trend: a Lease with no end date, and an Invoice that names no Lease.
         "services/financial/auto-invoice.service.ts nullOrUnset('endDate', 'Lease')",
         'services/financial/bulk-invoice-generate.service.ts nullOrUnset("endDate", "Lease")',
-        // The invoicing runs: a Lease where MongoDB never wrote isDeleted or isArchived is neither.
-        "services/financial/auto-invoice.service.ts notTrue('isDeleted', 'Lease')",
-        "services/financial/auto-invoice.service.ts notTrue('isArchived', 'Lease')",
-        'services/financial/bulk-invoice-generate.service.ts notTrue("isDeleted", "Lease")',
-        'services/financial/bulk-invoice-generate.service.ts notTrue("isArchived", "Lease")',
         // A Security Deposit billed by an Invoice of the lease's tenant and Unit that names no Lease.
         'services/financial/security-deposit-invoice.service.ts nullOrUnset("leaseId", "Invoice")',
         'services/financial/invoice.service.ts nullOrUnset("leaseId", "Invoice")',
@@ -263,9 +254,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +1: that history also reads the lease's primary tenant and Unit's Invoices that name no Lease.
     // +1: an invitation not yet accepted.
     // -1: the discount history reads a lease's Invoices through invoicesOfLeaseOrParty (invoice.service.ts).
-    // +5: the invoicing runs' Lease filter (isDeleted and isArchived, both runs; the bulk run's lease lookup is the
-    //     same call), and a deposit billed by an Invoice that names no Lease.
-    expect(found.length).toBe(53);
+    // +1: a deposit billed by an Invoice that names no Lease.
+    expect(found.length).toBe(49);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

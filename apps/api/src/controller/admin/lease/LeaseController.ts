@@ -13,6 +13,7 @@ import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { recomputeInvoiceBalances } from "@/services/financial/invoice.service";
 import {
   applyDepositSettlement,
+  NO_DEPOSIT_ACCOUNT,
   planDepositSettlement,
   securityDepositHeld, // brief 15 C (ledger review F2)
 } from "@/services/financial/deposit-settlement.service";
@@ -1340,7 +1341,7 @@ export const processLeaseTermination = async (req: Request, res: Response) => {
       // would otherwise stay in Security Deposits Held on a terminated Lease with nothing settling it.
       const heldNow = await securityDepositHeld(companyId, leaseId, tx);
       if (Math.abs(heldNow - settlement.held) > 0.005) {
-        throw new Error("The lease's security deposit changed while it was being settled; reload the lease and try again");
+        throw new Error(DEPOSIT_CHANGED_WHILE_SETTLING);
       }
       const row = await tx.lease.update({
         where: { id: leaseId },
@@ -1431,7 +1432,18 @@ export const processLeaseTermination = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error terminating lease:", error);
-    const msg = error instanceof Error ? error.message : "Failed to terminate lease";
-    return res.status(400).json({ success: false, error: msg });
+    // A rule the user can act on is said in its own words; anything else is a failure, and its internal message stays
+    // in the log.
+    const ruleMessage = cashAndBankRuleMessage(error);
+    if (ruleMessage) return res.status(400).json({ success: false, error: ruleMessage });
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
+    if (error instanceof Error && error.message === NO_DEPOSIT_ACCOUNT) return res.status(400).json({ success: false, error: error.message });
+    if (error instanceof Error && error.message === DEPOSIT_CHANGED_WHILE_SETTLING) return res.status(409).json({ success: false, error: error.message });
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: "The lease changed while it was being ended; reload it and try again" });
+    return res.status(500).json({ success: false, error: "Failed to terminate lease" });
   }
 };
+
+const DEPOSIT_CHANGED_WHILE_SETTLING = "The lease's security deposit changed while it was being settled; reload the lease and try again";

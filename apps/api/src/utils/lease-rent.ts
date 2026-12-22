@@ -57,9 +57,9 @@ export function leaseTermMonths(lease: LeaseTerm): number | null {
 
 /**
  * The lease's rent Invoices, as a fixed discount needs them: the rent periods each covers, and the fixed discount they
- * gave (`discountGivenOn`).
+ * gave (`discountGivenOn`), in all and, when known, line by line.
  */
-export type DiscountHistory = ReadonlyArray<{ periods: ReadonlyArray<{ periodStart: Date; periodEnd: Date }>; discount: number }>;
+export type DiscountHistory = ReadonlyArray<{ periods: ReadonlyArray<{ periodStart: Date; periodEnd: Date; discount?: number }>; discount: number }>;
 
 /**
  * What a rent line was billed under, written on it by the system: the period's full rent before any discount, and the
@@ -118,12 +118,16 @@ function fixedDiscount(lease: RentedLease, from: number, to: number, history: Di
   let given = 0;
   let latest: { slot: number; perSlot: number } | null = null;
   for (const inv of history) {
-    const cents = toCents(inv.discount);
+    // Only a line of this lease's term counts: an Invoice that names no Lease is read by every lease of its tenant on
+    // its Unit, and a line of another lease's months gave that lease's discount, not this one's.
+    const lines = inv.periods.map((p) => ({ p, span: slots.span(p.periodStart, p.periodEnd) }));
+    const ours = lines.filter(({ span: [a] }) => a >= 0 && a < slots.count);
+    const lineByLine = inv.periods.some((p) => p.discount != null);
+    const cents = lineByLine ? ours.reduce((sum, { p }) => sum + toCents(p.discount ?? 0), 0) : ours.length ? toCents(inv.discount) : 0;
     given += cents;
     let covered = 0;
     let last = -Infinity;
-    for (const p of inv.periods) {
-      const [a, b] = slots.span(p.periodStart, p.periodEnd);
+    for (const { span: [a, b] } of ours) {
       for (let i = a; i < b; i++) invoiced.add(i);
       covered += b - a;
       last = Math.max(last, b - 1);

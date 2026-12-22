@@ -23,6 +23,9 @@ import {
   type DepositSettlement,
 } from "./deposit-settlement";
 
+/** Settling a deposit onto rent needs an Account the deposit was paid into; the user is told so. */
+export const NO_DEPOSIT_ACCOUNT = "No Cash & Bank Account to record the deposit application against";
+
 export { DEPOSIT_SETTLEMENT_REFERENCE };
 const DEPOSIT_PAYMENT_METHOD = "Security deposit";
 
@@ -220,7 +223,7 @@ export async function applyDepositSettlement(
   if (plan.rentApplications.length > 0) {
     const method = await getOrCreateDepositPaymentMethod(tx, input.companyId);
     const accountId = await depositAccountId(tx, input.companyId, input.leaseId);
-    if (!accountId) throw new Error("No Cash & Bank Account to record the deposit application against");
+    if (!accountId) throw new Error(NO_DEPOSIT_ACCOUNT);
     for (const app of plan.rentApplications) {
       const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: app.invoiceId } });
       // M2: one receipt number per Payment row, from the counter, in this transaction.
