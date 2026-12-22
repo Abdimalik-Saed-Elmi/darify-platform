@@ -235,7 +235,7 @@ export async function alarmIfPartBilledByHand(
     );
     error.name = 'PART_PERIOD_BILLED';
     const sourceId = `${leaseId}:${day(period.periodStart)}`;
-    await raisePostingFailureOnce({ companyId, operation: POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED, sourceType: 'LEASE', sourceId, key: sourceId, error });
+    await raisePostingFailureOnce({ companyId, operation: POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED, sourceType: "LEASE", sourceId, key: sourceId, error });
   } catch (err) {
     logger.error(`Automatic invoicing: the alarm for lease ${leaseId} could not be raised`, err);
   }
