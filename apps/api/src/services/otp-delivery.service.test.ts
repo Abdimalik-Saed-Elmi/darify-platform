@@ -6,9 +6,15 @@ vi.mock("@/lib/prisma", () => ({
   default: {
     company: { findMany: async () => state.companies.map(({ id }) => ({ id })) },
     companyWhatsAppSettings: { findUnique: async () => null },
+    // Read only: asking which channels a Company has makes no settings row.
+    companySettings: { findUnique: async ({ where }: { where: { companyId: string } }) => state.companies.find((c) => c.id === where.companyId) ?? null },
   },
 }));
-vi.mock("@/utils/company-settings", () => ({ getOrCreateCompanySettings: async (id: string) => state.companies.find((c) => c.id === id) }));
+vi.mock("@/utils/company-settings", () => ({
+  getOrCreateCompanySettings: async () => {
+    throw new Error("the channel check makes no settings row");
+  },
+}));
 vi.mock("@/services/integration/company-email", () => ({
   isCompanyEmailConfigured: (s: { email: boolean }) => s.email,
   resolveCompanyResendConfig: async () => null,

@@ -4,7 +4,7 @@ import { stepOfCode } from "./app-code";
 import { openAppSecret, recoveryCodeHash } from "./app-secret-crypto";
 
 /*
- * A LOGIN'S AUTHENTICATOR APP, AS STORED (migration 0011 on PostgreSQL; optional fields on MongoDB):
+ * A LOGIN'S AUTHENTICATOR APP, AS STORED (migration 0012 on PostgreSQL; optional fields on MongoDB):
  *
  *   app_pending_secret   the secret of an app being set up, sealed (app-secret-crypto.ts); it counts for nothing until
  *                        one right code confirms it, and is then moved, in the same statement, to

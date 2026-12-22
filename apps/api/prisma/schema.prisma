@@ -653,7 +653,7 @@ model User {
   /// A document without them has spent no try and is not locked.
   failedSignIns     Int?
   signInLockedUntil DateTime?
-  /// The login's authenticator app (PostgreSQL migration 0011, src/areas/platform/authenticator-app/): secrets sealed
+  /// The login's authenticator app (PostgreSQL migration 0012, src/areas/platform/authenticator-app/): secrets sealed
   /// with AES-GCM, on when appEnabledAt is set, the step of the last code accepted, the HMAC of each unused recovery
   /// code. A document without them has no app.
   appSecret         String?

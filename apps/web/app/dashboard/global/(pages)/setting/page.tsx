@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { toast } from "sonner";
 import { 
   Settings, Shield, Bell, DollarSign, Database, 
   Server, Globe, Lock, Key, Mail, Phone, 
-  Save, RefreshCw, AlertTriangle, CheckCircle,
+  RefreshCw, AlertTriangle, CheckCircle,
   Eye, EyeOff, Upload, Download, Trash2,
   Activity, Cpu, HardDrive, Wifi, AlertCircle,
   TrendingUp, Users, Building, Calendar, Clock
@@ -109,11 +108,9 @@ export default function SystemSettingsPage() {
     },
   });
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasChanges, setHasChanges] = useState(false);
 
   // Fetch system settings
-  const { data: systemData, isLoading: dataLoading, refetch } = useQuery({
+  const { data: systemData, isLoading: dataLoading } = useQuery({
     queryKey: ['system-settings'],
     queryFn: async () => {
       const response = await apiFetch<SystemSettings>('/api/v1/global/settings/system');
@@ -133,31 +130,6 @@ export default function SystemSettingsPage() {
     refetchInterval: 30000, // Refresh every 30 seconds
   });
 
-  const saveMutation = useMutation({
-    mutationFn: async (newSettings: SystemSettings) => {
-      const response = await apiFetch('/api/v1/global/settings/system', {
-        method: 'PUT',
-        body: JSON.stringify({ settings: newSettings }),
-      });
-      if (!response.success) throw new Error(response.error);
-      return response.data;
-    },
-    onSuccess: () => {
-      toast.success("Settings saved successfully!");
-      setHasChanges(false);
-      refetch();
-    },
-    onError: (error) => {
-      toast.error(`Failed to save settings: ${error.message}`);
-    },
-  });
-
-  const handleSave = () => {
-    setIsLoading(true);
-    saveMutation.mutate(settings);
-    setTimeout(() => setIsLoading(false), 2000);
-  };
-
   const handleSettingChange = (section: keyof SystemSettings, key: string, value: any) => {
     setSettings(prev => ({
       ...prev,
@@ -166,7 +138,6 @@ export default function SystemSettingsPage() {
         [key]: value,
       },
     }));
-    setHasChanges(true);
   };
 
   const formatBytes = (bytes: number) => {
@@ -217,20 +188,14 @@ export default function SystemSettingsPage() {
             <Download className="h-4 w-4 mr-2" />
             Export Config
           </Button>
-          <Button 
-            onClick={handleSave} 
-            disabled={!hasChanges || isLoading}
-            className="min-w-[120px]"
-          >
-            {isLoading ? (
-              <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4 mr-2" />
-            )}
-            {isLoading ? "Saving..." : "Save Changes"}
-          </Button>
         </div>
       </motion.div>
+
+      {/* The system settings are not stored yet: the server refuses a save, so the page offers none. */}
+      <div className="flex items-center gap-3 rounded-lg border p-4 text-sm">
+        <AlertTriangle className="h-4 w-4 text-orange-500" />
+        <span>These settings are shown for reference. They are not stored yet, so changes made here are not saved.</span>
+      </div>
 
       {/* System Health Dashboard */}
       {healthData && (
@@ -747,27 +712,6 @@ export default function SystemSettingsPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Status Bar */}
-      {hasChanges && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="fixed bottom-4 right-4 bg-background border rounded-lg shadow-lg p-4"
-        >
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="h-4 w-4 text-orange-500" />
-            <span className="text-sm font-medium">You have unsaved changes</span>
-            <Button size="sm" onClick={handleSave} disabled={isLoading}>
-              {isLoading ? (
-                <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
-              ) : (
-                <Save className="h-3 w-3 mr-1" />
-              )}
-              Save
-            </Button>
-          </div>
-        </motion.div>
-      )}
     </div>
   );
 }

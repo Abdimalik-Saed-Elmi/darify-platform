@@ -3,7 +3,7 @@
  * terms (admin), platform staff's Companies (changed, switched off and on, a logo and a document, deleted when empty), a
  * Company's plan and membership, the platform's billing settings, a Company's Module switches, the platform's e-mail
  * templates and system settings, an audit row hidden, and a login's own password (the /settings mount).
- * One route is named and proved by its refusals in `also`: a Company's registration.
+ * A Company's registration is a case like the others.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
  * mount that serves it. Who is refused, on each mount:
@@ -14,11 +14,13 @@
  *             `also` proves a Tenant's and an Owner's login each change their own row only.
  * No route of the group is served on the manager mount, so no manager of another Building is asked.
  * Each route's own refusals follow. Every answer the app gives here (each case's, refusal's, stranger's, `also` entry's
- * and race's) is read for a password hash, a stored ciphertext, the stand-in providers' secrets, and every
- * one-time code the app issued: none may appear. What the app keeps in its own process (revoked tokens, one-time codes)
- * is put back before every test. After the cases, `also` proves what takes more than one request, and six writes sent
- * twice at once, ten times each: a Module switched on, a Company deleted, a template deleted, one address taken by two
- * Companies, a code for a new password, and a Company's first lease terms.
+ * and race's) is read for a password hash, a stored ciphertext, the stand-in providers' secrets, every one-time
+ * code the app issued, and every invitation token the app issued and the hash it stored: none may appear. What the app keeps in its own process (revoked tokens, one-time codes)
+ * is put back before every test. After the cases, `also` proves what takes more than one request, and writes sent
+ * twice at once, ten times each: a Module switched on, and one switched off, a Company deleted, a Company registered, a
+ * template deleted, two templates switched on, one address taken by two Companies (by their admins, and by platform
+ * staff), a code for a new password, a Company's first lease terms, and an audit row hidden. Of two writes at once
+ * that cannot both stand, the other is refused with a 4xx, never a 5xx.
  *
  * Nothing leaves the machine: e-mail goes to scripts/p2/fake-providers, a file to the object store's stand-in on
  * 127.0.0.1. What they were handed is `app.sent` and `app.stored`.
@@ -50,6 +52,20 @@ vi.doMock("@/services/otpService", async (importOriginal) => {
   };
 });
 
+// Every invitation token the app issues, and the hash it stores, is kept here as it is made: no answer may carry either.
+const invited: string[] = [];
+vi.doMock("@/areas/platform/onboarding/user-invitation.service", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/areas/platform/onboarding/user-invitation.service")>();
+  return {
+    ...real,
+    async issueInvitation(...args: Parameters<typeof real.issueInvitation>) {
+      const made = await real.issueInvitation(...args);
+      invited.push(made.token, real.hashInvitationToken(made.token));
+      return made;
+    },
+  };
+});
+
 const C = hexId(0xc08); // Hamar Homes
 const D = hexId(0xd08); // Banadir Homes: no plan, no settings row
 const E = hexId(0xe08); // Jubba Homes: registered, nothing in it yet
@@ -75,13 +91,15 @@ const PLAN = { fifty: hexId(0x6801), growth: hexId(0x6802), draft: hexId(0x6803)
 const VERSION = { fifty: hexId(0x6811), growth: hexId(0x6812), retired: hexId(0x6813) };
 const MEMBERSHIP = hexId(0x6821);
 const AUDIT_ROW = hexId(0x6831);
+/** An audit row hidden already. */
+const AUDIT_HIDDEN = hexId(0x6832);
 /** E-mail templates: the two defaults are made by the app; these are a custom one switched off, and one switched on. */
 const TEMPLATE = { off: hexId(0x6841), on: hexId(0x6842) };
 const DEFAULT = { welcome: "", credentials: "" };
 /** What each seeded secret is stored as: no answer may carry it. */
 const STORED: string[] = [];
-/** The code SELF has waiting at the start of each test, kept in the process, not in a table. */
-const otp = { code: "" };
+/** The code SELF has waiting at the start of each test, kept in the process, not in a table; and how many codes were issued by then. */
+const otp = { code: "", issuedAtReset: 0 };
 
 async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
@@ -112,6 +130,7 @@ async function seed(app: SaveRouteApp) {
   await add("building", { id: HODAN, company_id: C, name: "Hodan Towers", ...at });
   await add("staff_assignment", { id: hexId(0x6861), company_id: C, user_id: MANAGER.id, building_id: HODAN, role: "MANAGER", is_active: true, ...at });
   await add("audit_log", { id: AUDIT_ROW, action: "UPDATE", entity_type: "LEASE", entity_id: hexId(0x4801), description: "Changed a lease", company_id: C, user_id: ADMIN.id, is_deleted: false });
+  await add("audit_log", { id: AUDIT_HIDDEN, action: "UPDATE", entity_type: "LEASE", entity_id: hexId(0x4802), description: "Changed a lease", company_id: C, user_id: ADMIN.id, is_deleted: true });
 
   // The platform sends e-mail; its billing settings are the defaults.
   await add("platform_integration_settings", {
@@ -123,8 +142,9 @@ async function seed(app: SaveRouteApp) {
   // The default credentials e-mail was edited since: restoring it puts the default back.
   await app.raw.$executeRawUnsafe(`UPDATE platform_email_templates SET subject = 'Your keys', name = 'Keys' WHERE id = '${DEFAULT.credentials}'`);
   await add("platform_email_templates", { id: TEMPLATE.off, name: "Welcome, short", type: "WELCOME", subject: "Welcome to {{companyName}}", html_body: "<p>Hello {{adminName}}</p>", is_default: false, is_active: false, ...at });
-  await add("platform_email_templates", { id: TEMPLATE.on, name: "Keys, short", type: "CREDENTIALS", subject: "Your login", html_body: "<p>Sign in at {{loginUrl}}</p>", is_default: false, is_active: true, ...at });
+  // One template of a type is in use: the default credentials e-mail is switched off before the custom one goes in.
   await app.raw.$executeRawUnsafe(`UPDATE platform_email_templates SET is_active = false WHERE id = '${DEFAULT.credentials}'`);
+  await add("platform_email_templates", { id: TEMPLATE.on, name: "Keys, short", type: "CREDENTIALS", subject: "Your login", html_body: "<p>Sign in at {{loginUrl}}</p>", is_default: false, is_active: true, ...at });
 }
 
 /**
@@ -139,6 +159,7 @@ async function reset() {
   await cleanupExpiredOTPs();
   vi.setSystemTime(NOW);
   otp.code = (await createOTP(SELF.email, SELF.id, "password_reset")).otp;
+  otp.issuedAtReset = issued.length;
 }
 
 // ------------------------------------------------------------------ what no answer may carry
@@ -149,11 +170,9 @@ const SECRETS = (): Array<string | RegExp> => [
   ...[fake.FAKE.resendKey, fake.FAKE.smsPassword, fake.FAKE.hormuudToken, fake.FAKE.cryptoKey],
   // A code standing alone: not a run of digits inside an id or a number.
   ...[...new Set(issued)].map((code) => new RegExp(`(?<![A-Za-z0-9])${code}(?![A-Za-z0-9])`)),
+  ...invited,
 ];
-/** Set while a request whose route is named, not tested, is sent: its answer is not judged, only what it writes. */
-let answerNotJudged = false;
 const noSecrets = (a: Answer) => {
-  if (answerNotJudged) return;
   for (const s of SECRETS()) typeof s === "string" ? expect(a.text).not.toContain(s) : expect(a.text).not.toMatch(s);
 };
 
@@ -165,6 +184,12 @@ const NOBODY = "nobody signed in";
 const OWN_RECORD = { [FOREIGN_ADMIN]: null };
 const WRONG_ROLE = "Access denied. Insufficient permissions.";
 const NOT_FOUND = "Company not found";
+const EMAIL_TAKEN = "This email is already used by another company";
+/** What an answer says of a login: these fields and no other. */
+const LOGIN_FIELDS = ["companyId", "createdAt", "email", "id", "isActive", "name", "role"];
+const TEMPLATE_AUDIT = { entity_type: "PLATFORM_EMAIL_TEMPLATE", company_id: null, user_id: PLATFORM.id };
+/** SELF's own password changed: one row, naming the login. */
+const PASSWORD_AUDIT = { action: "PASSWORD_CHANGE", entity_type: "USER", entity_id: SELF.id, user_id: SELF.id };
 const PNG = Buffer.from("\x89PNG\r\n\x1a\n-a-logo", "latin1");
 const PDF = Buffer.from("%PDF-1.4 a registration certificate");
 
@@ -201,11 +226,12 @@ const cases: SaveRouteCase[] = [
     mounts: ["admin"],
     body: { minimumLeaseLength: 6 },
     status: 200,
-    audit: [],
+    audit: { action: "UPDATE", entity_type: "LEASE_TERMS", entity_id: C, user_id: ADMIN.id },
     writes: { company_settings: "~1" },
     strangers: OWN_RECORD,
     saved({ changes, answer }) {
       expect(changes.company_settings.changed[0].after).toMatchObject({ company_id: C, minimum_lease_length: 6 });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { minimumLeaseUnit: "MONTHS" }, new_data: { minimumLeaseLength: 6, minimumLeaseUnit: "MONTHS" } });
       expect(answer.body?.data).toMatchObject({ minimumLeaseLength: 6, minimumLeaseUnit: "MONTHS" });
     },
     refuses: [
@@ -231,6 +257,7 @@ const cases: SaveRouteCase[] = [
       { why: "a building allowance", body: { maxBranches: 3 }, status: 400, error: /^A building allowance is not a company field/ },
       { why: "an address that is not one", body: { email: "office" }, status: 400, error: "Invalid request data" },
       { why: "a time zone not on the list", body: { timezone: "Mars/Olympus" }, status: 400, error: "Invalid request data" },
+      { why: "an address another Company has", body: { email: "office.banadir@example.test" }, status: 400, error: EMAIL_TAKEN },
       { why: "a Company nobody has", params: { id: hexId(0xcff) }, status: 404, error: NOT_FOUND },
     ],
   },
@@ -239,10 +266,11 @@ const cases: SaveRouteCase[] = [
     mounts: ["global"],
     params: { id: C },
     status: 200,
-    audit: [],
+    audit: { action: "UPDATE", entity_type: "COMPANY", entity_id: C, company_id: null, user_id: PLATFORM.id },
     writes: { company: "~1" },
     saved({ changes, answer }) {
       expect(changes.company.changed[0].after).toMatchObject({ id: C, is_active: false, is_deleted: false });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { isActive: true }, new_data: { isActive: false } });
       expect(answer.body?.data).toMatchObject({ id: C, isActive: false });
     },
     refuses: [{ why: "a Company nobody has", params: { id: hexId(0xcff) }, status: 404, error: NOT_FOUND }],
@@ -291,6 +319,45 @@ const cases: SaveRouteCase[] = [
     ],
   },
   {
+    // Sent without `isActive`: the Company is registered active.
+    route: "POST /company/setup",
+    mounts: ["global"],
+    body: NEW_COMPANY,
+    status: 201,
+    audit: [
+      { action: "CREATE", entity_type: "COMPANY", company_id: null, user_id: PLATFORM.id },
+      { action: "CREATE", entity_type: "USER", company_id: null, user_id: PLATFORM.id },
+    ],
+    writes: { company: "+1", user: "+1", unit_of_measure: "+10", platform_user_invitations: "+1" },
+    async saved({ changes, answer, app }) {
+      const [company] = changes.company.added;
+      const [login] = changes.user.added;
+      expect({ name: company.name, code: company.code, is_active: company.is_active }).toEqual({ name: NEW_COMPANY.name, code: NEW_COMPANY.code, is_active: true });
+      expect(String(company.email).toLowerCase()).toBe(NEW_COMPANY.email.toLowerCase());
+      expect(login).toMatchObject({ email: NEW_COMPANY.superAdminEmail.toLowerCase(), company_id: company.id, role: "ADMIN", is_active: true });
+      expect(await bcrypt.compare(NEW_COMPANY.password, String(login.password))).toBe(true);
+      expect(changes.unit_of_measure.added.every((u) => u.company_id === company.id)).toBe(true);
+      const [invitation] = changes.platform_user_invitations.added;
+      expect(invitation).toMatchObject({ email: login.email, company_id: company.id, accepted_at: null });
+      // The scan read this answer for the invitation's token and its stored hash: both were captured as they were made.
+      expect(invited.slice(-2)[1]).toBe(invitation.token_hash);
+      expect(changes.audit_log.added.map((r) => [r.entity_type, r.entity_id]).sort()).toEqual([["COMPANY", company.id], ["USER", login.id]].sort());
+      // The answer names the login by these fields only: no password hash, no session number.
+      expect(Object.keys(answer.body?.data.superAdmin).sort()).toEqual(LOGIN_FIELDS);
+      expect(answer.body?.data).toMatchObject({ company: { id: company.id, isActive: true }, superAdmin: { id: login.id, email: login.email, role: "ADMIN" } });
+      expect(app.sent.map((m) => (m as { to: string[] }).to)).toEqual([[login.email], [login.email]]);
+      expect(app.stored).toEqual([]);
+    },
+    refuses: [
+      { why: "nothing", body: {}, status: 400, error: "Company information required" },
+      { why: "no password", body: { ...NEW_COMPANY, password: undefined }, status: 400, error: "Invalid request data" },
+      { why: "a building allowance", body: { ...NEW_COMPANY, maxBuildings: 9 }, status: 400, error: /^A building allowance is not a company field/ },
+      { why: "a Company's address in use", body: { ...NEW_COMPANY, email: "office.hamar@example.test" }, status: 400, error: "Company email already registered" },
+      { why: "a login's address in use", body: { ...NEW_COMPANY, superAdminEmail: ADMIN.email.toUpperCase() }, status: 400, error: "Email already registered" },
+      { why: "a time zone west of UTC", body: { ...NEW_COMPANY, timezone: "America/New_York" }, status: 400, error: "Invalid request data" },
+    ],
+  },
+  {
     route: "DELETE /company/delete/:id",
     mounts: ["global"],
     params: { id: E },
@@ -301,7 +368,8 @@ const cases: SaveRouteCase[] = [
       expect(changes.company.removed[0]).toMatchObject({ id: E, name: "Jubba Homes" });
     },
     refuses: [
-      { why: "a Company with a Building", params: { id: C }, status: 409, error: "This company cannot be deleted: it still has 1 building(s). Remove them first." },
+      { why: "a Company with a Building", params: { id: C }, status: 409, error: "This company cannot be deleted: it still has 1 building(s), 5 login(s), 1 entitlement(s). Remove them first." },
+      { why: "a Company with a login and an Entitlement", params: { id: D }, status: 409, error: "This company cannot be deleted: it still has 1 login(s), 1 entitlement(s). Remove them first." },
       { why: "a Company nobody has", params: { id: hexId(0xcff) }, status: 404, error: NOT_FOUND },
     ],
   },
@@ -399,7 +467,7 @@ const cases: SaveRouteCase[] = [
     mounts: ["global"],
     body: TEMPLATE_BODY,
     status: 201,
-    audit: [],
+    audit: { ...TEMPLATE_AUDIT, action: "CREATE" },
     writes: { platform_email_templates: "+1 ~1" },
     saved({ changes, answer }) {
       const [made] = changes.platform_email_templates.added;
@@ -407,6 +475,7 @@ const cases: SaveRouteCase[] = [
       // The default welcome is switched off: one template of a type is in use.
       expect(changes.platform_email_templates.changed.map((c) => [c.after.id, c.before.is_active, c.after.is_active])).toEqual([[DEFAULT.welcome, true, false]]);
       expect(answer.body?.data).toMatchObject({ id: made.id, isActive: true });
+      expect(changes.audit_log.added[0]).toMatchObject({ entity_id: made.id, new_data: { id: made.id, type: "WELCOME", isActive: true } });
     },
     refuses: [
       { why: "no subject", body: { ...TEMPLATE_BODY, subject: "" }, status: 400, error: /^\{"subject":/ },
@@ -419,7 +488,7 @@ const cases: SaveRouteCase[] = [
     params: { id: TEMPLATE.off },
     body: { name: "Welcome, shorter", subject: "Hello from {{companyName}}" },
     status: 200,
-    audit: [],
+    audit: { ...TEMPLATE_AUDIT, action: "UPDATE", entity_id: TEMPLATE.off },
     writes: { platform_email_templates: "~1" },
     saved({ changes }) {
       expect(changes.platform_email_templates.changed[0].after).toMatchObject({ id: TEMPLATE.off, name: "Welcome, shorter", subject: "Hello from {{companyName}}", is_active: false });
@@ -434,7 +503,7 @@ const cases: SaveRouteCase[] = [
     mounts: ["global"],
     params: { id: TEMPLATE.off },
     status: 200,
-    audit: [],
+    audit: { ...TEMPLATE_AUDIT, action: "UPDATE", entity_id: TEMPLATE.off },
     writes: { platform_email_templates: "~2" },
     saved({ changes }) {
       expect(changes.platform_email_templates.changed.map((c) => [c.after.id, c.after.is_active]).sort()).toEqual([[DEFAULT.welcome, false], [TEMPLATE.off, true]].sort());
@@ -448,7 +517,9 @@ const cases: SaveRouteCase[] = [
       return { id: DEFAULT.credentials };
     },
     status: 200,
-    audit: [],
+    get audit() {
+      return { ...TEMPLATE_AUDIT, action: "UPDATE", entity_id: DEFAULT.credentials };
+    },
     writes: { platform_email_templates: "~1" },
     saved({ changes }) {
       const [{ before, after }] = changes.platform_email_templates.changed;
@@ -466,7 +537,7 @@ const cases: SaveRouteCase[] = [
     mounts: ["global"],
     params: { id: TEMPLATE.off },
     status: 200,
-    audit: [],
+    audit: { ...TEMPLATE_AUDIT, action: "DELETE", entity_id: TEMPLATE.off },
     writes: { platform_email_templates: "-1" },
     saved({ changes }) {
       expect(changes.platform_email_templates.removed[0]).toMatchObject({ id: TEMPLATE.off });
@@ -510,11 +581,12 @@ const cases: SaveRouteCase[] = [
     route: "PUT /settings/system",
     mounts: ["global"],
     body: { section: "general", settings: { appName: "Darify" } },
-    status: 200,
+    // Nothing stores the system settings: a save is refused, saying so, and nothing is written.
+    status: 501,
     audit: [],
     writes: {},
     saved({ answer }) {
-      expect(answer.body).toEqual({ success: true, message: "general settings updated successfully", data: { appName: "Darify" } });
+      expect(answer.body).toEqual({ success: false, error: "System settings are not stored yet: nothing was saved.", code: "SYSTEM_SETTINGS_NOT_STORED" });
     },
     refuses: [{ why: "no section", body: { settings: { appName: "Darify" } }, status: 400, error: "Section and settings data required" }],
   },
@@ -523,13 +595,21 @@ const cases: SaveRouteCase[] = [
     mounts: ["global"],
     params: { id: AUDIT_ROW },
     status: 200,
+    // The row hidden is changed, and a row of its own records who hid it: named here, as the case's own audit row
+    // would be counted apart from the row it changes.
     audit: [],
-    writes: { audit_log: "~1" },
+    writes: { audit_log: "+1 ~1" },
     saved({ changes, answer }) {
       expect(changes.audit_log.changed[0].after).toMatchObject({ id: AUDIT_ROW, is_deleted: true, action: "UPDATE", entity_type: "LEASE" });
+      expect(changes.audit_log.added).toEqual([
+        expect.objectContaining({ action: "HIDE", entity_type: "AUDIT_LOG", entity_id: AUDIT_ROW, user_id: PLATFORM.id, company_id: null, is_deleted: false, metadata: expect.objectContaining({ hiddenEntityType: "LEASE", hiddenCompanyId: C }) }),
+      ]);
       expect(answer.body).toMatchObject({ success: true, message: "Audit log deleted successfully" });
     },
-    refuses: [],
+    refuses: [
+      { why: "a row nobody has", params: { id: hexId(0x68ff) }, status: 404, error: "Audit log not found" },
+      { why: "a row hidden already", params: { id: AUDIT_HIDDEN }, status: 404, error: "Audit log not found" },
+    ],
   },
   // ------------------------------------------------------------------ a login's own password
   {
@@ -540,6 +620,8 @@ const cases: SaveRouteCase[] = [
     writes: {},
     saved({ answer, app }) {
       expect(answer.body?.data).toMatchObject({ otpSent: true, channel: "email" });
+      // The code made was captured as it was made, so the scan of this answer read it: the list grew by one.
+      expect(issued.length).toBe(otp.issuedAtReset + 1);
       expect(app.sent).toEqual([{ provider: "resend", from: "Hamar Homes <office@example.test>", to: [SELF.email], subject: "Your password reset code" }]);
     },
     refuses: [],
@@ -551,7 +633,7 @@ const cases: SaveRouteCase[] = [
       return { otp: otp.code, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD };
     },
     status: 200,
-    audit: [],
+    audit: { ...PASSWORD_AUDIT, metadata: { method: "ONE_TIME_CODE" } },
     writes: { user: "~1" },
     async saved({ changes }) {
       const [{ before, after }] = changes.user.changed;
@@ -574,7 +656,7 @@ const cases: SaveRouteCase[] = [
     mounts: ["settings"],
     body: { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD },
     status: 200,
-    audit: [],
+    audit: { ...PASSWORD_AUDIT, metadata: { method: "CURRENT_PASSWORD" } },
     writes: { user: "~1" },
     async saved({ changes }) {
       const [{ before, after }] = changes.user.changed;
@@ -607,19 +689,35 @@ const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Pr
 const nothingChanged = (changes: Changes) =>
   expect(Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table]) => table)).toEqual([]);
 const RUNS = 10;
-/** Exactly one of two answers is the winner's status; the other is refused. */
-const oneWins = (answers: Answer[], status: number) => {
+/** Exactly one of two answers is the winner's status; the other is refused with a 4xx, never a 5xx, and says why. */
+const oneWins = (answers: Answer[], status: number, refused?: [number, string | RegExp]) => {
   expect(answers.filter((a) => a.status === status), "one winner").toHaveLength(1);
-  expect(answers.find((a) => a.status !== status)!.status, "the other is refused").toBeGreaterThanOrEqual(400);
+  const other = answers.find((a) => a.status !== status)!;
+  expect(other.status, `the other is refused: ${other.text}`).toSatisfy((n: number) => n >= 400 && n < 500);
+  if (refused) expect({ status: other.status, error: said(other) }).toEqual({ status: refused[0], error: typeof refused[1] === "string" ? refused[1] : expect.stringMatching(refused[1]) });
 };
-/** Two requests at once from the seeded rows, one winning with 200: what changed. */
-const raced = async (app: SaveRouteApp, table: string, requests: Array<() => Promise<Answer>>): Promise<Changes> => {
+/** Two requests at once from the seeded rows, one winning with `status` (200 unless given): what changed. */
+const raced = async (app: SaveRouteApp, table: string, requests: Array<() => Promise<Answer>>, refused?: [number, string | RegExp], status = 200): Promise<Changes> => {
   await app.restore();
   return changesOfRun(app, async () => {
     const race = await app.atOnce(table, requests);
     expect(race.waited).toBe(2);
-    oneWins(race.answers, 200);
+    oneWins(race.answers, status, refused);
   });
+};
+
+/**
+ * After two template writes at once: exactly one welcome template is in use, every answer is the success or a 409
+ * refusal naming the other, and at least one succeeded.
+ */
+const oneActive = async (app: SaveRouteApp, answers: Answer[]) => {
+  for (const a of answers) {
+    expect(a.status, a.text).toSatisfy((n: number) => n < 300 || n === 409);
+    if (a.status === 409) expect(a.body).toMatchObject({ code: "ANOTHER_TEMPLATE_ACTIVATED" });
+  }
+  expect(answers.some((a) => a.status < 300), "one succeeded").toBe(true);
+  const active = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM platform_email_templates WHERE type = 'WELCOME' AND is_active`);
+  expect(active[0].n, "welcome templates in use").toBe(1);
 };
 
 const also = [
@@ -633,7 +731,7 @@ const also = [
       expect(Object.keys(changes).sort()).toEqual(["audit_log", "company", "company_settings"]);
       expect(changes.company.changed.map((c) => [c.after.id, c.after.name])).toEqual([[D, "Banadir Homes Ltd"]]);
       expect([changes.company_settings.changed, changes.company_settings.added.map((c) => [c.company_id, c.minimum_lease_length])]).toEqual([[], [[D, 3]]]);
-      expect(changes.audit_log.added.map((r) => [r.company_id, r.entity_id])).toEqual([[D, D]]);
+      expect(changes.audit_log.added.map((r) => [r.company_id, r.entity_type]).sort()).toEqual([[D, "COMPANY"], [D, "LEASE_TERMS"]]);
     },
   },
   {
@@ -642,8 +740,9 @@ const also = [
       for (const who of [TENANT_USER, OWNER_USER]) {
         await app.restore();
         const changes = await changesOfRun(app, () => ok(app.request(who, "POST", "/settings/reset-password", { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD })));
-        expect(Object.keys(changes)).toEqual(["user"]);
+        expect(Object.keys(changes).sort()).toEqual(["audit_log", "user"]);
         expect(changes.user.changed.map((c) => c.after.id)).toEqual([who.id]);
+        expect(changes.audit_log.added.map((r) => [r.action, r.entity_id, r.company_id])).toEqual([["PASSWORD_CHANGE", who.id, C]]);
       }
     },
   },
@@ -665,14 +764,13 @@ const also = [
     },
   },
   {
-    title: "a code for a new password, asked by a login whose Company has no e-mail: 503 and nothing is sent; the Company's settings row is made, with nothing in it",
+    title: "a code for a new password, asked by a login whose Company has no e-mail: 503, nothing is sent, and no row is made",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
         const refused = await ok(app.request(D_ADMIN, "POST", "/settings/password/request-otp"), 503);
         expect(refused.body).toMatchObject({ success: false, code: "OTP_DELIVERY_UNAVAILABLE" });
       });
-      expect(Object.keys(changes)).toEqual(["company_settings"]);
-      expect(changes.company_settings.added).toEqual([expect.objectContaining({ company_id: D, resend_api_key_encrypted: null })]);
+      nothingChanged(changes);
       expect(app.sent).toEqual([]);
     },
   },
@@ -728,61 +826,48 @@ const also = [
     },
   },
   {
-    title: "a Company registered by the platform: the Company, its admin login, its units of measure and the admin's invitation are added, two audit rows written and two e-mails sent to the admin",
+    title: "a Company registered with isActive sent: true is active, false is switched off; without it, active (the case above)",
     async run(app: SaveRouteApp) {
-      // The route is named, not tested: this proves what it writes and sends, and does not judge its answer.
-      let status = 0;
-      const changes = await changesOfRun(app, async () => {
-        answerNotJudged = true;
-        try {
-          ({ status } = await app.request(PLATFORM, "POST", "/global/company/setup", { ...NEW_COMPANY, isActive: true }));
-        } finally {
-          answerNotJudged = false;
-        }
-      });
-      expect(status).toBe(201);
-      expect(Object.fromEntries(Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table, t]) => [table, [t.added.length, t.changed.length, t.removed.length]]))).toEqual({
-        company: [1, 0, 0], user: [1, 0, 0], unit_of_measure: [10, 0, 0], platform_user_invitations: [1, 0, 0], audit_log: [2, 0, 0],
-      });
-      const [company] = changes.company.added;
-      const [login] = changes.user.added;
-      expect({ name: company.name, code: company.code, is_active: company.is_active }).toEqual({ name: NEW_COMPANY.name, code: NEW_COMPANY.code, is_active: true });
-      expect(String(company.email).toLowerCase()).toBe(NEW_COMPANY.email.toLowerCase());
-      expect(login).toMatchObject({ email: NEW_COMPANY.superAdminEmail.toLowerCase(), company_id: company.id, role: "ADMIN", is_active: true });
-      expect(await bcrypt.compare(NEW_COMPANY.password, String(login.password))).toBe(true);
-      expect(changes.unit_of_measure.added.every((u) => u.company_id === company.id)).toBe(true);
-      const [invitation] = changes.platform_user_invitations.added;
-      expect(invitation).toMatchObject({ email: login.email, company_id: company.id, accepted_at: null });
-      expect(changes.audit_log.added.map((r) => [r.action, r.entity_type, r.entity_id, r.company_id, r.user_id]).sort()).toEqual(
-        [["CREATE", "COMPANY", company.id, PLATFORM.companyId, PLATFORM.id], ["CREATE", "USER", login.id, PLATFORM.companyId, PLATFORM.id]].sort(),
-      );
-      expect(app.sent.map((m) => (m as { to: string[] }).to)).toEqual([[login.email], [login.email]]);
-      expect(app.stored).toEqual([]);
+      for (const [sent, stored] of [[true, true], ["true", true], [false, false], ["false", false]] as const) {
+        await app.restore();
+        const changes = await changesOfRun(app, () => ok(app.request(PLATFORM, "POST", "/global/company/setup", { ...NEW_COMPANY, isActive: sent }), 201));
+        expect(changes.company.added.map((c) => c.is_active), String(sent)).toEqual([stored]);
+      }
     },
   },
   {
-    title: "a Company's registration refused: the wrong role, nobody signed in, a body the rules refuse, and an address in use; nothing changes and nothing is sent or stored",
+    title: "a Company is deleted only when no login that is not deleted, and no Entitlement, would be left: a deleted login is left with no Company and switched off",
     async run(app: SaveRouteApp) {
-      const refusals: Array<[why: string, who: Actor | null, body: unknown, status: number, error: string | RegExp]> = [
-        ["a Company's admin", ADMIN, NEW_COMPANY, 403, WRONG_ROLE],
-        ["a manager", MANAGER, NEW_COMPANY, 403, WRONG_ROLE],
-        ["a Tenant's login", TENANT_USER, NEW_COMPANY, 403, WRONG_ROLE],
-        ["an Owner's login", OWNER_USER, NEW_COMPANY, 403, WRONG_ROLE],
-        ["nobody signed in", null, NEW_COMPANY, 401, "Access denied. No token provided."],
-        ["nothing", PLATFORM, {}, 400, "Company information required"],
-        ["no password", PLATFORM, { ...NEW_COMPANY, password: undefined }, 400, "Invalid request data"],
-        ["a building allowance", PLATFORM, { ...NEW_COMPANY, maxBuildings: 9 }, 400, /^A building allowance is not a company field/],
-        ["a Company's address in use", PLATFORM, { ...NEW_COMPANY, email: "office.hamar@example.test" }, 400, "Company email already registered"],
-        ["a login's address in use", PLATFORM, { ...NEW_COMPANY, superAdminEmail: ADMIN.email.toUpperCase() }, 400, "Email already registered"],
-        ["a time zone west of UTC", PLATFORM, { ...NEW_COMPANY, timezone: "America/New_York" }, 400, "Invalid request data"],
-      ];
-      for (const [why, who, body, status, error] of refusals) {
-        const changes = await changesOfRun(app, async () => {
-          expect(said(await ok(app.request(who, "POST", "/global/company/setup", body), status)), why).toMatch(error);
-        });
-        nothingChanged(changes);
+      const login = hexId(0xa8e1);
+      await app.insert("user", { id: login, company_id: E, email: "deeqa@jubba.example.test", name: "Deeqa", role: "ADMIN", password: "x", is_active: false, is_deleted: false });
+      const unchanged = await changesOfRun(app, async () => {
+        expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409))).toBe("This company cannot be deleted: it still has 1 login(s). Remove them first.");
+      });
+      nothingChanged(unchanged);
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET is_deleted = true WHERE id = '${login}'`);
+      const changes = await changesOfRun(app, () => ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`)));
+      expect(changes.company.removed.map((c) => c.id)).toEqual([E]);
+      expect(changes.user.changed.map((c) => [c.after.id, c.after.company_id, c.after.is_active])).toEqual([[login, null, false]]);
+
+      await app.restore();
+      await app.insert("platform_entitlements", { id: hexId(0x6853), company_id: E, capability: "assoc", source: "manual_override", status: "suspended", starts_on: day("2026-01-01") });
+      const kept = await changesOfRun(app, async () => {
+        expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409))).toBe("This company cannot be deleted: it still has 1 entitlement(s). Remove them first.");
+      });
+      nothingChanged(kept);
+    },
+  },
+  {
+    title: "a save of the system settings is refused, and the settings sent are not written to the log",
+    async run(app: SaveRouteApp) {
+      const logged: unknown[] = [];
+      const spies = (["log", "info", "warn", "error", "debug"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...args: unknown[]) => void logged.push(args)));
+      try {
+        await ok(app.request(PLATFORM, "PUT", "/global/settings/system", { section: "general", settings: { appName: "Kismayo-only-text" } }), 501);
+      } finally {
+        for (const spy of spies) spy.mockRestore();
       }
-      expect([...app.sent, ...app.stored]).toEqual([]);
+      expect(JSON.stringify(logged)).not.toContain("Kismayo-only-text");
     },
   },
   // ---------------------------------------------------------------- two at once, ten times each
@@ -790,7 +875,7 @@ const also = [
     title: `one Module switched on for one Company twice at once, ${RUNS} runs: one Entitlement and one row of its log; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
-        const changes = await raced(app, "platform_entitlements", [0, 1].map(() => () => app.request(PLATFORM, "PUT", `/global/entitlements/companies/${C}/assoc`, { status: "active", reason: "Sold" })));
+        const changes = await raced(app, "platform_entitlements", [0, 1].map(() => () => app.request(PLATFORM, "PUT", `/global/entitlements/companies/${C}/assoc`, { status: "active", reason: "Sold" })), [409, "The Entitlement already has this status, source and dates."]);
         expect(changes.platform_entitlements.added).toEqual([expect.objectContaining({ company_id: C, capability: "assoc", status: "active" })]);
         expect(changes.platform_entitlement_changes.added).toHaveLength(1);
       }
@@ -800,7 +885,7 @@ const also = [
     title: `one empty Company deleted twice at once, ${RUNS} runs: it is gone, with one audit row; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
-        const changes = await raced(app, "company", [0, 1].map(() => () => app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`)));
+        const changes = await raced(app, "company", [0, 1].map(() => () => app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`)), [404, NOT_FOUND]);
         expect(changes.company.removed.map((c) => c.id)).toEqual([E]);
         expect(changes.audit_log.added).toHaveLength(1);
       }
@@ -810,8 +895,9 @@ const also = [
     title: `one e-mail template deleted twice at once, ${RUNS} runs: that one is gone and no other; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
-        const changes = await raced(app, "platform_email_templates", [0, 1].map(() => () => app.request(PLATFORM, "DELETE", `/global/settings/email-templates/${TEMPLATE.off}`)));
+        const changes = await raced(app, "platform_email_templates", [0, 1].map(() => () => app.request(PLATFORM, "DELETE", `/global/settings/email-templates/${TEMPLATE.off}`)), [404, "Template not found"]);
         expect(changes.platform_email_templates.removed.map((t) => t.id)).toEqual([TEMPLATE.off]);
+        expect(changes.audit_log.added.map((r) => [r.action, r.entity_id])).toEqual([["DELETE", TEMPLATE.off]]);
       }
     },
   },
@@ -819,7 +905,7 @@ const also = [
     title: `one address taken by two Companies' profiles at once, ${RUNS} runs: one Company has it; one request wins`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
-        const changes = await raced(app, "company", [ADMIN, D_ADMIN].map((who) => () => app.request(who, "PUT", "/admin/settings/company-profile", { email: "same@example.test" })));
+        const changes = await raced(app, "company", [ADMIN, D_ADMIN].map((who) => () => app.request(who, "PUT", "/admin/settings/company-profile", { email: "same@example.test" })), [400, EMAIL_TAKEN]);
         expect(changes.company.changed.map((c) => c.after.email)).toEqual(["same@example.test"]);
         expect(changes.audit_log.added).toHaveLength(1);
       }
@@ -842,12 +928,84 @@ const also = [
     },
   },
   {
-    title: `the first lease terms of a Company saved twice at once, ${RUNS} runs: one settings row; one request wins`,
+    title: `the first lease terms of a Company saved twice at once, ${RUNS} runs: both saved, one after the other, on one settings row`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
-        const changes = await raced(app, "company_settings", [3, 6].map((m) => () => app.request(D_ADMIN, "PUT", "/admin/settings/lease-terms", { minimumLeaseLength: m })));
+        await app.restore();
+        const changes = await changesOfRun(app, async () => {
+          const race = await app.atOnce("company_settings", [3, 6].map((m) => () => app.request(D_ADMIN, "PUT", "/admin/settings/lease-terms", { minimumLeaseLength: m })));
+          expect(race.waited).toBe(2);
+          expect(race.answers.map((a) => a.status)).toEqual([200, 200]);
+        });
         expect(changes.company_settings.added.map((c) => c.company_id)).toEqual([D]);
         expect([3, 6]).toContain(changes.company_settings.added[0].minimum_lease_length);
+        expect(changes.audit_log.added.map((r) => r.entity_type)).toEqual(["LEASE_TERMS", "LEASE_TERMS"]);
+      }
+    },
+  },
+  {
+    title: `one Module switched off twice at once, ${RUNS} runs: one change row; the other is refused as no change`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        const changes = await raced(app, "platform_entitlements", [0, 1].map(() => () => app.request(PLATFORM, "PUT", `/global/entitlements/companies/${C}/pm`, { status: "suspended", reason: "Unpaid" })), [409, "The Entitlement already has this status, source and dates."]);
+        expect(changes.platform_entitlements.changed.map((c) => [c.before.status, c.after.status])).toEqual([["active", "suspended"]]);
+        expect(changes.platform_entitlement_changes.added.map((c) => [c.from_status, c.to_status])).toEqual([["active", "suspended"]]);
+      }
+    },
+  },
+  {
+    title: `one Company registered twice at once, ${RUNS} runs: one Company and one login; the other is refused`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        const changes = await raced(app, "company", [0, 1].map(() => () => app.request(PLATFORM, "POST", "/global/company/setup", NEW_COMPANY)), [400, "Company email already registered"], 201);
+        expect(changes.company.added.map((c) => c.name)).toEqual([NEW_COMPANY.name]);
+        expect(changes.user.added).toHaveLength(1);
+        expect(changes.audit_log.added).toHaveLength(2);
+      }
+    },
+  },
+  {
+    title: `one address given to two Companies by platform staff at once, ${RUNS} runs: one Company has it; the other is refused`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        const changes = await raced(app, "company", [C, D].map((id) => () => app.request(PLATFORM, "PUT", `/global/company/update/${id}`, { email: "same@example.test" })), [400, EMAIL_TAKEN]);
+        expect(changes.company.changed.map((c) => c.after.email)).toEqual(["same@example.test"]);
+        expect(changes.audit_log.added).toHaveLength(1);
+      }
+    },
+  },
+  {
+    title: `two welcome templates made and switched on at once, ${RUNS} runs: one welcome template is in use; neither answer is a 5xx`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const race = await app.atOnce("platform_email_templates", ["Welcome, one", "Welcome, two"].map((name) => () => app.request(PLATFORM, "POST", "/global/settings/email-templates", { ...TEMPLATE_BODY, name })));
+        expect(race.waited).toBe(2);
+        await oneActive(app, race.answers);
+      }
+    },
+  },
+  {
+    title: `a welcome template switched on while another is made and switched on, ${RUNS} runs: one welcome template is in use; neither answer is a 5xx`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const race = await app.atOnce("platform_email_templates", [
+          () => app.request(PLATFORM, "POST", `/global/settings/email-templates/${TEMPLATE.off}/activate`),
+          () => app.request(PLATFORM, "POST", "/global/settings/email-templates", TEMPLATE_BODY),
+        ]);
+        expect(race.waited).toBe(2);
+        await oneActive(app, race.answers);
+      }
+    },
+  },
+  {
+    title: `one audit row hidden twice at once, ${RUNS} runs: hidden once, with one row recording it; the other is refused`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        const changes = await raced(app, "audit_log", [0, 1].map(() => () => app.request(PLATFORM, "DELETE", `/global/audit-logs/${AUDIT_ROW}`)), [404, "Audit log not found"]);
+        expect(changes.audit_log.changed.map((c) => [c.after.id, c.after.is_deleted])).toEqual([[AUDIT_ROW, true]]);
+        expect(changes.audit_log.added.map((r) => [r.action, r.entity_id])).toEqual([["HIDE", AUDIT_ROW]]);
       }
     },
   },
@@ -877,7 +1035,5 @@ proveSaveRoutes({
   scan: noSecrets,
   cases,
   also,
-  named: {
-    "POST /api/v1/global/company/setup": "proved by its refusals in also: a Company's admin, a manager, a Tenant's and an Owner's login, nobody signed in, a body the rules refuse, and an address in use",
-  },
+  named: {},
 });

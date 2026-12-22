@@ -1,5 +1,5 @@
 -- =====================================================================================
--- 0011_authenticator_app.sql
+-- 0012_authenticator_app.sql
 --
 -- A LOGIN'S AUTHENTICATOR APP. Hand-written, not generated. Applied with the other raw DDL by
 -- scripts/postgres-boot/apply-raw-ddl.js.
