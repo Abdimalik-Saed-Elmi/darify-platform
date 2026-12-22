@@ -258,6 +258,7 @@ const as = (authorization: string) => () => ({ authorization });
 const tokenOf = (u: Actor, enrolment = false) =>
   jwt.sign({ id: u.id, email: u.email, role: u.role, companyId: u.companyId, sv: 0, ...(enrolment && { purpose: "app-enrolment" }) }, JWT_SECRET, { expiresIn: "1h" });
 const APP_ENROLMENT_ONLY = "This sign-in can only set up the authenticator app. Set it up, then sign in again.";
+const APP_UNREADABLE = "Your authenticator app can no longer be checked on this server. Ask an administrator to reset it, then sign in with your password.";
 
 const NEW_USER = { name: "Faisal Omar", email: " Faisal.Omar@Example.Test ", password: "a-long-password", role: "MANAGER", phone: "+252615550130", assignments: [HODAN] };
 /** The login each Company's user route makes: an Owner's, which has no Building of its own. */
@@ -1883,6 +1884,95 @@ const also = [
         expect(said(await ok(withToken(app, platform, "POST", "/global/user/setup", {}), 401))).toBe(REVOKED);
       } finally {
         vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "a manager made an administrator, on the Company route and the Building route: its old token is refused, refresh included, and its next sign-in sets up the app; an administrator made a manager is signed out too",
+    async run(app: SaveRouteApp) {
+      const REVOKED = "Token has been revoked. Please login again.";
+      let minute = 0;
+      const login = async (email: string) => {
+        vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
+        return String((await ok(app.request(null, "POST", "/auth/login", loginBody(email)))).body?.data.token);
+      };
+      const sv = async (id: string) => (await appRow(app, id)).sv;
+      try {
+        for (const [who, promote] of [
+          [STAFF, () => app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { role: "ADMIN" })],
+          [BAKARA_STAFF, () => app.request(ADMIN, "PUT", `/admin/branches/${BAKARA}/users/${BAKARA_STAFF.id}`, { role: "ADMIN" })],
+        ] as const) {
+          const token = await login(who.email);
+          await ok(withToken(app, token, "POST", "/auth/refresh"));
+          const before = await sv(who.id);
+          await ok(promote());
+          expect(await sv(who.id), who.name).toBe(before + 1);
+          expect(said(await ok(withToken(app, token, "POST", "/admin/messages", {}), 401))).toBe(REVOKED);
+          expect(said(await ok(withToken(app, token, "POST", "/auth/refresh"), 401))).toBe(REVOKED);
+          expect((await ok(signIn(app, who.email, PASSWORD))).body?.data).toMatchObject({ appEnrolmentRequired: true });
+        }
+        // The way down ends the sessions too; a change that keeps the role does not.
+        const admin = await login(ADMIN_TWO.email);
+        await ok(app.request(ADMIN, "PUT", `/admin/users/${ADMIN_TWO.id}`, { name: "Khadar Renamed", role: "ADMIN" }));
+        await ok(withToken(app, admin, "POST", "/admin/messages", {}), 400);
+        await ok(app.request(ADMIN, "PUT", `/admin/users/${ADMIN_TWO.id}`, { role: "MANAGER" }));
+        expect(said(await ok(withToken(app, admin, "POST", "/auth/refresh"), 401))).toBe(REVOKED);
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "SMS_CREDENTIALS_KEY changed: an administrator's app it cannot open counts as none, its sessions end and the next sign-in sets up a new one; anybody else's is refused; each raises an alarm",
+    async run(app: SaveRouteApp) {
+      const REVOKED = "Token has been revoked. Please login again.";
+      const alarms = async () =>
+        app.raw.$queryRawUnsafe<Array<{ entity_id: string; description: string; company_id: string | null }>>(
+          `SELECT entity_id, description, company_id FROM audit_log WHERE action = 'PROCESS_FAULT' AND entity_id = 'APP_SECRET_UNREADABLE' ORDER BY created_at, id`,
+        );
+      const old = await ok(app.request(null, "POST", "/auth/login", loginBody(ADMIN_TWO.email)));
+      const oldToken = String(old.body?.data.token);
+      const kept = process.env.SMS_CREDENTIALS_KEY;
+      process.env.SMS_CREDENTIALS_KEY = "another-invented-key-for-tests";
+      try {
+        // A wrong password changes nothing and tells nothing.
+        const changes = await changesOfRun(app, async () => {
+          expect(said(await ok(signIn(app, ADMIN_TWO.email, "wrong-password"), 401))).toBe(SIGN_IN_REFUSED);
+        });
+        expect(Object.keys(changes).sort()).toEqual(["audit_log", "user"]);
+        expect(await appRow(app, ADMIN_TWO.id)).toMatchObject({ enabled: true, sv: 0 });
+
+        // The right password, with the old app's code: the old app is taken out, every session ends, and the answer is
+        // the token that may only set up a new one.
+        const before = await appRow(app, ADMIN_TWO.id);
+        const first = await ok(signIn(app, ADMIN_TWO.email, PASSWORD));
+        expect(first.body?.data).toMatchObject({ appEnrolmentRequired: true, email: ADMIN_TWO.email });
+        expect(first.body?.data.token).toBeUndefined();
+        expect(await appRow(app, ADMIN_TWO.id)).toMatchObject({ enabled: false, pending: false, step: null, codes: [], sv: before.sv + 1 });
+        expect(said(await ok(withToken(app, oldToken, "POST", "/auth/refresh"), 401))).toBe(REVOKED);
+        const limited = String(first.body?.data.enrolmentToken);
+        expect(jwt.verify(limited, JWT_SECRET)).toMatchObject({ id: ADMIN_TWO.id, purpose: "app-enrolment", sv: before.sv + 1 });
+        expect(said(await ok(withToken(app, limited, "GET", "/admin/users"), 401))).toBe(APP_ENROLMENT_ONLY);
+
+        // A new app, sealed under the new key, is set up and signs in.
+        const secret = base32Decode(String((await ok(withToken(app, limited, "POST", "/auth/app/start"))).body?.data.secret))!;
+        const done = await ok(withToken(app, limited, "POST", "/auth/app/confirm", { code: codeAt(secret, NOW.getTime()) }));
+        expect(done.body?.data).toMatchObject({ token: expect.any(String), user: { id: ADMIN_TWO.id } });
+        await ok(withToken(app, String(done.body?.data.token), "GET", "/admin/users"));
+
+        // A manager who chose the app: refused with a sentence that says what to do; the app stays as it is.
+        const managerBefore = await appRow(app, APP_MANAGER.id);
+        const refused = await ok(signIn(app, APP_MANAGER.email, PASSWORD), 403);
+        expect(refused.body).toEqual({ success: false, error: APP_UNREADABLE, code: "APP_UNREADABLE" });
+        expect(await appRow(app, APP_MANAGER.id)).toEqual(managerBefore);
+
+        // Each raised an alarm on the platform's list, naming the login, with no secret in it.
+        const raised = await alarms();
+        expect(raised.map((a) => a.description)).toEqual([expect.stringContaining(ADMIN_TWO.email), expect.stringContaining(APP_MANAGER.email)]);
+        expect(raised.every((a) => a.company_id === null)).toBe(true);
+        expect(JSON.stringify(raised)).not.toMatch(/v1:/);
+      } finally {
+        process.env.SMS_CREDENTIALS_KEY = kept;
       }
     },
   },

@@ -169,6 +169,23 @@ describe.skipIf(!PG_URL)("#214: a staff member's login, on a real PostgreSQL", {
     expect(await one(`SELECT is_active, session_version FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: true, session_version: 1 });
   });
 
+  it("an edit that makes a manager an administrator, or an administrator a manager, ends its sessions; a role kept does not", async () => {
+    const created = await call(controller.createStaffMember.bind(controller) as never, {
+      body: { fullName: "Ayaan Promoted", email: "ayaan@x.test", loginEnabled: true, password: PASSWORD, role: "MANAGER" },
+    });
+    expect(created.status, created.text).toBe(201);
+    const { id, userId } = created.body.data as { id: string; userId: string };
+    const edit = async (body: Record<string, unknown>) => {
+      const out = await call(controller.updateStaffMember.bind(controller) as never, { params: { employeeId: id }, body });
+      expect(out.status, out.text).toBe(200);
+      return one(`SELECT role::text AS role, session_version FROM "user" WHERE id = $1`, userId);
+    };
+    expect(await edit({ role: "ADMIN" })).toEqual({ role: "ADMIN", session_version: 1 });
+    // The role kept: the sessions signed after the change stay.
+    expect(await edit({ fullName: "Ayaan Renamed", role: "ADMIN" })).toEqual({ role: "ADMIN", session_version: 1 });
+    expect(await edit({ role: "MANAGER" })).toEqual({ role: "MANAGER", session_version: 2 });
+  });
+
   it("an edit that sets a new password unlocks a login locked after wrong passwords", async () => {
     const created = await call(controller.createStaffMember.bind(controller) as never, {
       body: { fullName: "Guled Locked", email: "guled@x.test", loginEnabled: true, password: PASSWORD },
