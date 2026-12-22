@@ -1,6 +1,7 @@
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { companyRecordsElsewhere } from "@/areas/platform/ports/company-records";
 import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
 import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
 import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/areas/platform/company-time-zone";
@@ -685,9 +686,10 @@ export const deleteCompany = async (req: Request, res: Response) => {
     // A Company is deleted only when nothing would be left naming it. A login that is not deleted (or is still
     // active) would be left with no Company, and an Entitlement has no foreign key to hold it, so either refuses
     // the delete as well. So does every other kind of record that names the Company by its column alone, with no
-    // foreign key to refuse the delete: the books, an Association and its Levies, a Deal, a Person, and a login's
-    // Module access. A record of a kind that has a foreign key refuses through it (P2003, below). An Entitlement and
-    // the books are never deleted, so a Company that holds records is switched off instead (toggle-status).
+    // foreign key to refuse the delete: a Person, a login's Module access, and the books, an Association and its
+    // Levies, and a Deal, which platform may not read and asks their own areas for (platform/ports/company-records.ts).
+    // A record of a kind that has a foreign key refuses through it (P2003, below). An Entitlement and the books are
+    // never deleted, so a Company that holds records is switched off instead (toggle-status).
     const byCompany = { where: { companyId: req.params.id } };
     const counted: Array<[label: string, count: Promise<number>]> = [
       ["building", prisma.building.count(byCompany)],
@@ -698,17 +700,14 @@ export const deleteCompany = async (req: Request, res: Response) => {
       ["document", prisma.document.count(byCompany)],
       ["login", prisma.user.count({ where: { companyId: req.params.id, OR: [{ isDeleted: false }, { isActive: true }] } })],
       ["entitlement", prisma.entitlement.count(byCompany)],
-      ["books setting", prisma.booksSettings.count(byCompany)],
-      ["ledger account", prisma.ledgerAccount.count(byCompany)],
-      ["journal entry", prisma.journalEntry.count(byCompany)],
-      ["journal line", prisma.journalLine.count(byCompany)],
-      ["association", prisma.association.count(byCompany)],
-      ["levy", prisma.levy.count(byCompany)],
-      ["deal", prisma.deal.count(byCompany)],
       ["person", prisma.person.count(byCompany)],
       ["Module access", prisma.userModuleAccess.count(byCompany)],
     ];
-    const inTheWay = (await Promise.all(counted.map(async ([label, count]) => ({ label, count: await count })))).filter((row) => row.count > 0);
+    const [here, elsewhere] = await Promise.all([
+      Promise.all(counted.map(async ([label, count]) => ({ label, count: await count }))),
+      companyRecordsElsewhere(req.params.id),
+    ]);
+    const inTheWay = [...here, ...elsewhere].filter((row) => row.count > 0);
     if (inTheWay.length > 0) {
       // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." Same story as
       // the login above: the 500 was the Prisma error's own status, kept under ADR-018. The refusal

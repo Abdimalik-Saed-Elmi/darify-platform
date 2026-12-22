@@ -896,6 +896,20 @@ const also = [
     },
   },
   {
+    title: "a Company's delete that cannot ask the books, Association Management and Sales is answered 500 and deletes nothing",
+    async run(app: SaveRouteApp) {
+      const { clearCompanyRecordsPorts } = await import("@/areas/platform/ports/company-records");
+      clearCompanyRecordsPorts();
+      try {
+        const unchanged = await changesOfRun(app, () => ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 500));
+        nothingChanged(unchanged);
+      } finally {
+        (await import("@/routes/books-module-ports")).registerBooksModulePorts();
+      }
+      expect((await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`))).body).toEqual({ success: true, message: "Company deleted successfully" });
+    },
+  },
+  {
     title: "a Company made by registration is not deleted: its admin's login, and then the units of measure it starts with, are in the way",
     async run(app: SaveRouteApp) {
       const made = await ok(app.request(PLATFORM, "POST", "/global/company/setup", NEW_COMPANY), 201);

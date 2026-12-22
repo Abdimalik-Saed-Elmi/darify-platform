@@ -62,6 +62,8 @@ describe.skipIf(!local)("DELETE /global/company/delete/:id on a real mongod (b08
     shared.db = db as unknown as Record<string | symbol, unknown>;
     await db.$connect();
     ({ deleteCompany } = await import("./CompanyController"));
+    // The delete asks the books, Association Management and Sales what still names the Company, as the app does.
+    (await import("@/routes/books-module-ports")).registerBooksModulePorts();
   });
   afterAll(async () => {
     await db.$runCommandRaw({ dropDatabase: 1 }).catch(() => undefined);
