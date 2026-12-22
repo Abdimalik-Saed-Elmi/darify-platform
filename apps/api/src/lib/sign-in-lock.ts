@@ -85,34 +85,19 @@ export async function spendTry(db: unknown, userId: string): Promise<SpentTry | 
  * Gives back a try spent on a right password, when that sign-in does not finish there. The lock is lifted only when it is
  * the one this try set; a lock another try set since stays.
  */
-export async function giveBack(db: unknown, userId: string, spent: SpentTry): Promise<void> {
+export async function giveBack(db: unknown, userId: string, _spent: SpentTry): Promise<void> {
+  // CONTROL: main's give-back, which lifts any lock, whoever set it.
   const raw = db as Raw;
-  const own = spent.lockedUntil;
   if (usePostgres) {
-    const lock = own ? `, "sign_in_locked_until" = CASE WHEN "sign_in_locked_until" = ${UTC("$2")} THEN NULL ELSE "sign_in_locked_until" END` : "";
     await raw.$executeRawUnsafe!(
-      `UPDATE "user" SET "failed_sign_ins" = "failed_sign_ins" - 1${lock} WHERE "id" = $1 AND "failed_sign_ins" > 0`,
-      ...(own ? [userId, own.toISOString()] : [userId]),
+      `UPDATE "user" SET "failed_sign_ins" = "failed_sign_ins" - 1, "sign_in_locked_until" = NULL WHERE "id" = $1 AND "failed_sign_ins" > 0`,
+      userId,
     );
     return;
   }
   await raw.$runCommandRaw!({
     update: "User",
-    updates: [
-      {
-        q: { _id: mongoId(userId), failedSignIns: { $gt: 0 } },
-        u: [
-          {
-            $set: {
-              failedSignIns: { $subtract: ["$failedSignIns", 1] },
-              signInLockedUntil: own
-                ? { $cond: [{ $eq: [{ $ifNull: ["$signInLockedUntil", null] }, { $toDate: own.getTime() }] }, null, { $ifNull: ["$signInLockedUntil", null] }] }
-                : { $ifNull: ["$signInLockedUntil", null] },
-            },
-          },
-        ],
-      },
-    ],
+    updates: [{ q: { _id: mongoId(userId), failedSignIns: { $gt: 0 } }, u: { $inc: { failedSignIns: -1 }, $set: { signInLockedUntil: null } } }],
   });
 }
 
