@@ -450,6 +450,16 @@ sudo -u postgres psql -v ON_ERROR_STOP=1 -qc "GRANT pg_read_all_stats TO sukaan"
 scratch_left() { sudo -u postgres psql -tAc "SELECT count(*) FROM pg_database WHERE datname LIKE 'sukaan\_restore\_test\_%'"; }
 for _ in $(seq 1 30); do run scripts/install/backup.js --test "$dump"; done
 [ "$(scratch_left)" = 0 ] || fail "a restore test left its scratch database"
+# A backup with a table of a million rows: autovacuum is still at work in the restored database when the test drops it.
+sudo -u postgres createdb --owner=sukaan --encoding=UTF8 --template=template0 sukaan_bulk
+sudo -u postgres psql -v ON_ERROR_STOP=1 -qd sukaan_bulk -c "CREATE TABLE bulk AS SELECT g AS id, g::numeric AS amount FROM generate_series(1, 1000000) g" \
+  -c "ALTER TABLE bulk OWNER TO sukaan"
+bulk() { as env "$(database_at "$db_password" sukaan_bulk)" /opt/sukaan-source/deploy/run.sh scripts/install/backup.js "$@"; }
+bulk --to /opt/sukaan/backups/bulk
+for _ in $(seq 1 10); do bulk --test "$(sudo sh -c 'ls /opt/sukaan/backups/bulk/*.dump')"; done
+[ "$(sudo -u postgres psql -tAc "SELECT count(*) FROM pg_database WHERE datname LIKE 'sukaan\_bulk\_restore\_test\_%'")" = 0 ] || fail "a restore test of the large backup left its scratch database"
+sudo -u postgres dropdb sukaan_bulk
+as rm -r /opt/sukaan/backups/bulk
 as cp "$dump" /opt/sukaan/backups/changed.dump
 as sh -c 'sed "s/\"450.5\"/\"450.51\"/" "$1" > /opt/sukaan/backups/changed.json' sh "${dump%.dump}.json"
 refused "the totals differ" run scripts/install/backup.js --test /opt/sukaan/backups/changed.dump
