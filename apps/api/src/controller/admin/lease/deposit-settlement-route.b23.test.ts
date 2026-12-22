@@ -225,6 +225,14 @@ describe("POST /admin/leases/:leaseId/terminate and the Books Start Date", () =>
     expect(lease().depositDeductionDamages, "and the figure did not move").toBe(300);
   });
 
+  it("a failure inside the move-out is answered without its internal message, and nothing is written", async () => {
+    h.db.failOn.add("ownerLedgerTransaction");
+    const out = await terminate({ terminationDate: D("2026-10-20"), moveOutDate: D("2026-10-20") });
+    expect(out).toEqual({ status: 500, body: { success: false, error: "Failed to terminate lease" } });
+    expect(settlementEntries()).toHaveLength(0);
+    expect(lease().status, "the whole termination rolled back").toBe("ACTIVE");
+  });
+
   it("sending the same deductions again is not a change, so an ordinary edit still works", async () => {
     await terminate({ terminationDate: D("2026-10-20"), moveOutDate: D("2026-10-20") });
     const out = await call(updateLease, {

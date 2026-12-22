@@ -153,7 +153,7 @@ export const createInvoice = async (req: Request, res: Response) => {
     if (await denyIfManagerTenantDenied(req, res, body.tenantId)) return;
 
     let leaseSecurityDeposit: number | null = null;
-    let rentedLease: (RentedLease & { id: string }) | null = null;
+    let rentedLease: (RentedLease & { id: string; companyId: string }) | null = null;
     if (body.leaseId) {
       const lease = await prisma.lease.findFirst({
         where: {
@@ -265,6 +265,8 @@ export const createInvoice = async (req: Request, res: Response) => {
       leaseId: body.leaseId,
       periodStartDate: body.periodStartDate,
       periodEndDate: body.periodEndDate,
+      // An Invoice of the lease's tenant and Unit that names no Lease bills the period too, as the runs count it.
+      orUnlinked: true,
     };
     const created = await withCashAndBankTransaction(async (tx) => {
       // Only a rent invoice is unique per billing period.
@@ -666,6 +668,7 @@ async function editInvoice(
       periodStartDate: nextPeriodStart,
       periodEndDate: nextPeriodEnd,
       excludeInvoiceId: existing.id,
+      orUnlinked: true,
     };
     const duplicate = await findExistingInvoiceForPeriod({ ...tried.period, db: tx });
     if (duplicate) {

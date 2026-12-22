@@ -45,11 +45,13 @@ import {
   resolveUtilitiesPeriod,
 } from "@/services/financial/invoice-dates";
 import {
+  depositInvoicesWhere,
   isSecurityDepositCovered,
   resolveInvoiceAmounts,
 } from "@/services/financial/security-deposit-invoice.service";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import { nullOrUnset } from "@/utils/mongo-filters";
+import { isLiveLease } from "@/services/financial/live-lease";
 import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
@@ -189,13 +191,7 @@ async function resolveDepositStatus(
   if (securityDeposit <= 0) return "NONE";
 
   const depositInvoice = await prisma.invoice.findFirst({
-    where: {
-      companyId,
-      leaseId,
-      isDeleted: false,
-      includesSecurityDeposit: true,
-      status: { not: InvoiceStatus.CANCELLED },
-    },
+    where: await depositInvoicesWhere(companyId, leaseId),
     select: { status: true, balance: true },
     orderBy: { createdAt: "desc" },
   });
@@ -238,8 +234,6 @@ export async function getBulkInvoicePreview(
 
   const leaseWhere = {
     companyId,
-    isDeleted: false,
-    isArchived: false,
     status: { in: [LeaseStatus.ACTIVE, LeaseStatus.PENDING] as LeaseStatus[] },
     startDate: { lte: pEnd },
     OR: [nullOrUnset("endDate", "Lease"), { endDate: { gte: pStart } }],
@@ -261,7 +255,7 @@ export async function getBulkInvoicePreview(
       : {}),
   };
 
-  const leases = await prisma.lease.findMany({
+  const leases = (await prisma.lease.findMany({
     where: leaseWhere,
     include: {
       unit: {
@@ -292,7 +286,7 @@ export async function getBulkInvoicePreview(
       },
     },
     orderBy: [{ unit: { building: { name: "asc" } } }, { unit: { unitNumber: "asc" } }],
-  });
+  })).filter(isLiveLease);
   // Ticket 68: this orderBy crosses Unit's OPTIONAL building, where PostgreSQL's LEFT JOIN NULL
   // sorts opposite to MongoDB's missing relation (measured both directions; Prisma has no `nulls`
   // for a relation's field - measurement arm P3). UNLIKE the ticket's other three sites, the
@@ -566,6 +560,7 @@ export async function getBulkInvoicePreview(
 
 type InvoiceLease = RentedLease & {
   id: string;
+  companyId: string;
   unitId: string;
   paymentFrequency: string;
   securityDeposit: number | null;
@@ -772,7 +767,6 @@ export async function bulkGenerateInvoices(
       where: {
         id: sel.leaseId,
         companyId,
-        isDeleted: false,
       },
       include: {
         unit: { select: { buildingId: true } },
@@ -783,7 +777,7 @@ export async function bulkGenerateInvoices(
       },
     });
 
-    if (!lease || !lease.tenants[0]) {
+    if (!lease || !isLiveLease(lease) || !lease.tenants[0]) {
       errors.push({ leaseId: sel.leaseId, message: "Lease or tenant not found" });
       skippedCount++;
       continue;

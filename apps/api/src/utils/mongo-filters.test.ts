@@ -202,8 +202,6 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
         // The discount a lease has given: read from its rent Invoices, the utility-only ones left out.
         'services/financial/lease-discount-history.ts notTrue("isUtilityOnly", "Invoice")',
-        // and the rent Invoices of its primary tenant and Unit that name no Lease, as the invoicing runs count them.
-        'services/financial/lease-discount-history.ts nullOrUnset("leaseId", "Invoice")',
         'services/financial/waafi-invoice-payment.service.ts nullOrUnsetArms("refundClaimedAt", "WaafiPayTransaction")',
         'services/rent-schedule.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/report/building-performance.service.ts notCancelled("Expense")',
@@ -238,6 +236,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         // The invoicing runs and the occupancy trend: a Lease with no end date, and an Invoice that names no Lease.
         "services/financial/auto-invoice.service.ts nullOrUnset('endDate', 'Lease')",
         'services/financial/bulk-invoice-generate.service.ts nullOrUnset("endDate", "Lease")',
+        // A Security Deposit billed by an Invoice of the lease's tenant and Unit that names no Lease.
+        'services/financial/security-deposit-invoice.service.ts nullOrUnset("leaseId", "Invoice")',
         'services/financial/invoice.service.ts nullOrUnset("leaseId", "Invoice")',
         'services/report/occupancy.service.ts nullOrUnset("endDate", "Lease")',
         // An invitation not yet accepted: issued, closed by a new one, and accepted once.
@@ -253,6 +253,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +1: the discount a lease has given (lease-discount-history).
     // +1: that history also reads the lease's primary tenant and Unit's Invoices that name no Lease.
     // +1: an invitation not yet accepted.
+    // -1: the discount history reads a lease's Invoices through invoicesOfLeaseOrParty (invoice.service.ts).
+    // +1: a deposit billed by an Invoice that names no Lease.
     expect(found.length).toBe(49);
   });
 

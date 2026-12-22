@@ -250,6 +250,8 @@ const POSTGRES_SUITES = {
   // Lease discounts lower the invoiced rent: every run that bills or schedules rent, and by real requests. Likewise.
   "src/services/financial/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // Rent schedules and the invoicing runs agree: regenerate, Invoices that name no Lease, the deposit, the alarm. Likewise.
+  "src/services/financial/rent-schedule-runs.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of owners, their money and a building's period in Property Management. Likewise.
   "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of payroll: allowances, deductions, salary structures, advances and payrolls. Likewise.
