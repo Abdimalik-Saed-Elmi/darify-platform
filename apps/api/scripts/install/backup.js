@@ -322,7 +322,18 @@ async function restore(url, dump, name, keep) {
     if (after.ledger) console.log(`Ledger: ${after.ledger.balanced ? "debits equal credits" : "NOT balanced, in the original too"}.`);
     if (keep) console.log(`The database ${name} is ready. To use it, put its name in DATABASE_URL_POSTGRES and restart the API.`);
   } finally {
-    if (created && !(ok && keep)) await admin.$executeRawUnsafe(`DROP DATABASE ${quote(name)} WITH (FORCE)`);
+    if (created && !(ok && keep)) {
+      try {
+        await admin.$executeRawUnsafe(`DROP DATABASE ${quote(name)} WITH (FORCE)`);
+      } catch (e) {
+        const seen = await admin.$queryRawUnsafe(
+          "SELECT pid, coalesce(backend_type, 'hidden from this user') AS type, coalesce(usename, 'no user') AS user FROM pg_stat_activity WHERE datname = $1",
+          name,
+        );
+        console.error(`Connected to ${name} when the drop failed: ${seen.map((s) => `${s.pid} ${s.type}, ${s.user}`).join("; ") || "nothing"}`);
+        throw e;
+      }
+    }
     await admin.$disconnect();
   }
   return 0;

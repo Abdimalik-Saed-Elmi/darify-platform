@@ -439,7 +439,17 @@ night
 for name in $(listing); do is_copied "$name" || fail "$name is not on the other machine"; done
 
 say "the restore test, one that must fail, and both with the database at another address"
-run scripts/install/backup.js --test "$dump"
+# Autovacuum visits every database each second and takes up any table with a changed row, so a freshly restored
+# database often has a worker in it when the test drops it. A real server does the same, only less often.
+sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "ALTER SYSTEM SET autovacuum_naptime = '1s'" \
+  -c "ALTER SYSTEM SET autovacuum_vacuum_threshold = 1" -c "ALTER SYSTEM SET autovacuum_analyze_threshold = 1" \
+  -c "ALTER SYSTEM SET autovacuum_vacuum_insert_threshold = 1" -c "ALTER SYSTEM SET autovacuum_vacuum_scale_factor = 0" \
+  -c "ALTER SYSTEM SET autovacuum_analyze_scale_factor = 0" -c "ALTER SYSTEM SET autovacuum_vacuum_insert_scale_factor = 0" \
+  -c "ALTER SYSTEM SET autovacuum_vacuum_cost_delay = 0" -c "SELECT pg_reload_conf()" >/dev/null
+sudo -u postgres psql -v ON_ERROR_STOP=1 -qc "GRANT pg_read_all_stats TO sukaan"
+scratch_left() { sudo -u postgres psql -tAc "SELECT count(*) FROM pg_database WHERE datname LIKE 'sukaan\_restore\_test\_%'"; }
+for _ in $(seq 1 8); do run scripts/install/backup.js --test "$dump"; done
+[ "$(scratch_left)" = 0 ] || fail "a restore test left its scratch database"
 as cp "$dump" /opt/sukaan/backups/changed.dump
 as sh -c 'sed "s/\"450.5\"/\"450.51\"/" "$1" > /opt/sukaan/backups/changed.json' sh "${dump%.dump}.json"
 refused "the totals differ" run scripts/install/backup.js --test /opt/sukaan/backups/changed.dump
