@@ -16,6 +16,8 @@ export const SECRET_COLUMNS = [
   "accessTokenEncrypted",
   "apiKeyEncrypted",
   "apiPasswordEncrypted",
+  "appPendingSecret",
+  "appSecret",
   "dlrWebhookSecret",
   "emailPassword",
   "password",
