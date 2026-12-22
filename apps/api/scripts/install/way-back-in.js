@@ -4,10 +4,6 @@
  *   node scripts/install/way-back-in.js --code-off <e-mail>   no code at sign-in for this person any more
  *   node scripts/install/way-back-in.js --close <e-mail>      closes this login; never the last platform administrator's
  *   node scripts/install/way-back-in.js --unlock <e-mail>     ends the lock after five wrong passwords, now
- *   node scripts/install/way-back-in.js --reset-app <e-mail>  a lost phone: takes the authenticator app off this login and
- *                                                           ends its sessions; an administrator sets a new one up at the
- *                                                           next sign-in. For the last platform administrator, whom no
- *                                                           other administrator can reset.
  *
  * The last platform administrator's password is lost? First dist/prisma/create-platform-admin.js --another, then --close.
  *
@@ -24,15 +20,6 @@ const WAYS = {
     description: (u) => `Unlocked sign-in for ${u.email}, from the server`,
     said: (u) => `${u.email} can sign in again.`,
     already: (u) => `${u.email} is not locked already.`,
-  },
-  "--reset-app": {
-    done: (u) => !u.appEnabledAt && !u.appSecret && !u.appPendingSecret,
-    data: { appSecret: null, appPendingSecret: null, appEnabledAt: null, appLastStep: null, appRecoveryCodes: [], sessionVersion: { increment: 1 } },
-    recorded: { appOn: false, appSettingUp: false, sessionsEnded: true },
-    before: (u) => ({ appOn: Boolean(u.appEnabledAt && u.appSecret), appSettingUp: Boolean(u.appPendingSecret) }),
-    description: (u) => `Reset the authenticator app of ${u.email}, from the server`,
-    said: (u) => `${u.email} has no authenticator app now, and every session of it has ended. An administrator sets up a new one at the next sign-in.`,
-    already: (u) => `${u.email} has no authenticator app already.`,
   },
   "--code-off": {
     done: (u) => !u.twoFactorEnabled,
@@ -63,10 +50,7 @@ async function wayBackIn(db, option, email) {
   const way = WAYS[option];
   const user = await db.user.findFirst({
     where: { email: { equals: email.trim(), mode: "insensitive" } },
-    select: {
-      id: true, email: true, name: true, role: true, companyId: true, twoFactorEnabled: true, isDeleted: true, isActive: true, failedSignIns: true, signInLockedUntil: true,
-      appEnabledAt: true, appSecret: true, appPendingSecret: true,
-    },
+    select: { id: true, email: true, name: true, role: true, companyId: true, twoFactorEnabled: true, isDeleted: true, isActive: true, failedSignIns: true, signInLockedUntil: true },
   });
   if (!user) throw new Stop(`No login has the e-mail ${email}.`);
   if (way.done(user)) {
@@ -82,7 +66,7 @@ async function wayBackIn(db, option, email) {
         entityType: "USER",
         entityId: user.id,
         oldData: way.before(user),
-        newData: way.recorded ?? way.data,
+        newData: way.data,
         description: way.description(user),
         userName: "the server (deploy/run.sh)",
         userRole: "SERVER",
@@ -99,7 +83,7 @@ async function wayBackIn(db, option, email) {
 if (require.main === module) {
   run(async () => {
     const [, , option, email] = process.argv;
-    if (!WAYS[option] || !email || process.argv.length > 4) throw new Stop("Use: way-back-in.js --code-off <e-mail>, --close <e-mail>, --unlock <e-mail>, or --reset-app <e-mail>");
+    if (!WAYS[option] || !email || process.argv.length > 4) throw new Stop("Use: way-back-in.js --code-off <e-mail>, --close <e-mail>, or --unlock <e-mail>");
     const db = connect(await openDatabase());
     try {
       return await wayBackIn(db, option, email);

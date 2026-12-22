@@ -9,7 +9,6 @@ import { UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { passwordSchema } from "@/lib/password-rules";
 import { isLocked } from "@/lib/sign-in-lock";
-import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/areas/platform/authenticator-app/app-reset";
 
 // Define custom interface for authenticated requests
 interface Request extends ExpressRequest {
@@ -520,29 +519,6 @@ export const unlockUser = async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Error unlocking user sign-in:", error);
     return res.status(500).json({ success: false, error: "Failed to unlock sign-in" });
-  }
-};
-
-/**
- * POST /api/v1/global/user/reset-app/:id
- * A lost phone: resets the authenticator app of a login of the platform's, never one's own, and ends its sessions
- * (src/areas/platform/authenticator-app/app-reset.ts). A Company's logins are their administrators' to reset.
- */
-export const resetUserApp = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  try {
-    if (id === req.user?.id) return res.status(403).json({ success: false, error: RESET_OWN_APP, code: "RESET_OWN_APP" });
-    const user = await prisma.user.findFirst({ where: { id, isDeleted: false, role: UserRole.GLOBAL_ADMIN }, select: RESET_TARGET_SELECT });
-    if (!user) return res.status(404).json({ success: false, error: "User not found" });
-    const done = await resetApp(req, user);
-    return res.status(200).json({
-      success: true,
-      data: done,
-      message: done.hadApp ? "The authenticator app is reset; the login sets up a new one at its next sign-in" : "The login had no authenticator app; its sessions are ended",
-    });
-  } catch (error) {
-    console.error("Error resetting a login's app:", error instanceof Error ? error.message : "unknown");
-    return res.status(500).json({ success: false, error: "Failed to reset the authenticator app" });
   }
 };
 

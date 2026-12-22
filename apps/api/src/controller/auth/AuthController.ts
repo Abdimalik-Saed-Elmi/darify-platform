@@ -13,9 +13,6 @@ import { createOTP, validateOTP, markOTPAsUsed } from '../../services/otpService
 import { sendOtpCode } from '../../services/otp-delivery.service';
 import { decodeStoredUrl } from '@/lib/sanitize';
 import { NOBODY, SIGN_IN_REFUSED, giveBack, isLocked, spendTry } from '@/lib/sign-in-lock';
-import { APP_ENROLMENT_PURPOSE } from '../../middlewares/auth';
-import { appIsOn, appRequiredFor, useAppCode, useRecoveryCode } from '@/areas/platform/authenticator-app/app-store';
-import { appKeyConfigured } from '@/areas/platform/authenticator-app/app-secret-crypto';
 import { PASSWORD_MAX } from '@/lib/password-rules';
 import { withCacheBust } from '@/utils/cache-bust-url';
 
@@ -29,15 +26,8 @@ const loginSchema = z.object({
     .min(1, 'Password is required')
     .max(PASSWORD_MAX, 'Password too long'),
   rememberMe: z.boolean().optional().default(false),
-  domain: z.string().optional().default('skyport.so'),
-  /** The six-digit code of the login's authenticator app, when it has one. */
-  appCode: z.string().trim().regex(/^\d{6}$/, 'The code from the app is 6 digits').optional(),
-  /** Instead of the app's code: one of the login's recovery codes. */
-  recoveryCode: z.string().trim().min(1).max(40).optional(),
+  domain: z.string().optional().default('skyport.so')
 });
-
-/** What a wrong app code or recovery code is answered: as a wrong password, it counts toward the lock. */
-export const APP_CODE_REFUSED = 'The code is not right, or it was used already. Wrong codes count toward the lock after 5 wrong tries.';
 
 /**
  * Environment-wide OTP gate (LOGIN_ENV).
@@ -67,23 +57,7 @@ function isEnvOtpRequired(userRole: string): boolean {
   return false;
 }
 
-/**
- * THE TOKEN THAT MAY ONLY SET UP THE APP (middlewares/auth.ts, APP_ENROLMENT_PURPOSE): given to an administrator with no
- * authenticator app who signs in with the right password. 15 minutes; it carries the login's session version like a
- * sign-in token, so a password change or an app reset ends it too.
- */
-export const APP_ENROLMENT_MINUTES = 15;
-export function signAppEnrolmentToken(user: { id: string; email: string; role: string; companyId: string | null; sessionVersion?: number | null }): string {
-  const jwtSecret = JWT_Secret || process.env.JWT_SECRET_KEY || process.env.JWT_SECRET;
-  if (!jwtSecret) throw new Error('JWT_SECRET_KEY is not configured - please check your .env file');
-  return jwt.sign(
-    { id: user.id, email: user.email, role: user.role, companyId: user.companyId || undefined, sv: user.sessionVersion ?? 0, purpose: APP_ENROLMENT_PURPOSE },
-    jwtSecret,
-    { expiresIn: `${APP_ENROLMENT_MINUTES}m`, issuer: 'skyport-backend', audience: 'skyport-client' },
-  );
-}
-
-export async function completeLoginResponse(
+async function completeLoginResponse(
   res: Response,
   req: Request,
   user: {
@@ -98,7 +72,6 @@ export async function completeLoginResponse(
   rememberMe: boolean,
   buildingIds: string[],
   companyAccess?: CompanyAccessInfo,
-  extra?: Record<string, unknown>,
 ) {
   const tokenPayload: JWTPayload = {
     id: user.id,
@@ -147,7 +120,6 @@ export async function completeLoginResponse(
       expiresIn,
       permissions: getUserPermissions(user.role),
       companyAccess: companyAccess ?? { readOnly: false },
-      ...extra,
     },
     message: 'Login successful',
   });
@@ -200,11 +172,10 @@ function formatCompanyForClient(company: CompanyAuthData | null) {
   };
 }
 
-function formatAuthUser<
-  T extends { password?: string; company?: CompanyAuthData | null; sessionVersion?: number | null; appSecret?: string | null; appEnabledAt?: Date | null; signInLockedUntil?: Date | null }
->(user: T) {
-  // Never in an answer: the password's hash, the session version, the app's sealed secret, whether it is on, the lock.
-  const { password: _password, sessionVersion: _sessionVersion, appSecret: _appSecret, appEnabledAt: _appEnabledAt, signInLockedUntil: _locked, company, ...rest } = user;
+function formatAuthUser<T extends { password?: string; company?: CompanyAuthData | null; sessionVersion?: number | null }>(
+  user: T
+) {
+  const { password: _password, sessionVersion: _sessionVersion, company, ...rest } = user;
   return {
     ...rest,
     company: formatCompanyForClient(company ?? null),
@@ -271,13 +242,13 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
       });
     }
 
-    const { email, password, rememberMe, appCode, recoveryCode } = validation.data;
+    const { email, password, rememberMe } = validation.data;
 
     // OPTIMIZED: Fetch user with company and branch in a single query using include
     // This reduces 3-5 separate queries to just 1 query
     const user = await prisma.user.findUnique({
       where: { email },
-      omit: { sessionVersion: false, appSecret: false, appEnabledAt: false },
+      omit: { sessionVersion: false },
       include: {
         company: {
           select: COMPANY_AUTH_SELECT,
@@ -300,9 +271,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     }
     // The password is right. The try is cleared when the sign-in finishes (completeLoginResponse); on every other way
     // out below (a code still to come, a refusal) it is given back, so a right password never counts as a wrong one.
-    // A wrong code of the authenticator app keeps it: that try was wrong.
     let finished = false;
-    let wrongCode = false;
     try {
 
     if (!user.isActive) {
@@ -334,49 +303,6 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
       companyId: user.companyId,
       companyIsActive: userCompany?.isActive,
     });
-
-    /*
-     * THE AUTHENTICATOR APP (src/areas/platform/authenticator-app/). A login with the app on gives its six-digit code, or
-     * one of its recovery codes, with the password. An administrator with no app yet gets only the token that sets it
-     * up (middlewares/auth.ts, APP_ENROLMENT_PURPOSE): no other route takes it. For these logins the app is the second
-     * step, in place of a code sent by e-mail or WhatsApp, whatever LOGIN_ENV says.
-     */
-    if (appIsOn(user) || appRequiredFor(user.role)) {
-      if (!appIsOn(user)) {
-        if (!appKeyConfigured()) {
-          console.warn(`[Login app] ${email}: an administrator must set up an authenticator app, and SMS_CREDENTIALS_KEY is not set`);
-          return res.status(503).json({
-            success: false,
-            error: 'An administrator must set up an authenticator app, and this server cannot keep one yet: SMS_CREDENTIALS_KEY is not set.',
-            code: 'APP_KEY_MISSING',
-          });
-        }
-        return res.status(200).json({
-          success: true,
-          data: { appEnrolmentRequired: true, email: user.email, enrolmentToken: signAppEnrolmentToken(user), expiresIn: `${APP_ENROLMENT_MINUTES}m` },
-          message: 'Administrators sign in with a code from an authenticator app. Set one up to finish signing in.',
-        });
-      }
-      if (!appCode && !recoveryCode) {
-        return res.status(200).json({
-          success: true,
-          data: { appCodeRequired: true, email: user.email },
-          message: 'Enter the 6-digit code from your authenticator app, or one of your recovery codes.',
-        });
-      }
-      let recoveryCodesLeft: number | null = null;
-      const accepted = appCode
-        ? await useAppCode(prisma, user, appCode)
-        : (recoveryCodesLeft = await useRecoveryCode(prisma, user.id, recoveryCode!)) !== null;
-      if (!accepted) {
-        wrongCode = true;
-        await logFailedLoginAttempt(req, email, appCode ? 'Wrong app code' : 'Wrong recovery code');
-        return res.status(401).json({ success: false, error: APP_CODE_REFUSED, code: appCode ? 'INVALID_APP_CODE' : 'INVALID_RECOVERY_CODE' });
-      }
-      const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
-      finished = true;
-      return completeLoginResponse(res, req, user, rememberMe, buildingIds, companyAccess, recoveryCodesLeft === null ? undefined : { recoveryCodesLeft });
-    }
 
     // OTP when LOGIN_ENV requires it OR the user has 2FA enabled
     const requiresOTP =
@@ -417,7 +343,6 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
        * and neither is a code whose send was tried and failed: 503, no token. The one exception is the state the install
        * and the server's start announce (otp-delivery.service.ts, signInCodeProblems): LOGIN_ENV asks for codes and
        * this server has no channel at all for this login, so the rule is not in force yet and the password alone signs in.
-       * Never an administrator's: an administrator has passed the authenticator app above, and does not come here.
        */
       const ownSecondStep = Boolean((user as { twoFactorEnabled?: boolean }).twoFactorEnabled);
       if (!delivery.ok && delivery.noChannel && !ownSecondStep) {
@@ -473,7 +398,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     }
 
     } finally {
-      if (!finished && !wrongCode) await giveBack(prisma, user.id, allowed);
+      if (!finished) await giveBack(prisma, user.id);
     }
   } catch (error) {
     console.error('Login error:', error);
@@ -485,32 +410,6 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     });
   }
 };
-
-/**
- * Finishes a sign-in that was not finished by `login`: the administrator who signed in with the right password and then
- * set up the authenticator app with the token for that alone (AppController.ts). The same answer as a sign-in.
- */
-export async function finishSignIn(req: Request, res: Response, userId: string, extra?: Record<string, unknown>): Promise<Response> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    omit: { sessionVersion: false },
-    include: { company: { select: COMPANY_AUTH_SELECT } },
-  });
-  if (!user || user.isDeleted || !user.isActive) {
-    return res.status(403).json({ success: false, error: 'Login access is disabled. Contact your administrator.', code: 'LOGIN_DISABLED' });
-  }
-  const userCompany = user.company as CompanyAuthData | null;
-  if (user.role !== ('GLOBAL_ADMIN' as any) && !userCompany) {
-    return res.status(403).json({ success: false, error: 'User is not associated with any company', code: 'NO_COMPANY_ASSOCIATION' });
-  }
-  const companyAccess = await resolveCompanyAccessForUser({
-    role: user.role as import('@prisma/client').UserRole,
-    companyId: user.companyId,
-    companyIsActive: userCompany?.isActive,
-  });
-  const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
-  return completeLoginResponse(res, req, user, false, buildingIds, companyAccess, extra);
-}
 
 /**
  * User Logout
@@ -819,7 +718,7 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
     // Fetch user with company and branch
     const user = await prisma.user.findUnique({
       where: { email },
-      omit: { sessionVersion: false, signInLockedUntil: false, appSecret: false, appEnabledAt: false },
+      omit: { sessionVersion: false, signInLockedUntil: false },
       include: {
         company: {
           select: COMPANY_AUTH_SELECT,
@@ -837,15 +736,6 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
         success: false,
         error: 'User not found',
         code: 'USER_NOT_FOUND'
-      });
-    }
-
-    // A login that signs in with its authenticator app (an administrator always) never finishes with a code sent.
-    if (appIsOn(user) || appRequiredFor(user.role)) {
-      return res.status(401).json({
-        success: false,
-        error: 'This login signs in with the code from its authenticator app.',
-        code: 'APP_CODE_REQUIRED',
       });
     }
 

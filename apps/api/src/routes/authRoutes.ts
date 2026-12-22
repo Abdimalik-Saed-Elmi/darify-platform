@@ -7,9 +7,7 @@ import {
   checkAuth,
   verifyOTP
 } from '../controller/auth/AuthController';
-import { authenticate, authenticateForAppEnrolment, optionalAuth } from '../middlewares/auth';
-// The owner, 21 December 2026: administrators sign in with an authenticator app; anybody else may.
-import { appStatus, confirmAppSetup, startApp, switchAppOff } from '../controller/auth/AppController';
+import { authenticate, optionalAuth } from '../middlewares/auth';
 // Phase 6 (the owner, 15 November 2026): the invitation by which a new login sets its own password.
 import { acceptInvitationRequest, checkInvitation } from '../controller/auth/InvitationController';
 // The owner, 18 November 2026, 15:25 section 1: the named reservation link's public page.
@@ -149,12 +147,6 @@ authRouter.get('/reservation-link/:token', reservationLinkLimiter, viewReservati
 // Protected routes (authentication required)
 authRouter.get('/profile', authenticate, profileLimiter, getProfile);
 authRouter.post('/refresh', authenticate, refreshToken);
-
-// The login's own authenticator app. The first three also take the token that may only set the app up.
-authRouter.get('/app', authenticateForAppEnrolment, appStatus);
-authRouter.post('/app/start', authenticateForAppEnrolment, startApp);
-authRouter.post('/app/confirm', authenticateForAppEnrolment, confirmAppSetup);
-authRouter.post('/app/off', authenticate, switchAppOff);
 
 // Auth check endpoint - optional authentication
 // Will validate the token if present but won't fail if not

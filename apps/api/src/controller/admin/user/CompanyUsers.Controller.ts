@@ -29,7 +29,6 @@ import {
 } from "@/areas/platform/access/password-reset-roles";
 import { passwordProblem } from "@/lib/password-rules";
 import { isLocked } from "@/lib/sign-in-lock";
-import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/areas/platform/authenticator-app/app-reset";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -1151,34 +1150,6 @@ export const unlockCompanyUser = async (req: Request, res: Response) => {
   } catch (error) {
     logger.error("Error unlocking user sign-in:", error);
     return res.status(500).json({ success: false, error: "Failed to unlock sign-in" });
-  }
-};
-
-/**
- * PATCH /api/v1/admin/users/:userId/reset-app
- * A lost phone: resets the authenticator app of a login of this Company, never one's own, and ends its sessions
- * (src/areas/platform/authenticator-app/app-reset.ts). Never on the manager mount: a manager resets nobody's app.
- */
-export const resetCompanyUserApp = async (req: Request, res: Response) => {
-  try {
-    if (req.managerScope) {
-      return res.status(403).json({ success: false, error: "A manager does not reset anybody's authenticator app. An administrator of the Company does.", code: "INSUFFICIENT_PERMISSIONS" });
-    }
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const { userId } = req.params;
-    if (userId === req.user?.id) return res.status(403).json({ success: false, error: RESET_OWN_APP, code: "RESET_OWN_APP" });
-    const user = await prisma.user.findFirst({ where: companyUsersWhere(req, companyId, { id: userId }), select: RESET_TARGET_SELECT });
-    if (!user) return res.status(404).json({ success: false, error: "User not found" });
-    const done = await resetApp(req, user);
-    return res.status(200).json({
-      success: true,
-      data: done,
-      message: done.hadApp ? "The authenticator app is reset; the login sets up a new one at its next sign-in" : "The login had no authenticator app; its sessions are ended",
-    });
-  } catch (error) {
-    logger.error("Error resetting a login's app:", error instanceof Error ? error.message : "unknown");
-    return res.status(500).json({ success: false, error: "Failed to reset the authenticator app" });
   }
 };
 
