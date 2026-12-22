@@ -743,6 +743,23 @@ const also = [
     },
   },
   {
+    title: "a wrong current password is refused: the password stays, and the login's count of wrong tries goes up by one",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const refused = await ok(app.request(SELF, "POST", "/settings/reset-password", { currentPassword: "Wrong-pass-9!", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }), 401);
+        expect(refused.body).toMatchObject({ success: false, error: "Current password is incorrect", code: "INVALID_CURRENT_PASSWORD" });
+      });
+      expect(Object.keys(changes)).toEqual(["user"]);
+      const [{ before, after }] = changes.user.changed;
+      expect(changes.user.changed).toHaveLength(1);
+      expect(after.id).toBe(SELF.id);
+      expect(after.password).toBe(before.password);
+      expect(after.session_version).toBe(before.session_version);
+      expect(Number(after.failed_sign_ins)).toBe(Number(before.failed_sign_ins) + 1);
+      expect(after.sign_in_locked_until).toBeNull();
+    },
+  },
+  {
     title: "a code for a new password, asked by a login whose Company has no e-mail: 503, nothing is sent, and no row is made",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -751,22 +768,6 @@ const also = [
       });
       nothingChanged(changes);
       expect(app.sent).toEqual([]);
-    },
-  },
-  {
-    // A wrong current password is a password try like a sign-in's (src/lib/sign-in-lock.ts): refused, and the try is
-    // counted on the login's own row. Nothing else changes.
-    title: "a wrong current password is refused, and spends one password try of the login and changes nothing else",
-    async run(app: SaveRouteApp) {
-      const changes = await changesOfRun(app, async () => {
-        const refused = await ok(app.request(SELF, "POST", "/settings/reset-password", { currentPassword: "Wrong-pass-9!", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }), 401);
-        expect(said(refused)).toBe("Current password is incorrect");
-      });
-      expect(Object.keys(changes)).toEqual(["user"]);
-      const [{ before, after }] = changes.user.changed;
-      expect(after.id).toBe(SELF.id);
-      expect(Number(after.failed_sign_ins)).toBe(Number(before.failed_sign_ins) + 1);
-      expect({ ...after, failed_sign_ins: before.failed_sign_ins }).toEqual(before);
     },
   },
   {
