@@ -9,7 +9,13 @@ import {
   computeInvoiceStatus,
 } from '@/services/financial/account-ledger.service';
 import { withCashAndBankTransaction } from '@/services/financial/cash-and-bank-posting.service';
-import { findExistingInvoiceForPeriod, INVOICE_RUN_ATTEMPTS, isRentPeriodTaken } from '@/services/financial/invoice.service';
+import {
+  findExistingInvoiceForPeriod,
+  INVOICE_RUN_ATTEMPTS,
+  invoicesOfLeaseOrParty,
+  isRentPeriodTaken,
+  leaseRentParty,
+} from '@/services/financial/invoice.service';
 import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
@@ -19,12 +25,11 @@ import { billedRentPeriods, invoiceUtilitiesOfRentFreePeriod, leaseRentNow, rent
 import { scheduleFollowsInvoice } from '@/services/rent-schedule.service';
 import { invoiceRentPeriods, rentPeriodsClash } from '@/services/financial/rent-periods';
 import { toCents } from '@/services/books/journal-rules';
-import { POSTING_FAILURE_OPERATION, raisePostingFailure } from '@/services/books/posting-failure.service';
+import { POSTING_FAILURE_OPERATION, raisePostingFailureOnce } from '@/services/books/posting-failure.service';
 import logger from '@/utils/logger';
-import { format } from 'date-fns';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { invoiceDueDate } from '@/services/financial/invoice-dates';
-import { nullOrUnset } from '@/utils/mongo-filters';
+import { notTrue, nullOrUnset } from '@/utils/mongo-filters';
 import { isLiveLease } from '@/services/financial/live-lease';
 import {
   businessDateOf,
@@ -176,7 +181,7 @@ export async function autoGenerateInvoicesForCompany(
       throw err;
     });
     if (!createdInvoice) {
-      if (skippedFor) await alarmIfPartBilledByHand(companyId, lease.id, skippedFor, rentLine);
+      if (skippedFor) await alarmIfPartBilledByHand(companyId, lease.id, rentLine);
       continue;
     }
     await attachPendingUtilityCharges(createdInvoice.id, { utilitiesPeriod });
@@ -188,41 +193,50 @@ export async function autoGenerateInvoicesForCompany(
 }
 
 /**
- * The run leaves a period alone when an Invoice already bills rent on any of its days. When that Invoice names no Lease
- * (made by hand) and bills less than the lease's rent of the period, the rest is neither billed nor shown: the Company's
- * alarm says so, once for the lease and that Invoice, and staff decide. Never throws: the run carries on.
+ * The run leaves a period alone when an Invoice already bills rent on any of its days. When no Invoice of the lease's
+ * own does, and the Invoices of its tenant on its Unit that name no Lease (made by hand) bill less in all than the
+ * lease's rent of the period, the rest is neither billed nor shown: the Company's alarm says so, once for the lease and
+ * period, and staff decide. Never throws: the run carries on.
  */
-async function alarmIfPartBilledByHand(
+export async function alarmIfPartBilledByHand(
   companyId: string,
   leaseId: string,
-  invoiceId: string,
   period: { periodStart: Date; periodEnd: Date; amount: number },
 ): Promise<void> {
   try {
-    const invoice = await prisma.invoice.findFirst({
-      where: { id: invoiceId, companyId },
+    const party = await leaseRentParty(prisma, { id: leaseId, companyId });
+    if (!party) return;
+    const invoices = await prisma.invoice.findMany({
+      where: {
+        companyId,
+        ...invoicesOfLeaseOrParty({ leaseId, ...party, orUnlinked: true }),
+        isDeleted: false,
+        status: { not: 'CANCELLED' },
+        AND: [notTrue('isUtilityOnly', 'Invoice')],
+      },
       select: { id: true, invoiceNumber: true, leaseId: true, periodStartDate: true, periodEndDate: true, rentAmount: true, rentPeriods: true },
     });
-    if (!invoice || invoice.leaseId) return;
-    const billed = invoiceRentPeriods(invoice).filter((p) => rentPeriodsClash(p, period));
+    const covering = invoices
+      .map((invoice) => ({ invoice, lines: invoiceRentPeriods(invoice).filter((p) => rentPeriodsClash(p, period)) }))
+      .filter((c) => c.lines.length > 0)
+      .sort((a, b) => a.lines[0].periodStart.getTime() - b.lines[0].periodStart.getTime() || a.invoice.invoiceNumber.localeCompare(b.invoice.invoiceNumber));
+    if (covering.length === 0 || covering.some((c) => c.invoice.leaseId)) return;
+    const billed = covering.flatMap((c) => c.lines);
     const billedCents = billed.reduce((sum, p) => sum + toCents(p.amount), 0);
     if (billedCents >= toCents(period.amount)) return;
-    const sourceId = `${leaseId}:${invoice.id}`;
-    const raised = await prisma.postingFailure.findFirst({
-      where: { companyId, operation: POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED, sourceId },
-      select: { id: true },
-    });
-    if (raised) return;
-    const day = (d: Date) => format(d, 'yyyy-MM-dd');
+    const day = (d: Date) => d.toISOString().slice(0, 10);
+    const one = covering.length === 1;
     const error = new Error(
-      `Invoice ${invoice.invoiceNumber} names no lease and bills ${(billedCents / 100).toFixed(2)} of rent for ` +
-        `${billed.map((p) => `${day(p.periodStart)} to ${day(p.periodEnd)}`).join(", ")}; the lease's rent for ` +
+      `${one ? 'Invoice' : 'Invoices'} ${covering.map((c) => c.invoice.invoiceNumber).join(', ')} ${one ? 'names' : 'name'} no lease and ` +
+        `${one ? 'bills' : 'bill'} ${(billedCents / 100).toFixed(2)} of rent for ` +
+        `${billed.map((p) => `${day(p.periodStart)} to ${day(p.periodEnd)}`).join(', ')}; the lease's rent for ` +
         `${day(period.periodStart)} to ${day(period.periodEnd)} is ${(toCents(period.amount) / 100).toFixed(2)}. ` +
-        "The automatic run billed nothing more for this period.",
+        'The automatic run billed nothing more for this period.',
     );
-    error.name = "PART_PERIOD_BILLED";
-    await raisePostingFailure({ companyId, operation: POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED, sourceType: "LEASE", sourceId, error });
+    error.name = 'PART_PERIOD_BILLED';
+    const sourceId = `${leaseId}:${day(period.periodStart)}`;
+    await raisePostingFailureOnce({ companyId, operation: POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED, sourceType: 'LEASE', sourceId, key: sourceId, error });
   } catch (err) {
-    logger.error(`Automatic invoicing: the alarm for lease ${leaseId} and Invoice ${invoiceId} could not be raised`, err);
+    logger.error(`Automatic invoicing: the alarm for lease ${leaseId} could not be raised`, err);
   }
 }

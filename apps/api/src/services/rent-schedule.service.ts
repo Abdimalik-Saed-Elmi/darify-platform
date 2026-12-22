@@ -30,12 +30,25 @@ import {
   rentPaidForPeriod,
 } from "@/services/financial/rent-periods";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
+import { businessDayKey } from "@/utils/business-timezone";
 import {
   allocatePaymentsChronologically,
   invoiceChargeAmounts,
 } from "@/services/financial/charges";
 
 export type DbClient = Prisma.TransactionClient | typeof prisma;
+
+/**
+ * How a lease's schedule periods are told apart, in the Company's zone: a period of a month or longer by the calendar
+ * month it starts in (as its Invoice finds it, findInvoiceForScheduleMonth); a shorter one (a week) by the day it starts.
+ */
+export function schedulePeriodKey(
+  lease: Pick<Lease, "paymentFrequency" | "billingPeriodMonths">,
+  timeZone: string,
+): (periodStart: Date) => string {
+  const months = resolveBillingPeriodMonths(lease.billingPeriodMonths, lease.paymentFrequency);
+  return months != null && months >= 1 ? (d) => calendarMonthKey(d, timeZone) : (d) => businessDayKey(d, timeZone);
+}
 
 /** Due date is period start; optional billingDay overrides day-of-month on that month. */
 function applyBillingDay(periodStart: Date, billingDay: number | null | undefined): Date {
@@ -212,12 +225,12 @@ export async function insertGeneratedSchedules(
     standard ?? (await resolveCompanyBillingStandard(companyId, db));
   const history = await leaseDiscountHistory({ id: leaseId, companyId, ...lease }, db);
   // A period that still has its schedule (paid, or on an Invoice, kept by a regenerate) is not made twice. A period is
-  // known by the calendar month it starts in, as its Invoice finds it (findInvoiceForScheduleMonth): a kept one whose
-  // days differ from the new one's (a start date moved since) still holds its month.
+  // known by `schedulePeriodKey`: a kept monthly one whose days differ from the new one's (a start date moved since)
+  // still holds its month; a kept week holds only its own week.
   const kept = await db.rentSchedule.findMany({ where: { leaseId, isDeleted: false }, select: { periodStartDate: true } });
-  const timeZone = await companyTimeZone(db, companyId);
-  const keptMonths = new Set(kept.map((s) => calendarMonthKey(s.periodStartDate, timeZone)));
-  const rows = buildScheduleRowsForLease(lease, resolved, history).filter((r) => !keptMonths.has(calendarMonthKey(r.periodStartDate, timeZone)));
+  const keyOf = schedulePeriodKey(lease, await companyTimeZone(db, companyId));
+  const keptPeriods = new Set(kept.map((s) => keyOf(s.periodStartDate)));
+  const rows = buildScheduleRowsForLease(lease, resolved, history).filter((r) => !keptPeriods.has(keyOf(r.periodStartDate)));
   if (rows.length === 0) return 0;
 
   await db.rentSchedule.createMany({
@@ -393,10 +406,12 @@ export async function softDeleteSchedulesForRegenerate(
   const companyId = schedules[0].companyId;
   const party = await leaseRentParty(db, { id: leaseId, companyId });
   const invoices = await loadRentCoverageInvoices({ companyId, leaseId, ...party, orUnlinked: true, db });
+  const lease = await db.lease.findFirst({ where: { id: leaseId, companyId }, select: { paymentFrequency: true, billingPeriodMonths: true } });
   const timeZone = await companyTimeZone(db, companyId);
+  const keyOf = lease ? schedulePeriodKey(lease, timeZone) : undefined;
 
   for (const s of schedules) {
-    if (findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone)) continue;
+    if (findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone, keyOf)) continue;
     if (s.paidAmount > 0) continue;
     if (scope === "future" && isBefore(startOfDay(s.dueDate), today)) continue;
     await db.rentSchedule.update({

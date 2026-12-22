@@ -216,7 +216,7 @@ export function rentScheduleRunsCases(engine: () => RunsEngine): void {
     const raised = await db().postingFailure.findMany({ where: { companyId: ids.company } });
     expect(raised.map((r) => [r.operation, r.sourceType, r.sourceId, r.errorName, r.errorMessage])).toEqual([
       [
-        "RENT_PERIOD_PART_BILLED", "LEASE", `${home.lease}:${hand.body.data.id}`, "PART_PERIOD_BILLED",
+        "RENT_PERIOD_PART_BILLED", "LEASE", `${home.lease}:2027-01-01`, "PART_PERIOD_BILLED",
         `Invoice ${hand.body.data.invoiceNumber} names no lease and bills 250.00 of rent for 2027-01-01 to 2027-01-15; the lease's rent for ` +
           "2027-01-01 to 2027-01-31 is 500.00. The automatic run billed nothing more for this period.",
       ],

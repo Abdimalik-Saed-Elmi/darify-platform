@@ -183,8 +183,10 @@ export function findInvoiceForScheduleMonth<T extends RentCoverageInvoice>(
   invoices: T[],
   schedulePeriodStart: Date,
   timeZone: string,
+  /** How a period is known; by default the calendar month it starts in (a weekly lease's are known by their day). */
+  periodKey?: (d: Date) => string,
 ): { invoice: T; period: RentPeriod; index: number; periods: RentPeriod[] } | null {
-  const monthKey = (d: Date) => calendarMonthKey(d, timeZone);
+  const monthKey = periodKey ?? ((d: Date) => calendarMonthKey(d, timeZone));
   const key = monthKey(schedulePeriodStart);
   for (const invoice of invoices) {
     const periods = invoiceRentPeriods(invoice);

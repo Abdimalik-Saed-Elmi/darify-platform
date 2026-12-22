@@ -59,7 +59,12 @@ export function leaseTermMonths(lease: LeaseTerm): number | null {
  * The lease's rent Invoices, as a fixed discount needs them: the rent periods each covers, and the fixed discount they
  * gave (`discountGivenOn`), in all and, when known, line by line.
  */
-export type DiscountHistory = ReadonlyArray<{ periods: ReadonlyArray<{ periodStart: Date; periodEnd: Date; discount?: number }>; discount: number }>;
+export type DiscountHistory = ReadonlyArray<{
+  periods: ReadonlyArray<{ periodStart: Date; periodEnd: Date; discount?: number }>;
+  discount: number;
+  /** The lease's own Invoice (it names the lease): every line counts, whatever the term says now. */
+  own?: boolean;
+}>;
 
 /**
  * What a rent line was billed under, written on it by the system: the period's full rent before any discount, and the
@@ -118,10 +123,11 @@ function fixedDiscount(lease: RentedLease, from: number, to: number, history: Di
   let given = 0;
   let latest: { slot: number; perSlot: number } | null = null;
   for (const inv of history) {
-    // Only a line of this lease's term counts: an Invoice that names no Lease is read by every lease of its tenant on
-    // its Unit, and a line of another lease's months gave that lease's discount, not this one's.
+    // Every line of the lease's own Invoice counts, also one its term no longer covers (a start date moved later): the
+    // discount it gave was this lease's. Of an Invoice that names no Lease, only a line of this lease's term counts: it
+    // is read by every lease of its tenant on its Unit, and a line of another lease's months gave that lease's discount.
     const lines = inv.periods.map((p) => ({ p, span: slots.span(p.periodStart, p.periodEnd) }));
-    const ours = lines.filter(({ span: [a] }) => a >= 0 && a < slots.count);
+    const ours = inv.own ? lines : lines.filter(({ span: [a] }) => a >= 0 && a < slots.count);
     const lineByLine = inv.periods.some((p) => p.discount != null);
     const cents = lineByLine ? ours.reduce((sum, { p }) => sum + toCents(p.discount ?? 0), 0) : ours.length ? toCents(inv.discount) : 0;
     given += cents;

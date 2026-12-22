@@ -27,7 +27,8 @@ type HistoryDb = Pick<Prisma.TransactionClient, "invoice" | "lease">;
  * The history a lease's rent needs: none unless it has a fixed discount. As the invoicing runs count them
  * (`loadRentCoverageInvoices` with `orUnlinked`), a rent Invoice of the lease's primary tenant and Unit that names no
  * Lease bills its periods: they are not open for the discount, and what it gave counts. Each rent line carries what it
- * gave, so `leaseRentForPeriod` counts only the lines of the lease's own term.
+ * gave, and `own` tells the lease's own Invoices apart: `leaseRentForPeriod` counts all of theirs, and of the others
+ * only the lines of the lease's term.
  */
 export async function leaseDiscountHistory(
   lease: { id: string; companyId: string; discountType?: string | null; discountAmount?: number | null },
@@ -43,11 +44,11 @@ export async function leaseDiscountHistory(
       status: { not: "CANCELLED" },
       AND: [notTrue("isUtilityOnly", "Invoice")],
     },
-    select: { id: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentAmount: true, rentPeriods: true },
+    select: { id: true, invoiceNumber: true, leaseId: true, periodStartDate: true, periodEndDate: true, rentAmount: true, rentPeriods: true },
   });
   return invoices.map((inv) => {
     const periods = invoiceRentPeriods(inv).map((p) => ({ ...p, discount: Math.round(discountGivenOn(p) * 100) / 100 }));
-    return { periods, discount: periods.reduce((cents, p) => cents + Math.round(p.discount * 100), 0) / 100 };
+    return { periods, discount: periods.reduce((cents, p) => cents + Math.round(p.discount * 100), 0) / 100, own: inv.leaseId === lease.id };
   });
 }
 

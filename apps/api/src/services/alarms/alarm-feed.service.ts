@@ -40,6 +40,12 @@ import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { PROCESS_FAULT_AUDIT_ACTION, redactText } from "@/lib/process-fault";
+import { POSTING_FAILURE_OPERATION } from "@/services/books/posting-failure.service";
+
+/** A Company alarm that reports something for staff to decide, not a failure, in its own words. */
+const NOT_A_FAILURE: Readonly<Record<string, string>> = {
+  [POSTING_FAILURE_OPERATION.RENT_PERIOD_PART_BILLED]: "Rent period billed in part by hand",
+};
 
 /** Which store an alarm came from. An alarm's identity is this plus its row id. */
 export const ALARM_SOURCE = {
@@ -138,7 +144,7 @@ export async function listCompanyAlarms(args: { companyId: string; limit?: numbe
       return {
         id: row.id,
         source: ALARM_SOURCE.POSTING_FAILURE,
-        what: `${humanise(row.operation)} failed: ${row.errorName}`,
+        what: NOT_A_FAILURE[row.operation] ?? `${humanise(row.operation)} failed: ${row.errorName}`,
         detail: redactText(row.errorMessage ?? ""),
         raisedBy: row.operation,
         about: row.sourceId ? `${row.sourceType} ${row.sourceId}` : row.sourceType,
