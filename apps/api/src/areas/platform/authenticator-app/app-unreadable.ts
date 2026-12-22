@@ -63,7 +63,15 @@ export async function dropUnreadableApp(user: Login): Promise<{ sessionVersion: 
   const dropped = await prisma.$transaction(async (tx) => {
     const out = await tx.user.updateMany({
       where: { id: user.id, appSecret: user.appSecret },
-      data: { ...NO_APP, sessionVersion: await nextSession(tx, user.id) },
+      // Written out key by key (NO_APP's five fields, each emptied), so the address sweep reads that none is an address.
+      data: {
+        appSecret: NO_APP.appSecret,
+        appPendingSecret: NO_APP.appPendingSecret,
+        appEnabledAt: NO_APP.appEnabledAt,
+        appLastStep: NO_APP.appLastStep,
+        appRecoveryCodes: NO_APP.appRecoveryCodes,
+        sessionVersion: await nextSession(tx, user.id),
+      },
     });
     if (out.count !== 1) return false;
     await createAuditLog(
