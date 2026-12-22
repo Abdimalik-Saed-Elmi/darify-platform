@@ -15,7 +15,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import axios from "axios";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
-import { race, record, type Raw } from "./pg-race";
+import { race, record, sideErrors, type Raw } from "./pg-race";
 
 export type WaafiEngine = { name: "postgres" | "mongo"; prisma: PrismaClient; raw: Raw; schema: string };
 
@@ -354,6 +354,27 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       expect(out.map((o) => o.status)).toEqual([200, 200]);
       expect(await till()).toBe(480);
     });
+    it("two Invoices at once, the first kept open while the second is refused again and again: both are paid", async () => {
+      const one = await bill();
+      const two = await bill(100, 4);
+      // Both write the receipt number counter and the till. MongoDB refuses the second writer at once, each time it
+      // tries while the first is open: the first is let go only once the second has been refused five times, the
+      // attempts every other money transaction makes (withCashAndBankTransaction's default). PostgreSQL makes the
+      // second wait on the row: the first is let go as soon as it waits. However slow the machine, the first stays
+      // open until then, or until the second ends: never let go by the clock.
+      const mongo = engine().name === "mongo";
+      const raw = mongo ? ({ $queryRawUnsafe: async () => [{ n: sideErrors("B") >= 5 ? 1 : 0 }] } as unknown as Raw) : engine().raw;
+      const started = Date.now();
+      const out = await race(raw, engine().schema, () => pay(one), () => pay(two), 40_000);
+      record(`waafi-once-${engine().name}-two-invoices-held`, { ...out, ms: Date.now() - started });
+      if (!out.a.ok) throw out.a.thrown;
+      if (!out.b.ok) throw out.b.thrown;
+      expect([out.a.value.status, out.b.value.status]).toEqual([200, 200]);
+      expect(out.releasedBecause).toBe("B waits on a lock");
+      expect(out.errors.B.length).toBeGreaterThanOrEqual(mongo ? 5 : 1);
+      expect(out.errors.B.every((e) => e.code === "P2034")).toBe(true);
+      expect(await till()).toBe(480);
+    });
     it("paid by another request between the look at the Invoice and the claim: nothing more is asked", async () => {
       const invoiceId = await bill();
       atRead("waafiPayTransaction.findFirst", 1, async () => void expect((await pay(invoiceId)).status).toBe(200));
@@ -535,6 +556,40 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       await notRefunded();
       expect((await refund(paymentId, { amount: 380 })).status).toBe(200);
       await refundedOnce(invoiceId);
+    });
+
+    /**
+     * The reversal waits; meanwhile WaafiPay's signed message says 200 of the 380 came back, and it is kept, not
+     * recorded (as keepReturnedAnswer keeps it when the books refuse it); then the reversal's line drops.
+     */
+    const returnedWhileWaiting = async () => {
+      const { invoiceId, paymentId } = await paid();
+      waafi.replies.API_REVERSAL = "held";
+      const pending = refund(paymentId);
+      while (asked("API_REVERSAL").length === 0) await new Promise((r) => setTimeout(r, 10));
+      const row = await db().waafiPayTransaction.findFirstOrThrow({ where: { invoiceId } });
+      const returned = { responseCode: "2001", responseMsg: "Refund approved", params: { referenceId: row.referenceId, state: "APPROVED", transactionId: "waafi-tx-9" }, returnedAmount: 200 };
+      await db().waafiPayTransaction.update({ where: { id: row.id }, data: { refundClaimedAt: new Date(), rawResponse: { ...(row.rawResponse as object), refund: returned } } });
+      waafi.letGo();
+      expect(await withinPatience(pending)).toMatchObject({ status: 504, body: { code: "REFUND_OUTCOME_UNKNOWN" } });
+      return { invoiceId, paymentId, referenceId: row.referenceId };
+    };
+    const storedRefund = async (invoiceId: string) =>
+      ((await db().waafiPayTransaction.findFirstOrThrow({ where: { invoiceId } })).rawResponse as { refund?: object } | null)?.refund;
+
+    it("WaafiPay's message says the money came back while the reversal waits: its answer is kept, and asking again records what it returned", async () => {
+      const { invoiceId, paymentId } = await returnedWhileWaiting();
+      expect(await storedRefund(invoiceId)).toMatchObject({ responseCode: "2001", returnedAmount: 200 });
+      expect((await refund(paymentId)).status).toBe(200);
+      expect(asked("API_REVERSAL")).toHaveLength(1);
+      expect([await payments(), await cashReturned()]).toEqual([[{ amount: 380, status: "REFUNDED" }], [200]]);
+    });
+    it("the same, settled by an administrator as returned: the 200 WaafiPay named is recorded, never the full 380", async () => {
+      const { invoiceId, paymentId, referenceId } = await returnedWhileWaiting();
+      // Nothing waits for WaafiPay's answer any more: it is stored, and asking again records it.
+      expect(await settle(invoiceId, referenceId, RETURNED)).toMatchObject({ status: 409, body: { code: "NOT_UNKNOWN" } });
+      expect((await refund(paymentId)).status).toBe(200);
+      expect(await cashReturned()).toEqual([200]);
     });
   });
 
