@@ -4,7 +4,8 @@
  */
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
+import { notTrue } from "@/utils/mongo-filters";
+import { invoicesOfLeaseOrParty, leaseRentParty } from "@/services/financial/invoice.service";
 import { invoiceRentPeriods, serializeRentPeriods, type RentPeriod, type StoredRentPeriod } from "@/services/financial/rent-periods";
 import { invoicePendingUtilityCharges } from "@/services/utility/utility-charge.service";
 import type { UtilitiesPeriodMode } from "@/services/utility/utility-charge-rules";
@@ -25,23 +26,19 @@ type HistoryDb = Pick<Prisma.TransactionClient, "invoice" | "lease">;
 /**
  * The history a lease's rent needs: none unless it has a fixed discount. As the invoicing runs count them
  * (`loadRentCoverageInvoices` with `orUnlinked`), a rent Invoice of the lease's primary tenant and Unit that names no
- * Lease bills its periods: they are not open for the discount, and what it gave counts.
+ * Lease bills its periods: they are not open for the discount, and what it gave counts. Each rent line carries what it
+ * gave, so `leaseRentForPeriod` counts only the lines of the lease's own term.
  */
 export async function leaseDiscountHistory(
-  lease: { id: string; discountType?: string | null; discountAmount?: number | null },
+  lease: { id: string; companyId: string; discountType?: string | null; discountAmount?: number | null },
   db: HistoryDb = prisma,
 ): Promise<DiscountHistory> {
   if (lease.discountType !== "FIXED" || !((lease.discountAmount ?? 0) > 0)) return [];
-  const own = await db.lease.findFirst({
-    where: { id: lease.id },
-    select: { unitId: true, tenants: { where: { isActive: true, role: "PRIMARY", isDeleted: false }, select: { tenantId: true }, take: 1 } },
-  });
-  const tenantId = own?.tenants[0]?.tenantId;
-  // Both ids are required: Prisma drops an undefined one, and the filter would then match other tenants' Invoices.
-  const unlinked = own?.unitId && tenantId ? [{ tenantId, unitId: own.unitId, AND: [nullOrUnset("leaseId", "Invoice")] }] : [];
+  const party = await leaseRentParty(db, lease);
   const invoices = await db.invoice.findMany({
     where: {
-      OR: [{ leaseId: lease.id }, ...unlinked],
+      companyId: lease.companyId,
+      ...invoicesOfLeaseOrParty({ leaseId: lease.id, ...party, orUnlinked: true }),
       isDeleted: false,
       status: { not: "CANCELLED" },
       AND: [notTrue("isUtilityOnly", "Invoice")],
@@ -49,8 +46,8 @@ export async function leaseDiscountHistory(
     select: { id: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentAmount: true, rentPeriods: true },
   });
   return invoices.map((inv) => {
-    const periods = invoiceRentPeriods(inv);
-    return { periods, discount: periods.reduce((cents, p) => cents + Math.round(discountGivenOn(p) * 100), 0) / 100 };
+    const periods = invoiceRentPeriods(inv).map((p) => ({ ...p, discount: Math.round(discountGivenOn(p) * 100) / 100 }));
+    return { periods, discount: periods.reduce((cents, p) => cents + Math.round(p.discount * 100), 0) / 100 };
   });
 }
 
@@ -59,7 +56,7 @@ export async function leaseDiscountHistory(
  * discount now. A line of back rent bills what is left of its period, so its full rent is that plus its discount.
  */
 export async function billedRentPeriods(
-  lease: RentedLease & { id: string },
+  lease: RentedLease & { id: string; companyId: string },
   lines: ReadonlyArray<RentPeriod>,
   db: HistoryDb = prisma,
   billingMonths?: number,
@@ -76,7 +73,7 @@ export async function billedRentPeriods(
 
 /** `leaseRentForPeriod` with the lease's own history: the rent to charge for a period not yet invoiced. */
 export async function leaseRentNow(
-  lease: RentedLease & { id: string },
+  lease: RentedLease & { id: string; companyId: string },
   periodStart: Date,
   db: HistoryDb = prisma,
   billingMonths?: number,
@@ -87,7 +84,7 @@ export async function leaseRentNow(
 /** `withRentDiscountNote` with the lease's own history. */
 export async function rentDiscountNoteNow(
   notes: string | null | undefined,
-  lease: RentedLease & { id: string },
+  lease: RentedLease & { id: string; companyId: string },
   periods: ReadonlyArray<{ periodStart: Date; amount: number }>,
   db: HistoryDb = prisma,
   billingMonths?: number,
@@ -101,7 +98,7 @@ export async function rentDiscountNoteNow(
  */
 export async function invoiceUtilitiesOfRentFreePeriod(
   companyId: string,
-  lease: RentedLease & { id: string },
+  lease: RentedLease & { id: string; companyId: string },
   rent: { periodStart: Date; periodEnd: Date },
   mode: UtilitiesPeriodMode,
 ): Promise<{ invoiceId: string; invoiceNumber: string } | null> {

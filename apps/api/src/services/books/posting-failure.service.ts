@@ -111,6 +111,13 @@ export const POSTING_FAILURE_OPERATION = {
    * (src/services/jobs/job-alarm.ts).
    */
   SCHEDULED_JOB: "SCHEDULED_JOB",
+  /**
+   * The automatic invoicing run left a lease's period unbilled because an Invoice of the lease's tenant on its Unit
+   * that names no Lease (made by hand) already bills rent on some of its days, for less than the lease's rent of the
+   * period. Staff decide whether the rest is owed. errorName PART_PERIOD_BILLED; sourceType LEASE; sourceId is
+   * `<leaseId>:<invoiceId>`, raised once per pair.
+   */
+  RENT_PERIOD_PART_BILLED: "RENT_PERIOD_PART_BILLED",
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 

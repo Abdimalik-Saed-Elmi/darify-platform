@@ -23,7 +23,7 @@ import { leaseRentForPeriod, type DiscountHistory } from "@/utils/lease-rent";
 import { leaseDiscountHistory } from "@/services/financial/lease-discount-history";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import { billingMonthBounds } from "@/services/financial/billing-period-match";
-import { loadRentCoverageInvoices } from "@/services/financial/invoice.service";
+import { invoicesOfLeaseOrParty, leaseRentParty, loadRentCoverageInvoices } from "@/services/financial/invoice.service";
 import {
   findInvoiceForScheduleMonth,
   invoiceRentPeriods,
@@ -210,12 +210,14 @@ export async function insertGeneratedSchedules(
 ): Promise<number> {
   const resolved =
     standard ?? (await resolveCompanyBillingStandard(companyId, db));
-  const history = await leaseDiscountHistory({ id: leaseId, ...lease }, db);
-  // A period that still has its schedule (one on an Invoice, kept by a regenerate) is not made twice.
+  const history = await leaseDiscountHistory({ id: leaseId, companyId, ...lease }, db);
+  // A period that still has its schedule (paid, or on an Invoice, kept by a regenerate) is not made twice. A period is
+  // known by the calendar month it starts in, as its Invoice finds it (findInvoiceForScheduleMonth): a kept one whose
+  // days differ from the new one's (a start date moved since) still holds its month.
   const kept = await db.rentSchedule.findMany({ where: { leaseId, isDeleted: false }, select: { periodStartDate: true } });
-  const day = (d: Date) => Math.round(d.getTime() / 86_400_000);
-  const keptDays = new Set(kept.map((s) => day(s.periodStartDate)));
-  const rows = buildScheduleRowsForLease(lease, resolved, history).filter((r) => !keptDays.has(day(r.periodStartDate)));
+  const timeZone = await companyTimeZone(db, companyId);
+  const keptMonths = new Set(kept.map((s) => calendarMonthKey(s.periodStartDate, timeZone)));
+  const rows = buildScheduleRowsForLease(lease, resolved, history).filter((r) => !keptMonths.has(calendarMonthKey(r.periodStartDate, timeZone)));
   if (rows.length === 0) return 0;
 
   await db.rentSchedule.createMany({
@@ -249,10 +251,13 @@ export async function recomputeScheduleStatus(
   if (!schedule) return;
 
   const month = billingMonthBounds(schedule.periodStartDate);
-  // Candidates: rent invoices whose span reaches the schedule's month.
+  // Candidates: rent invoices whose span reaches the schedule's month. The lease's own, and its primary tenant's on its
+  // Unit that name no Lease, as the invoicing runs count them.
+  const party = await leaseRentParty(db, { id: schedule.leaseId, companyId: schedule.companyId });
   const candidates = await db.invoice.findMany({
     where: {
-      leaseId: schedule.leaseId,
+      companyId: schedule.companyId,
+      ...invoicesOfLeaseOrParty({ leaseId: schedule.leaseId, ...party, orUnlinked: true }),
       isDeleted: false,
       status: { not: "CANCELLED" },
       AND: [notTrue("isUtilityOnly", "Invoice")],
@@ -325,9 +330,10 @@ export async function withCoveringInvoices<T extends { periodStartDate: Date }>(
   leaseId: string,
   rows: T[],
 ) {
+  const party = await leaseRentParty(prisma, { id: leaseId, companyId });
   const invoices = await prisma.invoice.findMany({
     where: {
-      leaseId,
+      ...invoicesOfLeaseOrParty({ leaseId, ...party, orUnlinked: true }),
       companyId,
       isDeleted: false,
       status: { not: "CANCELLED" },
@@ -381,18 +387,18 @@ export async function softDeleteSchedulesForRegenerate(
     select: { id: true, companyId: true, periodStartDate: true, dueDate: true, paidAmount: true },
   });
   if (schedules.length === 0) return;
-  // A period on an Invoice keeps its schedule, whatever the scope: it follows its Invoice.
+  // A period on an Invoice keeps its schedule, whatever the scope: it follows its Invoice. So does a period paid in
+  // whole or in part: its payment and the amount it was paid against stay as they are. Only a period neither billed nor
+  // paid is made again, from the lease as it is now.
   const companyId = schedules[0].companyId;
-  const invoices = await loadRentCoverageInvoices({ companyId, leaseId, db });
+  const party = await leaseRentParty(db, { id: leaseId, companyId });
+  const invoices = await loadRentCoverageInvoices({ companyId, leaseId, ...party, orUnlinked: true, db });
   const timeZone = await companyTimeZone(db, companyId);
 
   for (const s of schedules) {
     if (findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone)) continue;
-    if (scope !== "all") {
-      // Periods already (partly) paid keep their history.
-      if (s.paidAmount > 0) continue;
-      if (scope === "future" && isBefore(startOfDay(s.dueDate), today)) continue;
-    }
+    if (s.paidAmount > 0) continue;
+    if (scope === "future" && isBefore(startOfDay(s.dueDate), today)) continue;
     await db.rentSchedule.update({
       where: { id: s.id },
       data: { isDeleted: true },
@@ -503,9 +509,10 @@ export async function syncUnpaidScheduleAmountsFromLease(
     select: { id: true, periodStartDate: true, expectedAmount: true, paidAmount: true, dueDate: true, status: true },
   });
 
-  const invoices = await loadRentCoverageInvoices({ companyId, leaseId, db });
+  const party = await leaseRentParty(db, { id: leaseId, companyId });
+  const invoices = await loadRentCoverageInvoices({ companyId, leaseId, ...party, orUnlinked: true, db });
   const timeZone = await companyTimeZone(db, companyId);
-  const history = await leaseDiscountHistory({ id: leaseId, ...lease }, db);
+  const history = await leaseDiscountHistory({ id: leaseId, companyId, ...lease }, db);
 
   const groups = new Map<string, { status: RentScheduleStatus; expectedAmount: number; ids: string[] }>();
   for (const s of schedules) {

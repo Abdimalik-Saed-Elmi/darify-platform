@@ -94,11 +94,20 @@ export function transitionDate(input: { occurredAt?: Date | string | null; lastC
   return at;
 }
 
-/** A whole, positive amount in minor units (cents), or throws. R10-D8: required, more than zero, no upper limit. */
+/**
+ * The largest amount in minor units a reservation holds: its columns are 32-bit integers (deposit_minor and the
+ * others), so this is the most one can store, 21,474,836.47. R10-D8 sets no business limit below it.
+ */
+export const MAX_RESERVATION_MINOR = 2_147_483_647;
+
+/** A whole, positive amount in minor units (cents), at most MAX_RESERVATION_MINOR, or throws. R10-D8: required, more than zero. */
 export function positiveMinor(value: unknown, what: string): number {
   const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   if (typeof n !== "number" || !Number.isSafeInteger(n) || n <= 0) {
     throw new ReservationRuleError(`${what} must be a whole, positive amount in minor units (cents)`);
+  }
+  if (n > MAX_RESERVATION_MINOR) {
+    throw new ReservationRuleError(`${what} cannot be more than 21,474,836.47 (2,147,483,647 minor units)`);
   }
   return n;
 }

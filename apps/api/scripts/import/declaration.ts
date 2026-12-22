@@ -425,6 +425,7 @@ export const DECLARATION: Declaration = {
         ASSOC_LEVY_RUN: "LevyRun",
         ASSOC_RECONCILIATION: "AssocReconciliation",
         BOOKS_CATCH_UP: NEVER_WRITTEN, // always written empty
+        LEASE: NO_ROW, // the lease's id and the Invoice's id, joined by a colon (RENT_PERIOD_PART_BILLED)
         LEVY_GATEWAY_PAYMENT: NO_ROW, // the provider's reference
         PM_BUILDING_ATTACHMENT: "PmBuildingAttachment",
         SCHEDULED_JOB: NO_ROW, // the job's name

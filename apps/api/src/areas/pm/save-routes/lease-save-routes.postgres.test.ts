@@ -326,6 +326,7 @@ const cases: SaveRouteCase[] = [
     saved: ({ changes }) => expect(changes.rent_schedule.added[0]).toMatchObject({ company_id: C, lease_id: LEASE.let2, expected_amount: 400, paid_amount: 0, status: "PENDING", notes: "By hand" }),
     refuses: [
       { why: "an amount of nothing", body: { periodStartDate: "2027-01-01", periodEndDate: "2027-01-31", dueDate: "2027-01-05", expectedAmount: 0 }, status: 400, error: '{"expectedAmount":["Too small: expected number to be >0"]}' },
+      { why: "a period that ends before it starts", body: { periodStartDate: "2027-01-31", periodEndDate: "2027-01-01", dueDate: "2027-01-05", expectedAmount: 400 }, status: 400, error: '{"periodEndDate":["The period cannot end before it starts"]}' },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
     ],
   },
@@ -336,15 +337,14 @@ const cases: SaveRouteCase[] = [
     status: 200,
     writes: { rent_schedule: "+12 ~1" },
     audit: { action: "UPDATE", entity_type: "RENT_SCHEDULE", entity_id: LEASE.let2 },
-    strangers: { [FOREIGN_ADMIN]: [400, "Lease not found"], [FOREIGN_MANAGER]: [403, "Building not in your assignments"] },
+    strangers: { [FOREIGN_ADMIN]: [404, "Lease not found"], [FOREIGN_MANAGER]: [404, "Lease not found"] },
     saved({ changes }) {
       expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: SCHEDULE.due2, is_deleted: true });
       expect(changes.rent_schedule.added.every((r) => r.lease_id === LEASE.let2 && r.expected_amount === 400 && r.paid_amount === 0)).toBe(true);
     },
     refuses: [
       { why: "a scope that does not exist", body: { scope: "some" }, status: 400, error: '{"scope":["Invalid option: expected one of \\"unpaid\\"|\\"future\\"|\\"all\\""]}' },
-      { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 400, error: "Lease not found", mounts: ["admin"] },
-      { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
       { why: "a lease that has ended", params: { leaseId: LEASE.ended }, status: 400, error: "Schedules can only be regenerated for ACTIVE leases" },
     ],
   },
@@ -358,6 +358,7 @@ const cases: SaveRouteCase[] = [
     saved: ({ changes }) => expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: SCHEDULE.due2, expected_amount: 380, status: "PENDING", notes: "Agreed" }),
     strangers: { [FOREIGN_ADMIN]: [404, "Schedule not found"], [FOREIGN_MANAGER]: [404, "Schedule not found"] },
     refuses: [
+      { why: "a period that ends before it starts", body: { periodEndDate: "2026-11-30" }, status: 400, error: "The period cannot end before it starts" },
       { why: "a status that does not exist", body: { status: "LATE" }, status: 400, error: '{"status":["Invalid option: expected one of \\"PENDING\\"|\\"PAID\\"|\\"PARTIALLY_PAID\\"|\\"OVERDUE\\"|\\"WAIVED\\""]}' },
       { why: "another Company's schedule", params: { scheduleId: SCHEDULE.foreign }, status: 404, error: "Schedule not found" },
       { why: "the amount of a paid period", params: { scheduleId: SCHEDULE.paid }, status: 400, error: "Cannot change period amounts or dates when completed payments exist; adjust status or notes only" },
@@ -451,6 +452,7 @@ const cases: SaveRouteCase[] = [
     strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"] },
     refuses: [
       { why: "no deposit", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 0, moneyAccountId: CASH.bank }, status: 400, error: "The holding deposit must be a whole, positive amount in minor units (cents)" },
+      { why: "a deposit larger than its column holds", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 2_147_483_648, moneyAccountId: CASH.bank }, status: 400, error: "The holding deposit cannot be more than 21,474,836.47 (2,147,483,647 minor units)" },
       { why: "another Company's unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
       { why: "another Company's person", body: { personId: personOf(TENANT.foreign), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, moneyAccountId: CASH.bank }, status: 400, error: "The prospective tenant was not found" },
       { why: "another Company's account", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, moneyAccountId: CASH.foreign }, status: 400, error: "Cash & Bank Account not found or inactive" },
@@ -545,6 +547,7 @@ const cases: SaveRouteCase[] = [
     strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"] },
     refuses: [
       { why: "no channel", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100 }, status: 400, error: "Choose how the link is sent: SMS or WHATSAPP" },
+      { why: "a deposit larger than its column holds", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 2_147_483_648, channel: "SMS" }, status: 400, error: "The holding deposit cannot be more than 21,474,836.47 (2,147,483,647 minor units)" },
       { why: "another Company's unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
       { why: "another Company's person", body: { personId: personOf(TENANT.foreign), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, channel: "SMS" }, status: 400, error: "The prospective tenant was not found" },
     ],

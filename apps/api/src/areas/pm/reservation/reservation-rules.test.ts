@@ -52,10 +52,13 @@ describe("the reservation state machine (brief 14 D; brief 15 C, R10-R5, R10-R6)
     expect(() => transitionDate({ occurredAt: "not a date", now })).toThrow("not a valid date");
   });
 
-  it("the deposit is a whole, positive amount in minor units (R10-D8), with no upper limit", () => {
+  it("the deposit is a whole, positive amount in minor units (R10-D8), up to what its column holds", () => {
     expect(positiveMinor(1, "The holding deposit")).toBe(1);
     expect(positiveMinor("250000", "The holding deposit")).toBe(250000);
-    expect(positiveMinor(99_999_999_99, "The holding deposit")).toBe(99_999_999_99);
+    expect(positiveMinor(2_147_483_647, "The holding deposit")).toBe(2_147_483_647);
+    for (const big of [2_147_483_648, 99_999_999_99, "2147483648"]) {
+      expect(() => positiveMinor(big, "The holding deposit")).toThrow("The holding deposit cannot be more than 21,474,836.47 (2,147,483,647 minor units)");
+    }
     for (const bad of [0, -5, 1.5, "", null, undefined, "abc", NaN]) {
       expect(() => positiveMinor(bad, "The holding deposit")).toThrow("whole, positive amount");
     }
