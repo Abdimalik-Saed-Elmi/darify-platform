@@ -248,6 +248,10 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/sales/Sales.Routes.ts",
       "src/routes/admin/sales/Title.Routes.ts",
       "src/routes/admin/unit/UnitHandover.Routes.ts",
+      // The composition root of the ports registers Association Management's and Sales' answers to "what still names
+      // this Company?" (src/areas/platform/ports/company-records.ts). A count serves no route and no Module's records:
+      // it is asked by the platform's Company delete, which refuses while any remain, whether the Module is on or off.
+      "src/routes/books-module-ports.ts",
       // #110 (P2-12): the composition root of the NestJS routes registers the assoc and sales door modules, each behind
       // the same requireModule switch the Express router held (asserted by src/gateway/business-doors-handover.test.ts).
       // Since F3 (#202) that root is split one binder per area, so the importers are the two binders that register
