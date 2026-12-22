@@ -364,8 +364,8 @@ const cases: SaveRouteCase[] = [
       expect(changes.company.removed[0]).toMatchObject({ id: E, name: "Jubba Homes" });
     },
     refuses: [
-      { why: "a Company with a Building", params: { id: C }, status: 409, error: "This company cannot be deleted: it still has 1 building(s), 5 login(s), 1 entitlement(s). Remove them first." },
-      { why: "a Company with a login and an Entitlement", params: { id: D }, status: 409, error: "This company cannot be deleted: it still has 1 login(s), 1 entitlement(s). Remove them first." },
+      { why: "a Company with a Building", params: { id: C }, status: 409, error: "This company cannot be deleted: it still has 1 building(s), 5 login(s), 1 entitlement(s). Switch the company off instead." },
+      { why: "a Company with a login and an Entitlement", params: { id: D }, status: 409, error: "This company cannot be deleted: it still has 1 login(s), 1 entitlement(s). Switch the company off instead." },
       { why: "a Company nobody has", params: { id: hexId(0xcff) }, status: 404, error: NOT_FOUND },
     ],
   },
@@ -837,7 +837,7 @@ const also = [
       const login = hexId(0xa8e1);
       await app.insert("user", { id: login, company_id: E, email: "deeqa@jubba.example.test", name: "Deeqa", role: "ADMIN", password: "x", is_active: false, is_deleted: false });
       const unchanged = await changesOfRun(app, async () => {
-        expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409))).toBe("This company cannot be deleted: it still has 1 login(s). Remove them first.");
+        expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409))).toBe("This company cannot be deleted: it still has 1 login(s). Switch the company off instead.");
       });
       nothingChanged(unchanged);
       await app.raw.$executeRawUnsafe(`UPDATE "user" SET is_deleted = true WHERE id = '${login}'`);
@@ -848,7 +848,63 @@ const also = [
       await app.restore();
       await app.insert("platform_entitlements", { id: hexId(0x6853), company_id: E, capability: "assoc", source: "manual_override", status: "suspended", starts_on: day("2026-01-01") });
       const kept = await changesOfRun(app, async () => {
-        expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409))).toBe("This company cannot be deleted: it still has 1 entitlement(s). Remove them first.");
+        expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409))).toBe("This company cannot be deleted: it still has 1 entitlement(s). Switch the company off instead.");
+      });
+      nothingChanged(kept);
+    },
+  },
+  {
+    title: "a Company is not deleted while its books, an Association, a Levy, a Deal, a Person or a login's Module access name it",
+    async run(app: SaveRouteApp) {
+      const at = { updated_at: day("2026-11-20") };
+      const ACCOUNT = hexId(0x68a1);
+      const ENTRY = hexId(0x68a2);
+      // Each of these names the Company by its column only: no foreign key would stop the Company's row going.
+      const book = { id: ACCOUNT, company_id: E, kind: "ASSET", name: "Cash", unique_key: `${E}:cash`, ...at };
+      const entry = { id: ENTRY, company_id: E, date: day("2026-11-20"), memo: "Opening", source_type: "MANUAL", posting_key: `${E}:opening`, total_amount: 120.5, ...at };
+      const left: Array<[string, Array<[string, Record<string, unknown>]>]> = [
+        ["1 books setting(s)", [["books_settings", { id: hexId(0x68a3), company_id: E, ...at }]]],
+        ["1 ledger account(s)", [["ledger_account", book]]],
+        ["1 journal entry(s)", [["journal_entry", entry]]],
+        ["1 ledger account(s), 1 journal entry(s), 1 journal line(s)", [
+          ["ledger_account", book],
+          ["journal_entry", entry],
+          ["journal_line", { id: hexId(0x68a4), company_id: E, journal_entry_id: ENTRY, ledger_account_id: ACCOUNT, debit: 120.5, date: day("2026-11-20") }],
+        ]],
+        ["1 association(s)", [["assoc_associations", { id: hexId(0x68a5), company_id: E, name: "Jubba Court owners", ...at }]]],
+        ["1 levy(s)", [["assoc_levies", {
+          id: hexId(0x68a6), company_id: E, association_id: hexId(0x68a5), levy_run_id: hexId(0x68a7), unit_id: hexId(0x68a8), person_id: hexId(0x68a9),
+          levy_number: "L-1", amount_minor: 4500, residual_minor: 4500, basis_points: 10000, owner_weight: 1, due_date: day("2026-12-01"), period_start: day("2026-12-01"), period_end: day("2026-12-31"),
+        }]]],
+        ["1 deal(s)", [["sales_deals", { id: hexId(0x68aa), company_id: E, listing_id: hexId(0x68ab), unit_id: hexId(0x68a8), buyer_person_id: hexId(0x68a9), state: "OFFER", offer_price_minor: 9000000, currency: "USD", state_changed_at: day("2026-11-20"), ...at }]]],
+        ["1 person(s)", [["core_persons", { id: hexId(0x68a9), company_id: E, origin: "RECORDED", name: "Hodan Warsame", ...at }]]],
+        ["1 Module access(s)", [["platform_user_module_access", { id: hexId(0x68ac), company_id: E, user_id: hexId(0xa8e2), capability: "pm", granted: true, changed_by_user_id: PLATFORM.id, ...at }]]],
+      ];
+      for (const [inTheWay, rows] of left) {
+        await app.restore();
+        for (const [table, row] of rows) await app.insert(table, row);
+        const unchanged = await changesOfRun(app, async () => {
+          expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409)), inTheWay).toBe(`This company cannot be deleted: it still has ${inTheWay}. Switch the company off instead.`);
+        });
+        nothingChanged(unchanged);
+      }
+    },
+  },
+  {
+    title: "a Company made by registration is not deleted: its admin's login, and then the units of measure it starts with, are in the way",
+    async run(app: SaveRouteApp) {
+      const made = await ok(app.request(PLATFORM, "POST", "/global/company/setup", NEW_COMPANY), 201);
+      const id = String(made.body?.data?.company?.id);
+      const refused = await changesOfRun(app, async () => {
+        expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${id}`), 409))).toBe("This company cannot be deleted: it still has 1 login(s). Switch the company off instead.");
+      });
+      nothingChanged(refused);
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET is_deleted = true, is_active = false WHERE company_id = '${id}'`);
+      const [{ n }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM unit_of_measure WHERE company_id = '${id}'`);
+      expect(n).toBeGreaterThan(0);
+      const kept = await changesOfRun(app, async () => {
+        const answer = await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${id}`), 409);
+        expect(answer.body).toMatchObject({ success: false, code: "COMPANY_NOT_EMPTY", error: "This company cannot be deleted: other records still belong to it." });
       });
       nothingChanged(kept);
     },

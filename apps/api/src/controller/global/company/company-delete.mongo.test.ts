@@ -113,13 +113,13 @@ describe.skipIf(!local)("DELETE /global/company/delete/:id on a real mongod (b08
     const login = await db.user.create({ data: { name: "Deeqa", email: "deeqa@probe.test", password: "x", role: "ADMIN", companyId: company.id, isActive: false } });
     const refused = await call(deleteCompany, { id: company.id });
     expect(refused.status).toBe(409);
-    expect((refused.body as { error: string }).error).toBe("This company cannot be deleted: it still has 1 login(s). Remove them first.");
+    expect((refused.body as { error: string }).error).toBe("This company cannot be deleted: it still has 1 login(s). Switch the company off instead.");
 
     await db.user.update({ where: { id: login.id }, data: { isDeleted: true } });
     await db.entitlement.create({ data: { companyId: company.id, capability: "assoc", source: "manual_override", status: "suspended", startsOn: new Date("2026-01-01T00:00:00Z") } });
     const kept = await call(deleteCompany, { id: company.id });
     expect(kept.status).toBe(409);
-    expect((kept.body as { error: string }).error).toBe("This company cannot be deleted: it still has 1 entitlement(s). Remove them first.");
+    expect((kept.body as { error: string }).error).toBe("This company cannot be deleted: it still has 1 entitlement(s). Switch the company off instead.");
     expect(await db.company.findUnique({ where: { id: company.id } })).not.toBeNull();
 
     await db.entitlement.deleteMany({ where: { companyId: company.id } });
