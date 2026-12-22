@@ -10,7 +10,7 @@
           "currency": "USD",
           "email": "c@company.test",
           "id": "id0050",
-          "isActive": false,
+          "isActive": true,
           "isDeleted": false,
           "logo": "https://files.test/logo/logo.png",
           "maxBuildings": 5,
@@ -31,13 +31,8 @@
           "email": "admin@c.test",
           "id": "id0063",
           "isActive": true,
-          "isDeleted": false,
           "name": "Admin",
-          "password": "hashed-password",
-          "role": "ADMIN",
-          "twoFactorEnabled": false,
-          "updatedAt": "2026-10-01T00:02:15.000Z",
-          "utilityCompanyIds": []
+          "role": "ADMIN"
         }
       },
       "message": "Company and super admin created successfully",

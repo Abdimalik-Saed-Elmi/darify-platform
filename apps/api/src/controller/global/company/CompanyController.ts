@@ -10,6 +10,8 @@ import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import { getInvitationUrl, sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
 import { issueInvitation } from "@/areas/platform/onboarding/user-invitation.service";
+import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
+import { uniqueViolationTarget } from "@/lib/unique-violation";
 import logger from "@/utils/logger";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { withCacheBust } from "@/utils/cache-bust-url";
@@ -65,6 +67,17 @@ function dedupeUsersFromStaffAssignments(
   return [...new Map(assignments.map((a) => [a.user.id, a.user])).values()];
 }
 
+/** What an answer may say about a login: never its password hash or any other stored secret. */
+const publicLogin = (u: { id: string; name: string; email: string; role: UserRole; companyId: string | null; isActive: boolean; createdAt: Date }) => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  companyId: u.companyId,
+  isActive: u.isActive,
+  createdAt: u.createdAt,
+});
+
 const notImplemented = (res: Response, feature: string) => {
   return res.status(501).json({
     success: false,
@@ -84,10 +97,11 @@ export const createCompany = async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: ALLOWANCE_IS_NOT_A_COMPANY_FIELD });
   }
 
-  // Convert string values to proper types for validation
+  // Convert string values to proper types for validation. A Company registered without `isActive` is active: the
+  // column's own default. Only a value sent as false (or "false") registers it switched off.
   const processedBody = {
     ...req.body,
-    isActive: req.body.isActive === "true" || req.body.isActive === true,
+    isActive: req.body.isActive === undefined || req.body.isActive === null || req.body.isActive === "" ? true : req.body.isActive === "true" || req.body.isActive === true,
   };
 
   // Brief 15 A (ledger review F1): registration's schema carries the zone default; updates do not.
@@ -191,7 +205,6 @@ export const createCompany = async (req: Request, res: Response) => {
         .status(400)
         .json({ success: false, error: "Company code already registered" });
     }
-    console.log("body", body);
 
     if (existingAdmin) {
       return res
@@ -418,13 +431,25 @@ export const createCompany = async (req: Request, res: Response) => {
     return res.status(201).json({
       success: true,
       data: {
-        ...result,
+        company: result.company,
+        superAdmin: publicLogin(result.superAdmin),
         emails: onboardingEmail,
       },
       message: "Company and super admin created successfully",
       ...(colourWarnings.length > 0 ? { colourWarnings } : {}),
     });
   } catch (error) {
+    // Two registrations at once: both found the addresses free, and the database let one through. The other is
+    // answered as the check above would have answered it.
+    if (uniqueViolationTarget(error)) {
+      const [companyEmail, admin] = await Promise.all([
+        prisma.company.findUnique({ where: { email: body.email }, select: { id: true } }),
+        prisma.user.findFirst({ where: { email: body.superAdminEmail }, select: { id: true } }),
+      ]);
+      if (companyEmail) return res.status(400).json({ success: false, error: "Company email already registered" });
+      if (admin || isLoginEmailTaken(error)) return res.status(400).json({ success: false, error: EMAIL_ALREADY_REGISTERED });
+      return res.status(409).json({ success: false, error: "Another registration saved the same details at the same moment. Reload and check before trying again." });
+    }
     console.error("Error creating company:", error);
     return res.status(500).json({
       success: false,
@@ -515,6 +540,9 @@ function sendsAllowance(body: unknown): boolean {
   return sent(b.maxBuildings) || sent(b.maxBranches);
 }
 
+/** The answer when a Company's address is another Company's: the same words as the admin's own profile form. */
+export const EMAIL_TAKEN_BY_ANOTHER_COMPANY = "This email is already used by another company";
+
 const COMPANY_UPDATE_PRISMA_KEYS = [
   "name",
   "code",
@@ -591,10 +619,22 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
       }).filter(([, value]) => value !== undefined)
     );
 
-    const updatedCompany = await prisma.company.update({
-      where: { id: req.params.id },
-      data: prismaPayload,
-    });
+    if (typeof prismaPayload.email === "string" && prismaPayload.email !== company.email) {
+      const taken = await prisma.company.findFirst({ where: { email: prismaPayload.email, id: { not: company.id } }, select: { id: true } });
+      if (taken) return res.status(400).json({ success: false, error: EMAIL_TAKEN_BY_ANOTHER_COMPANY, code: "EMAIL_TAKEN" });
+    }
+
+    let updatedCompany;
+    try {
+      updatedCompany = await prisma.company.update({
+        where: { id: req.params.id },
+        data: prismaPayload,
+      });
+    } catch (writeError) {
+      // Another Company took the address between the check above and this write.
+      if (uniqueViolationTarget(writeError)) return res.status(400).json({ success: false, error: EMAIL_TAKEN_BY_ANOTHER_COMPANY, code: "EMAIL_TAKEN" });
+      throw writeError;
+    }
 
     await createAuditLog({
       action: "UPDATE",
@@ -639,33 +679,54 @@ export const deleteCompany = async (req: Request, res: Response) => {
     // UnitType, Unit, Ownership, Facility, Document) are gone, and with them the emulated Restrict that
     // refused this delete while the Company had any such row (P2014 -> 500, proven at 9043585). The
     // refusal is kept explicitly, with the same status and body (ADR-018), soft-deleted rows included, as
-    // the relation counted them. Every other Company relation still refuses as before.
+    // the relation counted them.
+    //
+    // A Company is deleted only when nothing would be left naming it. A login that is not deleted (or is still
+    // active) would be left with no Company, and an Entitlement has no foreign key to hold it, so either refuses
+    // the delete as well. A login is ended from its own screen first; an Entitlement is never deleted, so a
+    // Company that has held one is switched off instead (toggle-status).
     const byCompany = { where: { companyId: req.params.id } };
-    const coreRows = await Promise.all([
+    const inTheWayCounts = await Promise.all([
       prisma.building.count(byCompany),
       prisma.unitType.count(byCompany),
       prisma.unit.count(byCompany),
       prisma.ownership.count(byCompany),
       prisma.facility.count(byCompany),
       prisma.document.count(byCompany),
+      prisma.user.count({ where: { companyId: req.params.id, OR: [{ isDeleted: false }, { isActive: true }] } }),
+      prisma.entitlement.count(byCompany),
     ]);
-    if (coreRows.some((n) => n > 0)) {
+    if (inTheWayCounts.some((n) => n > 0)) {
       // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." Same story as
       // the login above: the 500 was the Prisma error's own status, kept under ADR-018. The refusal
       // now names what is in the way. Pinned by company-delete.mongo.test.ts.
-      const labels = ["building", "unit type", "unit", "ownership", "facility", "document"];
-      const inTheWay = labels
-        .map((label, index) => ({ label, count: coreRows[index] ?? 0 }))
-        .filter((row) => row.count > 0);
-      return res.status(409).json({
-        success: false,
-        error: `This company cannot be deleted: it still has ${inTheWay.map((row) => `${row.count} ${row.label}(s)`).join(", ")}. Remove them first.`,
-        code: "COMPANY_NOT_EMPTY",
-        details: { inTheWay },
-      });
+      const labels = ["building", "unit type", "unit", "ownership", "facility", "document", "login", "entitlement"];
+      return refuseNotEmpty(
+        res,
+        labels.map((label, index) => ({ label, count: inTheWayCounts[index] ?? 0 })).filter((row) => row.count > 0),
+      );
     }
 
-    await prisma.company.delete({ where: { id: req.params.id } });
+    let removed: number;
+    try {
+      // deleteMany, not delete: of two deletes at once, the second finds no row and is answered 404 below.
+      ({ count: removed } = await prisma.company.deleteMany({ where: { id: req.params.id } }));
+    } catch (deleteError) {
+      // A row of another table still names the Company through a foreign key (P2003 on PostgreSQL, P2014 where
+      // Prisma emulates the relation): the delete is refused, not crashed.
+      const code = (deleteError as { code?: unknown } | null)?.code;
+      if (code === "P2003" || code === "P2014") {
+        return res.status(409).json({
+          success: false,
+          error: "This company cannot be deleted: other records still belong to it.",
+          code: "COMPANY_NOT_EMPTY",
+        });
+      }
+      throw deleteError;
+    }
+    if (removed === 0) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
 
     await createAuditLog({
       action: "DELETE",
@@ -692,6 +753,15 @@ export const deleteCompany = async (req: Request, res: Response) => {
   }
 };
 
+function refuseNotEmpty(res: Response, inTheWay: Array<{ label: string; count: number }>) {
+  return res.status(409).json({
+    success: false,
+    error: `This company cannot be deleted: it still has ${inTheWay.map((row) => `${row.count} ${row.label}(s)`).join(", ")}. Remove them first.`,
+    code: "COMPANY_NOT_EMPTY",
+    details: { inTheWay },
+  });
+}
+
 export const toggleCompanyActiveStatus = async (req: Request, res: Response) => {
   try {
     const company = await prisma.company.findUnique({ where: { id: req.params.id } });
@@ -702,6 +772,23 @@ export const toggleCompanyActiveStatus = async (req: Request, res: Response) => 
     const updatedCompany = await prisma.company.update({
       where: { id: req.params.id },
       data: { isActive: !company.isActive },
+    });
+
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "COMPANY",
+      entityId: company.id,
+      oldData: { isActive: company.isActive },
+      newData: { isActive: updatedCompany.isActive },
+      description: `${updatedCompany.isActive ? "Switched on" : "Switched off"} company: ${company.name}`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: req.user?.companyId,
+      metadata: { updatedFields: ["isActive"] },
     });
 
     return res.status(200).json({ success: true, data: updatedCompany });

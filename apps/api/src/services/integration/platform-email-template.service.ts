@@ -5,6 +5,7 @@ import {
   type PlatformEmailTemplate,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { uniqueViolationTarget } from "@/lib/unique-violation";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 import logger from "@/utils/logger";
 import { resolvePlatformResendConfig } from "@/services/integration/company-email";
@@ -175,18 +176,24 @@ export async function ensureDefaultPlatformEmailTemplates(): Promise<
 
   if (existing.length === 0) {
     const created: PlatformEmailTemplate[] = [];
-    for (const def of defs) {
-      const row = await prisma.platformEmailTemplate.create({
-        data: {
-          name: def.name,
-          type: def.type,
-          subject: def.subject,
-          htmlBody: def.htmlBody,
-          isDefault: true,
-          isActive: true,
-        },
-      });
-      created.push(row);
+    try {
+      for (const def of defs) {
+        const row = await prisma.platformEmailTemplate.create({
+          data: {
+            name: def.name,
+            type: def.type,
+            subject: def.subject,
+            htmlBody: def.htmlBody,
+            isDefault: true,
+            isActive: true,
+          },
+        });
+        created.push(row);
+      }
+    } catch (err) {
+      // Another request made the defaults at the same moment: one active template of a type is allowed, so its are kept.
+      if (!uniqueViolationTarget(err)) throw err;
+      return prisma.platformEmailTemplate.findMany({ orderBy: { createdAt: "asc" } });
     }
     return created;
   }
@@ -260,23 +267,47 @@ export async function createPlatformEmailTemplate(input: {
 }): Promise<PlatformEmailTemplate> {
   await ensureDefaultPlatformEmailTemplates();
 
-  if (input.activate) {
-    await prisma.platformEmailTemplate.updateMany({
-      where: { type: input.type, isActive: true },
-      data: { isActive: false },
-    });
-  }
+  // One transaction: the one in use is switched off and the new one made, or neither. At most one template of a type
+  // is active (PostgreSQL's one_active_platform_email_template_per_type); of two switched on at once, the second is
+  // refused.
+  return onlyOneActive(() =>
+    prisma.$transaction(async (tx) => {
+      if (input.activate) {
+        await tx.platformEmailTemplate.updateMany({
+          where: { type: input.type, isActive: true },
+          data: { isActive: false },
+        });
+      }
+      return tx.platformEmailTemplate.create({
+        data: {
+          name: input.name.trim(),
+          type: input.type,
+          subject: decodeHtmlEntities(input.subject),
+          htmlBody: normalizeEmailHtmlBody(input.htmlBody),
+          isDefault: false,
+          isActive: Boolean(input.activate),
+        },
+      });
+    }),
+  );
+}
 
-  return prisma.platformEmailTemplate.create({
-    data: {
-      name: input.name.trim(),
-      type: input.type,
-      subject: decodeHtmlEntities(input.subject),
-      htmlBody: normalizeEmailHtmlBody(input.htmlBody),
-      isDefault: false,
-      isActive: Boolean(input.activate),
-    },
-  });
+/** Another template of the type was switched on at the same moment as this one. */
+export class AnotherTemplateActivated extends Error {
+  constructor() {
+    super("Another template of this type was switched on at the same moment. Reload the list and try again.");
+    this.name = "AnotherTemplateActivated";
+  }
+}
+
+/** A unique refusal of a write that switches a template on is the one-active rule's: answered as a refusal. */
+async function onlyOneActive<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (err) {
+    if (uniqueViolationTarget(err)) throw new AnotherTemplateActivated();
+    throw err;
+  }
 }
 
 export async function updatePlatformEmailTemplate(input: {
@@ -308,20 +339,22 @@ export async function activatePlatformEmailTemplate(
   const existing = await getPlatformEmailTemplateById(id);
   if (!existing) return null;
 
-  await prisma.$transaction([
-    prisma.platformEmailTemplate.updateMany({
-      where: {
-        type: existing.type,
-        isActive: true,
-        NOT: { id: existing.id },
-      },
-      data: { isActive: false },
-    }),
-    prisma.platformEmailTemplate.update({
-      where: { id: existing.id },
-      data: { isActive: true },
-    }),
-  ]);
+  await onlyOneActive(() =>
+    prisma.$transaction([
+      prisma.platformEmailTemplate.updateMany({
+        where: {
+          type: existing.type,
+          isActive: true,
+          NOT: { id: existing.id },
+        },
+        data: { isActive: false },
+      }),
+      prisma.platformEmailTemplate.updateMany({
+        where: { id: existing.id },
+        data: { isActive: true },
+      }),
+    ]),
+  );
 
   return getPlatformEmailTemplateById(id);
 }
@@ -362,7 +395,16 @@ export async function deletePlatformEmailTemplate(
     };
   }
 
-  await prisma.platformEmailTemplate.delete({ where: { id: existing.id } });
+  // Only while it is still a custom template not in use: of two deletes at once, the second removes nothing and is
+  // answered as a template nobody has.
+  const removed = await prisma.platformEmailTemplate.deleteMany({
+    where: { id: existing.id, isDefault: false, isActive: false },
+  });
+  if (removed.count === 0) {
+    const now = await getPlatformEmailTemplateById(id);
+    if (!now) return { ok: false, error: "Template not found" };
+    return { ok: false, error: "Activate another template before deleting the active one" };
+  }
   return { ok: true };
 }
 

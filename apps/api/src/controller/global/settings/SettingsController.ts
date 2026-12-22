@@ -51,34 +51,26 @@ export const getSystemSettings = async (req: Request, res: Response) => {
   }
 };
 
-// Update system settings
+/**
+ * PUT /global/settings/system. THE SYSTEM SETTINGS ARE NOT STORED: there is no table for them, and the read above
+ * answers fixed values. A save is refused, saying so, rather than answered as a success that changed nothing. The
+ * settings sent are not written to the log either.
+ */
 export const updateSystemSettings = async (req: Request, res: Response) => {
-  try {
-    const { section, settings } = req.body;
+  const { section, settings } = req.body ?? {};
 
-    if (!section || !settings) {
-      return res.status(400).json({
-        success: false,
-        error: "Section and settings data required",
-      });
-    }
-
-    // In a real app, you'd update these in a database
-    // For now, just return success
-    console.log(`Updating ${section} settings:`, settings);
-
-    return res.status(200).json({
-      success: true,
-      message: `${section} settings updated successfully`,
-      data: settings,
-    });
-  } catch (error) {
-    console.error("Error updating system settings:", error);
-    return res.status(500).json({
+  if (!section || !settings) {
+    return res.status(400).json({
       success: false,
-      error: "Failed to update system settings",
+      error: "Section and settings data required",
     });
   }
+
+  return res.status(501).json({
+    success: false,
+    error: "System settings are not stored yet: nothing was saved.",
+    code: "SYSTEM_SETTINGS_NOT_STORED",
+  });
 };
 
 // Get system health status

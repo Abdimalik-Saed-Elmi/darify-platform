@@ -1,6 +1,7 @@
 import { Request as ExpressRequest, Response } from "express";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import { uniqueViolationTarget } from "@/lib/unique-violation";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { decodeStoredUrl } from "@/lib/sanitize";
@@ -192,11 +193,22 @@ export const makeUpdateCompanyProfile = (ports: CompanyTimeZonePorts) => async (
       }
     }
 
-    const updated = await prisma.company.update({
-      where: { id: companyId },
-      data: parsed.data,
-      select: PROFILE_SELECT,
-    });
+    let updated;
+    try {
+      updated = await prisma.company.update({
+        where: { id: companyId },
+        data: parsed.data,
+        select: PROFILE_SELECT,
+      });
+    } catch (writeError) {
+      // Another Company took the address between the check above and this write: the same refusal.
+      if (!uniqueViolationTarget(writeError)) throw writeError;
+      return res.status(400).json({
+        success: false,
+        error: "This email is already used by another company",
+        code: "EMAIL_TAKEN",
+      });
+    }
 
     await createAuditLog({
       action: "UPDATE",

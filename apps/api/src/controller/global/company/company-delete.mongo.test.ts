@@ -108,6 +108,32 @@ describe.skipIf(!local)("DELETE /global/company/delete/:id on a real mongod (b08
     });
   }
 
+  it("refuses while a login that is not deleted, or an Entitlement, would be left; a deleted login is left switched off with no Company", async () => {
+    const company = await makeCompany("Probe logins");
+    const login = await db.user.create({ data: { name: "Deeqa", email: "deeqa@probe.test", password: "x", role: "ADMIN", companyId: company.id, isActive: false } });
+    const refused = await call(deleteCompany, { id: company.id });
+    expect(refused.status).toBe(409);
+    expect((refused.body as { error: string }).error).toBe("This company cannot be deleted: it still has 1 login(s). Remove them first.");
+
+    await db.user.update({ where: { id: login.id }, data: { isDeleted: true } });
+    await db.entitlement.create({ data: { companyId: company.id, capability: "assoc", source: "manual_override", status: "suspended", startsOn: new Date("2026-01-01T00:00:00Z") } });
+    const kept = await call(deleteCompany, { id: company.id });
+    expect(kept.status).toBe(409);
+    expect((kept.body as { error: string }).error).toBe("This company cannot be deleted: it still has 1 entitlement(s). Remove them first.");
+    expect(await db.company.findUnique({ where: { id: company.id } })).not.toBeNull();
+
+    await db.entitlement.deleteMany({ where: { companyId: company.id } });
+    expect((await call(deleteCompany, { id: company.id })).status).toBe(200);
+    expect(await db.user.findUnique({ where: { id: login.id } })).toMatchObject({ companyId: null, isActive: false, isDeleted: true });
+  });
+
+  it("two deletes of one Company at once: one 200, the other 404, one audit row", async () => {
+    const bare = await makeCompany("Probe twice");
+    const answers = await Promise.all([call(deleteCompany, { id: bare.id }), call(deleteCompany, { id: bare.id })]);
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 404]);
+    expect(await db.auditLog.count({ where: { entityType: "COMPANY", action: "DELETE", entityId: bare.id } })).toBe(1);
+  });
+
   it("still deletes a Company with none of the six (200, audit row written), and answers 404 for an unknown id", async () => {
     const bare = await makeCompany("Probe bare");
     const other = await makeCompany("Probe other");
