@@ -303,6 +303,13 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     // A wrong code of the authenticator app keeps it: that try was wrong.
     let finished = false;
     let wrongCode = false;
+    // The answer waits for the try to be given back: a request that follows it at once sees the count as it ends up.
+    const answer = res.json.bind(res);
+    let held: { body: unknown } | null = null;
+    res.json = ((body: unknown) => {
+      held = { body };
+      return res;
+    }) as typeof res.json;
     try {
 
     if (!user.isActive) {
@@ -473,10 +480,17 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     }
 
     } finally {
-      if (!finished && !wrongCode) await giveBack(prisma, user.id, allowed);
+      try {
+        if (!finished && !wrongCode) await giveBack(prisma, user.id, allowed);
+      } finally {
+        res.json = answer;
+        const out = held as { body: unknown } | null;
+        if (out) answer(out.body);
+      }
     }
   } catch (error) {
     console.error('Login error:', error);
+    if (res.headersSent) return res;
     
     return res.status(500).json({
       success: false,
