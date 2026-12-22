@@ -446,18 +446,55 @@ sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "ALTER SYSTEM SET autovacuum_napt
   -c "ALTER SYSTEM SET autovacuum_vacuum_insert_threshold = 1" -c "ALTER SYSTEM SET autovacuum_vacuum_scale_factor = 0" \
   -c "ALTER SYSTEM SET autovacuum_analyze_scale_factor = 0" -c "ALTER SYSTEM SET autovacuum_vacuum_insert_scale_factor = 0" \
   -c "ALTER SYSTEM SET autovacuum_vacuum_cost_delay = 0" -c "SELECT pg_reload_conf()" >/dev/null
-sudo -u postgres psql -v ON_ERROR_STOP=1 -qc "GRANT pg_read_all_stats TO sukaan"
-scratch_left() { sudo -u postgres psql -tAc "SELECT count(*) FROM pg_database WHERE datname LIKE 'sukaan\_restore\_test\_%'"; }
+scratch="'sukaan\_restore\_test\_%'"
+scratch_left() { sudo -u postgres psql -tAc "SELECT count(*) FROM pg_database WHERE datname LIKE $scratch"; }
 for _ in $(seq 1 30); do run scripts/install/backup.js --test "$dump"; done
 [ "$(scratch_left)" = 0 ] || fail "a restore test left its scratch database"
 as cp "$dump" /opt/sukaan/backups/changed.dump
 as sh -c 'sed "s/\"450.5\"/\"450.51\"/" "$1" > /opt/sukaan/backups/changed.json' sh "${dump%.dump}.json"
 refused "the totals differ" run scripts/install/backup.js --test /opt/sukaan/backups/changed.dump
+[ "$(scratch_left)" = 0 ] || fail "a failed restore test left its scratch database"
+# Another user connected to the scratch database, from the moment it appears, keeps it from being dropped. The test
+# still gives its own verdict as its exit code, a failed comparison its own message, and the line that drops what is
+# left, which is then run.
+held_test() { # <file.dump>: what it printed, and its exit code last
+  local out code=0 holder
+  (while :; do
+    name="$(sudo -u postgres psql -tAc "SELECT datname FROM pg_database WHERE datname LIKE $scratch")"
+    if [ -n "$name" ]; then exec sudo -u postgres psql -qd "$name" -c "SELECT pg_sleep(120)"; fi
+    sleep 0.05
+  done) >/dev/null 2>&1 & holder=$!
+  out="$(run scripts/install/backup.js --test "$1" 2>&1)" || code=$?
+  sudo -u postgres psql -qtAc "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname LIKE $scratch AND usename = 'postgres'" >/dev/null
+  kill $holder 2>/dev/null || true
+  wait $holder || true
+  echo "$out"; echo "$code"
+}
+drop_left() { # <what held_test printed>
+  local line
+  line="$(grep -oE '^  sudo -u postgres dropdb [a-z0-9_]+$' <<<"$1")" || fail "no line to drop the database that is left: $1"
+  [ "$(scratch_left)" = 1 ] || fail "a held scratch database was dropped, or more than one is left"
+  $line
+  [ "$(scratch_left)" = 0 ] || fail "the line given did not drop the database that is left"
+}
+said="$(held_test /opt/sukaan/backups/changed.dump)"; echo "$said"
+[ "$(tail -1 <<<"$said")" = 1 ] || fail "a failed restore test whose database is left did not fail"
+grep -q "the totals differ" <<<"$said" || fail "a failed restore test whose database is left lost its own message"
+drop_left "$said"
+said="$(held_test "$dump")"; echo "$said"
+[ "$(tail -1 <<<"$said")" = 0 ] || fail "a good restore test whose database is left did not pass"
+drop_left "$said"
 as sh -c 'rm /opt/sukaan/backups/changed.*'
 elsewhere="$(database_at "$db_password" sukaan "$own_address")"
 sudo install -m 640 -o root -g sukaan /etc/postgresql/16/main/sukaan-server.crt /etc/sukaan/database.crt
 checked="sslmode=require&sslcert=/etc/sukaan/database.crt&sslaccept=strict"
 as env "$elsewhere?$checked" /opt/sukaan-source/deploy/run.sh scripts/install/backup.js --test "$dump"
+[ "$(scratch_left)" = 0 ] || fail "a restore test at another address left its scratch database"
+for setting in naptime vacuum_threshold analyze_threshold vacuum_insert_threshold vacuum_scale_factor analyze_scale_factor \
+  vacuum_insert_scale_factor vacuum_cost_delay; do
+  sudo -u postgres psql -v ON_ERROR_STOP=1 -qc "ALTER SYSTEM RESET autovacuum_$setting"
+done
+sudo -u postgres psql -v ON_ERROR_STOP=1 -qc "SELECT pg_reload_conf()" >/dev/null
 # The API itself, on the same address: it answers only once it has opened its database.
 api_settings "$elsewhere?$checked"
 restart
