@@ -40,7 +40,7 @@ import { dropScratchSchema, insertRow, makeScratchSchema, PG_URL, sqlStatements,
 const API = path.resolve(__dirname, "..", "..");
 /** How long a snapshot waits for the app to end what it began, and a case for the rows it names. */
 const QUIET_LIMIT_MS = 10_000;
-const JWT_SECRET = "save-routes-test-secret-32-characters-min";
+export const JWT_SECRET = "save-routes-test-secret-32-characters-min";
 export const NOW = new Date("2026-12-10T09:00:00.000Z");
 export const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
 

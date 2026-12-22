@@ -181,11 +181,12 @@ afterAll(async () => {
 });
 
 describe("P2-03 gateway shell: every read route answers byte-identically through the gateway", () => {
-  it("the swept set holds every one of the coverage gate's 452 reads (scripts/m2/route-inventory.json)", () => {
+  // 453 since GET /auth/app (the login's own authenticator app) joined the 452 of P2-03.
+  it("the swept set holds every one of the coverage gate's 453 reads (scripts/m2/route-inventory.json)", () => {
     const inventory = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "..", "scripts", "m2", "route-inventory.json"), "utf8")) as { totals: { reads: number }; groups: Array<{ paths: string[] }> };
     const reads = inventory.groups.flatMap((g) => g.paths).filter((p) => p.startsWith("GET ")).map((p) => p.slice(4));
-    expect(reads.length).toBe(452);
-    expect(inventory.totals.reads).toBe(452);
+    expect(reads.length).toBe(453);
+    expect(inventory.totals.reads).toBe(453);
     // #104: a read NestJS serves left the legacy app's router; it is swept by its own recording
     // (facilities-rest-handover.test.ts), and it is still one of the 452 - read off the gateway's own router.
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;

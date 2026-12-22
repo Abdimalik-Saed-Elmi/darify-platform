@@ -194,6 +194,13 @@
    "code": "VALIDATION_ERROR"
   }
  },
+ "PATCH /users/:userId/reset-app": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "User not found"
+  }
+ },
  "PATCH /users/:userId/unlock": {
   "status": 404,
   "body": {

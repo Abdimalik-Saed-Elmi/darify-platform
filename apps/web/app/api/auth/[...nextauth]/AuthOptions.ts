@@ -1,4 +1,4 @@
-import type { NextAuthConfig } from "next-auth";
+import { CredentialsSignin, type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { API_URL } from "../../../../lib/config";
 import { User } from "../../../types/global";
@@ -19,6 +19,41 @@ function formatRetryAfter(seconds: number): string {
     const hours = Math.ceil(seconds / 3600);
     return `${hours} hour${hours !== 1 ? 's' : ''}`;
   }
+}
+
+/**
+ * A step of the authenticator app, told to the sign-in page by its code (`result.code` of signIn):
+ *   app-code-required       the password is right; the login signs in with the code from its app
+ *   app-code-wrong          the code or recovery code is not right (it counts toward the lock)
+ *   app-enrolment:<token>   the password is right; the login (an administrator) must set an app up first.
+ *                           The token may only set the app up, for 15 minutes; nothing else accepts it.
+ *   app-unavailable         the server cannot keep an app secret (its SMS_CREDENTIALS_KEY is not set)
+ */
+class AppStep extends CredentialsSignin {
+  constructor(code: string) {
+    super();
+    this.code = code;
+  }
+}
+
+/** The sign-in a finished app set-up gave: its token, checked by asking the server who it is. */
+async function signInWithToken(sessionToken: string) {
+  const response = await fetch(`${API_URL}/api/v1/auth/profile`, {
+    headers: { Authorization: `Bearer ${sessionToken}` },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.success || !data.data?.user) return null;
+  const cookieStore = await cookies();
+  cookieStore.set({
+    name: "auth_token",
+    value: sessionToken,
+    httpOnly: true,
+    path: "/",
+    expires: new Date(Date.now() + (SESSION_DURATION + COOKIE_BUFFER) * 1000),
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+  });
+  return { ...data.data.user, accessToken: sessionToken } as User & { accessToken: string };
 }
 
 declare module "next-auth" {
@@ -64,6 +99,8 @@ declare module "next-auth" {
     };
     accessToken?: string;
     emailVerified?: Date | null;
+    /** Set on a sign-in with a recovery code: how many of the login's recovery codes are left. */
+    recoveryCodesLeft?: number;
   }
 }
 
@@ -80,11 +117,17 @@ export const authConfig: NextAuthConfig = {
         },
         domain: { label: "Domain", type: "text", placeholder: "company.com" },
         otp: { label: "OTP", type: "text", placeholder: "123456" },
+        appCode: { label: "Code from the authenticator app", type: "text" },
+        recoveryCode: { label: "Recovery code", type: "text" },
+        sessionToken: { label: "Sign-in token", type: "text" },
       },
       async authorize(credentials, req) {
         const startTime = Date.now(); // Performance tracking
         
         try {
+          if (typeof credentials?.sessionToken === "string" && credentials.sessionToken) {
+            return await signInWithToken(credentials.sessionToken);
+          }
           if (!credentials?.email || !credentials?.password) {
             return null;
           }
@@ -215,6 +258,8 @@ export const authConfig: NextAuthConfig = {
                   email: credentials.email,
                   password: credentials.password,
                   domain: currentDomain,
+                  ...(typeof credentials.appCode === "string" && credentials.appCode && { appCode: credentials.appCode }),
+                  ...(typeof credentials.recoveryCode === "string" && credentials.recoveryCode && { recoveryCode: credentials.recoveryCode }),
                 }),
               });
 
@@ -254,8 +299,17 @@ export const authConfig: NextAuthConfig = {
                 (rateLimitError as any).code = 'RATE_LIMIT_EXCEEDED';
                 throw rateLimitError;
               }
-              
+
+              if (data.code === "INVALID_APP_CODE" || data.code === "INVALID_RECOVERY_CODE") throw new AppStep("app-code-wrong");
+              if (data.code === "APP_KEY_MISSING") throw new AppStep("app-unavailable");
+
               throw new Error(data.error || "Authentication failed");
+            }
+
+            // The authenticator app: the password is right, and the code of the app is asked for, or the app is set up first.
+            if (data.data?.appCodeRequired) throw new AppStep("app-code-required");
+            if (data.data?.appEnrolmentRequired && typeof data.data.enrolmentToken === "string") {
+              throw new AppStep(`app-enrolment:${data.data.enrolmentToken}`);
             }
 
             // Check if OTP was sent
@@ -300,10 +354,14 @@ export const authConfig: NextAuthConfig = {
 
             return {
               ...data.data.user,
+              ...(typeof data.data?.recoveryCodesLeft === "number" && { recoveryCodesLeft: data.data.recoveryCodesLeft }),
               accessToken,
             } as User & { accessToken: string };
           }
         } catch (error: any) {
+          // A step of the authenticator app: told to the sign-in page as it is.
+          if (error instanceof CredentialsSignin) throw error;
+
           // Check if this is an expected OTP_REQUIRED signal (not a real error)
           if (error?.message && error.message.startsWith("OTP_REQUIRED:")) {
             // This is expected - just re-throw to signal NextAuth

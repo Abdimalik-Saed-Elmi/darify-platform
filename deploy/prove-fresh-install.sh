@@ -30,10 +30,20 @@ refused() {
 no_secret() {
   local text secret
   text="$(cat)"
-  for secret in "$db_password" "$jwt" "$auth" "$admin_password" "$credentials_key" "$mail_key" "$mail_password"; do
-    if grep -qF "$secret" <<<"$text"; then fail "a secret was printed"; fi
+  for secret in "$db_password" "$jwt" "$auth" "$admin_password" "$credentials_key" "$mail_key" "$mail_password" "${admin_secret:-}"; do
+    if [ -n "$secret" ] && grep -qF "$secret" <<<"$text"; then fail "a secret was printed"; fi
   done
 }
+# The administrator's authenticator app: its key (base32) once it is set up, and the code it shows for a step after the
+# last one the server accepted (a code works once). app_db is the database the API runs on.
+admin_secret=""; app_db=sukaan
+app_code() {
+  local last
+  last="$(sudo -u postgres psql -tAd "$app_db" -c "SELECT coalesce(app_last_step, 0) FROM \"user\" WHERE email = '$admin_email'")"
+  APP_SECRET="$admin_secret" node deploy/prove-app-code.mjs code "$last"
+}
+# An administrator with no app: the first sign-in sets one up (deploy/prove-app-code.mjs plays the phone).
+set_up_app() { admin_secret="$(APP_PASSWORD="$admin_password" node deploy/prove-app-code.mjs enrol http://127.0.0.1:4000 "$admin_email")" || fail "the authenticator app of $admin_email could not be set up"; }
 
 say "the machine: PostgreSQL 16, no MongoDB"
 sudo systemctl start postgresql
@@ -158,8 +168,11 @@ PY
 admin_from_settings() { as env "PLATFORM_ADMIN_EMAIL=$1" "PLATFORM_ADMIN_PASSWORD=$admin_password" /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js "${@:2}" </dev/null; }
 refused "already exists" admin_from_settings b@example.test
 
-say "the first day, over HTTP"
-as sh -c 'cd /opt/sukaan/current/apps/api && PLATFORM_ADMIN_EMAIL="$1" PLATFORM_ADMIN_PASSWORD="$2" exec node --env-file=/etc/sukaan/api.env scripts/install/journey.mjs http://127.0.0.1:4000' sh "$admin_email" "$admin_password"
+say "the first day, over HTTP: each administrator's first sign-in sets up an authenticator app"
+app_folder="$(mktemp -d)"; sudo chown sukaan "$app_folder"
+as sh -c 'cd /opt/sukaan/current/apps/api && PLATFORM_ADMIN_EMAIL="$1" PLATFORM_ADMIN_PASSWORD="$2" APP_SECRET_FILE="$3" exec node --env-file=/etc/sukaan/api.env scripts/install/journey.mjs http://127.0.0.1:4000' sh "$admin_email" "$admin_password" "$app_folder/key"
+[ "$(sudo stat -c %a "$app_folder/key")" = 600 ] || fail "the app's key was written where others can read it"
+admin_secret="$(sudo cat "$app_folder/key")"; sudo rm -r "$app_folder"
 
 say "Property Management from the server: refused for a Company that is not there, and nothing to do twice"
 refused "No Company has the e-mail" run scripts/install/property-management.js nobody@example.test
@@ -175,7 +188,7 @@ web_sign_in() {
   rm -f "$jar"
   csrf="$(curl -ksf -c "$jar" "$web/api/auth/csrf" | node -p 'JSON.parse(require("fs").readFileSync(0)).csrfToken')"
   curl -ks -o /dev/null -b "$jar" -c "$jar" --data-urlencode "csrfToken=$csrf" --data-urlencode "email=$admin_email" \
-    --data-urlencode "password=$admin_password" "$web/api/auth/callback/credentials"
+    --data-urlencode "password=$admin_password" --data-urlencode "appCode=$(app_code)" "$web/api/auth/callback/credentials"
   curl -ksf -b "$jar" "$web/api/auth/session" | grep -q '"role":"GLOBAL_ADMIN"' || fail "the web app did not sign the administrator in"
 }
 web_sign_in
@@ -192,7 +205,7 @@ upgrade="$(curl -ksi --http1.1 --max-time 3 -H 'Connection: Upgrade' -H 'Upgrade
 grep -q ' 101 ' <<<"$upgrade" || fail "a WebSocket does not pass the web server: $upgrade"
 sudo systemctl stop caddy
 
-say "codes at sign-in: said when they cannot be sent, sent and needed when they can, and the way back in"
+say "codes sent by e-mail: said when they cannot be sent, sent and needed when they can; never asked of an administrator, who uses the app; the ways back in"
 work="$(mktemp -d)"; chmod 755 "$work"
 # The stand-in mail server's certificate is signed by an authority of its own, as a company's own mail server may be.
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Own mail authority" -keyout "$work/ca.key" -out "$work/ca.crt" 2>/dev/null
@@ -202,20 +215,24 @@ openssl x509 -req -in "$work/mail.csr" -CA "$work/ca.crt" -CAkey "$work/ca.key" 
 cat "$work/key.pem" "$work/crt.pem" > "$work/cert.pem"
 sudo python3 deploy/prove-listeners.py "$work" & listeners=$!
 trap 'sudo kill $listeners 2>/dev/null || true' EXIT
-sign_in() { curl -s -H 'content-type: application/json' -d "{\"email\":\"$admin_email\",\"password\":\"$admin_password\"}" http://127.0.0.1:4000/api/v1/auth/login; }
-verify() { curl -s -H 'content-type: application/json' -d "{\"email\":\"$admin_email\",\"otp\":\"$1\"}" http://127.0.0.1:4000/api/v1/auth/verify-otp; }
+login() { curl -s -H 'content-type: application/json' -d "{\"email\":\"$admin_email\",\"password\":\"$admin_password\"$1}" http://127.0.0.1:4000/api/v1/auth/login; }
+sign_in() { login ",\"appCode\":\"$(app_code)\""; }
 signed_in() { grep -q '"token":"' || fail "$1"; }
+token_of() { node -p 'JSON.parse(require("fs").readFileSync(0)).data.token'; }
+ask_code() { curl -s -X POST -H "authorization: Bearer $1" http://127.0.0.1:4000/api/v1/settings/password/request-otp; }
+new_password() { curl -s -H "authorization: Bearer $1" -H 'content-type: application/json' -d "{\"otp\":\"$2\",\"newPassword\":\"$3\",\"confirmPassword\":\"$3\"}" http://127.0.0.1:4000/api/v1/settings/password/confirm; }
 api_settings LOGIN_ENV=production
 said="$(release origin/$branch)"
-grep -q "  - LOGIN_ENV asks platform administrators .* no e-mail account" <<<"$said" || fail "the install did not say that codes cannot be sent"
+grep -q "  - LOGIN_ENV asks platform logins .* no e-mail account" <<<"$said" || fail "the install did not say that codes cannot be sent"
 grep -q "  - LOGIN_ENV asks everybody .* 1 of 1 Companies" <<<"$said" || fail "the install did not say that the Company cannot send codes"
 grep -q "SIGN-IN CODES.*no e-mail account" <<<"$(sudo journalctl -u sukaan-api --no-pager)" || fail "the server did not say at its start that codes cannot be sent"
+# The administrator signs in with the app's code, so a server that cannot send e-mail does not keep it out.
 sign_in | signed_in "a server that cannot send a code locked its administrator out"
 api_settings EMAIL_SEND=http://127.0.0.1:3000 "NOTIFICATION_API_KEY=$mail_key"
 fill /etc/sukaan/web.env "NOTIFICATION_API_KEY=$mail_key" SMTP_HOST=127.0.0.1 SMTP_PORT=465 EMAIL_USER=office@example.test "EMAIL_PASS=$mail_password"
 restart
 # Mail checks the mail server's certificate: one that no authority it knows has signed gets nothing.
-sign_in >/dev/null
+ask_code "$(sign_in | token_of)" >/dev/null
 refused_mail() { sudo journalctl -u sukaan-web --no-pager -o cat | grep -A4 "OTP email send failed" | grep -qi "certificate"; }
 for _ in $(seq 1 15); do refused_mail && break; sleep 1; done
 refused_mail || fail "the web app did not refuse the mail server's certificate"
@@ -223,23 +240,40 @@ refused_mail || fail "the web app did not refuse the mail server's certificate"
 sudo install -m 640 -o root -g sukaan "$work/ca.crt" /etc/sukaan/mail-ca.crt
 fill /etc/sukaan/web.env SMTP_CA_FILE=/etc/sukaan/mail-ca.crt
 restart
-asked="$(sign_in)"
-if grep -q '"token":"' <<<"$asked" || ! grep -q '"otpSent":true' <<<"$asked"; then fail "the server signed in without asking for the code, or did not send it"; fi
+# LOGIN_ENV asks for e-mailed codes, mail works, and still the administrator is asked for the app's code, sent nothing.
+asked="$(login "")"
+if grep -q '"token":"' <<<"$asked" || ! grep -q '"appCodeRequired":true' <<<"$asked"; then fail "the server signed an administrator in without the app's code"; fi
+[ ! -e "$work/subject" ] || fail "an administrator was sent a code at sign-in"
+# A code by e-mail is sent, and needed, to change the password.
+token="$(sign_in | token_of)"
+ask_code "$token" | grep -q '"otpSent":true' || fail "the code to change the password was not sent"
 code="$(grep -oE '[0-9]{6}$' "$work/subject")" || fail "no code arrived at the mail server"
 wrong="$(printf %06d $(((10#$code + 1) % 1000000)))"
-if verify "$wrong" | grep -q '"token":"'; then fail "a wrong code signed in"; fi
-verify "$code" | signed_in "the right code did not sign in"
+changed="${admin_password}-2"
+if new_password "$token" "$wrong" "$changed" | grep -q '"success":true'; then fail "a wrong code changed the password"; fi
+new_password "$token" "$code" "$changed" | grep -q '"success":true' || fail "the right code did not change the password"
+admin_password="$changed"
 api_settings LOGIN_ENV=
 restart
 sign_in | signed_in "the way back in did not work"
+# The person's own setting of e-mailed codes does not apply to an administrator either.
 sudo -u postgres psql -v ON_ERROR_STOP=1 -qd sukaan -c "UPDATE \"user\" SET two_factor_enabled = true WHERE email = '$admin_email'"
-sign_in | grep -q '"otpSent":true' || fail "a person's own code was not asked for"
+sign_in | signed_in "an administrator was asked for an e-mailed code instead of the app's"
 audit_rows() { sudo -u postgres psql -tAd "$1" -c "SELECT count(*) FROM audit_log WHERE description = '$2' AND user_role = 'SERVER'"; }
 run scripts/install/way-back-in.js --code-off "$admin_email" | grep -q "Written to the audit log" || fail "the way back in did not say it was recorded"
 [ "$(audit_rows sukaan "Disabled 2FA for $admin_email, from the server")" = 1 ] || fail "the way back in left no audit record"
 run scripts/install/way-back-in.js --code-off "$admin_email" | grep -q "already" || fail "the way back in is not safe to run twice"
 [ "$(audit_rows sukaan "Disabled 2FA for $admin_email, from the server")" = 1 ] || fail "a way back in that changed nothing was recorded"
 sign_in | signed_in "the way back in for one person did not work"
+# The last platform administrator's phone is lost: the app is taken off from the server, and set up again at sign-in.
+run scripts/install/way-back-in.js --reset-app "$admin_email" | grep -q "Written to the audit log" || fail "the app's reset did not say it was recorded"
+[ "$(audit_rows sukaan "Reset the authenticator app of $admin_email, from the server")" = 1 ] || fail "the app's reset left no audit record"
+if sign_in | grep -q '"token":"'; then fail "the code of an app that was reset still signs in"; fi
+login "" | grep -q '"appEnrolmentRequired":true' || fail "after the reset the administrator was not asked to set up a new app"
+run scripts/install/way-back-in.js --reset-app "$admin_email" | grep -q "already" || fail "the app's reset is not safe to run twice"
+[ "$(audit_rows sukaan "Reset the authenticator app of $admin_email, from the server")" = 1 ] || fail "an app's reset that changed nothing was recorded"
+set_up_app
+sign_in | signed_in "the new app did not sign in"
 
 say "the nightly backup, started by its own timer: old ones removed, copied to another machine, reported"
 sudo adduser --quiet --disabled-password --gecos "" keeper
@@ -555,6 +589,7 @@ say "going back: refused on the changed database, then done the guide's way with
 refused "just before the change is $dump" as /opt/sukaan-source/deploy/rollback.sh
 run scripts/install/backup.js --restore "$dump" --into sukaan_before
 api_settings "$(database_at "$db_password" sukaan_before)"
+app_db=sukaan_before
 as /opt/sukaan-source/deploy/rollback.sh
 [ "$(as readlink -f /opt/sukaan/current)" = "$first" ] || fail "the version before is not running"
 web_sign_in
@@ -569,6 +604,7 @@ lost_email="$admin_email"
 admin_email=second.admin@example.test
 refused "already exists" admin_from_settings "$admin_email"
 admin_from_settings "$admin_email" --another
+set_up_app
 run scripts/install/way-back-in.js --close "$lost_email"
 [ "$(audit_rows sukaan_before "Closed the login $lost_email, from the server")" = 1 ] || fail "closing the login left no audit record"
 refused "No login has the e-mail" run scripts/install/way-back-in.js --close nobody@example.test

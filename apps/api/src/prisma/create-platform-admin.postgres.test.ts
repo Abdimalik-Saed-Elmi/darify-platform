@@ -103,6 +103,37 @@ describe.skipIf(!PG_URL)("the first platform administrator", { timeout: 120_000 
     log.mockRestore();
   });
 
+  it("the way back in resets the last platform administrator's app: no app, every session ended, its audit record; run again, it changes nothing", async () => {
+    const { wayBackIn } = createRequire(__filename)("../../scripts/install/way-back-in.js") as {
+      wayBackIn: (db: Raw, option: string, email: string) => Promise<number>;
+    };
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const [{ email, id }] = await prisma.user.findMany({ where: { role: "GLOBAL_ADMIN", isDeleted: false, isActive: true }, select: { email: true, id: true } });
+    await raw.$executeRawUnsafe(
+      `UPDATE "${SCHEMA}"."user" SET app_secret = 'v1:sealed-invented', app_enabled_at = now(), app_last_step = 59000000, app_recovery_codes = ARRAY['a1', 'b2'] WHERE id = $1`,
+      id,
+    );
+    const app = () =>
+      prisma.user.findUnique({ where: { id }, select: { appSecret: true, appPendingSecret: true, appEnabledAt: true, appLastStep: true, appRecoveryCodes: true, sessionVersion: true } });
+    const before = (await app())!.sessionVersion;
+    const written = await prisma.auditLog.count();
+    expect(await wayBackIn(raw, "--reset-app", email.toUpperCase())).toBe(0);
+    expect(await app()).toEqual({ appSecret: null, appPendingSecret: null, appEnabledAt: null, appLastStep: null, appRecoveryCodes: [], sessionVersion: before + 1 });
+    const [audit] = await prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { createdAt: "desc" }, take: 1 });
+    expect(audit).toMatchObject({
+      description: `Reset the authenticator app of ${email}, from the server`,
+      userRole: "SERVER",
+      oldData: { appOn: true, appSettingUp: false },
+      newData: { appOn: false, appSettingUp: false, sessionsEnded: true },
+    });
+    expect(JSON.stringify(audit)).not.toContain("sealed-invented");
+    expect(await wayBackIn(raw, "--reset-app", email)).toBe(0);
+    expect(await prisma.auditLog.count()).toBe(written + 1);
+    expect((await app())!.sessionVersion).toBe(before + 1);
+    expect(log).toHaveBeenLastCalledWith(`${email} has no authenticator app already.`);
+    log.mockRestore();
+  });
+
   it("the starting data makes the plans and no login, and leaves them as they are the next time", async () => {
     const { createStartingData } = await import("./starting-data");
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);

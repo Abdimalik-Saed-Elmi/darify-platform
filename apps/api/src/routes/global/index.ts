@@ -21,7 +21,7 @@ import {
 } from "../../controller/global/company/CompanyController";
 import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
 import { COMPANY_TIME_ZONE_PORTS } from "@/routes/company-time-zone.ports";
-import { createUser, deleteUser, getAllUsers, getUserById, unlockUser, updateUser } from "@/controller/global/user/UserController";
+import { createUser, deleteUser, getAllUsers, getUserById, resetUserApp, unlockUser, updateUser } from "@/controller/global/user/UserController";
 // Phase 6: invite a login to set its own password (and re-invite when one has gone stale).
 import { inviteUserToSetPassword } from "@/controller/global/user/UserInvitationController";
 // Import the route modules
@@ -71,6 +71,7 @@ globalRoutes.get("/user/get-by-id/:id", getUserById); // Get user by ID
 globalRoutes.put("/user/update/:id", updateUser); // Update user
 globalRoutes.delete("/user/delete/:id", deleteUser); // Delete user
 globalRoutes.post("/user/unlock/:id", unlockUser); // End the lock after wrong passwords
+globalRoutes.post("/user/reset-app/:id", resetUserApp); // A lost phone: reset another platform login's authenticator app
 globalRoutes.post("/user/invite/:id", inviteUserToSetPassword); // Phase 6: invite them to set their own password
 
 

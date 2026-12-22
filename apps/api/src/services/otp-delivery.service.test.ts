@@ -43,7 +43,7 @@ describe("sign-in codes a server asks for and cannot send", () => {
 
   it.each(["production", "test"])("%s without an e-mail account is said; half of one is not enough", async (mode) => {
     vi.stubEnv("LOGIN_ENV", mode);
-    expect(await signInCodeProblems()).toEqual([expect.stringMatching(/platform administrators.*no e-mail account/)]);
+    expect(await signInCodeProblems()).toEqual([expect.stringMatching(/platform logins.*no e-mail account/)]);
     vi.stubEnv("EMAIL_SEND", "http://127.0.0.1:3000");
     vi.stubEnv("EMAIL_USER", "office@example.test");
     expect(await signInCodeProblems()).toHaveLength(1);

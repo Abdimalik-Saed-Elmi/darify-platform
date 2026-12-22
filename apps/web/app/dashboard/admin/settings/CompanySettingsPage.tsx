@@ -33,6 +33,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { IntegrationSetupSection } from "@/app/dashboard/_components/settings/IntegrationSetupCards";
 import { PasswordResetOtpPanel } from "@/app/dashboard/_components/settings/PasswordResetOtpPanel";
+import { AuthenticatorAppPanel } from "@/app/dashboard/_components/settings/AuthenticatorAppPanel";
 import { CompanyProfilePanel } from "./_components/CompanyProfilePanel";
 import { UnitsOfMeasurePanel } from "./_components/UnitsOfMeasurePanel";
 import { DashboardColoursPanel } from "./_components/DashboardColoursPanel";
@@ -349,7 +350,10 @@ export function CompanySettingsPage() {
       {activeTab === "colors" && <DashboardColoursPanel />}
 
       {activeTab === "password" && (
-        <PasswordResetOtpPanel accountEmail={session?.user?.email ?? undefined} />
+        <div className="space-y-6">
+          <PasswordResetOtpPanel accountEmail={session?.user?.email ?? undefined} />
+          <AuthenticatorAppPanel />
+        </div>
       )}
 
       {activeTab === "integrations" && (
