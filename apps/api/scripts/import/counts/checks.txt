@@ -65,6 +65,7 @@ duplicate | PaymentMethod | companyId+name
 duplicate | Payroll | companyId+year+month
 duplicate | PayrollLine | payrollId+employeeId
 duplicate | Payslip | payrollLineId
+duplicate | PlatformEmailTemplate | type
 duplicate | PlatformWaafiPayTransaction | companyId; paymentId; referenceId
 duplicate | PosSale | companyId+saleNumber
 duplicate | PosSaleCounter | companyId
