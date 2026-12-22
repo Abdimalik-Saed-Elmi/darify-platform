@@ -580,10 +580,9 @@ const cases: SaveRouteCase[] = [
       expect(after.session_version).toBe(Number(before.session_version) + 1);
     },
     refuses: [
-      { why: "a wrong current password", body: { currentPassword: "Wrong-pass-9!", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }, status: 401, error: "Current password is incorrect" },
       { why: "the password it has", body: { currentPassword: PASSWORD, newPassword: PASSWORD, confirmPassword: PASSWORD }, status: 400, error: "New password must be different from current password" },
       { why: "two passwords that differ", body: { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, confirmPassword: "Another-pass-3!" }, status: 400, error: "Confirm password: New passwords do not match" },
-      { why: "a password the rules refuse", body: { currentPassword: PASSWORD, newPassword: "short", confirmPassword: "short" }, status: 400, error: "New password: Password must be at least 8 characters long" },
+      { why: "a password the rules refuse", body: { currentPassword: PASSWORD, newPassword: "short", confirmPassword: "short" }, status: 400, error: "New password: Password must be at least 10 characters" },
     ],
   },
 ];
@@ -642,6 +641,23 @@ const also = [
         expect(Object.keys(changes)).toEqual(["user"]);
         expect(changes.user.changed.map((c) => c.after.id)).toEqual([who.id]);
       }
+    },
+  },
+  {
+    title: "a wrong current password is refused: the password stays, and the login's count of wrong tries goes up by one",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const refused = await ok(app.request(SELF, "POST", "/settings/reset-password", { currentPassword: "Wrong-pass-9!", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }), 401);
+        expect(refused.body).toMatchObject({ success: false, error: "Current password is incorrect", code: "INVALID_CURRENT_PASSWORD" });
+      });
+      expect(Object.keys(changes)).toEqual(["user"]);
+      const [{ before, after }] = changes.user.changed;
+      expect(changes.user.changed).toHaveLength(1);
+      expect(after.id).toBe(SELF.id);
+      expect(after.password).toBe(before.password);
+      expect(after.session_version).toBe(before.session_version);
+      expect(Number(after.failed_sign_ins)).toBe(Number(before.failed_sign_ins) + 1);
+      expect(after.sign_in_locked_until).toBeNull();
     },
   },
   {
