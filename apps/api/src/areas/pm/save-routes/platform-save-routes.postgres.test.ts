@@ -880,14 +880,19 @@ const also = [
         ["1 person(s)", [["core_persons", { id: hexId(0x68a9), company_id: E, origin: "RECORDED", name: "Hodan Warsame", ...at }]]],
         ["1 Module access(s)", [["platform_user_module_access", { id: hexId(0x68ac), company_id: E, user_id: hexId(0xa8e2), capability: "pm", granted: true, changed_by_user_id: PLATFORM.id, ...at }]]],
       ];
+      // Every kind is asked before any is judged, so one answer lists each kind that is not refused.
+      const answers: Array<{ inTheWay: string; status: number; said: string; changed: string[] }> = [];
       for (const [inTheWay, rows] of left) {
         await app.restore();
         for (const [table, row] of rows) await app.insert(table, row);
-        const unchanged = await changesOfRun(app, async () => {
-          expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409)), inTheWay).toBe(`This company cannot be deleted: it still has ${inTheWay}. Switch the company off instead.`);
+        let answer: Answer | undefined;
+        const changes = await changesOfRun(app, async () => {
+          answer = await app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`);
         });
-        nothingChanged(unchanged);
+        const changed = Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table]) => table);
+        answers.push({ inTheWay, status: answer!.status, said: said(answer!), changed });
       }
+      expect(answers).toEqual(left.map(([inTheWay]) => ({ inTheWay, status: 409, said: `This company cannot be deleted: it still has ${inTheWay}. Switch the company off instead.`, changed: [] })));
     },
   },
   {
