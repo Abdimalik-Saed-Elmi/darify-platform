@@ -50,7 +50,7 @@ export function invoiceTotalCentsCases(engine: () => CentsEngine): void {
     return out;
   };
   const invoices = async () => (await import("@/controller/admin/financial/InvoiceController")) as unknown as Record<string, Handler>;
-  const payments = async () => (await import("@/controller/admin/financial/PaymentController")) as unknown as Record<string, Handler>;
+  const payments = async () => (await import("@/business/pm/payments/infrastructure/payment-handlers")) as unknown as Record<string, Handler>;
   const create = async (more: Record<string, unknown>): Promise<string> => {
     const made = await call((await invoices()).createInvoice, { tenantId: ids.tenant, unitId: ids.unit, leaseId: ids.lease, rentPeriod: "MONTHLY", dueDate: "2025-03-05", periodStartDate: "2025-03-01", periodEndDate: "2025-03-31", ...more });
     expect(made.status, JSON.stringify(made.body)).toBe(201);

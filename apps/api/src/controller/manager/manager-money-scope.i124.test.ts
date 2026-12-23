@@ -55,7 +55,7 @@ import { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { encryptSmsSecret } from "@/utils/sms-credentials-crypto";
 import { createInvoice, updateInvoice } from "@/controller/admin/financial/InvoiceController";
-import { createBulkPayments, createPayment, getPaymentReceiptContextHandler, refundWaafiPayment, sendPaymentReceiptHandler } from "@/controller/admin/financial/PaymentController";
+import { createBulkPayments, createPayment, getPaymentReceiptContextHandler, refundWaafiPayment, sendPaymentReceiptHandler } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { adminCancelWaafiPayment, adminGetWaafiPaymentStatus, adminPayInvoiceWaafi } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { bootstrapOwnerForUnit } from "@/controller/admin/owner/OwnerController";
 import { removePosSale, voidPosSale } from "@/controller/admin/pos/PosController";

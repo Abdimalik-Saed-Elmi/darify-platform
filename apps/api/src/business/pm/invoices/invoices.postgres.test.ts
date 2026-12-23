@@ -102,7 +102,7 @@ describe.skipIf(!PG_URL)("#222 pm's invoices on a real PostgreSQL", { timeout: 1
     return (await prisma.invoice.findFirstOrThrow({ where: { companyId: ids.company } })).id;
   };
   const pay = async (invoiceId: string, amount = 100) => {
-    const { createPayment } = await import("@/controller/admin/financial/PaymentController");
+    const { createPayment } = await import("@/business/pm/payments/infrastructure/payment-handlers");
     return call(createPayment as unknown as Handler, { body: { invoiceId, tenantId: ids.tenant, unitId: ids.unit, amount, paymentMethodId: ids.method, accountId: ids.account, paymentMonth: "2025-03", paidAt: "2025-03-10T09:00:00.000Z" } });
   };
   const invoice = (id: string) => prisma.invoice.findUniqueOrThrow({ where: { id }, select: { status: true, paidAmount: true, balance: true } });

@@ -142,7 +142,7 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
     return out;
   };
   const invoices = async () => (await import("@/controller/admin/financial/InvoiceController")) as unknown as Record<string, Handler>;
-  const payments = async () => (await import("@/controller/admin/financial/PaymentController")) as unknown as Record<string, Handler>;
+  const payments = async () => (await import("@/business/pm/payments/infrastructure/payment-handlers")) as unknown as Record<string, Handler>;
   const march = { periodStartDate: "2025-03-01", periodEndDate: "2025-03-31" };
   const april = { periodStartDate: "2025-04-01", periodEndDate: "2025-04-30" };
   const create = async (more: Record<string, unknown> = {}) =>

@@ -44,7 +44,7 @@ const NOW = new Date("2026-12-16T10:00:00.000Z");
 type Reply = { status: number; body: Record<string, unknown> };
 
 let raw: Raw;
-let createPayment: typeof import("./PaymentController").createPayment;
+let createPayment: typeof import("@/business/pm/payments/infrastructure/payment-handlers").createPayment;
 let prisma: { $disconnect: () => Promise<void> };
 
 describe.skipIf(!PG_URL)("F2: two payments on one invoice on a real PostgreSQL", { timeout: 120_000 }, () => {
@@ -57,7 +57,7 @@ describe.skipIf(!PG_URL)("F2: two payments on one invoice on a real PostgreSQL",
     vi.stubEnv("SUKAAN_DB", "postgres");
     vi.stubEnv("DATABASE_URL_POSTGRES", made.url);
     vi.resetModules();
-    createPayment = (await import("./PaymentController")).createPayment;
+    createPayment = (await import("@/business/pm/payments/infrastructure/payment-handlers")).createPayment;
     prisma = (await import("@/lib/prisma")).default as unknown as typeof prisma;
   }, 180_000);
 

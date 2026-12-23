@@ -8,7 +8,7 @@ import { setBooksStartDate } from "@/services/books/accounting.service";
 import { getBooksSettings, getBooksStartDate } from "@/services/books/books.service";
 import { autoGenerateInvoicesForCompany } from "@/services/financial/auto-invoice.service";
 import { bulkGenerateInvoices } from "@/services/financial/bulk-invoice-generate.service";
-import { createPayment } from "@/controller/admin/financial/PaymentController";
+import { createPayment } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { makeUpdateCompanyProfile } from "@/controller/admin/setting/CompanyProfileController";
 import { makeUpdateCompany } from "@/controller/global/company/CompanyController";
 import { createAssocBudget, runLevyRun } from "@/business/assoc/levy-run.service";

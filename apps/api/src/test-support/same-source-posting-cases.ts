@@ -45,7 +45,7 @@ export function sameSourcePostingCases(engine: () => PostingEngine): void {
   const till = (name: string) => db().account.create({ data: { companyId: C, name, type: "CASH", balance: 0, bookRef: null } });
   const payer = async (invoiceId: string, k: string, amount: number) => {
     const account = await till(`Till ${k}`);
-    const { createPayment } = await import("@/controller/admin/financial/PaymentController");
+    const { createPayment } = await import("@/business/pm/payments/infrastructure/payment-handlers");
     return async (): Promise<number> => {
       let status = 200;
       const res = { status(c: number) { status = c; return res; }, json() { return res; } };

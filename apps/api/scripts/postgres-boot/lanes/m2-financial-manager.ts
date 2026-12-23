@@ -13,6 +13,13 @@ import { requireManagerScope } from "@/utils/manager-scope";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 
+// ADR-060: the /payments reads left Financial.Routes.ts; NestJS serves them (src/business/pm/payments).
+export const ported = [
+  "GET /api/v1/manager/financial/payments",
+  "GET /api/v1/manager/financial/payments/:paymentId",
+  "GET /api/v1/manager/financial/payments/:paymentId/receipt-context",
+] as const;
+
 export function mount(app: Express): void {
   /*
    * M2 lane `m2-financial-manager`, PORTED BY TICKET 66 from origin/m2-financial-manager-retake-0818

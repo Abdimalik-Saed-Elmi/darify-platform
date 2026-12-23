@@ -12,6 +12,13 @@ import { authorize } from "@/middlewares/auth";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 
+// ADR-060: the /payments reads left Financial.Routes.ts; NestJS serves them (src/business/pm/payments).
+export const ported = [
+  "GET /api/v1/admin/financial/payments",
+  "GET /api/v1/admin/financial/payments/:paymentId",
+  "GET /api/v1/admin/financial/payments/:paymentId/receipt-context",
+] as const;
+
 export function mount(app: Express): void {
   /*
    * M2 lane `m2-financial-admin`, PORTED BY TICKET 66 from origin/m2-financial-admin-hygiene-1126

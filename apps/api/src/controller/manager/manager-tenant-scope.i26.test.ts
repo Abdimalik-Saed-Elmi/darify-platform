@@ -48,7 +48,7 @@ vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog:
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { listTenantDocuments, uploadTenantDocument } from "@/business/pm/tenants/infrastructure/tenant-document-handlers";
-import { getTenantPaymentContext } from "@/controller/admin/financial/PaymentController";
+import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { createPosSale, getPosTenantLedger, getTenantUnitsForPos, recordPosTenantPayment } from "@/controller/admin/pos/PosController";
 import { createCompanyUser, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
 import managerRouter from "@/routes/manager/Manager.Routes";

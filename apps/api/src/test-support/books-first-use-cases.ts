@@ -63,7 +63,7 @@ export function booksFirstUseCases(engine: () => FirstUseEngine): void {
     const tenant = await db().tenant.create({ data: { companyId: C, displayName: "First Use Tenant" } });
     const method = await db().paymentMethod.create({ data: { companyId: C, name: "Cash" } });
     const user = await db().user.create({ data: { name: "First Use Admin", email: `first.use.admin.${process.pid}.${++n}@example.test`, password: "not-a-login", role: "ADMIN", companyId: C } as never });
-    const { createPayment } = await import("@/controller/admin/financial/PaymentController");
+    const { createPayment } = await import("@/business/pm/payments/infrastructure/payment-handlers");
     const till = (name: string) => db().account.create({ data: { companyId: C, name, type: "CASH", balance: 0, bookRef: null } });
     // Two tills and two typed receipt numbers: the two transactions share no row before the Ledger Accounts.
     const pay = async (k: string) => {
