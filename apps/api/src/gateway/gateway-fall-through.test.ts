@@ -100,6 +100,7 @@ vi.mock("child_process", async (importActual) => {
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { movedAsStackRoutes } from "./moved-routes";
 
 const C = "665f0000000000000000c001";
 const BUILDING = "665f0000000000000000b001";
@@ -488,7 +489,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
         `get /api/v1/${m}/financial/invoices/:invoiceId`,
         `delete /api/v1/${m}/financial/invoices/:invoiceId`,
       ]),
-    ].sort());
+    ].concat(movedAsStackRoutes()).sort());
   });
 
   it("the legacy app receives the request as Node made it: same own keys, Express 4 prototypes, extended query parsing", async () => {

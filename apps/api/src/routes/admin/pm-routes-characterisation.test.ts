@@ -110,6 +110,7 @@ import {
   UNITS_BULK_ASSIGN_TYPE_ROUTES,
 } from "@/business/core/unit/presentation/unit.routes";
 import { OWNERSHIP_BY_ID_ROUTES, UNIT_OWNERSHIPS_ROUTES } from "@/business/core/ownership-writes/presentation/ownership-writes.routes";
+import { movedAdminRoutes } from "@/gateway/moved-routes";
 import {
   OWNER_BULK_OWNERSHIPS_ROUTES,
   UNIT_ASSIGNMENT_ROUTES,
@@ -556,8 +557,10 @@ describe("PM's admin routes answer exactly as on the base commit, for a Company 
     // own recording (src/gateway/post-facilities-handover.test.ts). It leaves this sweep BY NAME, and the
     // routes missing from the sweep must be exactly the handed-over ones, so nothing else can vanish here.
     const missing = Object.keys(recorded).filter((k) => !(k in now)).sort();
-    expect(missing, "routes gone from the legacy admin router").toEqual([...HANDED_OVER_TO_NEST].sort());
-    for (const k of HANDED_OVER_TO_NEST) delete recorded[k];
+    // ADR-060: and the routes the six lanes have moved since, where the fixture holds them (src/gateway/moved-routes).
+    const handedOver = [...HANDED_OVER_TO_NEST, ...movedAdminRoutes().filter((r) => r in recorded)];
+    expect(missing, "routes gone from the legacy admin router").toEqual([...handedOver].sort());
+    for (const k of handedOver) delete recorded[k];
     const statuses: Record<string, number> = {};
     for (const v of Object.values(now)) statuses[v.status] = (statuses[v.status] ?? 0) + 1;
     console.info(`[pm characterisation] ${Object.keys(now).length} PM routes; statuses ${JSON.stringify(statuses)}`);

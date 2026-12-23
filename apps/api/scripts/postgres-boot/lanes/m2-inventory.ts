@@ -11,7 +11,6 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
-import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 
 /*
  * #189: the inventory (supply) category reads of this lane's router (Inventory.Routes.ts) are served by NestJS (src/business/stock/reference-lists, src/business/shop/product-category, through
@@ -22,8 +21,23 @@ import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 export const ported = [
   "GET /api/v1/admin/inventory/categories",
   "GET /api/v1/admin/inventory/categories/:categoryId",
+  // ADR-060: Inventory.Routes.ts is deleted - every /inventory/items route is served by NestJS (src/business/stock/inventory).
+  "GET /api/v1/admin/inventory/items/low-stock",
+  "GET /api/v1/admin/inventory/items/export",
+  "GET /api/v1/admin/inventory/items",
+  "GET /api/v1/admin/inventory/items/:itemId/usages",
+  "GET /api/v1/admin/inventory/items/:itemId/history",
+  "GET /api/v1/admin/inventory/items/:itemId/batches",
+  "GET /api/v1/admin/inventory/items/:itemId",
   "GET /api/v1/manager/inventory/categories",
   "GET /api/v1/manager/inventory/categories/:categoryId",
+  "GET /api/v1/manager/inventory/items/low-stock",
+  "GET /api/v1/manager/inventory/items/export",
+  "GET /api/v1/manager/inventory/items",
+  "GET /api/v1/manager/inventory/items/:itemId/usages",
+  "GET /api/v1/manager/inventory/items/:itemId/history",
+  "GET /api/v1/manager/inventory/items/:itemId/batches",
+  "GET /api/v1/manager/inventory/items/:itemId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -31,7 +45,7 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  admin.use("/inventory", inventoryRoutes);
+  // ADR-060: the router this mounted at /inventory is deleted; every route of it is a `ported` claim above.
   app.use("/api/v1/admin", admin);
 
   // Manager.Routes.ts:59-62 then its `/inventory` mount - the manager scope is the app's own.
@@ -39,7 +53,6 @@ export function mount(app: Express): void {
   manager.use(requireWritableCompany);
   manager.use(checkRole([UserRole.MANAGER]));
   manager.use(requireManagerScope);
-  manager.use("/inventory", inventoryRoutes);
   app.use("/api/v1/manager", manager);
   return;
 }

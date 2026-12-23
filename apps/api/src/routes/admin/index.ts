@@ -22,7 +22,6 @@ import {
 } from "./owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "./owner/UnitAssignment.Routes";
 import expenseRoutes from "./expense/Expense.Routes";
-import inventoryRoutes from "./inventory/Inventory.Routes";
 import supplierAccountRoutes from "./supplier/SupplierAccount.Routes";
 import posRoutes from "./pos/Pos.Routes";
 import settingsRoutes from "./setting";
@@ -199,8 +198,7 @@ adminRoutes.use("/settings", settingsRoutes);
 adminRoutes.use("/chat", chatRoutes);
 // Expenses & expense categories (company-wide)
 adminRoutes.use("/expenses", requirePmForWrites("/expenses"), expenseRoutes);
-// Inventory management (company-wide)
-adminRoutes.use("/inventory", inventoryRoutes);
+// ADR-060: /inventory/items is served by NestJS, every route of it (src/business/stock/inventory).
 // #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.
 // POS / Sales Terminal
