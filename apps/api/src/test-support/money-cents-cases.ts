@@ -159,7 +159,7 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
   // ---- Invoices typed by hand -------------------------------------------------------------------------------------
 
   it("an Invoice created with a rent of 300.005 is refused 400, and nothing is written", async () => {
-    const invoices = ctl(await import("@/controller/admin/financial/InvoiceController"));
+    const invoices = ctl(await import("@/business/pm/invoices/infrastructure/invoice-write-handlers"));
     await refusedAndNothingWritten(() => call(invoices.createInvoice, {
       tenantId: ids.tenant, unitId: ids.unit, leaseId: ids.lease, includeRent: true, rentAmount: 300.005, rentPeriod: "MONTHLY",
       dueDate: "2025-04-05", periodStartDate: "2025-04-01", periodEndDate: "2025-04-30",
@@ -168,19 +168,19 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
 
   it("an Invoice edited to a rent of 300.005 is refused 400, and nothing is written", async () => {
     const id = await openInvoice();
-    const invoices = ctl(await import("@/controller/admin/financial/InvoiceController"));
+    const invoices = ctl(await import("@/business/pm/invoices/infrastructure/invoice-write-handlers"));
     await refusedAndNothingWritten(() => call(invoices.updateInvoice, { rentAmount: 300.005 }, { invoiceId: id }));
   });
 
   it("an Invoice edited to 300.004 over a stored 300.00 is refused: equal once rounded to cents is not unchanged", async () => {
     const id = await openInvoice();
-    const invoices = ctl(await import("@/controller/admin/financial/InvoiceController"));
+    const invoices = ctl(await import("@/business/pm/invoices/infrastructure/invoice-write-handlers"));
     await refusedAndNothingWritten(() => call(invoices.updateInvoice, { rentAmount: 300.004, totalAmount: 300.004 }, { invoiceId: id }));
   });
 
   it("an Invoice stored as 791.6700000000001 is edited with its rent and total sent back unchanged", async () => {
     const id = await openInvoice(TAIL);
-    const invoices = ctl(await import("@/controller/admin/financial/InvoiceController"));
+    const invoices = ctl(await import("@/business/pm/invoices/infrastructure/invoice-write-handlers"));
     created(await call(invoices.updateInvoice, { rentAmount: TAIL, totalAmount: TAIL, notes: "Sent back as stored" }, { invoiceId: id }), "edit");
     const after = await db().invoice.findUniqueOrThrow({ where: { id } });
     expect(after.notes).toBe("Sent back as stored");

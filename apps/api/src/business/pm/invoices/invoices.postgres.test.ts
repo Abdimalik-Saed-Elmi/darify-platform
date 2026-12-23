@@ -94,7 +94,7 @@ describe.skipIf(!PG_URL)("#222 pm's invoices on a real PostgreSQL", { timeout: 1
   };
   const cancel = async (invoiceId: string, reason?: string) => { const c = await nest(); return call((q, s) => c.cancelInvoice(q, s), { params: { invoiceId }, body: reason ? { reason } : {} }); };
   const create = async (over: Record<string, unknown> = {}) => {
-    const { createInvoice } = await import("@/controller/admin/financial/InvoiceController");
+    const { createInvoice } = await import("@/business/pm/invoices/infrastructure/invoice-write-handlers");
     return call(createInvoice as unknown as Handler, { body: { tenantId: ids.tenant, unitId: ids.unit, leaseId: ids.lease, includeRent: true, rentAmount: 100, rentPeriod: "MONTHLY", dueDate: "2025-03-05", periodStartDate: "2025-03-01", periodEndDate: "2025-03-31", ...over } });
   };
   const invoiced = async () => {

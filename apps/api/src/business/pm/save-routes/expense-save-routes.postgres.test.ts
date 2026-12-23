@@ -639,6 +639,8 @@ const cases: SaveRouteCase[] = [
       { why: "another Company's lease", body: { ...AUGUST, leaseId: LEASE.foreign }, status: 400, error: "Lease not found" },
       { why: "the lease of another Unit", body: { ...AUGUST, leaseId: LEASE.company }, status: 400, error: "Lease not found" },
       { why: "a Unit of another Building", body: { ...AUGUST, tenantId: TENANT.bakara, unitId: UNIT.bakara, leaseId: LEASE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "a tenant of another Building", body: { ...AUGUST, tenantId: TENANT.bakara }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
+      { why: "the lease of another Building", body: { ...AUGUST, leaseId: LEASE.bakara }, status: 400, error: "Lease not found" },
     ],
   },
   {
@@ -668,6 +670,9 @@ const cases: SaveRouteCase[] = [
       { why: "another Company's lease", body: { leaseId: LEASE.foreign }, status: 400, error: "Lease not found" },
       { why: "another Company's Invoice", params: { invoiceId: INVOICE.foreign }, status: 404, error: "Invoice not found" },
       { why: "an Invoice of another Building", params: { invoiceId: INVOICE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "a tenant of another Building", body: { tenantId: TENANT.bakara }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
+      { why: "a Unit of another Building", body: { unitId: UNIT.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "the lease of another Building", body: { leaseId: LEASE.bakara }, status: 400, error: "Lease not found" },
     ],
   },
   {
@@ -943,6 +948,15 @@ const also = [
   ...twice("an Invoice by hand", ["invoice", 1], 201, [409, /^An invoice for this billing period already exists \(INV-26-000001\)\.$/], sender(MANAGER, "POST", "/financial/invoices", AUGUST), { lock: "document_number_counter", second: [409, /^An invoice for this billing period already exists \(INV-26-000001\)\.$/] }),
   ...twice("the automatic run", ["invoice", 1], 201, [201, MADE_NONE], sender(ADMIN, "POST", "/financial/invoices/auto-generate"), { lock: "document_number_counter", second: [201, MADE_NONE] }),
   ...twice("the bulk run", ["invoice", 1], 201, [201, MADE_NONE], sender(ADMIN, "POST", "/financial/invoices/bulk-generate", { ...DECEMBER_RUN, selections: [{ ...DECEMBER_RUN.selections[0], utilities: [] }] }), { lock: "document_number_counter", second: [201, MADE_NONE] }),
+  {
+    title: "the automatic run bills a manager's own Buildings only: the lease of another waits",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const answer = await ok(app.request(OTHER_MANAGER, "POST", "/manager/financial/invoices/auto-generate", {}), 201);
+      expect(answer.body?.data).toEqual({ createdCount: 0, invoiceNumbers: [] });
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
   ...twice("an Owner Invoice by hand", ["owner_invoice", 1], 201, [409, /^Nimco already has owner invoice OSC-2026-\d{4} for 2026-12$/], sender(MANAGER, "POST", "/financial/owner-invoices", OWNER_DECEMBER), { lock: "owner_invoice", second: [409, "Nimco already has an owner invoice for 2026-12"] }),
   // At once the two runs may share the Owners between them: each Owner Invoice is named by one answer only.
   ...twice("the Owner Invoices of a month", ["owner_invoice", 3], 201, [201, /"created":\[\]/], sender(ADMIN, "POST", "/financial/owner-invoices/generate", { month: "2026-12" }), { lock: "owner_invoice", second: [201, /"created":\[/] }),

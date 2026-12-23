@@ -17,7 +17,7 @@ import jwt from "jsonwebtoken";
  * WHAT THIS FILE CARRIES THAT THE WRITE COMPARATOR CANNOT (docs/docs/findings/P3-M02-invoices):
  *   - a reminder's 2xx: the SMS provider is a FAKE (hormuud.client sendHormuudSms), so no message can leave;
  *   - the reads the comparator does not send: the bulk preview, the reminder context, an undecodable :param;
- *   - the neighbour that stays on Express (POST /financial/invoices), the preflight and the rate limiter's window.
+ *   - the neighbour that stayed on Express then (POST /financial/invoices; moved by ADR-060), the preflight and the rate limiter's window.
  * Money on real tables is src/business/pm/invoices/invoices.postgres.test.ts and the comparator, not this fake database.
  */
 const h = vi.hoisted(() => {
@@ -270,7 +270,9 @@ const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x) => (
 type Recorded = { name: string; request: { method: string; path: string }; answer: ReturnType<typeof comparable>; rows: unknown };
 
 /** The scenarios whose route left Express: after the move the legacy app alone answers each its 404. */
-const MOVED = (["admin", "manager"] as const).flatMap((m) => [`${m} list 200, allowed Origin`, `${m} kpis 200`, `${m} get 200, with its Payments`, `${m} bulk preview 200`, `${m} reminder context 200`, `${m} cancel 200`, `${m} delete 409`, `${m} remind 200 by SMS`]);
+const MOVED = (["admin", "manager"] as const).flatMap((m) => [`${m} list 200, allowed Origin`, `${m} kpis 200`, `${m} get 200, with its Payments`, `${m} bulk preview 200`, `${m} reminder context 200`, `${m} cancel 200`, `${m} delete 409`, `${m} remind 200 by SMS`]).concat(
+  "neighbour: POST /financial/invoices stays on Express (400)", // left with pull request lane1/invoice-writes (ADR-060); the recording keeps its name
+);
 
 describe("#222: every moved invoice route through the gateway answers its Express recording, byte for byte", () => {
   it("the scenarios stay under the rate limiter's window", () => {
@@ -374,8 +376,9 @@ describe("#222: the routes left Express - nothing is live twice", () => {
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     for (const I of [A, M]) {
       expect(routes).toEqual(expect.arrayContaining([`get ${I}`, `get ${I}/kpis`, `get ${I}/bulk-generate/preview`, `get ${I}/:invoiceId`, `delete ${I}/:invoiceId`, `get ${I}/:invoiceId/reminder-context`, `post ${I}/:invoiceId/send-reminder`, `post ${I}/:invoiceId/cancel`]));
-      // The four writes that stay on Express until after go-live (issue #222) were NOT taken.
-      for (const r of [`post ${I}`, `put ${I}/:invoiceId`, `post ${I}/bulk-generate`, `post ${I}/auto-generate`]) expect(routes).not.toContain(r);
+      // The four writes #222 left on Express, and the three WaafiPay writes: taken by pull request lane1/invoice-writes (ADR-060).
+      for (const r of [`post ${I}`, `put ${I}/:invoiceId`, `post ${I}/bulk-generate`, `post ${I}/auto-generate`, `post ${I}/:invoiceId/pay-waafi`, `post ${I}/:invoiceId/waafi-cancel/:referenceId`, `post ${I}/:invoiceId/waafi-settle/:referenceId`]) expect(routes).toContain(r);
+      expect(routes).not.toContain(`get ${I}/:invoiceId/waafi-status/:referenceId`); // still on Express
     }
   });
 });

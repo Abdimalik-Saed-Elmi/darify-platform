@@ -168,7 +168,7 @@ describe("M14 review F1/F2: the single invoice create and the period change writ
 
   it("F1: a single create whose charge meets the index answers the 409 overlap refusal and writes no Invoice and no number", async () => {
     const { db, unitId, leaseId } = world();
-    const { createInvoice } = await import("@/controller/admin/financial/InvoiceController");
+    const { createInvoice } = await import("@/business/pm/invoices/infrastructure/invoice-write-handlers");
     const body = createBody(db, unitId, leaseId);
     meetIndex(db, "create", { companyId: C, unitId, leaseId, tenantId: tenantOf(db), type: "WATER", periodStart: new Date("2025-03-01"), periodEnd: new Date("2025-03-31"), amount: 15, invoiceId: null });
     const out = await call(createInvoice as never, body);
@@ -185,7 +185,7 @@ describe("M14 review F1/F2: the single invoice create and the period change writ
 
   it("F2: a period change whose charge update meets the index answers the 409 overlap refusal and leaves the Invoice and its charge as they were", async () => {
     const { db, unitId, leaseId } = world();
-    const { createInvoice, updateInvoice } = await import("@/controller/admin/financial/InvoiceController");
+    const { createInvoice, updateInvoice } = await import("@/business/pm/invoices/infrastructure/invoice-write-handlers");
     const made = await call(createInvoice as never, createBody(db, unitId, leaseId));
     expect(made.status).toBe(201);
     const before = { invoice: { ...db.all("invoice")[0] }, charge: { ...db.all("utilityCharge")[0] } };

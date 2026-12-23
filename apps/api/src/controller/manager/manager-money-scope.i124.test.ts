@@ -54,7 +54,7 @@ vi.mock("@/services/messaging/logged-send", async (importOriginal) => ({
 import { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { encryptSmsSecret } from "@/utils/sms-credentials-crypto";
-import { createInvoice, updateInvoice } from "@/controller/admin/financial/InvoiceController";
+import { createInvoice, updateInvoice } from "@/business/pm/invoices/infrastructure/invoice-write-handlers";
 import { createBulkPayments, createPayment, getPaymentReceiptContextHandler, refundWaafiPayment, sendPaymentReceiptHandler } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { adminCancelWaafiPayment, adminGetWaafiPaymentStatus, adminPayInvoiceWaafi } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { bootstrapOwnerForUnit } from "@/controller/admin/owner/OwnerController";
