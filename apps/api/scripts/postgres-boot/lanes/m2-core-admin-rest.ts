@@ -8,7 +8,6 @@
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import { Router, type Express } from "express";
-import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import globalBillingRoutes from "@/routes/global/billingRoutes";
 import * as coreAdminCompanyController from "@/controller/global/company/CompanyController";
 import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
@@ -29,6 +28,12 @@ export const ported = [
   "GET /api/v1/admin/units/:unitId/reservations/links",
   "GET /api/v1/admin/units/:unitId/assignment",
   "GET /api/v1/admin/units/:unitId/fee-settings",
+  // ADR-060: the reads of Owners (src/routes/nest/binders/owners.ts; Owner.Routes.ts is deleted).
+  "GET /api/v1/admin/owners",
+  "GET /api/v1/admin/owners/:ownerId/ledger",
+  "GET /api/v1/admin/owners/:ownerId/summary",
+  "GET /api/v1/admin/owners/:ownerId/units",
+  "GET /api/v1/admin/owners/:ownerId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -42,7 +47,7 @@ export function mount(app: Express): void {
    */
   // ADR-060: /units/:unitId/leases, /reservations, /assignment and /fee-settings are served by NestJS; see `ported`.
 
-  app.use("/api/v1/admin/owners", ownerRoutes);
+  // ADR-060: /owners is served by NestJS; see `ported`.
   // #189: /units-of-measure is served by NestJS; see `ported`.
 
   // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.

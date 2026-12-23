@@ -32,7 +32,6 @@ import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import companyProfileRoutes from "@/routes/admin/setting/company-profile.Routes";
 import utilityRoutes from "@/routes/utility";
-import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global", utility: "/api/v1/utility" } as const;
@@ -98,8 +97,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // POST /owners/:ownerId/ownerships/bulk (Owner.Routes.ts, which M06 shares: its other writes are carved out below).
   // #207 (P3 M05): OwnerBootstrap.Routes.ts is deleted, and the three other writes moved off their routers - every one of
   // the eight is served by NestJS (src/business/pm/unit-owner-writes); observations.json keeps what each was observed to
-  // change (O4-O7). Owner.Routes.ts keeps M06's writes, carved out below.
-  ["routes/admin/owner/Owner.Routes.ts#default", ownerRoutes],
+  // change (O4-O7).
+  // ADR-060: Owner.Routes.ts is deleted - every /owners route is served by NestJS (src/business/pm/owners). M06's eight writes on
+  // each mount were carved out below while it was walked; owner-save-routes.postgres.test.ts proves them.
   // #203 (P2-16, plan 03 slice 5): pm's tenant routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted - every
   // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/business/pm/tenants). Their
   // twelve writes were walked here at the pin, and observations.json keeps what each was observed to change (TN1-TN6).
@@ -169,26 +169,6 @@ const HRM_CARVED: Record<string, string> = {
   [`POST ${HRM}/payrolls/:payrollId/lines/:lineId/pay-salary`]: `${HRM_MONEY}; Hrm.Routes.ts: pay a line - the salary payment journal)`,
   [`DELETE ${HRM}/payrolls/:payrollId/lines/:lineId`]: `${HRM_MONEY}; Hrm.Routes.ts: delete a payroll line)`,
 };
-/**
- * #207 (P3 M05): the /owners router's writes other than POST /:ownerId/ownerships/bulk, per mount - the Owner's own
- * record and money (M06, "Owner record, payouts, top-ups"; plan phase-3/02 section 3).
- */
-const OWNER_M06 = "money, a later Phase 3 slice (#207: on the /owners router but not an ownership write; M06 owner record and money)";
-const OWNER_M06_CARVED: Record<string, string> = Object.fromEntries(
-  (["admin", "manager"] as const).flatMap((m) => {
-    const O = `${MOUNTS[m]}/owners`;
-    return [
-      [`POST ${O}`, `${OWNER_M06}: create an Owner login`],
-      [`PUT ${O}/:ownerId/units/:unitId/service-charge`, `${OWNER_M06}: a Unit's Management Charge override`],
-      [`POST ${O}/:ownerId/top-up`, `${OWNER_M06}: an Owner Top-up into a Cash & Bank Account`],
-      [`POST ${O}/:ownerId/payout`, `${OWNER_M06}: an Owner Payout from a Cash & Bank Account`],
-      [`POST ${O}/:ownerId/deposit`, `${OWNER_M06}: the Top-up's legacy alias`],
-      [`POST ${O}/:ownerId/withdraw`, `${OWNER_M06}: the Payout's legacy alias`],
-      [`PUT ${O}/:ownerId`, `${OWNER_M06}: amend an Owner`],
-      [`DELETE ${O}/:ownerId`, `${OWNER_M06}: delete an Owner`],
-    ];
-  }),
-);
 /** #233 (P2-19): the writes beside the slice's own on the company-profile router and the utility portal's router. */
 const UTILITY_BILLS = "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills";
 const U = MOUNTS.utility;
@@ -207,7 +187,6 @@ export const CARVED_OUT: Record<string, string> = {
   ...SETTINGS_B_CARVED,
   ...REF_CARVED,
   ...HRM_CARVED,
-  ...OWNER_M06_CARVED,
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
   // that matches no registration is a failure of the gate.
   // #110: the doors' money writes that stay on Express (classification.md rows 8, 12, 14-15).

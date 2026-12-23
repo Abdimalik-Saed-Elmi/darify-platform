@@ -12,7 +12,7 @@
  * (UnitOwnerExtras.Routes.ts, OwnerBootstrap.Routes.ts and Owner.Routes.ts, src/routes/admin/index.ts and
  * Manager.Routes.ts before #207.) ADR-060 moved the reads beside them, GET /units/:unitId/assignment,
  * /units/:unitId/fee-settings and /unit-assignments, behind the same gates (src/routes/nest/binders/property.ts). Every
- * other route of /owners (M06) stays on Express.
+ * other route of /owners is ../../owners' (src/routes/nest/binders/owners.ts).
  */
 export const UNIT_ASSIGNMENTS_ROUTES = {
   admin: "api/v1/admin/unit-assignments",

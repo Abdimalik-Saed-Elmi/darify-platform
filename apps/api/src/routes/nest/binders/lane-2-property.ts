@@ -1,5 +1,6 @@
 import type { AreaBinder } from "./index";
 import { expensesBinder } from "./expenses";
+import { ownersBinder } from "./owners";
 import { propertyBinder } from "./property";
 import { reservationsBinder } from "./reservations";
 
@@ -14,4 +15,6 @@ export const LANE_2_BINDERS: readonly AreaBinder[] = [
   expensesBinder,
   // Reservations, the tenants of a Lease by id, and the public reservation link (11 routes).
   reservationsBinder,
+  // Owners: their record, ledger, Units, top-ups and payouts (26 routes).
+  ownersBinder,
 ];

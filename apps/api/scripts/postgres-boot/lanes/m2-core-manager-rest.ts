@@ -12,7 +12,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
-import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { getPropertyOwnerUnitById, listPropertyOwnerUnits } from "@/controller/property-owner/PropertyOwnerController";
 import { getUnitBillingContext, getUnitPendingBills, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
@@ -31,6 +30,12 @@ export const ported = [
   "GET /api/v1/manager/units/:unitId/leases",
   "GET /api/v1/manager/units/:unitId/assignment",
   "GET /api/v1/manager/units/:unitId/fee-settings",
+  // ADR-060: the reads of Owners (src/routes/nest/binders/owners.ts; Owner.Routes.ts is deleted).
+  "GET /api/v1/manager/owners",
+  "GET /api/v1/manager/owners/:ownerId/ledger",
+  "GET /api/v1/manager/owners/:ownerId/summary",
+  "GET /api/v1/manager/owners/:ownerId/units",
+  "GET /api/v1/manager/owners/:ownerId",
   // #233: the utility portal's providers (src/business/utility/portal-settings).
   "GET /api/v1/utility/my-companies",
 ] as const;
@@ -42,7 +47,7 @@ export function mount(app: Express): void {
   manager.use(checkRole([UserRole.MANAGER]));
   manager.use(requireManagerScope);
   // ADR-060: /units/:unitId/leases, /assignment and /fee-settings are served by NestJS; see `ported`.
-  manager.use("/owners", ownerRoutes);
+  // ADR-060: /owners is served by NestJS; see `ported`.
   // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.
   // #189: /units-of-measure is served by NestJS; see `ported`.
   app.use("/api/v1/manager", manager);

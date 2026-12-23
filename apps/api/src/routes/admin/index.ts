@@ -9,7 +9,6 @@ import { UserRole } from "@prisma/client";
 import companyUsersRoutes from "./user/CompanyUsers.Routes";
 import dashboardRoutes from "./dashboard/DashboardRoutes";
 import branchUserRoutes from "./branch/BranchUsers.Routes";
-import ownerRoutes from "./owner/Owner.Routes";
 import supplierAccountRoutes from "./supplier/SupplierAccount.Routes";
 import posRoutes from "./pos/Pos.Routes";
 import settingsRoutes from "./setting";
@@ -112,7 +111,7 @@ adminRoutes.use("/users", companyUsersRoutes);
 // PUT /units/:unitId/assignment and PUT /units/:unitId/fee-settings (behind the same pm write gate).
 // #207 (P3 M05): /ownerships (PUT and DELETE /:ownershipId) is served by NestJS, every route of it; so is POST
 // /owners/:ownerId/ownerships/bulk.
-adminRoutes.use("/owners", ownerRoutes);
+// ADR-060: /owners is served by NestJS (src/routes/nest/binders/owners.ts), every route of it.
 // ----- brief 8 section E ----- association owner statements and the three-way reconciliation
 adminRoutes.use("/associations", associationStatementRoutes);
 
