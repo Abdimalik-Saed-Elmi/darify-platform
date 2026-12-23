@@ -3133,20 +3133,6 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/platform/billing/catalogue/platform-catalogue.postgres.test.ts",
-      "kind": "vitest",
-      "reach": "http",
-      "chain": [],
-      "hitPaths": [],
-      "moduleSegments": [
-        "units"
-      ],
-      "walksRoutes": false,
-      "ownLanes": [],
-      "ownLanesFrom": "none",
-      "ownModuleLanes": []
-    },
-    {
       "file": "src/business/core/ownership-single-writer.test.ts",
       "kind": "vitest",
       "reach": "mount",
@@ -3239,45 +3225,6 @@
     },
     {
       "file": "src/business/core/unit-handover.mongo.test.ts",
-      "kind": "vitest",
-      "reach": "direct",
-      "chain": [
-        "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
-      ],
-      "hitPaths": [],
-      "moduleSegments": [],
-      "walksRoutes": false,
-      "ownLanes": [],
-      "ownLanesFrom": "none",
-      "ownModuleLanes": []
-    },
-    {
-      "file": "src/platform/access/pm-write-gate.test.ts",
-      "kind": "vitest",
-      "reach": "http",
-      "chain": [],
-      "hitPaths": [
-        "/api/v1/admin/branches",
-        "/api/v1/admin/branches/:branchId",
-        "/api/v1/admin/buildings",
-        "/api/v1/admin/buildings/:buildingId",
-        "/api/v1/admin/facilities",
-        "/api/v1/admin/unit-types",
-        "/api/v1/admin/units",
-        "/api/v1/manager/buildings",
-        "/api/v1/manager/buildings/:buildingId",
-        "/api/v1/manager/facilities",
-        "/api/v1/manager/unit-types",
-        "/api/v1/manager/units"
-      ],
-      "moduleSegments": [],
-      "walksRoutes": false,
-      "ownLanes": [],
-      "ownLanesFrom": "none",
-      "ownModuleLanes": []
-    },
-    {
-      "file": "src/platform/owner-login/owner-login.mongo.test.ts",
       "kind": "vitest",
       "reach": "direct",
       "chain": [
@@ -4159,6 +4106,59 @@
       "moduleSegments": [
         "units"
       ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/platform/access/pm-write-gate.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/unit-types",
+        "/api/v1/admin/units",
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/unit-types",
+        "/api/v1/manager/units"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/platform/billing/catalogue/platform-catalogue.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/platform/owner-login/owner-login.mongo.test.ts",
+      "kind": "vitest",
+      "reach": "direct",
+      "chain": [
+        "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",

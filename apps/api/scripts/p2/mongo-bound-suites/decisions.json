@@ -774,6 +774,181 @@
     "src/gateway/company-settings-b-handover.test.ts": {
       "decision": "move",
       "reason": "Issue #233's proof for Company settings B and the utility portal's settings - sixteen writes and eleven reads on the admin mount's /settings (notifications, document look, job demo, logo) and on the utility mount (the provider list, the active provider and every /settings route) - now served by NestJS: the shape of company-settings-a-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/company-settings-b.json, recorded from the Express routes at the pinned ref (tag p2-pin/settings-b/2026-12-18) and never re-recorded after the deletion; secret fields are masked by rule. It carries what the write comparator cannot: every read, a stored credential or made secret, the logo's stored file, the WhatsApp rows that name the provider inside a string, and every request that names a provider by id. Its neighbours still on Express are the money settings routers and the portal's bills, Units and dashboard."
+    },
+    "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": {
+      "decision": "move",
+      "reason": "#207 (P3 M05): the real-PostgreSQL test of the ported ownership writes. It imports UNIT_HANDOVER_PORTS (and the handover's Module rule) from UnitHandover.Routes.ts to build the NestJS controller exactly as its module builds it; the Express handover registration is already deleted. When unitHistoryRoutes, the file's last route, leaves for NestJS, the ports move with it to the units composition and this import is re-pointed there; its assertions are unchanged.",
+      "movedTo": [
+        "src/business/core/ownership-writes/ownership-writes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/core/ownership-writes/unit-handover.postgres.test.ts": {
+      "decision": "move",
+      "reason": "#210: the real-PostgreSQL test of the unit handover. It imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts to build the NestJS controller exactly as its module builds it, as ownership-writes.postgres.test.ts does. When unitHistoryRoutes, the file's last route, leaves for NestJS, the ports move with it to the units composition and this import is re-pointed there; its assertions are unchanged.",
+      "movedTo": [
+        "src/business/core/ownership-writes/unit-handover.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/core/ownership-single-writer.test.ts": {
+      "decision": "stays",
+      "reason": "Scans every production file for writes to Ownership; names scripts/p2/core-writes/observe.ts as a read-only exception. It will scan the NestJS files automatically.",
+      "whyNotACall": "It reads source text only; the 56 hits are observe.ts's and the core-writes helpers' route literals reached through its exception path, not calls.",
+      "movedTo": [
+        "src/business/core/ownership-single-writer.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/core/unit-handover.mongo.test.ts": {
+      "decision": "move",
+      "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts (the composition of the sales/pm/assoc handover ports). The port moves that composition into the NestJS units module's provider; this import is re-pointed there. Its assertions (handover across the three businesses on a real mongod, skipIf no local mongod) are unchanged and are not the comparator's to express.",
+      "movedTo": [
+        "src/business/core/unit-handover.mongo.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "Lease discounts on the invoiced rent, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls lease saves, invoice saves and the payment context only, none of them a buildings/core route; /units/:unitId is the parent in the path.",
+      "movedTo": [
+        "src/business/pm/save-routes/lease-discount-billing.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of expenses and their categories, invoices, owner invoices and the books, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls expense, invoice, owner invoice and accounting saves only, none of them a buildings/core route; no path in it names a Building or a Unit.",
+      "movedTo": [
+        "src/business/pm/save-routes/expense-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/lease-discount.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The discount of a lease on its two save routes, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls POST /units/:unitId/leases and PUT /leases/:leaseId only, neither of them a buildings/core route; /units/:unitId is the parent in the path.",
+      "movedTo": [
+        "src/business/pm/save-routes/lease-discount.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of leases, rent schedules, reservations and owner logins, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls lease, rent schedule, reservation and owner-login saves only, none of them a buildings/core route; /units/:unitId and /persons/:personId are the parents in their paths.",
+      "movedTo": [
+        "src/business/pm/save-routes/lease-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of owners, their money and a building's period in Property Management, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls owner, owner money, owner service charge and Property Management attachment saves only, none of them a buildings/core route; /pm/buildings/:buildingId and /owners/:ownerId/units/:unitId are Property Management and owner paths that name a Building or a Unit as their parent.",
+      "movedTo": [
+        "src/business/pm/save-routes/owner-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes that take, split, cancel or refund a payment, and the payment settings and callbacks, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls payment, bill payment, payment settings and provider callback saves only, none of them a buildings/core route; /companies/:id is the parent in the platform billing paths.",
+      "movedTo": [
+        "src/business/pm/save-routes/payment-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of payroll (allowances, deductions, salary structures, advances and payrolls), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls payroll saves only, none of them a buildings/core route; no path in it names a Building or a Unit.",
+      "movedTo": [
+        "src/business/pm/save-routes/payroll-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of utilities (meter readings billed on Invoices, Service Providers and their logins, Bulk Bills, and the service provider portal's bills), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls utility charge, Service Provider, Bulk Bill and service provider portal saves only, none of them a buildings/core route; /units/:unitId in the portal's statement path is a utility path that names a Unit as its parent.",
+      "movedTo": [
+        "src/business/pm/save-routes/utility-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/shop-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of the shop and stock (Supplies, Shop Products, Shop sales, and Supplier Bills and payouts), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls Supply, Shop Product, Shop sale and Supplier account saves only, none of them a buildings/core route; no path in it names a Building or a Unit.",
+      "movedTo": [
+        "src/business/pm/save-routes/shop-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/auth-users-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of sign-in, users and messages (signing in and out, invitations, the Company's and the platform's logins, module access, alarms, the automation run, messages, and the platform's e-mail, SMS and WhatsApp settings), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls sign-in, user, module access, alarm, automation, message and integration saves only, none of them a buildings/core route; /branches/:branchId/users is the users router mounted under a Building's legacy alias, served by the users controller, not a buildings/core handler.",
+      "movedTo": [
+        "src/business/pm/save-routes/auth-users-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/save-routes/platform-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of the platform and settings (the Company's profile and lease terms, platform staff's Companies, plans, memberships and billing settings, Module switches, e-mail templates and system settings, an audit row hidden, and a login's own password), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls Company, plan, membership, Entitlement, e-mail template, settings, audit log and password saves only, none of them a buildings/core route; no path in it names a Building or a Unit.",
+      "movedTo": [
+        "src/business/pm/save-routes/platform-save-routes.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/platform/access/pm-write-gate.test.ts": {
+      "decision": "stays",
+      "reason": "Planted failures for the pure judge judgePmGating over synthetic route lists.",
+      "whyNotACall": "The 12 module paths are synthetic ListedForGating rows built in the test; no router is loaded and no route is called.",
+      "movedTo": [
+        "src/platform/access/pm-write-gate.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/platform/owner-login/owner-login.mongo.test.ts": {
+      "decision": "move",
+      "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts, as unit-handover.mongo.test.ts; re-pointed at the NestJS module's provider. Its subject is platform's owner login, unchanged.",
+      "movedTo": [
+        "src/platform/owner-login/owner-login.mongo.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/pm/rental-profile/unit-creators.test.ts": {
+      "decision": "move",
+      "reason": "The static half of the one-RentalProfile-per-Unit gate: it expects BuildingUnitController.ts and BuildingController.ts among the Unit creators and reads BuildingController's text. A unit-level invariant (ledger review S7) - never retired. The deletion PR names the NestJS buildings/units service files in their place, and the scan must still find every Unit creator.",
+      "noLongerReaches": "#109 deleted BuildingController's create handler and autoGenerateBuildingUnits; this test now reads src/areas/core/building/infrastructure/prisma-building.repository.ts (PrismaBuildingRepository.generateUnits, which creates each Unit with its RentalProfile in one transaction) and makes the same three assertions there. It reads no Express handler any more.",
+      "movedTo": [
+        "src/business/pm/rental-profile/unit-creators.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/sales/deal-papers-private.test.ts": {
+      "decision": "stays",
+      "reason": "Sales' deal papers go to the private bucket prefix.",
+      "whyNotACall": "Its 'units' is an object-storage key prefix (private/units/<company>/...), asserted on a faked S3 client; no route is called.",
+      "movedTo": [
+        "src/business/sales/deal-papers-private.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
+    },
+    "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": {
+      "decision": "move",
+      "reason": "Issue #204's real-PostgreSQL proof for every 2xx of the platform catalogue that writes money (a plan created, a price change, version 1 recorded, a membership moved, a promo code created and amended) and the owner's rulings 6, 6 by analogy (FK) and 8. It imports the NestJS controllers and the service-backed ports their module binds - written for the port, so it is already where the deletion leaves the routes; no Express handler is loaded.",
+      "movedTo": [
+        "src/platform/billing/catalogue/platform-catalogue.postgres.test.ts"
+      ],
+      "movedWhy": "ADR-060: the file moved with its folder (src/areas became src/platform and src/business); its assertions are unchanged."
     }
   }
 }

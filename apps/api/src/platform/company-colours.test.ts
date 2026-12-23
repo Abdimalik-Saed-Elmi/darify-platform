@@ -268,7 +268,7 @@ describe("one spelling of the rule in the API", () => {
   it("leaves no second hex-colour pattern and no retired sentence in src", { timeout: 120_000 }, async () => {
     const fs = await import("node:fs");
     const path = await import("node:path");
-    const root = path.resolve(__dirname, "..", "..", "..");
+    const root = path.resolve(__dirname, "..", "..");
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
