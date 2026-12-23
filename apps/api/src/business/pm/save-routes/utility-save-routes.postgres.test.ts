@@ -828,6 +828,29 @@ const also = [
     },
   },
   {
+    title: "the service bills of one Unit: a manager gets them for a Unit of his Building, and an empty list for a Unit of another",
+    async run(app: SaveRouteApp) {
+      const list = async (who: typeof ADMIN, mount: string, unit: string) => {
+        const answer = await ok(app.request(who, "GET", `/${mount}/financial/utility-charges?unitId=${unit}`));
+        return { ids: (answer.body!.data as Array<{ id: string }>).map((r) => r.id).sort(), total: (answer.body as unknown as { pagination: { totalItems: number } }).pagination.totalItems };
+      };
+      const ofH2 = [CHARGE.h2Waste, CHARGE.h2Water].sort();
+      // The admin sees both Units' bills; so the rows are there to be seen.
+      expect(await list(ADMIN, "admin", UNIT.h2)).toEqual({ ids: ofH2, total: 2 });
+      expect(await list(ADMIN, "admin", UNIT.b1)).toEqual({ ids: [CHARGE.b1], total: 1 });
+      // Each manager: his own Building's Unit, and nothing of the other's.
+      expect(await list(MANAGER, "manager", UNIT.h2)).toEqual({ ids: ofH2, total: 2 });
+      expect(await list(MANAGER, "manager", UNIT.b1)).toEqual({ ids: [], total: 0 });
+      expect(await list(OTHER_MANAGER, "manager", UNIT.b1)).toEqual({ ids: [CHARGE.b1], total: 1 });
+      expect(await list(OTHER_MANAGER, "manager", UNIT.h2)).toEqual({ ids: [], total: 0 });
+      // Another Company's Unit, as before: nothing.
+      expect(await list(MANAGER, "manager", UNIT.foreign)).toEqual({ ids: [], total: 0 });
+      // With the Building named too, the Unit must be in it.
+      const both = await ok(app.request(MANAGER, "GET", `/manager/financial/utility-charges?buildingId=${HODAN}&unitId=${UNIT.b1}`));
+      expect(both.body!.data).toEqual([]);
+    },
+  },
+  {
     title: "a Service Provider removed: its only login can no longer reach the portal",
     async run(app: SaveRouteApp) {
       await ok(app.request(ADMIN, "DELETE", `/admin/utility-companies/${PROVIDER.waterCo}`));
