@@ -1,4 +1,126 @@
 {
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a payment WaafiPay took": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000007201",
+        "referenceId": "INV-PAID-1",
+        "amount": 380,
+        "currency": "USD",
+        "phone": "252615550101",
+        "status": "COMPLETED",
+        "responseCode": "2001",
+        "responseMsg": null,
+        "waafiRequestId": null,
+        "rawResponse": {
+          "params": {
+            "state": "APPROVED",
+            "transactionId": "waafi-tx-0"
+          },
+          "responseCode": "2001"
+        },
+        "completedAt": null,
+        "outcomeUnknownAt": null,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-12-10T09:00:00.000Z",
+        "companyId": "000000000000000000000c0a",
+        "invoiceId": "000000000000000000007004",
+        "tenantId": "000000000000000000002001",
+        "financialPaymentId": "000000000000000000007102",
+        "initiatedByUserId": null,
+        "invoice": {
+          "id": "000000000000000000007004",
+          "invoiceNumber": "T-7004",
+          "balance": 0,
+          "status": "PAID",
+          "totalAmount": 380,
+          "paidAmount": 380
+        }
+      }
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | bad input: a reference that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | bad input: an Invoice that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | the admin of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | under an Invoice of a Building this manager has not": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | under another Company's Invoice": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "admin | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | under another Invoice of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
   "admin | GET /financial/payments | a manager is refused the admin mount": {
     "status": 403,
     "body": {
@@ -4026,6 +4148,124 @@
       "success": false,
       "error": "Access denied. No token provided.",
       "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a payment WaafiPay took": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000007201",
+        "referenceId": "INV-PAID-1",
+        "amount": 380,
+        "currency": "USD",
+        "phone": "252615550101",
+        "status": "COMPLETED",
+        "responseCode": "2001",
+        "responseMsg": null,
+        "waafiRequestId": null,
+        "rawResponse": {
+          "params": {
+            "state": "APPROVED",
+            "transactionId": "waafi-tx-0"
+          },
+          "responseCode": "2001"
+        },
+        "completedAt": null,
+        "outcomeUnknownAt": null,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-12-10T09:00:00.000Z",
+        "companyId": "000000000000000000000c0a",
+        "invoiceId": "000000000000000000007004",
+        "tenantId": "000000000000000000002001",
+        "financialPaymentId": "000000000000000000007102",
+        "initiatedByUserId": null,
+        "invoice": {
+          "id": "000000000000000000007004",
+          "invoiceNumber": "T-7004",
+          "balance": 0,
+          "status": "PAID",
+          "totalAmount": 380,
+          "paidAmount": 380
+        }
+      }
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | bad input: a reference that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | bad input: an Invoice that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | the manager of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | under an Invoice of a Building this manager has not": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | under another Company's Invoice": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | under another Invoice of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
     }
   },
   "manager | GET /financial/payments | a manager of another Building sees its own only": {
