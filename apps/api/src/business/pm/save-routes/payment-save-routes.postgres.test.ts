@@ -21,6 +21,7 @@ import { booked, changesOf, day, figures, NOW, proveSaveRoutes, said, type Actor
 
 const C = hexId(0xc0a); // Hamar Homes
 const D = hexId(0xd0a); // another Company
+const S = hexId(0xe0a); // a Company whose Property Management is suspended
 const person = (n: number, name: string, role: string, companyId: string | null): Actor => ({ id: hexId(0xa000 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = person(1, "Ahmed", "ADMIN", C);
 const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
@@ -32,10 +33,13 @@ const PLATFORM = person(7, "Sahra", "GLOBAL_ADMIN", null);
 const AMINA = person(8, "Amina", "TENANT", C);
 const CALI = person(9, "Cali", "TENANT", C);
 const D_TENANT = person(10, "Deeqa", "TENANT", D);
+const S_ADMIN = person(11, "Warsame", "ADMIN", S);
+const S_MANAGER = person(12, "Idil", "MANAGER", S);
 
 const HODAN = hexId(0xb01);
 const BAKARA = hexId(0xb02);
 const D_BUILDING = hexId(0xb03);
+const S_BUILDING = hexId(0xb04);
 const UNIT = { owned: hexId(0x1001), company: hexId(0x1002), bakara: hexId(0x1003), foreign: hexId(0x1004) };
 const TENANT = { owned: hexId(0x2001), company: hexId(0x2002), bakara: hexId(0x2003), foreign: hexId(0x2004) };
 const LEASE = { owned: hexId(0x4001), company: hexId(0x4002), bakara: hexId(0x4003), foreign: hexId(0x4004) };
@@ -65,18 +69,18 @@ async function seed(app: SaveRouteApp) {
   const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
   await add("subscription_plan", { id: PLAN, name: "Growth", monthly_price: 80, setup_price: 0, max_buildings: 5, max_staff_users: 10, ...at });
   await add("subscription_plan_version", { id: VERSION, plan_id: PLAN, version: 1, monthly_price: 49.5, setup_price: 0, price_per_extra_building: 10, max_buildings: 1, max_staff_users: 10, effective_from: day("2026-01-01") });
-  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
-    for (const capability of ["pm", "pos"]) await add("platform_entitlements", { id: `${id.slice(0, -2)}${capability}`, company_id: id, capability, source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+    for (const capability of ["pm", "pos"]) await add("platform_entitlements", { id: `${id.slice(0, -2)}${capability}`, company_id: id, capability, source: "plan", status: id === S && capability === "pm" ? "suspended" : "active", starts_on: day("2026-01-01"), ...at });
   }
   await add("company_membership", { id: MEMBERSHIP, company_id: C, plan_id: PLAN, plan_version_id: VERSION, start_date: day("2026-11-20"), end_date: day("2026-12-20"), status: "ACTIVE", ...at });
   await app.raw.$executeRawUnsafe(`UPDATE company SET current_plan_id = '${PLAN}', current_membership_id = '${MEMBERSHIP}' WHERE id = '${C}'`);
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER, PLATFORM, AMINA, CALI, D_TENANT]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER, PLATFORM, AMINA, CALI, D_TENANT, S_ADMIN, S_MANAGER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
-  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
+  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [S_BUILDING, S, "Jazeera House", S_MANAGER]] as const) {
     await add("building", { id, company_id: companyId, name, ...at });
     await add("staff_assignment", { id, company_id: companyId, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
   }
@@ -230,6 +234,10 @@ const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
 const FOREIGN_TENANT = "another Company's tenant";
+const NO_PM_ADMIN = "the admin of a Company whose Property Management is suspended";
+const NO_PM_MANAGER = "the manager of a Company whose Property Management is suspended";
+/** The module gate's own answer (403 MODULE_DISABLED), before any handler. */
+const MODULE_DISABLED = { status: 403, error: "This needs the Property Management module." };
 const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
 
 /** Rows a payment added to the Owner's ledger. */
@@ -1406,19 +1414,27 @@ const reads: ReadRouteCase[] = [
   { route: "GET /financial/payments/:paymentId/receipt-context", asks: ONE_PAYMENT, writes: { email_templates: "+3" } }, // the Company's templates are made at the first message
 ];
 
+/**
+ * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
+ * every route of a PM mount. Any other route has no such gate, so there that Company is answered as another Company is.
+ */
+const PM_GATED = /^\S+ \/financial\/(invoices|payments|owner-invoices|owner-invoice-payments)(\/|$)/;
+const ungated = (c: SaveRouteCase, foreign: string) => (c.strangers && foreign in c.strangers ? c.strangers[foreign] : ([404, "Payment not found"] as [number, string]));
+const asked = cases.map((c) => (PM_GATED.test(c.route) ? c : { ...c, strangers: { ...c.strangers, [NO_PM_ADMIN]: ungated(c, FOREIGN_ADMIN), [NO_PM_MANAGER]: ungated(c, FOREIGN_MANAGER) } }));
+
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
 proveSaveRoutes({
   name: "payments",
   group: GROUP,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
-    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: NO_PM_ADMIN, actor: S_ADMIN, ...MODULE_DISABLED }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: NO_PM_MANAGER, actor: S_MANAGER, ...MODULE_DISABLED }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
     tenant: { actor: AMINA, strangers: [{ who: FOREIGN_TENANT, actor: D_TENANT, status: 404, error: "Invoice not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }] },
     global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
     webhooks: { actor: null, strangers: [] },
   },
   seed,
-  cases,
+  cases: asked,
   also,
   named: {},
   reads: {
