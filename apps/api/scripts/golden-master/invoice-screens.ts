@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { ServiceInvoiceRegister } from "../../src/areas/pm/invoices/infrastructure/service.invoice-register";
-import { InvoicesController } from "../../src/areas/pm/invoices/presentation/invoices.controller";
+import { ServiceInvoiceRegister } from "../../src/business/pm/invoices/infrastructure/service.invoice-register";
+import { InvoicesController } from "../../src/business/pm/invoices/presentation/invoices.controller";
 
 /**
  * #222 (P3 M02; re-pointed IN THE SAME PR that deletes the Express handlers, as #205's): the invoice reads, cancel and

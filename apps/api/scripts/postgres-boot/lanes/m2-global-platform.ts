@@ -27,13 +27,13 @@ import { getPropertyOwnerDashboard } from "@/controller/property-owner/PropertyO
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 /**
- * #153: the two reads of global/selling are served by NestJS (src/areas/billing/overrides, through
+ * #153: the two reads of global/selling are served by NestJS (src/platform/billing/overrides, through
  * src/routes/nest/ported-routes.ts); their Express router (src/routes/global/overridesRoutes.ts) is deleted.
  */
 export const ported = [
   "GET /api/v1/global/selling/:companyId/overrides",
   "GET /api/v1/global/selling/:companyId/billing",
-  // #204: the six reads of global/plans and global/promo-codes (src/areas/billing/catalogue); their Express routers
+  // #204: the six reads of global/plans and global/promo-codes (src/platform/billing/catalogue); their Express routers
   // (plansRoutes.ts, promoCodesRoutes.ts) are deleted.
   "GET /api/v1/global/plans",
   "GET /api/v1/global/plans/for-sale",

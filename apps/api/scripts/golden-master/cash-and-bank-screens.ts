@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { ServiceCashAndBankBooks } from "../../src/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
-import { CashAndBankController } from "../../src/areas/books/cash-and-bank/presentation/cash-and-bank.controller";
+import { ServiceCashAndBankBooks } from "../../src/business/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
+import { CashAndBankController } from "../../src/business/books/cash-and-bank/presentation/cash-and-bank.controller";
 
 /**
  * #205 (P3 M01; owner ruling: re-pointed IN THE SAME PR that deletes the Express handlers, so the screen check never

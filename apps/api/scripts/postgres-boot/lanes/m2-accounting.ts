@@ -11,7 +11,7 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { getBalanceSheet, getBooksSettings, getChart, getExpensesBreakdown, getHealthCheck, getJournalEntry, getLedgerAccountHistoryHandler, getLedgerAccounts, getManualJournals, getOpeningBalancesHandler, getProfitAndLoss, getSplitProblems, getSystemStartChangePreview, getSystemStartPreview, getTenantBalances, getTenantReceivable, getTrialBalance } from "@/controller/admin/accounting/AccountingController";
 import { getExpenseById, getExpenseCategories, getExpenseCategoryById, getExpenseSummaryByCategory, getExpenses } from "@/controller/admin/expense/ExpenseController";

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ default: {} }));
-vi.mock("@/areas/pm/lease-history", () => ({ syncLeaseHistoryForUnit: async () => undefined }));
-vi.mock("@/areas/core/ownership.service", () => ({ writeOwnershipOccupancyCache: async () => undefined }));
+vi.mock("@/business/pm/lease-history", () => ({ syncLeaseHistoryForUnit: async () => undefined }));
+vi.mock("@/business/core/ownership.service", () => ({ writeOwnershipOccupancyCache: async () => undefined }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { syncUnitOccupancy } from "./unit-occupancy.service";

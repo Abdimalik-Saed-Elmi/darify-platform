@@ -1,6 +1,6 @@
 import { Request as ExpressRequest, Response } from "express";
 // ----- brief 9 SW -----
-import { hiddenSmsRelatedEntityTypes, optionalFieldNotIn } from "@/areas/platform/access/hidden-traces";
+import { hiddenSmsRelatedEntityTypes, optionalFieldNotIn } from "@/platform/access/hidden-traces";
 // ----- end brief 9 SW -----
 import type { Prisma } from "@prisma/client";
 import {

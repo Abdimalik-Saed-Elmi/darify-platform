@@ -1,12 +1,12 @@
 import { RequestMethod } from "@nestjs/common";
-import { FacilityModule } from "@/areas/core/facility/facility.module";
+import { FacilityModule } from "@/business/core/facility/facility.module";
 import {
   FACILITY_BULK_CREATE_ROUTES,
   FACILITY_BY_ID_ROUTES,
   FACILITY_CREATE_ROUTES,
   FACILITY_LIST_ROUTES,
-} from "@/areas/core/facility/presentation/facility.routes";
-import { companyWritability } from "@/areas/platform/access/company-writability";
+} from "@/business/core/facility/presentation/facility.routes";
+import { companyWritability } from "@/platform/access/company-writability";
 import type { BoundRoute } from "./chain";
 
 /** #103, #104: the Company's facilities - FacilityModule, as the composition root registers it. */

@@ -27,11 +27,11 @@ export const ported = [
   "GET /api/v1/admin/facilities/:facilityId",
   "GET /api/v1/manager/facilities",
   "GET /api/v1/manager/facilities/:facilityId",
-  // #106: the two Persons reads, served by NestJS (src/areas/core/person); Person.Routes.ts keeps only the
+  // #106: the two Persons reads, served by NestJS (src/business/core/person); Person.Routes.ts keeps only the
   // owner login (a POST, which this read lane does not compare).
   "GET /api/v1/admin/persons",
   "GET /api/v1/admin/persons/:personId",
-  // #105: the four unit-type reads, served by NestJS (src/areas/core/unit-type) on both mounts; their Express
+  // #105: the four unit-type reads, served by NestJS (src/business/core/unit-type) on both mounts; their Express
   // router (UnitTypeCompany.Routes.ts) is deleted.
   "GET /api/v1/admin/unit-types",
   "GET /api/v1/admin/unit-types/:unitTypeId",

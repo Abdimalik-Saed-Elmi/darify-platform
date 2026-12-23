@@ -6,7 +6,7 @@ import {
   getLevyPaymentReceipt,
   listAssociationLevyPayments,
   sendAssociationArrearsReminders,
-} from "@/areas/assoc/levy-payment.controller";
+} from "@/business/assoc/levy-payment.controller";
 import { requireModule } from "@/middlewares/module-switch";
 
 /** Brief 8 D: levy payments and arrears, under /associations/:associationId (beside section B's association routes). */

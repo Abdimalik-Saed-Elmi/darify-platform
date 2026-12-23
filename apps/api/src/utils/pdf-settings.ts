@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { withAddedCompanyIdFrom } from "@/lib/added-company-id";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { withCacheBust } from "@/utils/cache-bust-url";
-import { DEFAULT_PDF_LOGO_HEIGHT, DEFAULT_PDF_LOGO_WIDTH, clampPdfLogoPx } from "@/areas/platform/document-look";
+import { DEFAULT_PDF_LOGO_HEIGHT, DEFAULT_PDF_LOGO_WIDTH, clampPdfLogoPx } from "@/platform/document-look";
 
 /**
  * Default PDF settings used when a company has not yet customized its
@@ -218,7 +218,7 @@ export async function resolveEffectivePdfContext(
     // nothing on the dashboard, which is why that was judged bounded.
     //
     // (ITEM V IS CLOSED: since the owner's ruling of 19 November 2026, 06:30, every door measures -
-    // src/areas/platform/company-colours.ts. This boundary stays all the same. A pair stored BEFORE
+    // src/platform/company-colours.ts. This boundary stays all the same. A pair stored BEFORE
     // the doors measured is still on the record, and a readable dashboard colour is still not a
     // document's colour.)
     //

@@ -2,7 +2,7 @@
 /*
  * TICKET 79, A SECOND DEFECT FOUND ON THE WAY (BROKEN-81-CAUSES F14, 5 December 2026).
  *
- * `ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX` (src/areas/utility/bill-index.ts) is the unique index that
+ * `ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX` (src/business/utility/bill-index.ts) is the unique index that
  * is supposed to refuse a SECOND LIVE UtilityBill for the same unit and period. Its
  * `partialFilterExpression` is:
  *

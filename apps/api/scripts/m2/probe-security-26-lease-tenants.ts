@@ -17,7 +17,7 @@
 import type { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import { createLeaseForUnit, updateLease } from "@/controller/admin/lease/LeaseController";
-import { listTenantDocuments } from "@/areas/pm/tenants/infrastructure/tenant-document-handlers";
+import { listTenantDocuments } from "@/business/pm/tenants/infrastructure/tenant-document-handlers";
 
 const url = process.env.DATABASE_URL ?? "";
 if (!/^mongodb:\/\/127\.0\.0\.1:\d+\/[a-z0-9_]+_src\?/.test(url)) {

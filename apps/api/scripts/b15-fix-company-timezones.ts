@@ -10,7 +10,7 @@
  * Golden-master hook: part of scripts/b15-tz-hook.ts.
  */
 import "dotenv/config";
-import { fixCompanyTimeZones, type TimeZoneFixDb } from "../src/areas/platform/company-time-zone-fix";
+import { fixCompanyTimeZones, type TimeZoneFixDb } from "../src/platform/company-time-zone-fix";
 
 /** GM_BEFORE_EXERCISE hook form. */
 export default async function hook(client: unknown): Promise<void> {

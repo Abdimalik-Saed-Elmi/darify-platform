@@ -84,7 +84,7 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // 1 explicit NULL -> NULL, 3 set -> set; nullable, no default.
   // docs/docs/findings/M2-ticket79-utility-dashboard-1205/measure/isset-utilitybill-billing-period-start.json
   ["UtilityBill.billingPeriodStart", "null"],
-  // P2-12 (#110): activeInventoryItem (src/areas/sales/inventory-item.service.ts), the open sales
+  // P2-12 (#110): activeInventoryItem (src/business/sales/inventory-item.service.ts), the open sales
   // inventory item of a Unit, read by sales' building end and attach. MEASURED CLEAN on a lane copy
   // carrying P2-12's plant - `sukaan_b23_test` holds 0 SalesInventoryItem rows: 2 ABSENT -> NULL,
   // 1 explicit NULL -> NULL, 3 set -> set; nullable, no default.
@@ -97,7 +97,7 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // New with migration 0008, nullable and with no default: no document or row holds it before the release.
   ["WaafiPayTransaction.refundClaimedAt", "null"],
   // An invitation not yet accepted: nullable, no default, never written when the row is made, so absent and NULL are
-  // the same state (src/areas/platform/onboarding/user-invitation.service.ts).
+  // the same state (src/platform/onboarding/user-invitation.service.ts).
   ["UserInvitation.acceptedAt", "null"],
 ]);
 

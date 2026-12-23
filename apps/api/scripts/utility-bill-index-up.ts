@@ -54,7 +54,7 @@ import {
   inspectOneLiveBillIndex,
   ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX,
   UTILITY_BILL_COLLECTION,
-} from "../src/areas/utility/bill-index";
+} from "../src/business/utility/bill-index";
 
 export type UtilityBillIndexUpResult = {
   /** bills whose `isVoided` is not a boolean when the run began (read before anything was written) */

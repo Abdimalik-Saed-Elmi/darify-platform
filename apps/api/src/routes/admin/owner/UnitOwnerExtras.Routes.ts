@@ -3,7 +3,7 @@ import { getUnitAssignment } from "@/controller/admin/owner/UnitAssignmentContro
 import { getUnitFeeSettings } from "@/controller/admin/owner/UnitFeeSettingsController";
 
 // #207 (P3 M05): PUT / of each router (the unit assignment and the fee terms) is served by NestJS
-// (src/areas/pm/unit-owner-writes, through src/routes/nest/binders/ownership.ts). The reads stay here.
+// (src/business/pm/unit-owner-writes, through src/routes/nest/binders/ownership.ts). The reads stay here.
 const assignmentRouter = Router({ mergeParams: true });
 assignmentRouter.get("/", getUnitAssignment);
 

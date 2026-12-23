@@ -80,7 +80,7 @@ const INVENTABLE_REQUIRED: Readonly<Record<string, Readonly<Record<string, unkno
     /*
      * Checked before it was put here: `floorNumber` is VALIDATED and never branched on. The only
      * production reads are `floorNumber < 1` and `floorNumber > buildingFloors` in
-     * BuildingUnitController (since #108 the unit domain, src/areas/core/unit/domain/unit.ts), plus two places
+     * BuildingUnitController (since #108 the unit domain, src/business/core/unit/domain/unit.ts), plus two places
      * that pass it straight through to a response. So 1 is a
      * valid floor and no answer moves.
      *
@@ -822,7 +822,7 @@ export class FakePrisma {
     /*
      * `$runCommandRaw`, because the app really uses it and its absence was reported as a product bug.
      *
-     * `setTenantPersonId` (src/areas/pm/person-links.ts:42) writes the Person link with a raw Mongo
+     * `setTenantPersonId` (src/business/pm/person-links.ts:42) writes the Person link with a raw Mongo
      * update, on purpose: "so the link does not bump Tenant.updatedAt (it is not a business change)".
      * Without this, every path through `syncTenantPerson` threw `db.$runCommandRaw is not a function`,
      * the controller caught it and answered a generic 500, and the PM route characterisation RECORDED

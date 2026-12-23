@@ -7,7 +7,7 @@ import { BUILDING_EXPORT_KEYS, buildingExportQuery } from "./building-export-que
  * the rows and columns the screen is showing."
  *
  * The three key names are pinned against the API's own parser (`parseBuildingExportQuery` in
- * `src/areas/core/excel/building.rows.ts`, which validates with `buildingListQuerySchema` and keeps
+ * `src/business/core/excel/building.rows.ts`, which validates with `buildingListQuerySchema` and keeps
  * `search`, `buildingKind` and `isActive`). **A fourth filter added to that screen reddens the last
  * case here** rather than quietly producing an export that is wider than the list - which is the
  * whole reason the mapping is a function in `lib/` and not three lines inside the component.

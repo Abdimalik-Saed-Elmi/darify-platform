@@ -344,7 +344,7 @@
       "what": "hand a sold unit over (sale -> pm/assoc/none)",
       "class": "MONEY",
       "evidenceRule": "unobserved",
-      "reason": "the pm port reads invoices and rent-bearing leases to refuse a transfer that would move rent between owners (areas/pm/unit-handover.ts:88-110) and transfers Ownership (ownership.service.ts:180-267); Phase 3",
+      "reason": "the pm port reads invoices and rent-bearing leases to refuse a transfer that would move rent between owners (business/pm/unit-handover.ts:88-110) and transfers Ownership (ownership.service.ts:180-267); Phase 3",
       "planModels": [
         "Ownership"
       ],
@@ -356,7 +356,7 @@
             "UnitEvent",
             "UnitFeeSettings"
           ],
-          "when": "#207 (P3 M05): a closed sale of the Unit (a Deal), on a Company holding the Real Estate Module, to a buyer whose Person holds an owner login - transferOwnership closes the seller's Ownership and opens the buyer's, the ManagementMandate follows, the fee row is re-pointed and both are recorded as UnitEvents. This fixture holds no Deal (0 sales_deals), so the comparator compares the handover's refusals only; the 2xx is held by the real-PG test (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts) and golden-master step 07 (H1)"
+          "when": "#207 (P3 M05): a closed sale of the Unit (a Deal), on a Company holding the Real Estate Module, to a buyer whose Person holds an owner login - transferOwnership closes the seller's Ownership and opens the buyer's, the ManagementMandate follows, the fee row is re-pointed and both are recorded as UnitEvents. This fixture holds no Deal (0 sales_deals), so the comparator compares the handover's refusals only; the 2xx is held by the real-PG test (src/business/core/ownership-writes/ownership-writes.postgres.test.ts) and golden-master step 07 (H1)"
         }
       ]
     },

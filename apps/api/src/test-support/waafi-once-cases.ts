@@ -967,7 +967,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
     });
     it("round 3: a plain cancel of a payment on a cancelled Invoice leaves it cancelled and owing nothing", async () => {
       const { invoiceId, referenceId } = await unknownAttempt();
-      const { ServiceInvoiceRegister } = await import("@/areas/pm/invoices/infrastructure/service.invoice-register");
+      const { ServiceInvoiceRegister } = await import("@/business/pm/invoices/infrastructure/service.invoice-register");
       await new ServiceInvoiceRegister().cancel(ids.company, invoiceId, "Raised by mistake", ids.admin);
       expect((await settle(invoiceId, referenceId, TAKEN)).status).toBe(200);
       const [p] = await db().financialPayment.findMany({ where: { companyId: ids.company } });
@@ -1023,7 +1023,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       const invoiceId = await bill();
       waafi.replies.API_PURCHASE = "waiting";
       const { referenceId } = (await pay(invoiceId)).body.data;
-      const { ServiceInvoiceRegister } = await import("@/areas/pm/invoices/infrastructure/service.invoice-register");
+      const { ServiceInvoiceRegister } = await import("@/business/pm/invoices/infrastructure/service.invoice-register");
       await new ServiceInvoiceRegister().cancel(ids.company, invoiceId, "Raised by mistake", ids.admin);
       const before = await ledger();
       await signed("authorization", referenceId, "APPROVED");

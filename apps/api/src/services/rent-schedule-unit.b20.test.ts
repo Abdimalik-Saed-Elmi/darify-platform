@@ -10,7 +10,7 @@ import { guardRentScheduleUnit, rentSchedulePeriodMoved } from "./rent-schedule-
  * Ruling C (the owner, 14 November 2026): "A hand-made rent schedule on a flat not in Property
  * Management — refuse it. Same rule, same refusal sentence as a lease."
  *
- * The world is the one rulings G and J are tested in (areas/pm/owner-charge-guard.b19.test.ts):
+ * The world is the one rulings G and J are tested in (business/pm/owner-charge-guard.b19.test.ts):
  * Dayax has a Property Management period from 10 August 2026; flat 7 holds an open role; flat 8's
  * role ended on 1 October 2026; flat 1 never had one; Waberi has no period at all. Every name and
  * number is invented.

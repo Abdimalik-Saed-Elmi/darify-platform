@@ -1,4 +1,4 @@
-import type { CompanyTimeZonePorts } from "@/areas/platform/company-time-zone";
+import type { CompanyTimeZonePorts } from "@/platform/company-time-zone";
 import { companyHasJournalEntries } from "@/services/books/books.service";
 
 /**

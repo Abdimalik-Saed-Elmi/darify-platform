@@ -1,17 +1,17 @@
 import type express from "express";
 import { RequestMethod } from "@nestjs/common";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
 import { UNIT_HANDOVER_PORTS, unitHandoverSwitch } from "@/routes/admin/unit/UnitHandover.Routes";
-import { OwnershipWritesModule } from "@/areas/core/ownership-writes/ownership-writes.module";
-import { OWNERSHIP_BY_ID_ROUTES, UNIT_HANDOVER_ROUTE, UNIT_OWNERSHIPS_ROUTES } from "@/areas/core/ownership-writes/presentation/ownership-writes.routes";
-import { UnitOwnerWritesModule } from "@/areas/pm/unit-owner-writes/unit-owner-writes.module";
+import { OwnershipWritesModule } from "@/business/core/ownership-writes/ownership-writes.module";
+import { OWNERSHIP_BY_ID_ROUTES, UNIT_HANDOVER_ROUTE, UNIT_OWNERSHIPS_ROUTES } from "@/business/core/ownership-writes/presentation/ownership-writes.routes";
+import { UnitOwnerWritesModule } from "@/business/pm/unit-owner-writes/unit-owner-writes.module";
 import {
   OWNER_BULK_OWNERSHIPS_ROUTES,
   UNIT_ASSIGNMENT_ROUTES,
   UNIT_FEE_SETTINGS_ROUTES,
   UNIT_OWNER_BOOTSTRAP_ROUTES,
-} from "@/areas/pm/unit-owner-writes/presentation/unit-owner-writes.routes";
+} from "@/business/pm/unit-owner-writes/presentation/unit-owner-writes.routes";
 import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
 

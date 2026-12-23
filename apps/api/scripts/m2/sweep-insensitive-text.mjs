@@ -40,7 +40,7 @@
  *     unit.unitNumber, PAGED. The review's named case: `?search=ö` against a tenant `Özdemir`
  *     returns the invoice on MongoDB and nothing on PostgreSQL once the column collates "C".
  *   - src/services/supplier/supplier.service.ts  listSuppliers' name/phone search.
- *   - src/areas/pm/person-links.ts  email `equals` + insensitive, which is not even an A/B
+ *   - src/business/pm/person-links.ts  email `equals` + insensitive, which is not even an A/B
  *     question: it stops matching an address differing only in non-ASCII case.
  *
  * VERDICT (exit code; the JSON's `verdict` says the same): 0 = every required site is on the list
@@ -208,7 +208,7 @@ const pagedColumns = [...new Set(resolved.filter((s) => s.paged === true).map((s
 const requires = [
   { what: "listInvoices search (invoiceNumber + tenant.displayName + unit.unitNumber), PAGED", file: "src/controller/admin/financial/InvoiceController.ts", paged: true },
   { what: "listSuppliers search (name, phone)", file: "src/services/supplier/supplier.service.ts", paged: null },
-  { what: "person-links email equals+insensitive (not an A/B question: it stops matching)", file: "src/areas/pm/person-links.ts", paged: null },
+  { what: "person-links email equals+insensitive (not an A/B question: it stops matching)", file: "src/business/pm/person-links.ts", paged: null },
 ];
 const required = requires.map((q) => {
   const hits = resolved.filter((s) => s.file === q.file);

@@ -1,0 +1,74 @@
+import fs from "fs";
+import path from "path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Brief 16 item 4: sales's building attachment service is the only writer of `SalesBuildingAttachment`
+ * (`sales_building_attachments`), so the rules it goes through cannot be bypassed:
+ *   - one open period per Building, no overlap with a closed one (core building-roles.ts);
+ *   - no row is ever deleted, and a row's Building and start date are never edited.
+ * The same scan as the Association single-writer test (src/business/assoc/assoc-single-writer.test.ts).
+ * The table has no declared relation (ADR-020), so there is no nested write to look for.
+ */
+
+const ROOT = path.resolve(__dirname, "..", "..", "..");
+const ONLY_WRITER = "src/business/sales/building-attachment.service.ts";
+const WRITE = String.raw`(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)`;
+const DELETE = String.raw`(delete|deleteMany)`;
+const MODELS = [{ delegate: "salesBuildingAttachment", collection: "sales_building_attachments" }];
+const patternsFor = (m: (typeof MODELS)[number], verbs: string): Array<[string, RegExp]> => [
+  [`${m.delegate} delegate write`, new RegExp(String.raw`\.${m.delegate}\s*\.\s*${verbs}\s*\(`)],
+  [`raw command on ${m.collection}`, new RegExp(String.raw`(update|insert|delete|findAndModify|findandmodify)\s*:\s*["']${m.collection}["']`)],
+  [`mongodb driver on ${m.collection}`, new RegExp(String.raw`collection\(\s*["']${m.collection}["']\s*\)`)],
+];
+const PATTERNS = MODELS.flatMap((m) => patternsFor(m, WRITE));
+const DELETES = MODELS.flatMap((m) => patternsFor(m, DELETE).slice(0, 1));
+
+function productionFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules" || entry.name === "golden-master-out") continue;
+      out.push(...productionFiles(p));
+    } else if (/\.(ts|js)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name)) out.push(p);
+  }
+  return out;
+}
+
+describe("SalesBuildingAttachment has one writer (Brief 16 item 4)", () => {
+  const files = [...productionFiles(path.join(ROOT, "src")), ...productionFiles(path.join(ROOT, "scripts"))].map((f) => path.relative(ROOT, f).split(path.sep).join("/"));
+  const text = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
+
+  it("no other file writes it", () => {
+    const offenders: string[] = [];
+    for (const file of files) {
+      if (file === ONLY_WRITER) continue;
+      const src = text(file);
+      for (const [what, re] of PATTERNS) if (re.test(src)) offenders.push(`${file}: ${what}`);
+    }
+    expect(offenders).toEqual([]);
+  }, 120_000);
+
+  it("the service writes it, never deletes, and never edits a row's Building, Company or start date", () => {
+    const src = text(ONLY_WRITER);
+    expect(/\.salesBuildingAttachment\s*\.\s*create\s*\(/.test(src)).toBe(true);
+    expect(DELETES.filter(([, re]) => re.test(src)).map(([w]) => w)).toEqual([]);
+    // Every update written inline: its data never names the row's identity or its start.
+    const updates = [...src.matchAll(/salesBuildingAttachment\s*\.\s*(update|updateMany|upsert)\s*\(\{[^]*?data: (\{[^;]*?\})\s*\}\)/g)];
+    expect(updates.length).toBeGreaterThanOrEqual(1);
+    for (const u of updates) expect(u[2]).not.toMatch(/\b(buildingId|companyId|effectiveFrom)\b/);
+    // The close is the detach core's detachBuildingRole calls: effectiveTo and who.
+    expect(updates.some((u) => u[1] === "update" && /^\{ effectiveTo, openSlot: id, /.test(u[2]))).toBe(true);
+    // Ledger review F1: the open row takes the slot, and only the close gives it up (to the row id).
+    expect(src).toMatch(/effectiveTo: null,\s*openSlot: OPEN_SLOT,/);
+    expect(src.match(/openSlot:/g)).toHaveLength(2);
+  });
+
+  it("the patterns catch each kind of write (self-test)", () => {
+    for (const s of ["await tx.salesBuildingAttachment.create({})", "await db.salesBuildingAttachment\n .deleteMany({})", 'db.$runCommandRaw({ delete: "sales_building_attachments" })', 'mc.db().collection("sales_building_attachments")']) {
+      expect(PATTERNS.some(([, re]) => re.test(s)), s).toBe(true);
+    }
+    expect(PATTERNS.some(([, re]) => re.test("await db.salesBuildingAttachment.findMany({})"))).toBe(false);
+  });
+});

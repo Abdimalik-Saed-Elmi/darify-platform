@@ -31,7 +31,7 @@ import {
   dropOneLiveBillPerUnitPeriodIndex,
   ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX,
   UTILITY_BILL_COLLECTION,
-} from "../src/areas/utility/bill-index";
+} from "../src/business/utility/bill-index";
 
 /**
  * The definition on main before ticket 81, kept verbatim - field order included, because MongoDB

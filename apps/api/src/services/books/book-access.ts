@@ -18,9 +18,9 @@
  * simply does not appear"), through each caller's existing not-found path.
  */
 import prisma from "@/lib/prisma";
-import { capabilityOfBookRef } from "@/areas/platform/entitlements/catalogue";
-import { companyMayUse } from "@/areas/platform/access/module-access";
-import type { AccessMode } from "@/areas/platform/entitlements/current-use";
+import { capabilityOfBookRef } from "@/platform/entitlements/catalogue";
+import { companyMayUse } from "@/platform/access/module-access";
+import type { AccessMode } from "@/platform/entitlements/current-use";
 
 export async function bookRowVisible(companyId: string | null | undefined, bookRef: string | null | undefined, mode: AccessMode): Promise<boolean> {
   const capability = capabilityOfBookRef(bookRef);

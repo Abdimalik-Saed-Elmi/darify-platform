@@ -85,8 +85,8 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
   };
   const ctl = (mod: unknown) => mod as Record<string, Handler>;
   const cashAndBank = async () => {
-    const { CashAndBankController } = await import("@/areas/books/cash-and-bank/presentation/cash-and-bank.controller");
-    const { ServiceCashAndBankBooks } = await import("@/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books");
+    const { CashAndBankController } = await import("@/business/books/cash-and-bank/presentation/cash-and-bank.controller");
+    const { ServiceCashAndBankBooks } = await import("@/business/books/cash-and-bank/infrastructure/service.cash-and-bank-books");
     const c = new CashAndBankController(new ServiceCashAndBankBooks());
     return {
       createBankDeposit: (req: never, res: never) => c.createBankDeposit(req, res),

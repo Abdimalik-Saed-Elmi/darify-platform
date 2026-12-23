@@ -1,5 +1,5 @@
 {
-  "$comment": "Written by hr-people-handover.test.ts with P2_RECORD_HR_PEOPLE=1 at the pinned ref (the last commit with the six designation and staff writes and their four reads on Express). Raw answers of the legacy app served directly and the rows each scenario left; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key inside a recorded staff member's `user` is the FAKE client returning whole rows for a nested `select` - not the app's answer; the real omission is proven on PostgreSQL by src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts.",
+  "$comment": "Written by hr-people-handover.test.ts with P2_RECORD_HR_PEOPLE=1 at the pinned ref (the last commit with the six designation and staff writes and their four reads on Express). Raw answers of the legacy app served directly and the rows each scenario left; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key inside a recorded staff member's `user` is the FAKE client returning whole rows for a nested `select` - not the app's answer; the real omission is proven on PostgreSQL by src/business/hr/people/infrastructure/prisma-people.postgres.test.ts.",
   "scenarios": [
     {
       "name": "designations list 200, allowed Origin",

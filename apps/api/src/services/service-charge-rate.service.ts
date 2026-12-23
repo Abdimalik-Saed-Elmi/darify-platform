@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { readRentalProfiles, rentalValuesFor, type RentalDb } from "@/areas/pm/rental-profile/rental-profile.service";
+import { readRentalProfiles, rentalValuesFor, type RentalDb } from "@/business/pm/rental-profile/rental-profile.service";
 
 /**
  * Owner Service Charge rate resolution (CONTEXT.md: "Service Charge Rate").

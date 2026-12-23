@@ -1,7 +1,7 @@
 import type { Handler } from "./handler";
 
 /**
- * #108: the unit list and unit detail screens are NestJS's (src/areas/core/unit); the Express handlers are deleted. They are
+ * #108: the unit list and unit detail screens are NestJS's (src/business/core/unit); the Express handlers are deleted. They are
  * answered by the NestJS UnitController, composed as the composition root composes it (kernel split K-C6: platform's
  * currency lookup handed in) - see ../unit-screens.ts.
  */

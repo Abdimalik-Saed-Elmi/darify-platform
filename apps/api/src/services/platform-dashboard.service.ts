@@ -2,11 +2,11 @@ import prisma from "@/lib/prisma";
 import { computeBilling, overrideIsLive, type LiveOverride, type PinnedPricing } from "@/services/company-override.service";
 // Billing may not read core (ADR-009): platform holds the building reader, as it does for the
 // single-company picture. The architecture check refused the direct read twice before this.
-import { buildingCountsByCompany } from "@/areas/platform/ports/building-count";
+import { buildingCountsByCompany } from "@/platform/ports/building-count";
 import { PROCESS_FAULT_AUDIT_ACTION } from "@/lib/process-fault";
 // A PostingFailure is the books' (ADR-009), and billing may not read books: books plugs its own
 // reader into platform's port, and the dashboard asks platform. The check refused the direct read.
-import { recentJobFailures } from "@/areas/platform/ports/job-failures";
+import { recentJobFailures } from "@/platform/ports/job-failures";
 
 /**
  * THE PLATFORM DASHBOARD (item 4; the owner, PLATFORM.md section 6, built 16 November 2026).

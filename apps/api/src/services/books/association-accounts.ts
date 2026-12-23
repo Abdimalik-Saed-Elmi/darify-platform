@@ -34,7 +34,7 @@
  *
  * books may not read the Association record (books reads only core and
  * platform), so the caller in `assoc` passes the money Account id and the name;
- * see `src/areas/assoc/association-books.ts`.
+ * see `src/business/assoc/association-books.ts`.
  */
 import type { Prisma } from "@prisma/client";
 import { createLedgerAccount } from "./books.service";

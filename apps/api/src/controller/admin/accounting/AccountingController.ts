@@ -27,7 +27,7 @@ import {
 } from "@/services/report/accounting-reports.service";
 import { stockSubledger } from "@/services/books/ports/subledger-port";
 import { businessDayKey, zonedTimeToUtc } from "@/utils/business-timezone";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import {
   catchUpBooks,
   changeSystemStartDate,

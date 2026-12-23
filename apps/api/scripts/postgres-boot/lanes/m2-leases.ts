@@ -11,7 +11,7 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import leaseRoutes from "@/routes/admin/lease/Lease.Routes";
 import { leaseTenantsUnderLeaseRouter } from "@/routes/admin/lease/LeaseTenant.Routes";
 import { rentScheduleUnderLeaseRouter } from "@/routes/admin/rent/RentSchedule.Routes";

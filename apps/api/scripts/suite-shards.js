@@ -176,29 +176,29 @@ const POSTGRES_SUITES = {
   "src/prisma/create-platform-admin.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.
-  "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/core/unit-type/unit-type-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #155: the unit rulings and the unit-type race (row locks) on real rows. Same scratch database; its own schema.
-  "src/areas/core/unit/unit-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/core/unit/unit-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #190: the supplier-utility re-post RUNS on PostgreSQL (it was silently skipped). Same scratch database; its own schema.
   "src/services/books/repost-guard.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // F2 (owner ruling 2): two money transactions colliding on PostgreSQL, forced through the real runner and routes.
   // Same scratch database; each file makes and drops its own schema (src/test-support/pg-race.ts).
   "src/services/financial/money-concurrency.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/controller/admin/financial/payment-invoice.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
-  "src/areas/pm/building-attachment.concurrent.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
-  "src/areas/sales/building-attachment.concurrent.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/building-attachment.concurrent.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/sales/building-attachment.concurrent.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/controller/utility/cancel-bill.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #203 (Fable on #206): a tenant's portal login and a tenant document, written through the real client on PostgreSQL.
   // Same scratch database; its own schema.
-  "src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #214 (P2-17): a staff member's login, written and answered through the real client on PostgreSQL: the answer names
   // only the selected fields, never the hash. Same scratch database; its own schema.
-  "src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/hr/people/infrastructure/prisma-people.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #221 (P2-18): the settings writes the write comparator cannot compare (a random IV or secret), through the real client
   // on PostgreSQL, with the providers faked. Same scratch database; its own schema.
-  "src/areas/platform/company-settings/infrastructure/prisma-company-settings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/platform/company-settings/infrastructure/prisma-company-settings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #233 (P2-19): company settings B and the utility portal's settings, the same way: the writes the comparator cannot compare.
-  "src/areas/utility/portal-settings/infrastructure/prisma-portal-settings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/utility/portal-settings/infrastructure/prisma-portal-settings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/utility/utility-bill-reminder.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.
@@ -208,9 +208,9 @@ const POSTGRES_SUITES = {
   "src/services/books/books-first-use.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/books/same-source-posting.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #205 (P3 M01): every Cash & Bank money 2xx and two Transfers into one Account at once. Same scratch database; its own schema.
-  "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/books/cash-and-bank/cash-and-bank.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #222 (P3 M02): cancel, DELETE, numbering and a reminder on real rows, with their races. Same scratch database; its own schema.
-  "src/areas/pm/invoices/invoices.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/invoices/invoices.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // Overlapping-request hardening: two requests on one Invoice, one rent period, one Utility Charge or one Expense, and migration
   // 0006 against the clash rule. Same scratch database; each its own schema.
   "src/controller/admin/financial/invoice-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
@@ -231,42 +231,42 @@ const POSTGRES_SUITES = {
   "src/services/financial/waafi-once.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
   // rows. Same scratch database; its own schema.
-  "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/platform/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #207 (P3 M05): the ownership writes' money 2xx, and two changes of Owner racing on one Unit
   // (one_active_mandate_per_unit). Same scratch database; each its own schema.
-  "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/core/ownership-writes/ownership-writes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/ownership-creation.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #210: the handover moves the Management Mandate and no money. Same scratch database; its own schema.
-  "src/areas/core/ownership-writes/unit-handover.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/core/ownership-writes/unit-handover.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of leases, rent schedules, reservations and owner logins still on Express, by real requests
   // through the whole app. Same scratch database; its own schema.
-  "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/lease-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // Lease discount checks: what the two lease saves and migrations 0002 and 0007 take and refuse. Same scratch database; its own schema.
-  "src/areas/pm/save-routes/lease-discount.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/lease-discount.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes that take, split, cancel or refund a payment, and the payment settings and callbacks. Likewise.
-  "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/payment-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of expenses and their categories, invoices, owner invoices and the books. Likewise.
-  "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/expense-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // Lease discounts lower the invoiced rent: every run that bills or schedules rent, and by real requests. Likewise.
   "src/services/financial/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
-  "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/lease-discount-billing.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // Rent schedules and the invoicing runs agree: regenerate, Invoices that name no Lease, the deposit, the alarm. Likewise.
   "src/services/financial/rent-schedule-runs.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of owners, their money and a building's period in Property Management. Likewise.
-  "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/owner-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of payroll: allowances, deductions, salary structures, advances and payrolls. Likewise.
-  "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/payroll-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of utilities: meter readings on Invoices, Service Providers and their logins, Bulk Bills, and the
   // service provider portal's bills. Likewise.
-  "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/utility-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of the shop and stock: Supplies, Shop Products, Shop sales, and Supplier Bills and payouts. Likewise.
-  "src/areas/pm/save-routes/shop-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/shop-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of sign-in, users and messages: signing in and out, invitations, the Company's and the platform's
   // logins, module access, alarms, the automation run, messages and the platform's e-mail, SMS and WhatsApp. Likewise.
-  "src/areas/pm/save-routes/auth-users-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/auth-users-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of the platform and settings: the Company's profile and lease terms, platform staff's Companies, plans,
   // memberships, Module switches, e-mail templates and system settings, an audit row hidden, and a login's own password. Likewise.
-  "src/areas/pm/save-routes/platform-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/business/pm/save-routes/platform-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
@@ -574,8 +574,8 @@ for (const r of runs) {
    *
    * THE MESSAGE DOES NOT NAME AN ENVIRONMENT VARIABLE, and the first version of it did - wrongly.
    * It said "TIER2_INDEX_TEST_URL is set but did not match 127.0.0.1", which was true of 26 of the
-   * 30 mongo suites and false of the other four: `src/areas/assoc/*` three use ASSOC_MONGO_TEST_URL
-   * (and want a URL carrying a `<name>_test?` database), and `src/areas/sales/double-sale` uses
+   * 30 mongo suites and false of the other four: `src/business/assoc/*` three use ASSOC_MONGO_TEST_URL
+   * (and want a URL carrying a `<name>_test?` database), and `src/business/sales/double-sale` uses
    * TITLE_TEST_URL. So the gate confidently blamed a variable that was not the one at fault. A gate
    * that guesses the cause is worse than one that reports only what it measured, because the guess
    * is what gets acted on - it points at the file's own header instead, which is where the truth is.

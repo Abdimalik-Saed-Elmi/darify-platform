@@ -6,7 +6,7 @@ import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import { nextSession } from "@/lib/token-blacklist";
-import { roleChangeEndsSessions } from "@/areas/platform/authenticator-app/app-store";
+import { roleChangeEndsSessions } from "@/platform/authenticator-app/app-store";
 import { passwordProblem } from "@/lib/password-rules";
 
 interface Request extends ExpressRequest {

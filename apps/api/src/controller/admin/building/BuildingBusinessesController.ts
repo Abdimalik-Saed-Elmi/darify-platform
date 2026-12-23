@@ -2,8 +2,8 @@ import type { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { BuildingNotFoundError } from "@/areas/core/building-role.service";
-import { readBuildingBusinesses, type BuildingBusinessActor, type BuildingBusinessesDeps } from "@/areas/core/building-businesses";
+import { BuildingNotFoundError } from "@/business/core/building-role.service";
+import { readBuildingBusinesses, type BuildingBusinessActor, type BuildingBusinessesDeps } from "@/business/core/building-businesses";
 import { recordIdPattern } from "@/utils/record-id";
 
 /**

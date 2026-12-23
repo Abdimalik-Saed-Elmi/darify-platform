@@ -6,7 +6,7 @@ import { enumerateMonths } from "@/utils/date-buckets";
 import { nullOrUnset } from "@/utils/mongo-filters";
 import type { DateRange, ReportScope } from "./types";
 import { NO_PLACE } from "@/utils/unit-place";
-import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
 
 /**
  * Brief 17 (the owner's ruling of 13 November 2026): occupancy is a Property Management fact. In a

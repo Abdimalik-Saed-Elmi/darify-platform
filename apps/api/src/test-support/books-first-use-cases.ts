@@ -104,7 +104,7 @@ export function booksFirstUseCases(engine: () => FirstUseEngine): void {
   it("4. a Unit's letting guard, first claimed by two owner charges at once: one guard, claimed twice", async () => {
     const building = await db().building.create({ data: { companyId: C, name: "First Use Heights" } });
     const unit = await db().unit.create({ data: { companyId: C, buildingId: building.id, unitNumber: "101", floorNumber: 1 } });
-    const { openPmBuildingAttachment } = await import("@/areas/pm/building-attachment.service");
+    const { openPmBuildingAttachment } = await import("@/business/pm/building-attachment.service");
     await openPmBuildingAttachment(db(), { companyId: C, buildingId: building.id, effectiveFrom: day(1, 1), ownerRecorded: false });
     const { claimOwnerChargeUnit } = await import("@/services/owner-charge.service");
     const claim = () => inMoneyTransaction((tx) => claimOwnerChargeUnit(tx, C, unit.id));

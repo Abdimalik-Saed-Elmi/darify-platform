@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 // Billing may not read core (ADR-009), and a building is core's. Platform holds the question; core
 // answers it at the composition root. The architecture check caught the direct read this file
 // started with, which is what it is for.
-import { countBuildingsFor } from "@/areas/platform/ports/building-count";
+import { countBuildingsFor } from "@/platform/ports/building-count";
 // The one place SUKAAN_DB is read (kernel). Only the WRITE needs it: see `kindForClient`.
 import { usePostgres } from "@/lib/db-provider";
 

@@ -30,7 +30,7 @@ import { JournalRuleError, toCents } from "@/services/books/journal-rules";
 import { assertPaymentUtilityShareUnpaid, UtilitySharePaidOutError } from "@/services/supplier/supplier-bill.service";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import {
   extractWaafiPaymentState,
   extractWaafiTransactionId,

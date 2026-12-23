@@ -15,10 +15,10 @@ vi.mock("@/lib/audit-log-writer", () => ({ createAuditLog: async () => undefined
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 
 import * as C from "./BuildingController";
-import { BuildingController as NestBuildingController } from "@/areas/core/building/presentation/building.controller";
-import { UploadBuildingCover, UploadBuildingGallery } from "@/areas/core/building/application/upload-building-pictures";
-import { PrismaBuildingRepository } from "@/areas/core/building/infrastructure/prisma-building.repository";
-import { ObjectStoreBuildingPictures } from "@/areas/core/building/infrastructure/object-store.building-pictures";
+import { BuildingController as NestBuildingController } from "@/business/core/building/presentation/building.controller";
+import { UploadBuildingCover, UploadBuildingGallery } from "@/business/core/building/application/upload-building-pictures";
+import { PrismaBuildingRepository } from "@/business/core/building/infrastructure/prisma-building.repository";
+import { ObjectStoreBuildingPictures } from "@/business/core/building/infrastructure/object-store.building-pictures";
 
 // #107 (B2/B3): the picture uploads are NestJS's now; these calls go through its controller and services, wired
 // as building.module.ts wires them (the Company writable: its guard is the route's, not under test here). The URL

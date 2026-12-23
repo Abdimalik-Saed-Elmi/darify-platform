@@ -16,11 +16,11 @@ import {
   reserve,
   startClosing,
   withdraw,
-} from "@/areas/sales/deal.service";
-import { DealRuleError, IllegalDealTransition } from "@/areas/sales/deal-rules";
+} from "@/business/sales/deal.service";
+import { DealRuleError, IllegalDealTransition } from "@/business/sales/deal-rules";
 // ----- brief 9 SA -----
-import { salesRecordScope } from "@/areas/sales/record-scope";
-import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4
+import { salesRecordScope } from "@/business/sales/record-scope";
+import { AccessRefused, accessRefusalBody } from "@/platform/access/access-refusal"; // brief 9 integration: layer 4
 // ----- end brief 9 SA -----
 
 /**

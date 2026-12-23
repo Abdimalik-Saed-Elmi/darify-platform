@@ -67,7 +67,7 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     if (owned) {
       const { createOwnershipRecord } = await import("@/services/ownership-creation.service");
       await db().$transaction((tx) => createOwnershipRecord({ companyId: ids.company, unitId: unit, ownerId: ids.owner, startDate: new Date("2026-01-01T00:00:00.000Z"), isActive: true }, tx));
-      const { createFeeSettingsUnderMandate } = await import("@/areas/pm/mandate/mandate.service");
+      const { createFeeSettingsUnderMandate } = await import("@/business/pm/mandate/mandate.service");
       await createFeeSettingsUnderMandate(db() as never, { companyId: ids.company, unitId: unit, serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [] });
     }
     const body = { startDate: "2027-01-01", endDate: "2027-12-31", numberOfMonths: 12, rentAmount: 500, billingPeriodMonths: 1, status: "ACTIVE", tenants: [{ tenantId: ids.tenant }], ...more };
@@ -445,7 +445,7 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     const home = await letUnit({ discountType: "PERCENTAGE", discountAmount: 100 });
     expect((await auto(1)).body.data.createdCount).toBe(0);
     expect(await expected(home.lease)).toEqual(Array(12).fill(0));
-    const { ownerChangeBlockers } = await import("@/areas/pm/unit-handover");
+    const { ownerChangeBlockers } = await import("@/business/pm/unit-handover");
     expect((await ownerChangeBlockers(db() as never, { companyId: ids.company, unitId: home.unit, transferDate: first(3) })).unbilledBeforeTransfer).toEqual([]);
     const plain = await letUnit();
     expect((await ownerChangeBlockers(db() as never, { companyId: ids.company, unitId: plain.unit, transferDate: first(3) })).unbilledBeforeTransfer).toHaveLength(1);

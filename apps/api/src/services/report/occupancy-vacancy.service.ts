@@ -8,8 +8,8 @@ import {
   type Occupancy,
 } from "@/utils/occupancy";
 import type { ReportScope } from "./types";
-import { readRentalProfiles, rentalValuesFor } from "@/areas/pm/rental-profile/rental-profile.service";
-import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { readRentalProfiles, rentalValuesFor } from "@/business/pm/rental-profile/rental-profile.service";
+import { unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
 import { usePostgres } from "@/lib/db-provider";
 import { mongoMissingRelationOrder } from "@/lib/missing-relation-sort";
 

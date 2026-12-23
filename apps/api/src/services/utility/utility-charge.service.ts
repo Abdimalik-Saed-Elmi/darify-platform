@@ -5,8 +5,8 @@ import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import prisma from "@/lib/prisma";
 // The fifth ruling (the owner, 16 November 2026): a service charge is raised only inside Property
 // Management, judged on the charge's own period. The same shared predicate ruling C's guards use.
-import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
-import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
+import { assertUnitsInPm } from "@/business/pm/pm-unit-scope";
+import { utcDayOf } from "@/business/pm/reservation/reservation-rules";
 import { UTILITY_CHARGE_PERIOD_INDEX } from "@/lib/partial-unique-indexes";
 import { uniqueViolationIsIndex } from "@/lib/unique-violation";
 import {

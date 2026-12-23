@@ -8,7 +8,7 @@ import { sortByUnitPlace, unitPlaceNamer, unitPlaceOf } from "@/utils/unit-place
 import {
   BUILDING_ADDRESS_ID_SELECT,
   rebuildBuildingAddressFields,
-} from "@/areas/core/address/building-address-compat";
+} from "@/business/core/address/building-address-compat";
 import {
   deriveOccupancy,
   unitStatusCache,

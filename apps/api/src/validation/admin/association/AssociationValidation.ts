@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { quotaBasisPointsField } from "@/areas/core/quota.validation";
+import { quotaBasisPointsField } from "@/business/core/quota.validation";
 import { recordIdPattern } from "@/utils/record-id";
 /*
  * THE SCHEMA OWNS ITS OWN LIST OF BASIS NAMES, and does not import it from the assoc area.
  *
- * This read `import { QUOTA_BASES } from "@/areas/assoc/quota-basis"` for one afternoon, and
+ * This read `import { QUOTA_BASES } from "@/business/assoc/quota-basis"` for one afternoon, and
  * module-switch-proof.test.ts caught it: a static scan there refuses any file outside the switched
  * route files, the handover and the Unit's history from importing assoc or sales code, so that a
  * company without the module cannot reach it by another path. A three-string constant in a zod enum

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { quotaBasisPointsField } from "@/areas/core/quota.validation";
+import { quotaBasisPointsField } from "@/business/core/quota.validation";
 
 /** POST /units/:unitId/handover (brief 8 section I). */
 export const unitHandoverSchema = z.object({
@@ -19,7 +19,7 @@ export const unitHandoverSchema = z.object({
   // THE BOUND IS THE ONE FIELD EVERY DOOR USES, not a copy of it (the review, 18 November 2026): this
   // door first got the `.min(1)` typed out again, three lines from a note in
   // BuildingAttachmentValidation.ts saying a copy is how that door came to say `.min(0)`. The field is
-  // in core because core may not read assoc (see src/areas/core/quota.validation.ts). Only `basisPoints` is
+  // in core because core may not read assoc (see src/business/core/quota.validation.ts). Only `basisPoints` is
   // shared: this door's `unitId` stays the looser string it has always accepted (ADR-018).
   quotas: z.array(z.object({ unitId: z.string().trim().min(1), basisPoints: quotaBasisPointsField })).optional(),
   transferDate: z.coerce.date(),

@@ -1,8 +1,8 @@
 import type express from "express";
 import { RequestMethod } from "@nestjs/common";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { InvoicesModule } from "@/areas/pm/invoices/invoices.module";
+import { InvoicesModule } from "@/business/pm/invoices/invoices.module";
 import {
   INVOICE_BULK_PREVIEW_ROUTES,
   INVOICE_BY_ID_ROUTES,
@@ -11,7 +11,7 @@ import {
   INVOICE_REMINDER_CONTEXT_ROUTES,
   INVOICE_SEND_REMINDER_ROUTES,
   INVOICES_ROUTES,
-} from "@/areas/pm/invoices/presentation/invoices.routes";
+} from "@/business/pm/invoices/presentation/invoices.routes";
 import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
 

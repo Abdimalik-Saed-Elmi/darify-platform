@@ -33,8 +33,8 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { ensureOneActiveMandateIndex, listIndexNames, ONE_ACTIVE_MANDATE_INDEX } from "@/areas/pm/mandate/mandate-index";
-import { syncMandatesForUnit, type MandateSyncResult } from "@/areas/pm/mandate/mandate.service";
+import { ensureOneActiveMandateIndex, listIndexNames, ONE_ACTIVE_MANDATE_INDEX } from "@/business/pm/mandate/mandate-index";
+import { syncMandatesForUnit, type MandateSyncResult } from "@/business/pm/mandate/mandate.service";
 import { checkUnitHistory } from "./phase0-step7-unit-history-up";
 
 type Db = Prisma.TransactionClient & Pick<PrismaClient, "$runCommandRaw" | "$transaction">;

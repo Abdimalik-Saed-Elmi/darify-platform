@@ -9,7 +9,7 @@ import { type Express } from "express";
 import { buildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 
 /**
- * #108: the two unit reads of this lane are served by NestJS (src/areas/core/unit, through
+ * #108: the two unit reads of this lane are served by NestJS (src/business/core/unit, through
  * src/routes/nest/ported-routes.ts); their Express router (Building.Routes.ts buildUnitsRoutes) is deleted.
  */
 export const ported = ["GET /api/v1/admin/buildings/:buildingId/units", "GET /api/v1/admin/buildings/:buildingId/units/:unitId"] as const;

@@ -3,9 +3,9 @@ import { z } from "zod";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import logger from "@/utils/logger";
-import { getAssocOwnerStatement } from "@/areas/assoc/owner-statement.service";
-import { getAssociationStatement } from "@/areas/assoc/association-statement.service"; // brief 11 S11 (R7-AS-1)
-import { listAssocReconciliations, listUnresolvedMismatches, resolveMismatch, runAssocReconciliation } from "@/areas/assoc/reconciliation.service";
+import { getAssocOwnerStatement } from "@/business/assoc/owner-statement.service";
+import { getAssociationStatement } from "@/business/assoc/association-statement.service"; // brief 11 S11 (R7-AS-1)
+import { listAssocReconciliations, listUnresolvedMismatches, resolveMismatch, runAssocReconciliation } from "@/business/assoc/reconciliation.service";
 import { recordIdPattern } from "@/utils/record-id";
 
 /**

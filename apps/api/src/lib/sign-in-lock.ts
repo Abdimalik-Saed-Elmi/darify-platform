@@ -3,7 +3,7 @@ import { usePostgres } from "./db-provider";
 /*
  * THE LOCK AFTER WRONG PASSWORDS (the owner, 21 December 2026): 5 wrong passwords lock a login for 15 minutes; a
  * correct sign-in clears the count. Wrong codes from the authenticator app (a code, a recovery code, the code that
- * confirms an app) count the same way: src/areas/platform/authenticator-app/.
+ * confirms an app) count the same way: src/platform/authenticator-app/.
  *
  * The count is in the login's own row (user.failed_sign_ins, user.sign_in_locked_until), so a restart forgets nothing.
  *

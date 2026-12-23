@@ -172,7 +172,7 @@ describe("control 1: the association's money has one writer, and now it is enfor
     // required to be on the register, which is the other half and is tested above.)
     const failures = moneyWriterFailures(
       files.map((f) =>
-        f.path === "src/areas/assoc/levy-run.service.ts"
+        f.path === "src/business/assoc/levy-run.service.ts"
           ? { ...f, text: `${f.text}\nexport async function anotherLevySite(tx: never) {\n  return (tx as never as { levy: { create: (a: unknown) => unknown } }).levy.create({});\n}\n` }
           : f,
       ),

@@ -48,7 +48,7 @@ describe("brief 9 SW: EntitlementChange is append-only (ADR-043)", { timeout: 12
   });
 
   it("the one writer only creates it (the rule is not vacuous)", () => {
-    const writer = allSourceFiles().find((f) => f.path === "src/areas/platform/entitlements/entitlement.service.ts")!;
+    const writer = allSourceFiles().find((f) => f.path === "src/platform/entitlements/entitlement.service.ts")!;
     expect(writer.text).toMatch(/entitlementChange\.create\(/);
   });
 

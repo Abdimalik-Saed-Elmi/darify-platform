@@ -1,16 +1,16 @@
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
-import { companyRecordsElsewhere } from "@/areas/platform/ports/company-records";
+import { companyRecordsElsewhere } from "@/platform/ports/company-records";
 import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
 import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
-import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/areas/platform/company-time-zone";
-import { colourPairWarnings } from "@/areas/platform/company-colours";
+import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/platform/company-time-zone";
+import { colourPairWarnings } from "@/platform/company-colours";
 import { BuildingKind, UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import { getInvitationUrl, sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
-import { issueInvitation } from "@/areas/platform/onboarding/user-invitation.service";
+import { issueInvitation } from "@/platform/onboarding/user-invitation.service";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import { uniqueViolationTarget } from "@/lib/unique-violation";
 import logger from "@/utils/logger";
@@ -426,7 +426,7 @@ export const createCompany = async (req: Request, res: Response) => {
     // e-mail cannot go out there is NO second way in - which is the state he called correct, and the
     // blocker is his: Resend and the CREDENTIALS template. `emails` below still says whether the
     // credentials e-mail went out, which is all the screen can act on.
-    // A failed GRAPHIC check is reported and does not refuse (src/areas/platform/company-colours.ts).
+    // A failed GRAPHIC check is reported and does not refuse (src/platform/company-colours.ts).
     // The key is present only when there is something to say, so every other answer is unchanged (ADR-018).
     const colourWarnings = colourPairWarnings(result.company.primaryColor, result.company.secondaryColor);
 
@@ -655,7 +655,7 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
       metadata: { updatedFields: Object.keys(prismaPayload) },
     });
 
-    // A failed GRAPHIC check is reported and does not refuse (src/areas/platform/company-colours.ts).
+    // A failed GRAPHIC check is reported and does not refuse (src/platform/company-colours.ts).
     // The key is present only when there is something to say, so every other answer is unchanged (ADR-018).
     const colourWarnings = colourPairWarnings(updatedCompany.primaryColor, updatedCompany.secondaryColor);
 

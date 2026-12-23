@@ -62,14 +62,14 @@ describe.skipIf(!local)("the invitation routes on a real mongod (phase 6)", () =
   let db: PrismaClient;
   let checkInvitation: (req: any, res: any) => Promise<unknown>;
   let acceptInvitationRequest: (req: any, res: any) => Promise<unknown>;
-  let issueInvitation: typeof import("@/areas/platform/onboarding/user-invitation.service").issueInvitation;
+  let issueInvitation: typeof import("@/platform/onboarding/user-invitation.service").issueInvitation;
 
   beforeAll(async () => {
     db = new PrismaClient({ ...sharedPrismaClientOptions, datasourceUrl: URL!.replace(/\/(\?|$)/, `/${DB}$1`) });
     shared.db = db as unknown as Record<string | symbol, unknown>;
     await db.$connect();
     ({ checkInvitation, acceptInvitationRequest } = await import("./InvitationController"));
-    ({ issueInvitation } = await import("@/areas/platform/onboarding/user-invitation.service"));
+    ({ issueInvitation } = await import("@/platform/onboarding/user-invitation.service"));
   });
   afterAll(async () => {
     await db.$runCommandRaw({ dropDatabase: 1 }).catch(() => undefined);

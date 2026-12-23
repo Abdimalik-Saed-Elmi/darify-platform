@@ -1,4 +1,4 @@
-import { changeOwnership } from "@/areas/core/ownership.service";
+import { changeOwnership } from "@/business/core/ownership.service";
 import { Request as ExpressRequest, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { LeaseStatus, UserRole } from "@prisma/client";
@@ -6,7 +6,7 @@ import prisma from "@/lib/prisma";
 import {
   BUILDING_ADDRESS_ID_SELECT,
   rebuildBuildingAddressFields,
-} from "@/areas/core/address/building-address-compat";
+} from "@/business/core/address/building-address-compat";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
@@ -24,7 +24,7 @@ import {
   reconcileOwnershipOccupancy,
 } from "@/services/ownership-occupancy.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
-import { readRentalProfile, readRentalProfiles, rentalValuesFor } from "@/areas/pm/rental-profile/rental-profile.service";
+import { readRentalProfile, readRentalProfiles, rentalValuesFor } from "@/business/pm/rental-profile/rental-profile.service";
 import { deriveOccupancy, unitStatusCache } from "@/utils/occupancy";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
@@ -33,7 +33,7 @@ import {
   unitAssignmentListQuerySchema,
   unitAssignmentUpsertSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
-import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
+import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/business/pm/mandate/mandate.service";
 import { AppError } from "@/utils/errors";
 
 interface Request extends ExpressRequest {

@@ -1,11 +1,11 @@
-import { linkOwnerOccupierProfile } from "@/areas/pm/person-links";
+import { linkOwnerOccupierProfile } from "@/business/pm/person-links";
 // ----- brief 14 D -----
-import { assertUnitNotHeldForOthers, personIdsOfTenants } from "@/areas/pm/reservation/reservation.service";
-import { assertLeaseTermMeetsMinimum } from "@/areas/pm/lease-minimum/lease-minimum.service";
+import { assertUnitNotHeldForOthers, personIdsOfTenants } from "@/business/pm/reservation/reservation.service";
+import { assertLeaseTermMeetsMinimum } from "@/business/pm/lease-minimum/lease-minimum.service";
 // ----- end brief 14 D -----
 // ----- brief 15 C -----
-import { leaseLastDay } from "@/areas/pm/reservation/reservation-rules";
-import { claimUnitLetting, ensureUnitLettingGuard, UnitLettingConflict } from "@/areas/pm/reservation/unit-letting-guard";
+import { leaseLastDay } from "@/business/pm/reservation/reservation-rules";
+import { claimUnitLetting, ensureUnitLettingGuard, UnitLettingConflict } from "@/business/pm/reservation/unit-letting-guard";
 import { withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
 
 /**
@@ -148,8 +148,8 @@ import {
   syncUnitsOccupancy,
 } from "@/services/unit-occupancy.service";
 import { resolveLeaseOccupant } from "@/utils/occupancy";
-import { assertUnitsInPm, type PmDay } from "@/areas/pm/pm-unit-scope";
-import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
+import { assertUnitsInPm, type PmDay } from "@/business/pm/pm-unit-scope";
+import { utcDayOf } from "@/business/pm/reservation/reservation-rules";
 import { businessDateOf } from "@/utils/business-timezone";
 
 export type LeaseCreateInput = z.infer<typeof leaseCreateSchema>;

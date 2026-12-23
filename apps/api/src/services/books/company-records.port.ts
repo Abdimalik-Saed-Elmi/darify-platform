@@ -1,8 +1,8 @@
 import prisma from "@/lib/prisma";
-import { registerCompanyRecordsPort } from "@/areas/platform/ports/company-records";
+import { registerCompanyRecordsPort } from "@/platform/ports/company-records";
 
 /**
- * THE BOOKS' ANSWER to "what still names this Company?" (src/areas/platform/ports/company-records.ts). Platform may
+ * THE BOOKS' ANSWER to "what still names this Company?" (src/platform/ports/company-records.ts). Platform may
  * not read the books; the books may read platform, so they answer it. Every Book's rows count, an Association's too.
  */
 export function registerBooksCompanyRecordsPort(): void {

@@ -87,7 +87,7 @@ try {
   // MEASURED, NOT ASSUMED: cloning the copy's first Unit (101, which has an active lease, so
   // status OCCUPIED and occupancyType RENTAL) made the first read of
   // GET /api/v1/admin/units/:unitId/assignment HEAL both caches - unit-occupancy.service.ts:46 and
-  // areas/core/ownership.service.ts:99 write ONLY when the cache differs from the derived value -
+  // business/core/ownership.service.ts:99 write ONLY when the cache differs from the derived value -
   // one write per side, each stamped with its own engine's wall clock, which the comparator
   // reported as two undeclared `updatedAt` differences on the planted rows. That control run is
   // committed: docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/control-cache-heal.

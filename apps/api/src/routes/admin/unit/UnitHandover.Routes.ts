@@ -1,12 +1,12 @@
 import { Router } from "express";
 import { getUnitHistory } from "@/controller/admin/unit/UnitHandoverController";
-import type { HandoverPorts } from "@/areas/core/unit-handover";
-import { salesHandoverSource } from "@/areas/sales/unit-handover-source";
-import { makePmHandover } from "@/areas/pm/unit-handover";
-import { MANAGEMENT_MANDATE } from "@/areas/pm/mandate/mandate-handover";
-import { readTenancyDisclosure } from "@/areas/pm/tenancy-encumbrance";
-import { assocHandoverTarget } from "@/areas/assoc/unit-handover-target";
-import { readCompanyTimeZone } from "@/areas/platform/company-time-zone";
+import type { HandoverPorts } from "@/business/core/unit-handover";
+import { salesHandoverSource } from "@/business/sales/unit-handover-source";
+import { makePmHandover } from "@/business/pm/unit-handover";
+import { MANAGEMENT_MANDATE } from "@/business/pm/mandate/mandate-handover";
+import { readTenancyDisclosure } from "@/business/pm/tenancy-encumbrance";
+import { assocHandoverTarget } from "@/business/assoc/unit-handover-target";
+import { readCompanyTimeZone } from "@/platform/company-time-zone";
 // ----- brief 9 SW -----
 import { requireModulesFrom, type SwitchedModule } from "@/middlewares/module-switch";
 // ----- end brief 9 SW -----
@@ -44,7 +44,7 @@ export function handoverModules(body: unknown): SwitchedModule[] {
  * (src/routes/nest/binders/ownership.ts) puts it in front of the controller. */
 export const unitHandoverSwitch = () => requireModulesFrom((req) => handoverModules(req.body));
 
-// #207 (P3 M05): POST /units/:unitId/handover is served by NestJS (src/areas/core/ownership-writes, through
+// #207 (P3 M05): POST /units/:unitId/handover is served by NestJS (src/business/core/ownership-writes, through
 // src/routes/nest/binders/ownership.ts, behind the same Module switch: requireModulesFrom(handoverModules)). The ports and
 // the Module rule stay here, read by the binder and the golden master.
 

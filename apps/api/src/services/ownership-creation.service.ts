@@ -1,4 +1,4 @@
-import { openOwnership } from "@/areas/core/ownership.service";
+import { openOwnership } from "@/business/core/ownership.service";
 import type { OccupancyType, Prisma } from "@prisma/client";
 import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";

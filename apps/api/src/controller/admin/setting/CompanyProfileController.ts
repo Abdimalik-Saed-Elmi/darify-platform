@@ -12,8 +12,8 @@ import {
   CompanyTimeZoneError,
   TIMEZONE_LOCKED,
   type CompanyTimeZonePorts,
-} from "@/areas/platform/company-time-zone";
-import { colourField, colourPairWarnings } from "@/areas/platform/company-colours";
+} from "@/platform/company-time-zone";
+import { colourField, colourPairWarnings } from "@/platform/company-colours";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -27,7 +27,7 @@ interface Request extends ExpressRequest {
 
 /**
  * A DASHBOARD COLOUR ENTERS THROUGH THE ONE DOOR: `colourField` in
- * src/areas/platform/company-colours.ts (the owner, 19 November 2026, 06:30, sections 2 and 4).
+ * src/platform/company-colours.ts (the owner, 19 November 2026, 06:30, sections 2 and 4).
  *
  * This file used to carry its own copy of the rule - the sentence, the regex and the lower-casing -
  * and measured nothing, so the refusal of an unreadable colour lived on the settings screen alone

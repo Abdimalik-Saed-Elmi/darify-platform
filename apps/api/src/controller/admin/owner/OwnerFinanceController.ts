@@ -23,7 +23,7 @@ import {
   ownerPaymentsListQuerySchema,
   ownerPayoutSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
-import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
+import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/business/pm/mandate/mandate.service";
 
 interface Request extends ExpressRequest {
   user?: {

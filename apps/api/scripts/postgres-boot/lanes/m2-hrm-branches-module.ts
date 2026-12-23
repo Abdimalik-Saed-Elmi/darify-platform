@@ -15,7 +15,7 @@ import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import branchRoutes from "@/routes/admin/branch/Branch.Routes";
 
 /**
- * #108: the two unit reads of the /branches alias are served by NestJS (src/areas/core/unit, through
+ * #108: the two unit reads of the /branches alias are served by NestJS (src/business/core/unit, through
  * src/routes/nest/ported-routes.ts); their Express router (Building.Routes.ts buildUnitsRoutes) is deleted.
  */
 export const ported = ["GET /api/v1/admin/branches/:branchId/units", "GET /api/v1/admin/branches/:branchId/units/:unitId"] as const;

@@ -1,6 +1,6 @@
 import { RequestMethod } from "@nestjs/common";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { CashAndBankModule } from "@/areas/books/cash-and-bank/cash-and-bank.module";
+import { CashAndBankModule } from "@/business/books/cash-and-bank/cash-and-bank.module";
 import {
   ACCOUNT_BY_ID_ROUTES,
   ACCOUNT_OPENING_BALANCE_ROUTES,
@@ -9,7 +9,7 @@ import {
   BANK_DEPOSITS_ROUTES,
   PAYMENT_METHOD_BY_ID_ROUTES,
   PAYMENT_METHODS_ROUTES,
-} from "@/areas/books/cash-and-bank/presentation/cash-and-bank.routes";
+} from "@/business/books/cash-and-bank/presentation/cash-and-bank.routes";
 import type { BoundRoute } from "./chain";
 import type { AreaBinder } from "./index";
 

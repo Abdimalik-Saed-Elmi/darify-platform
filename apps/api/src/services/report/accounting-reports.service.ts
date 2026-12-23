@@ -25,7 +25,7 @@ import { accountBalance, toCents, type LedgerAccountKind } from "@/services/book
 import { pmSubledger } from "@/services/books/ports/subledger-port";
 import { findActiveOpeningEntry } from "@/services/books/opening-catch-up.service";
 import { getZonedParts, zonedTimeToUtc } from "@/utils/business-timezone";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 
 /**
  * The accounting reports, all read from the books (admin only): Balance Sheet,

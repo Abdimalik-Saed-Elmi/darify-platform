@@ -9,7 +9,7 @@ import {
 import prisma from "@/lib/prisma";
 import { uniqueViolationNamesField } from "@/lib/unique-violation";
 import { unitBuildingId, unitPlaceName, unitPlaceNamer } from "@/utils/unit-place";
-import { RentalProfileMissingError } from "@/areas/pm/rental-profile/rental-profile.service";
+import { RentalProfileMissingError } from "@/business/pm/rental-profile/rental-profile.service";
 import { formatMoney } from "@/utils/money";
 import { companyCurrency } from "@/services/company-currency";
 import {
@@ -27,9 +27,9 @@ import {
   planOwnerInvoicePaymentEntries,
 } from "@/services/financial/cash-and-bank-rules";
 import { assertBooksOpenFor } from "@/services/books/books.service";
-import { ProRataNotSupportedError, unitsWithProRataMandate } from "@/areas/pm/mandate/mandate.service";
-import { namePmUnits, pmUnitsPhrase, unitIdsOutsidePm, UNIT_NOT_IN_PROPERTY_MANAGEMENT } from "@/areas/pm/pm-unit-scope";
-import { claimUnitLetting, ensureUnitLettingGuard } from "@/areas/pm/reservation/unit-letting-guard";
+import { ProRataNotSupportedError, unitsWithProRataMandate } from "@/business/pm/mandate/mandate.service";
+import { namePmUnits, pmUnitsPhrase, unitIdsOutsidePm, UNIT_NOT_IN_PROPERTY_MANAGEMENT } from "@/business/pm/pm-unit-scope";
+import { claimUnitLetting, ensureUnitLettingGuard } from "@/business/pm/reservation/unit-letting-guard";
 import { isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
 import {
   postOwnerInvoiceIssued,
@@ -292,7 +292,7 @@ async function unitsOwnedOnFirstDay(
  *
  * The Units, of those given, that are NOT in Property Management on the period's first day: in a
  * Building with a Property Management period begun by that day, a Unit with no role in force on it
- * (areas/pm/pm-unit-scope.ts). The day is the PERIOD's first day, the same day the ownership test
+ * (business/pm/pm-unit-scope.ts). The day is the PERIOD's first day, the same day the ownership test
  * uses, never today: a past or future period is judged on its own first day. A Building with no
  * Property Management period contributes nothing, so it bills by ownership exactly as before.
  */

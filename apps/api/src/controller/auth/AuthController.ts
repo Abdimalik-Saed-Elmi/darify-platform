@@ -14,9 +14,9 @@ import { sendOtpCode } from '../../services/otp-delivery.service';
 import { decodeStoredUrl } from '@/lib/sanitize';
 import { NOBODY, SIGN_IN_REFUSED, giveBack, isLocked, spendTry } from '@/lib/sign-in-lock';
 import { APP_ENROLMENT_PURPOSE } from '../../middlewares/auth';
-import { appIsOn, appRequiredFor, useAppCode, useRecoveryCode } from '@/areas/platform/authenticator-app/app-store';
-import { appKeyConfigured } from '@/areas/platform/authenticator-app/app-secret-crypto';
-import { APP_UNREADABLE, appUnreadable, dropUnreadableApp, refuseUnreadableApp } from '@/areas/platform/authenticator-app/app-unreadable';
+import { appIsOn, appRequiredFor, useAppCode, useRecoveryCode } from '@/platform/authenticator-app/app-store';
+import { appKeyConfigured } from '@/platform/authenticator-app/app-secret-crypto';
+import { APP_UNREADABLE, appUnreadable, dropUnreadableApp, refuseUnreadableApp } from '@/platform/authenticator-app/app-unreadable';
 import { PASSWORD_MAX } from '@/lib/password-rules';
 import { withCacheBust } from '@/utils/cache-bust-url';
 
@@ -344,7 +344,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     });
 
     /*
-     * THE AUTHENTICATOR APP (src/areas/platform/authenticator-app/). A login with the app on gives its six-digit code, or
+     * THE AUTHENTICATOR APP (src/platform/authenticator-app/). A login with the app on gives its six-digit code, or
      * one of its recovery codes, with the password. An administrator with no app yet gets only the token that sets it
      * up (middlewares/auth.ts, APP_ENROLMENT_PURPOSE): no other route takes it. For these logins the app is the second
      * step, in place of a code sent by e-mail or WhatsApp, whatever LOGIN_ENV says.

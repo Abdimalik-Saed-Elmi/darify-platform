@@ -41,7 +41,7 @@ vi.mock("@aws-sdk/s3-request-presigner", () => ({
 }));
 
 type Spaces = typeof import("./digitalocean-spaces");
-type Docs = typeof import("@/areas/core/document/document.service");
+type Docs = typeof import("@/business/core/document/document.service");
 let spaces: Spaces;
 let docs: Docs;
 
@@ -58,7 +58,7 @@ beforeAll(async () => {
   vi.stubEnv("DO_SPACES_BUCKET", "test-bucket");
   vi.resetModules();
   spaces = await import("./digitalocean-spaces");
-  docs = await import("@/areas/core/document/document.service");
+  docs = await import("@/business/core/document/document.service");
 });
 afterAll(() => vi.unstubAllEnvs());
 beforeEach(() => {

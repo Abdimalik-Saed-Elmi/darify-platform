@@ -29,7 +29,7 @@ import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
 import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from "@/lib/password-rules";
 
-/** The handover's refusal for a buyer with no owner login (API: areas/core/ownership.service.ts, R6-I-2). */
+/** The handover's refusal for a buyer with no owner login (API: business/core/ownership.service.ts, R6-I-2). */
 export const BUYER_HAS_NO_OWNER_LOGIN = "BUYER_HAS_NO_OWNER_LOGIN";
 
 export type NoOwnerLogin = { message: string; personId: string | null };

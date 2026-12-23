@@ -58,7 +58,7 @@ describe("J-3: no dynamic Prisma delegate in a kernel file", { timeout: 120_000 
     expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const f = (x: any, m: string) => (x[m] as any).findMany({});" }], resolve)).toHaveLength(1);
     expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const f = (prisma: any, m: string) => prisma[m];" }], resolve)).toHaveLength(1);
     expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const f = (o: Record<string, number>, k: string) => o[k] + 1;" }], resolve)).toEqual([]);
-    expect(kernelDynamicDelegateFailures([{ path: "src/areas/sales/x.ts", text: "export const f = (db: any, m: string) => db[m].count({});" }], resolve)).toEqual([]);
+    expect(kernelDynamicDelegateFailures([{ path: "src/business/sales/x.ts", text: "export const f = (db: any, m: string) => db[m].count({});" }], resolve)).toEqual([]);
   });
 });
 // ----- end brief 9 GU -----

@@ -1,9 +1,9 @@
 import { RequestMethod } from "@nestjs/common";
-import { BuildingModule } from "@/areas/core/building/building.module";
-import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
-import type { BuildingPlanLimits } from "@/areas/core/building/application/create-building";
-import { companyWritability } from "@/areas/platform/access/company-writability";
-import { pmBuildingDependents } from "@/areas/pm/building-dependents";
+import { BuildingModule } from "@/business/core/building/building.module";
+import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/business/core/building/presentation/building.routes";
+import type { BuildingPlanLimits } from "@/business/core/building/application/create-building";
+import { companyWritability } from "@/platform/access/company-writability";
+import { pmBuildingDependents } from "@/business/pm/building-dependents";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import type { BoundRoute } from "./chain";
 

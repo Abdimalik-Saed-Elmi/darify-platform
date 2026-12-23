@@ -15,7 +15,7 @@ import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 
 /*
- * #189: the shop category reads of this lane's router (Product.Routes.ts, under Pos.Routes.ts) are served by NestJS (src/areas/stock/reference-lists, src/areas/shop/product-category, through
+ * #189: the shop category reads of this lane's router (Product.Routes.ts, under Pos.Routes.ts) are served by NestJS (src/business/stock/reference-lists, src/business/shop/product-category, through
  * src/routes/nest/ported-routes.ts); serve-aggregate.ts serves them behind this harness's header authentication and the
  * mounts' own guards, and adds these claims to the route table (ported-claims.ts). So the lane's table, and its
  * comparator's request plan, are what they were.

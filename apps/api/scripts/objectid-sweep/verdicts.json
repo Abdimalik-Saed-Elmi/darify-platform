@@ -44,25 +44,25 @@
       "reason": "The web DOM-snapshot harness masks ObjectIds in rendered pages. A snapshot mask, not a validator; outside apps/api."
     },
     {
-      "file": "apps/api/src/areas/assoc/building-attachment.guard.test.ts",
+      "file": "apps/api/src/business/assoc/building-attachment.guard.test.ts",
       "match": "expect(done.associationId).toMatch(/^[0-9a-f]{24}$/);",
       "class": "test-assertion-fakeprisma",
       "reason": "Asserts the id the FakePrisma minted is ObjectId-shaped. A test of its own fixture, never runs against PostgreSQL."
     },
     {
-      "file": "apps/api/src/areas/core/person-company-self.test.ts",
+      "file": "apps/api/src/business/core/person-company-self.test.ts",
       "match": "expect(id).toMatch(/^[0-9a-f]{24}$/);",
       "class": "test-assertion-fakeprisma",
       "reason": "Asserts companySelfPersonId() derives an ObjectId from the Company id, on the FakePrisma. Whether that derivation is right on PostgreSQL is a question about person.service, not about a validator; out of this ticket."
     },
     {
-      "file": "apps/api/src/areas/utility/bill-index.mongo.test.ts",
+      "file": "apps/api/src/business/utility/bill-index.mongo.test.ts",
       "match": "toMatch(/^[0-9a-f]{24}$/);",
       "class": "test-assertion-mongo-only",
       "reason": "A .mongo.test.ts run against a real mongod only: the ids it reads are ObjectIds by construction."
     },
     {
-      "file": "apps/api/src/areas/pm/reservation/reservation-link.service.test.ts",
+      "file": "apps/api/src/business/pm/reservation/reservation-link.service.test.ts",
       "match": "expect(text).not.toMatch(/[0-9a-f]{24}/);",
       "class": "test-assertion-leak-check",
       "reason": "Asserts the public link page leaks no id. On FakePrisma ids are ObjectIds, so the check is sound where it runs. Recorded weakness: it would not see a cuid leaking on a PostgreSQL fixture. Not touched here because ticket 59 is editing the reservation-link files; follow-up candidate."
@@ -74,7 +74,7 @@
       "reason": "The route-level twin of the reservation-link leak check above. Same verdict, same follow-up."
     },
     {
-      "file": "apps/api/src/areas/pm/building-attachment.validation.ts",
+      "file": "apps/api/src/business/pm/building-attachment.validation.ts",
       "match": "this is exactly the `/^[a-f0-9]{24}$/i` it replaces",
       "class": "comment",
       "reason": "A comment naming the regex PR #37 replaced. The site itself reads RECORD_ID_PATTERN."

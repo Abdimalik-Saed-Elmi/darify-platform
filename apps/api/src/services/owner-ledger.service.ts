@@ -5,11 +5,11 @@ import { OwnerLedgerType as OLT } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { usePostgres } from "@/lib/db-provider";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
-import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
+import { feeSettingsForUnit } from "@/business/pm/mandate/mandate.service";
 // Ruling K (15 November 2026): the fee follows the Property Management role, the rent follows the lease.
-import { unitRoleBeganOn } from "@/areas/pm/pm-unit-scope";
+import { unitRoleBeganOn } from "@/business/pm/pm-unit-scope";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
-import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
+import { utcDayOf } from "@/business/pm/reservation/reservation-rules";
 import logger from "@/utils/logger";
 import { assembleStatement } from "@/utils/statement-lines";
 

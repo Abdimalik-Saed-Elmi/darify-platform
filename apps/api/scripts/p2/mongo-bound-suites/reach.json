@@ -35,7 +35,7 @@
       "src/routes/nest/binders/ownership.ts"
     ],
     "notModuleControllers": {
-      "src/areas/platform/owner-login/owner-login.controller.ts": "platform's owner login, carved out of Person.Routes.ts (core-writes inventory carvedOut)"
+      "src/platform/owner-login/owner-login.controller.ts": "platform's owner login, carved out of Person.Routes.ts (core-writes inventory carvedOut)"
     }
   },
   "totals": {
@@ -476,16 +476,16 @@
   },
   "backfills": {
     "closures": {
-      "src/areas/core/property/property-backfill.ts": {
+      "src/business/core/property/property-backfill.ts": {
         "reachesSurface": false
       },
-      "src/areas/core/address/address-backfill.ts": {
+      "src/business/core/address/address-backfill.ts": {
         "reachesSurface": false
       },
-      "src/areas/core/property/property-backfill.test.ts": {
+      "src/business/core/property/property-backfill.test.ts": {
         "reachesSurface": false
       },
-      "src/areas/core/address/address-backfill.test.ts": {
+      "src/business/core/address/address-backfill.test.ts": {
         "reachesSurface": false
       },
       "scripts/p0-step3-property-up.ts": {
@@ -511,26 +511,26 @@
       }
     },
     "importers": {
-      "src/areas/core/property/property-backfill.ts": [
+      "src/business/core/property/property-backfill.ts": [
         "scripts/p0-step3-property-down.ts",
         "scripts/p0-step3-property-roundtrip.ts",
         "scripts/p0-step3-property-up.ts",
         "scripts/p0-step4-address-down.ts",
         "scripts/p0-step4-address-hook.ts",
         "scripts/p0-step4-address-up.ts",
-        "src/areas/core/address/address-backfill.test.ts",
-        "src/areas/core/address/address-backfill.ts",
-        "src/areas/core/address/address.service.ts",
-        "src/areas/core/building/infrastructure/prisma-building.repository.ts",
-        "src/areas/core/property/property-backfill.test.ts",
-        "src/areas/core/property/property.service.ts",
-        "src/areas/core/unit/infrastructure/prisma-unit.repository.ts"
+        "src/business/core/address/address-backfill.test.ts",
+        "src/business/core/address/address-backfill.ts",
+        "src/business/core/address/address.service.ts",
+        "src/business/core/building/infrastructure/prisma-building.repository.ts",
+        "src/business/core/property/property-backfill.test.ts",
+        "src/business/core/property/property.service.ts",
+        "src/business/core/unit/infrastructure/prisma-unit.repository.ts"
       ],
-      "src/areas/core/address/address-backfill.ts": [
+      "src/business/core/address/address-backfill.ts": [
         "scripts/p0-step4-address-check.ts",
         "scripts/p0-step4-address-down.ts",
         "scripts/p0-step4-address-up.ts",
-        "src/areas/core/address/address-backfill.test.ts"
+        "src/business/core/address/address-backfill.test.ts"
       ]
     }
   },
@@ -955,7 +955,7 @@
       "reach": "direct",
       "chain": [
         "-path-> scripts/suite-shards.js",
-        "-path-> src/areas/core/ownership-writes/ownership-writes.postgres.test.ts",
+        "-path-> src/business/core/ownership-writes/ownership-writes.postgres.test.ts",
         "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
       ],
       "hitPaths": [],
@@ -3133,21 +3133,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts",
-      "kind": "vitest",
-      "reach": "http",
-      "chain": [],
-      "hitPaths": [],
-      "moduleSegments": [
-        "units"
-      ],
-      "walksRoutes": false,
-      "ownLanes": [],
-      "ownLanesFrom": "none",
-      "ownModuleLanes": []
-    },
-    {
-      "file": "src/areas/core/ownership-single-writer.test.ts",
+      "file": "src/business/core/ownership-single-writer.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3207,7 +3193,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts",
+      "file": "src/business/core/ownership-writes/ownership-writes.postgres.test.ts",
       "kind": "vitest",
       "reach": "direct",
       "chain": [
@@ -3224,7 +3210,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/core/ownership-writes/unit-handover.postgres.test.ts",
+      "file": "src/business/core/ownership-writes/unit-handover.postgres.test.ts",
       "kind": "vitest",
       "reach": "direct",
       "chain": [
@@ -3238,7 +3224,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "file": "src/business/core/unit-handover.mongo.test.ts",
       "kind": "vitest",
       "reach": "direct",
       "chain": [
@@ -3252,46 +3238,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/platform/access/pm-write-gate.test.ts",
-      "kind": "vitest",
-      "reach": "http",
-      "chain": [],
-      "hitPaths": [
-        "/api/v1/admin/branches",
-        "/api/v1/admin/branches/:branchId",
-        "/api/v1/admin/buildings",
-        "/api/v1/admin/buildings/:buildingId",
-        "/api/v1/admin/facilities",
-        "/api/v1/admin/unit-types",
-        "/api/v1/admin/units",
-        "/api/v1/manager/buildings",
-        "/api/v1/manager/buildings/:buildingId",
-        "/api/v1/manager/facilities",
-        "/api/v1/manager/unit-types",
-        "/api/v1/manager/units"
-      ],
-      "moduleSegments": [],
-      "walksRoutes": false,
-      "ownLanes": [],
-      "ownLanesFrom": "none",
-      "ownModuleLanes": []
-    },
-    {
-      "file": "src/areas/platform/owner-login/owner-login.mongo.test.ts",
-      "kind": "vitest",
-      "reach": "direct",
-      "chain": [
-        "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
-      ],
-      "hitPaths": [],
-      "moduleSegments": [],
-      "walksRoutes": false,
-      "ownLanes": [],
-      "ownLanesFrom": "none",
-      "ownModuleLanes": []
-    },
-    {
-      "file": "src/areas/pm/save-routes/auth-users-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/auth-users-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3310,7 +3257,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/expense-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3327,7 +3274,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts",
+      "file": "src/business/pm/save-routes/lease-discount-billing.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3344,7 +3291,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/lease-discount.postgres.test.ts",
+      "file": "src/business/pm/save-routes/lease-discount.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3361,7 +3308,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/lease-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3378,7 +3325,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/owner-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3398,7 +3345,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/payment-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3415,7 +3362,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/payroll-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3432,7 +3379,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/platform-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/platform-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3449,7 +3396,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/shop-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/shop-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3466,7 +3413,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts",
+      "file": "src/business/pm/save-routes/utility-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
@@ -3485,7 +3432,7 @@
       "ownModuleLanes": []
     },
     {
-      "file": "src/areas/sales/deal-papers-private.test.ts",
+      "file": "src/business/sales/deal-papers-private.test.ts",
       "kind": "vitest",
       "reach": "http",
       "chain": [],
@@ -4159,6 +4106,59 @@
       "moduleSegments": [
         "units"
       ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/platform/access/pm-write-gate.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/unit-types",
+        "/api/v1/admin/units",
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/unit-types",
+        "/api/v1/manager/units"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/platform/billing/catalogue/platform-catalogue.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/platform/owner-login/owner-login.mongo.test.ts",
+      "kind": "vitest",
+      "reach": "direct",
+      "chain": [
+        "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",

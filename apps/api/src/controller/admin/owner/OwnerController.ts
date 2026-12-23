@@ -1,4 +1,4 @@
-import { syncOwnerPerson } from "@/areas/pm/person-links";
+import { syncOwnerPerson } from "@/business/pm/person-links";
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";

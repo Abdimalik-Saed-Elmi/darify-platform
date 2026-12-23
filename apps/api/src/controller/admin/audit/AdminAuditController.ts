@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { auditRowForResponse } from "@/lib/audit-redaction";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 // ----- brief 9 SW -----
-import { hiddenAuditEntityTypes } from "@/areas/platform/access/hidden-traces";
+import { hiddenAuditEntityTypes } from "@/platform/access/hidden-traces";
 // ----- end brief 9 SW -----
 
 const parseDate = (value: unknown): Date | undefined => {

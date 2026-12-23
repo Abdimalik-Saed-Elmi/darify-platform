@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import { businessCalendarMonthKey } from "@/utils/business-timezone";
 import { buildUtilityProfitRows, periodMonth, type ProfitBill, type ProfitCharge } from "./utility-profit-rules";
 

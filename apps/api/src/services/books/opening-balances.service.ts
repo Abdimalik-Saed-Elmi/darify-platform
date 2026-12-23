@@ -1,4 +1,4 @@
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import type { Prisma } from "@prisma/client";
 import {
   businessDay,

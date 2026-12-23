@@ -1,7 +1,7 @@
 import { RequestMethod } from "@nestjs/common";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { HrPeopleModule } from "@/areas/hr/people/people.module";
-import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "@/areas/hr/people/presentation/people.routes";
+import { HrPeopleModule } from "@/business/hr/people/people.module";
+import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "@/business/hr/people/presentation/people.routes";
 import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
 

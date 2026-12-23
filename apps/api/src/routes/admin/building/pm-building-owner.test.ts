@@ -22,16 +22,16 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { attachPmBuildingHandler, endPmBuildingHandler } from "@/areas/pm/building-attachment.controller";
-import { ChangePmBuildingOwner, ReadPmBuildingPeriods } from "@/areas/pm/building-door/application/pm-building-door";
-import { PrismaPmBuildingDoor } from "@/areas/pm/building-door/infrastructure/prisma-pm-building-door";
-import { PmBuildingDoorController } from "@/areas/pm/building-door/presentation/pm-building-door.controller";
+import { attachPmBuildingHandler, endPmBuildingHandler } from "@/business/pm/building-attachment.controller";
+import { ChangePmBuildingOwner, ReadPmBuildingPeriods } from "@/business/pm/building-door/application/pm-building-door";
+import { PrismaPmBuildingDoor } from "@/business/pm/building-door/infrastructure/prisma-pm-building-door";
+import { PmBuildingDoorController } from "@/business/pm/building-door/presentation/pm-building-door.controller";
 
 // #110 (P2-12): the periods read and the owner change are NestJS's; the controller is built here as its module builds it.
 const pmDoor = (() => { const store = new PrismaPmBuildingDoor(); return new PmBuildingDoorController(new ReadPmBuildingPeriods(store), new ChangePmBuildingOwner(store)); })();
 const listPmBuildingAttachments = (req: Request, res: Response) => pmDoor.list(req as never, res);
 const changePmBuildingOwnerHandler = (req: Request, res: Response) => pmDoor.owner(req as never, res);
-import { companySelfPersonId } from "@/areas/core/person.service";
+import { companySelfPersonId } from "@/business/core/person.service";
 
 const C = "c0000000000000000000000a";
 /** Real 24-hex ids: the handler answers 404 for a building id that is not shaped like one. */
@@ -163,7 +163,7 @@ describe("the building's owner, from the request body to the row (the owner's ru
     // so what they prove is that this change CREATES no Mandate, Ownership or journal line - not that
     // it would leave a populated Mandate alone. That it cannot MODIFY one is held elsewhere: the
     // Mandate is not in this file's writers at all, and the owner row's own single-writer pin
-    // (src/areas/pm/building-owner-single-writer.test.ts) is what forbids an edit.
+    // (src/business/pm/building-owner-single-writer.test.ts) is what forbids an edit.
     expect(h.db.all("rentalUnit").filter((r) => r.effectiveTo != null)).toEqual([]);
     expect(h.db.all("managementMandate")).toEqual([]);
     expect(h.db.all("ownership")).toEqual([]);

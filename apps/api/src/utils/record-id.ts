@@ -11,8 +11,8 @@
  *   - `c` followed by 24 lowercase letters or digits: what Prisma's `cuid()` default writes;
  *   - 24 lowercase hex characters: what the application ITSELF writes on PostgreSQL when it chooses
  *     the id - `new ObjectId().toHexString()` for an Association founded by a building attachment
- *     (areas/assoc/building-attachment.service.ts), `newStockRecordId()` (services/stock/stock.service.ts),
- *     and the sha256 slice of `companySelfPersonId()` (areas/core/person.service.ts). Refusing those
+ *     (business/assoc/building-attachment.service.ts), `newStockRecordId()` (services/stock/stock.service.ts),
+ *     and the sha256 slice of `companySelfPersonId()` (business/core/person.service.ts). Refusing those
  *     would answer 400 for rows the application wrote (ticket 54 review). The writers are unchanged:
  *     which id a writer should choose is id policy, not this file's question.
  * Either way a malformed id is still refused before any query, which is what the validator was for.

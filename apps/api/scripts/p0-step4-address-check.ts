@@ -9,7 +9,7 @@
  */
 import "dotenv/config";
 import type { Prisma } from "@prisma/client";
-import { addressProblems, checkBuildingAddresses } from "../src/areas/core/address/address-backfill";
+import { addressProblems, checkBuildingAddresses } from "../src/business/core/address/address-backfill";
 
 export async function runStep4Check(client: Prisma.TransactionClient, opts: { log?: (m: string) => void } = {}): Promise<string[]> {
   const log = opts.log ?? console.log;

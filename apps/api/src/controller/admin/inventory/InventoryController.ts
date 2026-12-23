@@ -92,7 +92,7 @@ const itemInclude = {
 
 // ===================== INVENTORY CATEGORY =====================
 
-// #189: the five category handlers moved to NestJS (src/areas/stock/reference-lists, ReferenceListsController).
+// #189: the five category handlers moved to NestJS (src/business/stock/reference-lists, ReferenceListsController).
 
 // ===================== INVENTORY ITEM =====================
 

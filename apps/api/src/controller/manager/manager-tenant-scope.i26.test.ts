@@ -47,7 +47,7 @@ vi.mock("@/lib/digitalocean-spaces", () => ({
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { listTenantDocuments, uploadTenantDocument } from "@/areas/pm/tenants/infrastructure/tenant-document-handlers";
+import { listTenantDocuments, uploadTenantDocument } from "@/business/pm/tenants/infrastructure/tenant-document-handlers";
 import { getTenantPaymentContext } from "@/controller/admin/financial/PaymentController";
 import { createPosSale, getPosTenantLedger, getTenantUnitsForPos, recordPosTenantPayment } from "@/controller/admin/pos/PosController";
 import { createCompanyUser, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";

@@ -151,30 +151,30 @@ describe("(d) code in a core-mapped location", () => {
     expect(result.failures).toEqual([expect.stringMatching(/src\/controller\/admin\/unit\/NewUnitThing\.ts:3 \(core\) uses the Lease model \(pm\)/)]);
   });
 
-  it("fails for a transaction client and for a future src/areas/core file too", () => {
+  it("fails for a transaction client and for a future src/business/core file too", () => {
     const result = check([
-      { path: "src/areas/core/unit.service.ts", text: "export async function g(tx: any) { return tx.tenant.count({}); }" },
-      { path: "src/areas/core/other.ts", text: 'import { x } from "../pm/lease";\nexport const y = x;' },
-      { path: "src/areas/pm/lease.ts", text: "export const x = 1;" },
+      { path: "src/business/core/unit.service.ts", text: "export async function g(tx: any) { return tx.tenant.count({}); }" },
+      { path: "src/business/core/other.ts", text: 'import { x } from "../pm/lease";\nexport const y = x;' },
+      { path: "src/business/pm/lease.ts", text: "export const x = 1;" },
     ]);
-    expect(result.newViolations.map((v) => v.key).sort()).toEqual(["src/areas/core/other.ts -> import:src/areas/pm/lease.ts", "src/areas/core/unit.service.ts -> model:Tenant"]);
+    expect(result.newViolations.map((v) => v.key).sort()).toEqual(["src/business/core/other.ts -> import:src/business/pm/lease.ts", "src/business/core/unit.service.ts -> model:Tenant"]);
   });
 
   it("fails when core code loads module records through a core mirror list", () => {
-    const result = check([{ path: "src/areas/core/u.ts", text: "export const q = (db: any) => db.unit.findMany({ include: { leases: true } });" }]);
-    expect(result.newViolations.map((v) => v.key)).toEqual(["src/areas/core/u.ts -> mirror:Unit.leases"]);
+    const result = check([{ path: "src/business/core/u.ts", text: "export const q = (db: any) => db.unit.findMany({ include: { leases: true } });" }]);
+    expect(result.newViolations.map((v) => v.key)).toEqual(["src/business/core/u.ts -> mirror:Unit.leases"]);
   });
 
   it("ignores comments and lets pm code read core", () => {
     const result = check([
-      { path: "src/areas/core/c.ts", text: "// prisma.lease.findMany()\n/* tx.invoice.create() */\nexport const s = 'prisma.lease.findMany()';" },
-      { path: "src/areas/pm/p.ts", text: "export const q = (db: any) => db.unit.findMany({});" },
+      { path: "src/business/core/c.ts", text: "// prisma.lease.findMany()\n/* tx.invoice.create() */\nexport const s = 'prisma.lease.findMany()';" },
+      { path: "src/business/pm/p.ts", text: "export const q = (db: any) => db.unit.findMany({});" },
     ]);
     expect(result.failures).toEqual([]);
   });
 
   it("fails when an allowlisted code violation no longer exists", () => {
-    const result = check([{ path: "src/areas/core/c.ts", text: "export const n = 1;" }], [{ key: "src/areas/core/c.ts -> model:Lease", reason: "test" }]);
+    const result = check([{ path: "src/business/core/c.ts", text: "export const n = 1;" }], [{ key: "src/business/core/c.ts -> model:Lease", reason: "test" }]);
     expect(result.failures).toEqual([expect.stringMatching(/Allowlisted code violation no longer exists/)]);
   });
 });
@@ -229,24 +229,24 @@ describe("ADR-041(c), (d): Modules, Shared Capabilities and the empty assoc and 
   const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
   const coreMirrors = run(REAL_SCHEMA).coreMirrors;
   const check = (files: { path: string; text: string }[]) => checkCode({ files, areaOfFile: makeAreaResolver(CODE_AREA_MAP), areaOfModel, coreMirrors, allowlist: [] });
-  const target = { path: "src/areas/sales/instalment.ts", text: "export const i = 1;" };
+  const target = { path: "src/business/sales/instalment.ts", text: "export const i = 1;" };
 
   it("fails when assoc code imports sales code", () => {
-    const result = check([{ path: "src/areas/assoc/levy.ts", text: 'import { i } from "../sales/instalment";\nexport const l = i;' }, target]);
-    expect(result.failures).toEqual([expect.stringMatching(/src\/areas\/assoc\/levy\.ts:1 \(assoc\) imports src\/areas\/sales\/instalment\.ts \(sales\)\. assoc may not read sales/)]);
+    const result = check([{ path: "src/business/assoc/levy.ts", text: 'import { i } from "../sales/instalment";\nexport const l = i;' }, target]);
+    expect(result.failures).toEqual([expect.stringMatching(/src\/business\/assoc\/levy\.ts:1 \(assoc\) imports src\/business\/sales\/instalment\.ts \(sales\)\. assoc may not read sales/)]);
   });
 
   it("fails when sales code uses a pm model", () => {
-    const result = check([{ path: "src/areas/sales/s.ts", text: "export const q = (db: any) => db.lease.findMany({});" }]);
+    const result = check([{ path: "src/business/sales/s.ts", text: "export const q = (db: any) => db.lease.findMany({});" }]);
     expect(result.failures).toEqual([expect.stringMatching(/\(sales\) uses the Lease model \(pm\)\. sales may not read pm/)]);
   });
 
   it("fails when pm code imports assoc code", () => {
     const result = check([
-      { path: "src/services/lease.service.ts", text: 'import { a } from "@/areas/assoc/levy";\nexport const b = a;' },
-      { path: "src/areas/assoc/levy.ts", text: "export const a = 1;" },
+      { path: "src/services/lease.service.ts", text: 'import { a } from "@/business/assoc/levy";\nexport const b = a;' },
+      { path: "src/business/assoc/levy.ts", text: "export const a = 1;" },
     ]);
-    expect(result.failures).toEqual([expect.stringMatching(/src\/services\/lease\.service\.ts:1 \(pm\) imports src\/areas\/assoc\/levy\.ts \(assoc\)\. pm may not read assoc/)]);
+    expect(result.failures).toEqual([expect.stringMatching(/src\/services\/lease\.service\.ts:1 \(pm\) imports src\/business\/assoc\/levy\.ts \(assoc\)\. pm may not read assoc/)]);
   });
 
   it("still fails when stock code uses a pm model", () => {
@@ -266,7 +266,7 @@ describe("ADR-041(c), (d): Modules, Shared Capabilities and the empty assoc and 
 
   it("lets pm, assoc, sales, utility and shop read stock and hr", () => {
     const text = "export const q = (db: any) => Promise.all([db.supplier.findMany({}), db.employee.findMany({})]);";
-    const result = check(["src/areas/pm/a.ts", "src/areas/assoc/a.ts", "src/areas/sales/a.ts", "src/areas/utility/a.ts", "src/areas/shop/a.ts"].map((path) => ({ path, text })));
+    const result = check(["src/business/pm/a.ts", "src/business/assoc/a.ts", "src/business/sales/a.ts", "src/business/utility/a.ts", "src/business/shop/a.ts"].map((path) => ({ path, text })));
     expect(result.violations).toEqual([]);
   });
 
@@ -458,39 +458,39 @@ describe("kernel split: kernel -> nothing, core -> kernel, platform -> kernel + 
 
   it("kernel code may import nothing outside the kernel", () => {
     const result = check([
-      { path: "src/lib/prisma.ts", text: 'import { ensureOwnerPerson } from "@/areas/core/person.service";\nexport default ensureOwnerPerson;\n' },
-      { path: "src/areas/core/person.service.ts", text: "export const ensureOwnerPerson = 1;\n" },
+      { path: "src/lib/prisma.ts", text: 'import { ensureOwnerPerson } from "@/business/core/person.service";\nexport default ensureOwnerPerson;\n' },
+      { path: "src/business/core/person.service.ts", text: "export const ensureOwnerPerson = 1;\n" },
       { path: "src/utils/money.ts", text: 'import { getCompanySettings } from "@/utils/company-settings";\nexport const m = getCompanySettings;\n' },
       { path: "src/utils/company-settings.ts", text: "export const getCompanySettings = 1;\n" },
     ]);
     expect(result.failures).toEqual([
-      expect.stringMatching(/src\/lib\/prisma\.ts:1 \(kernel\) imports src\/areas\/core\/person\.service\.ts \(core\)\. kernel may not read core\./),
+      expect.stringMatching(/src\/lib\/prisma\.ts:1 \(kernel\) imports src\/business\/core\/person\.service\.ts \(core\)\. kernel may not read core\./),
       expect.stringMatching(/src\/utils\/money\.ts:1 \(kernel\) imports src\/utils\/company-settings\.ts \(platform\)\. kernel may not read platform\./),
     ]);
   });
 
   it("core still may not read platform: a core file importing platform code or the User model fails", () => {
     const result = check([
-      { path: "src/areas/core/probe.ts", text: 'import prisma from "@/lib/prisma";\nimport { send } from "@/services/sms/sms.service";\nexport const f = () => prisma.user.findMany({});\nexport const g = send;\n' },
+      { path: "src/business/core/probe.ts", text: 'import prisma from "@/lib/prisma";\nimport { send } from "@/services/sms/sms.service";\nexport const f = () => prisma.user.findMany({});\nexport const g = send;\n' },
       { path: "src/lib/prisma.ts", text: "export default {} as any;\n" },
       { path: "src/services/sms/sms.service.ts", text: "export const send = 1;\n" },
     ]);
     expect(result.failures).toEqual([
-      expect.stringMatching(/src\/areas\/core\/probe\.ts:3 \(core\) uses the User model \(platform\)\. core may not read platform\./),
-      expect.stringMatching(/src\/areas\/core\/probe\.ts:2 \(core\) imports src\/services\/sms\/sms\.service\.ts \(platform\)\. core may not read platform\./),
+      expect.stringMatching(/src\/business\/core\/probe\.ts:3 \(core\) uses the User model \(platform\)\. core may not read platform\./),
+      expect.stringMatching(/src\/business\/core\/probe\.ts:2 \(core\) imports src\/services\/sms\/sms\.service\.ts \(platform\)\. core may not read platform\./),
     ]);
   });
 
   it("makes the machinery and platform -> core legal: core reaching kernel files and platform reading core pass", () => {
     const result = check([
-      { path: "src/areas/core/probe.ts", text: 'import prisma from "@/lib/prisma";\nimport logger from "@/utils/logger";\nimport { getCompanyIdOrRespond } from "@/utils/company-context";\nimport { createAuditLog } from "@/lib/audit-log-writer";\nimport { uploadFile } from "@/lib/digitalocean-spaces";\nexport const f = () => prisma.auditLog.create({});\n' },
+      { path: "src/business/core/probe.ts", text: 'import prisma from "@/lib/prisma";\nimport logger from "@/utils/logger";\nimport { getCompanyIdOrRespond } from "@/utils/company-context";\nimport { createAuditLog } from "@/lib/audit-log-writer";\nimport { uploadFile } from "@/lib/digitalocean-spaces";\nexport const f = () => prisma.auditLog.create({});\n' },
       { path: "src/lib/prisma.ts", text: "export default {} as any;\n" },
       { path: "src/utils/logger.ts", text: "export default 1;\n" },
       { path: "src/utils/company-context.ts", text: "export const getCompanyIdOrRespond = 1;\n" },
       { path: "src/lib/audit-log-writer.ts", text: "export const createAuditLog = 1;\n" },
       { path: "src/lib/digitalocean-spaces.ts", text: "export const uploadFile = 1;\n" },
-      { path: "src/controller/global/company/probe-lists.ts", text: 'import prisma from "@/lib/prisma";\nimport { ensureOwnerPerson } from "@/areas/core/person.service";\nexport const f = () => prisma.building.findMany({});\n' },
-      { path: "src/areas/core/person.service.ts", text: "export const ensureOwnerPerson = 1;\n" },
+      { path: "src/controller/global/company/probe-lists.ts", text: 'import prisma from "@/lib/prisma";\nimport { ensureOwnerPerson } from "@/business/core/person.service";\nexport const f = () => prisma.building.findMany({});\n' },
+      { path: "src/business/core/person.service.ts", text: "export const ensureOwnerPerson = 1;\n" },
     ]);
     expect(result.failures).toEqual([]);
   });
@@ -559,33 +559,33 @@ describe("brief 8 F: sales cannot read pm, and pm cannot read sales (ADR-041(c))
   });
 
   it("code: the real listing service importing pm's tenancy reader fails, sales -> pm", () => {
-    const edited = prepend(real("src/areas/sales/listing.service.ts"), 'import { readTenancyEncumbrance } from "@/areas/pm/tenancy-encumbrance";');
-    const result = check([edited, real("src/areas/pm/tenancy-encumbrance.ts")]);
-    expect(result.failures).toEqual([expect.stringMatching(/: src\/areas\/sales\/listing\.service\.ts:1 \(sales\) imports src\/areas\/pm\/tenancy-encumbrance\.ts \(pm\)\. sales may not read pm/)]);
+    const edited = prepend(real("src/business/sales/listing.service.ts"), 'import { readTenancyEncumbrance } from "@/business/pm/tenancy-encumbrance";');
+    const result = check([edited, real("src/business/pm/tenancy-encumbrance.ts")]);
+    expect(result.failures).toEqual([expect.stringMatching(/: src\/business\/sales\/listing\.service\.ts:1 \(sales\) imports src\/business\/pm\/tenancy-encumbrance\.ts \(pm\)\. sales may not read pm/)]);
   });
 
   it("code: sales reaching the occupancy reader (utils/occupancy.ts, pm) or a Lease or RentalUnit fails", () => {
-    const occupancy = check([prepend(real("src/areas/sales/listing.service.ts"), 'import { pickActiveLease } from "@/utils/occupancy";'), real("src/utils/occupancy.ts")]);
+    const occupancy = check([prepend(real("src/business/sales/listing.service.ts"), 'import { pickActiveLease } from "@/utils/occupancy";'), real("src/utils/occupancy.ts")]);
     expect(occupancy.failures).toEqual([expect.stringMatching(/\(sales\) imports src\/utils\/occupancy\.ts \(pm\)\. sales may not read pm/)]);
-    const models = check([append(real("src/areas/sales/inventory-item.service.ts"), "export const leak = (db: any) => Promise.all([db.lease.findMany({}), db.rentalUnit.count({})]);")]);
+    const models = check([append(real("src/business/sales/inventory-item.service.ts"), "export const leak = (db: any) => Promise.all([db.lease.findMany({}), db.rentalUnit.count({})]);")]);
     expect(models.newViolations.map((v) => v.key).sort()).toEqual([
-      "src/areas/sales/inventory-item.service.ts -> model:Lease",
-      "src/areas/sales/inventory-item.service.ts -> model:RentalUnit",
+      "src/business/sales/inventory-item.service.ts -> model:Lease",
+      "src/business/sales/inventory-item.service.ts -> model:RentalUnit",
     ]);
   });
 
   it("code: pm's role service using a sales model, or pm code importing sales code, fails, pm -> sales", () => {
-    const models = check([append(real("src/areas/pm/rental-unit.service.ts"), "export const peek = (db: any) => Promise.all([db.listing.count({}), db.salesInventoryItem.findMany({})]);")]);
+    const models = check([append(real("src/business/pm/rental-unit.service.ts"), "export const peek = (db: any) => Promise.all([db.listing.count({}), db.salesInventoryItem.findMany({})]);")]);
     expect(models.newViolations.map((v) => `${v.key} (${v.fromArea} -> ${v.toArea})`).sort()).toEqual([
-      "src/areas/pm/rental-unit.service.ts -> model:Listing (pm -> sales)",
-      "src/areas/pm/rental-unit.service.ts -> model:SalesInventoryItem (pm -> sales)",
+      "src/business/pm/rental-unit.service.ts -> model:Listing (pm -> sales)",
+      "src/business/pm/rental-unit.service.ts -> model:SalesInventoryItem (pm -> sales)",
     ]);
-    const imports = check([prepend(real("src/services/unit-occupancy.service.ts"), 'import { activeInventoryItem } from "@/areas/sales/inventory-item.service";'), real("src/areas/sales/inventory-item.service.ts")]);
-    expect(imports.failures).toEqual([expect.stringMatching(/: src\/services\/unit-occupancy\.service\.ts:1 \(pm\) imports src\/areas\/sales\/inventory-item\.service\.ts \(sales\)\. pm may not read sales/)]);
+    const imports = check([prepend(real("src/services/unit-occupancy.service.ts"), 'import { activeInventoryItem } from "@/business/sales/inventory-item.service";'), real("src/business/sales/inventory-item.service.ts")]);
+    expect(imports.failures).toEqual([expect.stringMatching(/: src\/services\/unit-occupancy\.service\.ts:1 \(pm\) imports src\/business\/sales\/inventory-item\.service\.ts \(sales\)\. pm may not read sales/)]);
   });
 
   it("code: the composition root may import both (it is where they meet), and the real sales and pm files pass", () => {
-    const files = ["src/routes/admin/sales/Sales.Routes.ts", "src/areas/sales/listing.service.ts", "src/areas/sales/inventory-item.service.ts", "src/areas/sales/sales.controller.ts", "src/areas/pm/tenancy-encumbrance.ts", "src/areas/pm/rental-unit.service.ts"].map(real);
+    const files = ["src/routes/admin/sales/Sales.Routes.ts", "src/business/sales/listing.service.ts", "src/business/sales/inventory-item.service.ts", "src/business/sales/sales.controller.ts", "src/business/pm/tenancy-encumbrance.ts", "src/business/pm/rental-unit.service.ts"].map(real);
     const result = check(files);
     expect(result.failures).toEqual([]);
     expect(result.unmappedFiles).toEqual(["src/routes/admin/sales/Sales.Routes.ts"]);
@@ -608,20 +608,20 @@ describe("brief 8 B: assoc in the register, and the checker failing on each way 
     const resolve = makeAreaResolver(CODE_AREA_MAP);
     expect(resolve("src/controller/admin/association/AssociationController.ts")).toBe("assoc");
     expect(resolve("src/validation/admin/association/AssociationValidation.ts")).toBe("assoc");
-    expect(resolve("src/areas/assoc/association.service.ts")).toBe("assoc");
+    expect(resolve("src/business/assoc/association.service.ts")).toBe("assoc");
     expect(resolve("src/middlewares/module-switch.ts")).toBe("platform");
     // The route table stays a composition root.
     expect(resolve("src/routes/admin/association/Association.Routes.ts")).toBeUndefined();
   });
 
   it("fails when assoc domain code uses a pm model (the invoice run's Invoice)", () => {
-    const result = check([{ path: "src/areas/assoc/levy-run.ts", text: "export const q = (db: any) => db.invoice.findMany({});" }]);
-    expect(result.failures).toEqual([expect.stringMatching(/src\/areas\/assoc\/levy-run\.ts:1 \(assoc\) uses the Invoice model \(pm\)\. assoc may not read pm/)]);
+    const result = check([{ path: "src/business/assoc/levy-run.ts", text: "export const q = (db: any) => db.invoice.findMany({});" }]);
+    expect(result.failures).toEqual([expect.stringMatching(/src\/business\/assoc\/levy-run\.ts:1 \(assoc\) uses the Invoice model \(pm\)\. assoc may not read pm/)]);
   });
 
   it("fails when assoc domain code imports PM's money machinery (src/services/financial/**)", () => {
     const result = check([
-      { path: "src/areas/assoc/levy-run.ts", text: 'import { run } from "@/services/financial/invoice-run";\nexport const r = run;' },
+      { path: "src/business/assoc/levy-run.ts", text: 'import { run } from "@/services/financial/invoice-run";\nexport const r = run;' },
       { path: "src/services/financial/invoice-run.ts", text: "export const run = 1;" },
     ]);
     expect(result.failures).toEqual([expect.stringMatching(/\(assoc\) imports src\/services\/financial\/invoice-run\.ts \(pm\)\. assoc may not read pm/)]);
@@ -642,9 +642,9 @@ describe("brief 8 B: assoc in the register, and the checker failing on each way 
 
   it("fails when assoc code uses a sales model, and when pm or core code uses an assoc model", () => {
     const result = check([
-      { path: "src/areas/assoc/x.ts", text: "export const q = (db: any) => db.inventoryItem.findMany({});" },
+      { path: "src/business/assoc/x.ts", text: "export const q = (db: any) => db.inventoryItem.findMany({});" },
       { path: "src/services/lease.service.ts", text: "export const q = (tx: any) => tx.participationQuota.findMany({});" },
-      { path: "src/areas/core/unit.service.ts", text: "export const q = (db: any) => db.assocUnit.findMany({});" },
+      { path: "src/business/core/unit.service.ts", text: "export const q = (db: any) => db.assocUnit.findMany({});" },
     ]);
     // InventoryItem is stock's today (assoc may read stock); the sales role table arrives with section F.
     expect(result.failures).toEqual([
@@ -656,7 +656,7 @@ describe("brief 8 B: assoc in the register, and the checker failing on each way 
   it("lets assoc code read core (Unit, Ownership, Person, Property) and platform (User, AuditLog, errors)", () => {
     const result = check([
       {
-        path: "src/areas/assoc/ok.ts",
+        path: "src/business/assoc/ok.ts",
         text: 'import { NotFoundError } from "@/utils/errors";\nexport const q = (db: any) => Promise.all([db.unit.findMany({}), db.ownership.findMany({}), db.person.findMany({}), db.property.findMany({}), db.auditLog.create({}), NotFoundError]);',
       },
       { path: "src/utils/errors.ts", text: "export class NotFoundError {}" },

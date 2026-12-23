@@ -3,7 +3,7 @@ import { RECORD_ID_PATTERN } from "@/utils/record-id";
 
 /**
  * THE REQUEST SCHEMAS OF /admin/persons (issue #106), moved verbatim out of the Express controller
- * (src/areas/core/person-directory.controller.ts, brief 15 B) so the write comparator's binding can derive the
+ * (src/business/core/person-directory.controller.ts, brief 15 B) so the write comparator's binding can derive the
  * route's validation tags from the schema itself (scripts/p2/write-comparator/bindings.ts) and the NestJS
  * controller answers with the very same zod bytes. Nothing in them changed.
  */

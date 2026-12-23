@@ -1,7 +1,7 @@
 /*
  * TICKET 81, acceptance criterion 5: no `partialFilterExpression` may name a field its model lacks.
  *
- * Why this gate exists. F14: `one_live_bill_per_unit_period` (areas/utility/bill-index.ts) filters
+ * Why this gate exists. F14: `one_live_bill_per_unit_period` (business/utility/bill-index.ts) filters
  * on `isDeleted: false`, and `UtilityBill` HAS NO `isDeleted` field. A partial filter naming an
  * absent field matches no document, so the unique index is built over an empty set and enforces
  * NOTHING - a money guard that guards nothing. The application's own duplicate counter repeats the
@@ -32,8 +32,8 @@ const SCHEMA = join(API, "prisma", "schema.prisma");
  * fixed field list of its own - its CALLERS are what must be registered.
  */
 const REGISTERED = [
-  { file: "areas/utility/bill-index.ts",                 model: "UtilityBill",       fields: ["unitId", "billingPeriodStart", "billingPeriodEnd", "isVoided"] },
-  { file: "areas/pm/mandate/mandate-index.ts",           model: "ManagementMandate", fields: ["isActive", "isDeleted"] },
+  { file: "business/utility/bill-index.ts",                 model: "UtilityBill",       fields: ["unitId", "billingPeriodStart", "billingPeriodEnd", "isVoided"] },
+  { file: "business/pm/mandate/mandate-index.ts",           model: "ManagementMandate", fields: ["isActive", "isDeleted"] },
   { file: "lib/partial-unique-indexes.ts",               model: null, fields: [] },
   { file: "config/uniqueness-cutoff.ts",                 model: null, fields: [] },
   { file: "controller/utility/UtilityBillController.ts", model: null, fields: [] },

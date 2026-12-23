@@ -7,7 +7,7 @@ import type { SourceFile } from "./code-check";
  * Issue #103 / ADR-057: the dependency rule holds in every layered module on disk, and each part of it
  * reddens on a plant - a copy of the real files with one bad import added - so a pass is not blindness.
  */
-const FAC = "src/areas/core/facility";
+const FAC = "src/business/core/facility";
 
 const plant = (files: readonly SourceFile[], path: string, line: string): SourceFile[] => {
   const hit = files.find((f) => f.path === path);

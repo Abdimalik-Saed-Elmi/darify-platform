@@ -16,7 +16,7 @@ import {
 
 const ProductRoute = Router({ mergeParams: true });
 
-// #189: the four /categories routes are served by NestJS (src/areas/shop/product-category).
+// #189: the four /categories routes are served by NestJS (src/business/shop/product-category).
 
 ProductRoute.get("/", getSaleProducts);
 ProductRoute.post("/", createSaleProduct);

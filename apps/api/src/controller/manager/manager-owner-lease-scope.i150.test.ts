@@ -29,7 +29,7 @@ vi.mock("@/lib/digitalocean-spaces", () => ({ uploadFile: async () => ({ success
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { listTenantDocuments } from "@/areas/pm/tenants/infrastructure/tenant-document-handlers";
+import { listTenantDocuments } from "@/business/pm/tenants/infrastructure/tenant-document-handlers";
 import { createLeaseForUnit, updateLease } from "@/controller/admin/lease/LeaseController";
 
 const hex = (n: number) => n.toString(16).padStart(24, "0");

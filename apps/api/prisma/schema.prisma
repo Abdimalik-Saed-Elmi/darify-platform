@@ -454,7 +454,7 @@ enum OccupancyType {
 /// Area: pm. The rental facts of one Unit (Phase 0 step 9, ADR-005): the five rents, the
 /// Occupancy cache (`status`) and the per-Unit Management Charge override. 1:1 with Unit on
 /// `unitId`, which is a plain ObjectId with NO declared relation: core Unit knows nothing of it,
-/// and pm reads core (ADR-020). Written only by src/areas/pm/rental-profile/rental-profile.service.ts.
+/// and pm reads core (ADR-020). Written only by src/business/pm/rental-profile/rental-profile.service.ts.
 /// The same seven columns still exist on Unit as a read-only mirror for the frozen raw-record
 /// responses (ADR-018); step 13 drops them. Not Brief 8 F's `RentalUnit` (the attach/detach
 /// period table), which is a different record.
@@ -653,7 +653,7 @@ model User {
   /// A document without them has spent no try and is not locked.
   failedSignIns     Int?
   signInLockedUntil DateTime?
-  /// The login's authenticator app (PostgreSQL migration 0012, src/areas/platform/authenticator-app/): secrets sealed
+  /// The login's authenticator app (PostgreSQL migration 0012, src/platform/authenticator-app/): secrets sealed
   /// with AES-GCM, on when appEnabledAt is set, the step of the last code accepted, the HMAC of each unused recovery
   /// code. A document without them has no app.
   appSecret         String?
@@ -741,7 +741,7 @@ model Property {
 /// A postal or physical location, recorded once and shared by everything at it (ADR-029,
 /// CONTEXT.md "Address"). Phase 0 copies each Building's address fields into one Address; the
 /// Building's Units reach it through their Building. Readers rebuild the old Building fields from it
-/// (src/areas/core/address/building-address-compat.ts, ADR-018); the old fields are dropped in step 13.
+/// (src/business/core/address/building-address-compat.ts, ADR-018); the old fields are dropped in step 13.
 /// No declared relation, so no model gains a mirror list (ADR-020). New collection, prefixed (ADR-021).
 model Address {
   id                  String   @id @default(auto()) @map("_id") @db.ObjectId
@@ -977,7 +977,7 @@ model Ownership {
   /// Owner's Share (ADR-042): this Owner's fraction of the Unit, in basis points (10000 = 100%).
   /// Integer so a Unit's concurrent shares sum to exactly 10000 (no Decimal on MongoDB; ADR-010).
   /// Optional only so the field is additive; the step 6 backfill sets 10000 on every row and the
-  /// core Ownership service (src/areas/core/ownership.service.ts), the only writer, always sets it.
+  /// core Ownership service (src/business/core/ownership.service.ts), the only writer, always sets it.
   ownerShare Int?
   /// The Owner's core Person (ADR-003, ADR-004), beside ownerId (the login), not in its place.
   /// A plain ObjectId with no declared relation, so Person gains no mirror list (ADR-020).
@@ -1008,7 +1008,7 @@ model Ownership {
 /// a Unit has its live row on its open Mandate (the row follows the open Mandate across a change of Owner,
 /// keeping its identity) and any soft-deleted row kept as history (ADR-040 H6: deleted means no fee); a
 /// closed Mandate keeps its terms frozen on itself (`closedFeeTerms`). Readers resolve the row through the open Mandate
-/// (src/areas/pm/mandate/mandate.service.ts), which is the fee a Payment takes (known-bugs row 9).
+/// (src/business/pm/mandate/mandate.service.ts), which is the fee a Payment takes (known-bugs row 9).
 model UnitFeeSettings {
   id              String        @id @default(auto()) @map("_id") @db.ObjectId
   serviceFeeType  FeeAmountType @default(PERCENTAGE)
@@ -1027,7 +1027,7 @@ model UnitFeeSettings {
   unit      Unit               @relation(fields: [unitId], references: [id])
   /// The Mandate these terms belong to (step 8). Optional only so the field is additive: the step 8 backfill
   /// sets it on every row, and the pm Mandate service on every row written since. Absent from the frozen
-  /// fee-settings response (src/areas/pm/mandate/fee-settings-response-shim.ts, ADR-018).
+  /// fee-settings response (src/business/pm/mandate/fee-settings-response-shim.ts, ADR-018).
   mandateId String?            @db.ObjectId
   mandate   ManagementMandate? @relation(fields: [mandateId], references: [id])
 
@@ -1052,10 +1052,10 @@ enum MandateOrigin {
 /// under it) and the period-apportionment setting. A Mandate mirrors one Ownership row (`ownershipId`), or
 /// is the Company's own where no Ownership covers the Unit (`ownershipId` null). One open Mandate per Unit,
 /// enforced by a partial unique index on { unitId } where isActive and not isDeleted, created raw because
-/// Prisma cannot declare a partial index (src/areas/pm/mandate/mandate-index.ts). A change of Owner closes
+/// Prisma cannot declare a partial index (src/business/pm/mandate/mandate-index.ts). A change of Owner closes
 /// the Mandate and opens the next (ADR-025). Links to core (Unit, Ownership, Person) and platform (User) are
 /// plain ObjectId scalars with no declared relation, so no core or platform model gains a mirror list
-/// (ADR-020). Written only by src/areas/pm/mandate/mandate.service.ts. Collection prefixed pm_ (ADR-021).
+/// (ADR-020). Written only by src/business/pm/mandate/mandate.service.ts. Collection prefixed pm_ (ADR-021).
 model ManagementMandate {
   id                        String              @id @default(auto()) @map("_id") @db.ObjectId
   companyId                 String              @db.ObjectId
@@ -1598,7 +1598,7 @@ model Tenant {
 // ==================== UNIT HISTORY (core; Phase 0 step 7) ====================
 // ADR-012 (core timeline, separate from the audit log), ADR-032 (minimum backfill set),
 // ADR-044 (authorisedByPersonId, null in the backfill). Written only by
-// src/areas/core/unit-history.service.ts. Appended, never edited or deleted.
+// src/business/core/unit-history.service.ts. Appended, never edited or deleted.
 
 enum UnitEventType {
   OWNERSHIP_BEGAN
@@ -1606,7 +1606,7 @@ enum UnitEventType {
   LEASED
   LEASE_TERMINATED
   LEASE_RENEWED
-  /// Brief 8 F: a Module attached its role to the Unit (src/areas/core/unit-roles.ts).
+  /// Brief 8 F: a Module attached its role to the Unit (src/business/core/unit-roles.ts).
   ROLE_ATTACHED
   /// Brief 8 F: a Module detached its role from the Unit. The role row is kept, never deleted.
   ROLE_DETACHED
@@ -4229,7 +4229,7 @@ model BulkUtilityBillPayment {
 
 // ===== brief 8 section F =====
 // The role-object pattern (CONTEXT.md "Unit"): one core Unit, a role table per Module keyed on
-// unitId. A role row is effective-dated and never deleted (src/areas/core/unit-roles.ts). Links are
+// unitId. A role row is effective-dated and never deleted (src/business/core/unit-roles.ts). Links are
 // plain ObjectId scalars with no declared relation to core or platform, like UnitEvent, so no core
 // or platform model gains a mirror list (ADR-020). New collections take their area prefix (ADR-021).
 
@@ -4280,7 +4280,7 @@ enum ListingState {
   SOLD
 }
 
-/// A sales listing of the Unit of one inventory item (src/areas/sales/listing-rules.ts).
+/// A sales listing of the Unit of one inventory item (src/business/sales/listing-rules.ts).
 model Listing {
   id                   String       @id @default(auto()) @map("_id") @db.ObjectId
   companyId            String       @db.ObjectId
@@ -4311,13 +4311,13 @@ model Listing {
 
 // ===== brief 8 section B =====
 // Association Management: the Association, its role table on core Unit, and Participation Quotas
-// (ADR-041(c), ADR-042, ADR-046). Written only by src/areas/assoc/association.service.ts.
+// (ADR-041(c), ADR-042, ADR-046). Written only by src/business/assoc/association.service.ts.
 // Links are plain ObjectId scalars with no declared relation, so no core, platform or books model
 // gains a mirror list (ADR-020). New collections take the assoc_ prefix (ADR-021).
 
 /// ADR-046's setting: who owes a period in which a Unit's ownership changes. Held on the
 /// Association now; step 8's Management Mandate uses the same enum and the same core function
-/// (src/areas/core/ownership-period.ts), so the platform has one answer, not two.
+/// (src/business/core/ownership-period.ts), so the platform has one answer, not two.
 enum PeriodApportionment {
   /// The Owner(s) holding the Unit on the period's first day owe the whole period (the default).
   WHOLE_PERIOD
@@ -4439,7 +4439,7 @@ model ParticipationQuota {
 }
 
 // ===== brief 8 section G =====
-// The sale Deal pipeline (src/areas/sales/deal.service.ts, the only writer). Area: sales.
+// The sale Deal pipeline (src/business/sales/deal.service.ts, the only writer). Area: sales.
 // Every link is a plain ObjectId scalar with no declared relation, so no core, platform or books
 // model gains a mirror list (ADR-020) and the deal reads correctly with no other module present.
 // Money is integer minor units (cents; ADR-010); the books side is in Journal Entries.
@@ -4760,7 +4760,7 @@ model DealDocument {
 // (end brief 8 section G)
 
 // ===== brief 8 section H =====
-// The title evidence chain and double-sale detection (src/areas/sales/title/**, src/areas/sales/double-sale.ts).
+// The title evidence chain and double-sale detection (src/business/sales/title/**, src/business/sales/double-sale.ts).
 // Links to core (Unit, Property, Address, Person, Document) are plain ObjectIds with no declared
 // relation, so no core model gains a mirror list (ADR-020). Nothing here is ever deleted.
 
@@ -4930,7 +4930,7 @@ enum EntitlementSource {
 }
 
 /// The six statuses (ADR-043). All are defined; Phase 0 WRITES only `active` and `read_only`.
-/// What the Company can use right now is never stored: it is derived (src/areas/platform/entitlements/current-use.ts).
+/// What the Company can use right now is never stored: it is derived (src/platform/entitlements/current-use.ts).
 enum EntitlementStatus {
   trial
   active
@@ -5304,7 +5304,7 @@ model UnitLettingGuard {
 // Every link is a plain ObjectId scalar with no declared relation, so Building and every other
 // core, platform or books model gains no mirror list (ADR-020). New collections take their area
 // prefix (ADR-021). "One open attachment per Building per business" is checked by core's rules
-// (src/areas/core/building-roles.ts) inside the caller's transaction AND held by the database
+// (src/business/core/building-roles.ts) inside the caller's transaction AND held by the database
 // (Brief 16 ledger review F1; ADR-001: never by application code alone). The three attachment
 // tables carry `openSlot`, a field that exists ONLY for that guard: the constant "OPEN" while the
 // row is open, and the row's own id once it is closed, written in the same update that sets
@@ -5588,7 +5588,7 @@ model AssocBuildingAttachment {
   /// 23 November 2026, 17:00 section 2: "a building registered through the association door must
   /// capture its owner like every other door" - the owner is named at registration with no exceptions,
   /// and this door was the one exception. Until that ruling this comment said "nothing yet requires
-  /// it", which was true: the core rule was written (`src/areas/core/building-owner.ts`) and no
+  /// it", which was true: the core rule was written (`src/business/core/building-owner.ts`) and no
   /// controller called it, and a row could be created with no head owner. The wiring landed with the
   /// ruling, and this sentence changed with it.
   ///

@@ -59,8 +59,8 @@ import { createBulkPayments, createPayment, getPaymentReceiptContextHandler, ref
 import { adminCancelWaafiPayment, adminGetWaafiPaymentStatus, adminPayInvoiceWaafi } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { bootstrapOwnerForUnit } from "@/controller/admin/owner/OwnerController";
 import { removePosSale, voidPosSale } from "@/controller/admin/pos/PosController";
-import { InvoicesController } from "@/areas/pm/invoices/presentation/invoices.controller";
-import { ServiceInvoiceRegister } from "@/areas/pm/invoices/infrastructure/service.invoice-register";
+import { InvoicesController } from "@/business/pm/invoices/presentation/invoices.controller";
+import { ServiceInvoiceRegister } from "@/business/pm/invoices/infrastructure/service.invoice-register";
 
 const invoices = new InvoicesController(new ServiceInvoiceRegister());
 const reminderContext = (req: Request, res: Response) => invoices.getInvoiceReminderContext(req, res);

@@ -1,6 +1,6 @@
 import { RequestMethod } from "@nestjs/common";
-import { UnitModule } from "@/areas/core/unit/unit.module";
-import type { UnitPlanLimits } from "@/areas/core/unit/application/unit-ports";
+import { UnitModule } from "@/business/core/unit/unit.module";
+import type { UnitPlanLimits } from "@/business/core/unit/application/unit-ports";
 import {
   BUILDING_UNIT_BY_ID_ROUTES,
   BUILDING_UNITS_BULK_ROUTES,
@@ -10,9 +10,9 @@ import {
   UNIT_GALLERY_UPLOAD_ROUTES,
   UNIT_IMAGE_UPLOAD_ROUTES,
   UNITS_BULK_ASSIGN_TYPE_ROUTES,
-} from "@/areas/core/unit/presentation/unit.routes";
-import { companyWritability } from "@/areas/platform/access/company-writability";
-import { pmUnitFacts } from "@/areas/pm/unit-facts";
+} from "@/business/core/unit/presentation/unit.routes";
+import { companyWritability } from "@/platform/access/company-writability";
+import { pmUnitFacts } from "@/business/pm/unit-facts";
 import { activeCompanyCurrency } from "@/services/company-currency";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import type { BoundRoute } from "./chain";

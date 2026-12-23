@@ -12,7 +12,7 @@ import {
   periodOwnersForAssociation,
   previewQuotaSchedule,
   readAssociation,
-} from "@/areas/assoc/association.service";
+} from "@/business/assoc/association.service";
 import {
   asOfQuerySchema,
   associationCreateSchema,

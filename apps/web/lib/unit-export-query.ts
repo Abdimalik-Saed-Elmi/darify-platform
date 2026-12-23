@@ -10,7 +10,7 @@ import { firstString, type ColumnFilter } from "./building-export-query";
  * make while they are apart. `firstString` is imported rather than copied, so the two cannot disagree
  * about what a filter VALUE is.
  *
- * THE SERVER'S CONTRACT, from `parseUnitExportQuery` in the API's `src/areas/core/excel/unit.rows.ts`,
+ * THE SERVER'S CONTRACT, from `parseUnitExportQuery` in the API's `src/business/core/excel/unit.rows.ts`,
  * which validates with `companyUnitListQuerySchema` and keeps: `search`, `buildingId`, `floorNumber`,
  * `unitType`, `unitTypeId`. Anything else is dropped there.
  *

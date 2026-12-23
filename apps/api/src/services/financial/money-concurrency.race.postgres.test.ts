@@ -45,8 +45,8 @@ type Svc = {
   ensureSaleCounter: typeof import("@/services/shop/sale-number.service").ensureSaleCounter;
   allocateSaleNumber: typeof import("@/services/shop/sale-number.service").allocateSaleNumber;
   stock: typeof import("@/services/stock/stock.service").withStockTransaction;
-  ensureLetting: typeof import("@/areas/pm/reservation/unit-letting-guard").ensureUnitLettingGuard;
-  claimLetting: typeof import("@/areas/pm/reservation/unit-letting-guard").claimUnitLetting;
+  ensureLetting: typeof import("@/business/pm/reservation/unit-letting-guard").ensureUnitLettingGuard;
+  claimLetting: typeof import("@/business/pm/reservation/unit-letting-guard").claimUnitLetting;
   repostGuard: typeof import("@/services/books/repost-guard");
 };
 
@@ -63,7 +63,7 @@ describe.skipIf(!PG_URL)("F2: the money runner's races on a real PostgreSQL", { 
     const posting = await import("./cash-and-bank-posting.service");
     const rules = await import("./cash-and-bank-rules");
     const sale = await import("@/services/shop/sale-number.service");
-    const letting = await import("@/areas/pm/reservation/unit-letting-guard");
+    const letting = await import("@/business/pm/reservation/unit-letting-guard");
     svc = {
       prisma: (await import("@/lib/prisma")).default as unknown as Svc["prisma"],
       run: posting.withCashAndBankTransaction,

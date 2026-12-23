@@ -68,7 +68,7 @@ vi.mock("@/services/integration/whatsapp-web.service", () => ({
 vi.mock("@/services/integration/whatsapp-settings.helper", () => ({ buildWhatsAppHooks: () => ({}) }));
 // The message log hides a switched-off Module's rows; that is another rule with its own suites
 // (hidden-traces), and no Module is hidden here.
-vi.mock("@/areas/platform/access/hidden-traces", async (importOriginal) => ({
+vi.mock("@/platform/access/hidden-traces", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   hiddenSmsRelatedEntityTypes: async () => [],
 }));
@@ -77,8 +77,8 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { issuePmReservationLinkForUnit } from "@/controller/admin/lease/ReservationLinkController";
 import { getOutboundMessage, listOutboundMessages } from "@/controller/admin/message/OutboundMessageController";
 import { listSmsMessages } from "@/controller/admin/sms/SmsAdminController";
-import { hashReservationLinkToken } from "@/areas/pm/reservation/reservation-link.service";
-import { RESERVATION_LINK_LOG_MARKER } from "@/areas/pm/reservation/reservation-link-delivery";
+import { hashReservationLinkToken } from "@/business/pm/reservation/reservation-link.service";
+import { RESERVATION_LINK_LOG_MARKER } from "@/business/pm/reservation/reservation-link-delivery";
 import { HormuudApiError } from "@/services/sms/hormuud.client";
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
 import { sendWhatsAppLogged } from "@/services/messaging/logged-send";

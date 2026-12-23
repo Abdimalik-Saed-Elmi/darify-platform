@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { registerCompanyCountryReader } from "@/areas/core/address/company-country-port";
-import { readCompanyCountry } from "@/areas/platform/company-country";
+import { registerCompanyCountryReader } from "@/business/core/address/company-country-port";
+import { readCompanyCountry } from "@/platform/company-country";
 import {
   getAllBuildings,
   getBuildingById,
@@ -19,18 +19,18 @@ function buildCoreRoutes(useBranchId: boolean): Router {
 
   router.get("/", getAllBuildings);
   // #109: POST / left the canonical /buildings router and the manager router (its inline 403 stub) for NestJS
-  // (src/areas/core/building, wired in src/routes/nest/ported-routes.ts); on the legacy /branches alias it is
+  // (src/business/core/building, wired in src/routes/nest/ported-routes.ts); on the legacy /branches alias it is
   // RETIRED by the owner's ruling of 6 Dec - the ownerless registration door - and nothing serves it.
   // #107: POST /upload/:buildingId/image and /gallery left all three routers this factory builds for NestJS
-  // (src/areas/core/building), with the route's own multer and content check (src/routes/nest/ported-routes.ts).
+  // (src/business/core/building), with the route's own multer and content check (src/routes/nest/ported-routes.ts).
   router.get(`/${id}/report`, getBuildingReport);
   // brief 17: the map pin read (R10-C5); the canonical and manager routers only, not the legacy /branches alias.
   if (!useBranchId) router.get(`/${id}/location`, getBuildingLocation);
   // #107: PATCH /:id/toggle-status left all three routers this factory builds for NestJS
-  // (src/areas/core/building, wired in src/routes/nest/ported-routes.ts).
+  // (src/business/core/building, wired in src/routes/nest/ported-routes.ts).
   router.get(`/${id}`, getBuildingById);
-  // #107: PUT /:id left all three routers this factory builds for NestJS (src/areas/core/building).
-  // #107: DELETE /:id left all three routers this factory builds for NestJS (src/areas/core/building).
+  // #107: PUT /:id left all three routers this factory builds for NestJS (src/business/core/building).
+  // #107: DELETE /:id left all three routers this factory builds for NestJS (src/business/core/building).
 
   return router;
 }
@@ -45,4 +45,4 @@ export const managerBuildingCoreRoutes = buildCoreRoutes(false);
 export const branchCoreRoutes = buildCoreRoutes(true);
 
 // #108: the units router (buildUnitsRoutes, mounted at /admin/buildings/:buildingId/units, /admin/branches/:branchId/units
-// and /manager/buildings/:buildingId/units) is deleted - every unit route is served by NestJS (src/areas/core/unit).
+// and /manager/buildings/:buildingId/units) is deleted - every unit route is served by NestJS (src/business/core/unit).

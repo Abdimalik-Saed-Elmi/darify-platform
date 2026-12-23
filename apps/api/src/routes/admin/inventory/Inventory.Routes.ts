@@ -21,7 +21,7 @@ import {
 
 const InventoryRoute = Router({ mergeParams: true });
 
-// #189: the five /categories routes are served by NestJS (src/areas/stock/reference-lists).
+// #189: the five /categories routes are served by NestJS (src/business/stock/reference-lists).
 
 // Items (static paths before /:itemId)
 InventoryRoute.get("/items/low-stock", getLowStockItems);

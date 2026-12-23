@@ -52,7 +52,7 @@ const productInclude = {
 
 // ===================== SALE PRODUCT CATEGORY =====================
 
-// #189: the four category handlers moved to NestJS (src/areas/shop/product-category, ProductCategoryController).
+// #189: the four category handlers moved to NestJS (src/business/shop/product-category, ProductCategoryController).
 
 // ===================== SALE PRODUCT =====================
 

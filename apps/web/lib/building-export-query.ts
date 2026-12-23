@@ -4,7 +4,7 @@
  * the rows and columns the screen is showing").
  *
  * THE SERVER DECIDES WHAT IT UNDERSTANDS, and this maps onto that rather than inventing it.
- * `parseBuildingExportQuery` in the API's `src/areas/core/excel/building.rows.ts` validates the
+ * `parseBuildingExportQuery` in the API's `src/business/core/excel/building.rows.ts` validates the
  * query with `buildingListQuerySchema` and keeps exactly three keys: `search`, `buildingKind` and
  * `isActive`. Anything else it is sent, it drops.
  *

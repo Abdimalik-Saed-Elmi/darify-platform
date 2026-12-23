@@ -49,9 +49,9 @@ import { runCreateLeaseTransaction } from "@/services/lease.service";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
 import { createOwnerInvoice, draftOwnerInvoice, recordOwnerInvoicePayment } from "@/services/owner-invoice/owner-invoice.service";
 import { createOwnershipRecord } from "@/services/ownership-creation.service";
-import { createRentalProfile, pickRentalValues } from "@/areas/pm/rental-profile/rental-profile.service";
+import { createRentalProfile, pickRentalValues } from "@/business/pm/rental-profile/rental-profile.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import { syncSchedulesFromInvoices } from "@/services/rent-schedule.service";
 import { ensureSaleCounter } from "@/services/shop/sale-number.service";
 import { recordShopAccountPayment, voidShopSale } from "@/services/shop/shop-account.service";
@@ -66,7 +66,7 @@ import { createBulkUtilityBillTx, recordBulkUtilityBillPaymentTx } from "@/servi
 import { attachPendingUtilityCharges, prepareUtilityCharge, type PreparedUtilityCharge } from "@/services/utility/utility-charge.service";
 import { addChargesToInvoice, type UtilityChargeType } from "@/services/utility/utility-charge-rules";
 import { leaseCreateSchema } from "@/validation/admin/lease/LeaseValidation";
-import { createFeeSettingsUnderMandate } from "@/areas/pm/mandate/mandate.service";
+import { createFeeSettingsUnderMandate } from "@/business/pm/mandate/mandate.service";
 
 /** Every demo phone number (the owner's test line). */
 export const DEMO_PHONE = "+252616666886";

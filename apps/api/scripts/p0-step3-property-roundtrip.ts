@@ -9,7 +9,7 @@
  */
 import { runStep3Up } from "./p0-step3-property-up";
 import { runStep3Down } from "./p0-step3-property-down";
-import type { BackfillClient } from "../src/areas/core/property/property-backfill";
+import type { BackfillClient } from "../src/business/core/property/property-backfill";
 
 type Raw = { $runCommandRaw(cmd: Record<string, unknown>): Promise<unknown> };
 

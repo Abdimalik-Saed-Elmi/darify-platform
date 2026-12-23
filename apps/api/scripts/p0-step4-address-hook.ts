@@ -18,7 +18,7 @@ import step3Up from "./p0-step3-property-up";
 import { runStep4Up } from "./p0-step4-address-up";
 import { runStep4Down } from "./p0-step4-address-down";
 import { assertSameDocuments, rawDocuments } from "./p0-step3-property-roundtrip";
-import type { BackfillClient } from "../src/areas/core/property/property-backfill";
+import type { BackfillClient } from "../src/business/core/property/property-backfill";
 
 type Raw = { $runCommandRaw(cmd: Record<string, unknown>): Promise<unknown> };
 

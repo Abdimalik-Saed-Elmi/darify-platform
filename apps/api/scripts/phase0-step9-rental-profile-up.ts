@@ -18,7 +18,7 @@ import {
   checkRentalProfiles,
   rentalProfileProblems,
   type BackfillDb,
-} from "../src/areas/pm/rental-profile/rental-profile-backfill";
+} from "../src/business/pm/rental-profile/rental-profile-backfill";
 
 export async function rentalProfileStepUp(db: BackfillDb, opts: { dryRun: boolean; log: (m: string) => void }): Promise<string[]> {
   await backfillRentalProfiles(db, opts);

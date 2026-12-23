@@ -26,9 +26,9 @@ vi.mock("@/lib/digitalocean-spaces", async (importOriginal) => {
 // #194 (P2-15): the title chain itself is NestJS's; the controller is built here as its module builds it, under the
 // names the Express handlers had (the double-sale check and the holds are still Express's).
 import * as ExpressTitle from "./TitleController";
-import { SalesTitle } from "@/areas/sales/title-chain/application/sales-title";
-import { PrismaSalesTitle } from "@/areas/sales/title-chain/infrastructure/prisma-sales-title";
-import { SalesTitleController } from "@/areas/sales/title-chain/presentation/sales-title.controller";
+import { SalesTitle } from "@/business/sales/title-chain/application/sales-title";
+import { PrismaSalesTitle } from "@/business/sales/title-chain/infrastructure/prisma-sales-title";
+import { SalesTitleController } from "@/business/sales/title-chain/presentation/sales-title.controller";
 const salesTitle = new SalesTitleController(new SalesTitle(new PrismaSalesTitle()));
 type H = (req: never, res: never) => Promise<void> | void;
 const nestTitle = {
@@ -43,11 +43,11 @@ const nestTitle = {
 };
 const C = { ...ExpressTitle, ...nestTitle };
 import { activeCompanyCurrency } from "@/services/company-currency";
-import { GetCompanyUnit } from "@/areas/core/unit/application/read-units";
-import { PrismaUnitRepository } from "@/areas/core/unit/infrastructure/prisma-unit.repository";
-import { unitFound } from "@/areas/core/unit/presentation/unit.response";
-import { pmUnitFacts } from "@/areas/pm/unit-facts";
-// #108: the Unit page is NestJS's (src/areas/core/unit); its service is composed as the composition root composes it
+import { GetCompanyUnit } from "@/business/core/unit/application/read-units";
+import { PrismaUnitRepository } from "@/business/core/unit/infrastructure/prisma-unit.repository";
+import { unitFound } from "@/business/core/unit/presentation/unit.response";
+import { pmUnitFacts } from "@/business/pm/unit-facts";
+// #108: the Unit page is NestJS's (src/business/core/unit); its service is composed as the composition root composes it
 // (kernel split K-C6: the Company currency handed in), and answered through the controller's own mapper.
 const unitPage = new GetCompanyUnit(new PrismaUnitRepository(pmUnitFacts), pmUnitFacts, activeCompanyCurrency);
 const getCompanyUnitById = async (req: Request, res: Response) => {
@@ -55,7 +55,7 @@ const getCompanyUnitById = async (req: Request, res: Response) => {
   const data = await unitPage.execute({ actor: { userId: user.id, role: user.role, companyId: user.companyId }, companyId: user.companyId, unitId: req.params.unitId as string });
   res.status(200).json(unitFound(data));
 };
-import { recordDocument } from "@/areas/core/document/document.service";
+import { recordDocument } from "@/business/core/document/document.service";
 import { PRIVATE_URL_TTL_SECONDS } from "@/lib/digitalocean-spaces";
 
 const COMPANY = "0000000000000000000000c0";
@@ -123,7 +123,7 @@ describe("title evidence is private, signed on read (brief 9 AC)", () => {
     const doc = view.json.data.evidence[0].document;
     expect(doc.url).toBe(`${stored!.url}?signed=1&expires=${PRIVATE_URL_TTL_SECONDS}`);
 
-    // so does the Unit documents list (the Unit page, src/areas/core/unit), which keeps its shape
+    // so does the Unit documents list (the Unit page, src/business/core/unit), which keeps its shape
     const unitRes = await call(getCompanyUnitById, { unitId: unit.id });
     expect(unitRes.status).toBe(200);
     const listed = unitRes.json.data.documents.find((d: { id: string }) => d.id === stored!.id);

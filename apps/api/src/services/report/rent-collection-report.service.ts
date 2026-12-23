@@ -1,6 +1,6 @@
 import { InvoiceStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import { unitPlaceName } from "@/utils/unit-place";
 import {
   allocatePaymentsChronologically,

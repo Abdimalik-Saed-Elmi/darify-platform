@@ -2,7 +2,7 @@ import type express from "express";
 import { RequestMethod } from "@nestjs/common";
 import { requireModule } from "@/middlewares/module-switch";
 import { singleFileUpload } from "@/middlewares/uploadMiddleware";
-import { SalesTitleModule } from "@/areas/sales/title-chain/sales-title.module";
+import { SalesTitleModule } from "@/business/sales/title-chain/sales-title.module";
 import {
   SALES_INVENTORY_ATTACH_ROUTE,
   SALES_INVENTORY_DETACH_ROUTE,
@@ -13,7 +13,7 @@ import {
   SALES_TITLE_LINKS_ROUTE,
   SALES_TITLE_RULES_ROUTE,
   SALES_TITLE_UNIT_CHAIN_ROUTE,
-} from "@/areas/sales/title-chain/presentation/sales-title.routes";
+} from "@/business/sales/title-chain/presentation/sales-title.routes";
 import { legacyChain, type BoundRoute, type NodeMiddleware } from "./chain";
 
 /** #194 (P2-15, landed as #201): the sales title chain's Module. */

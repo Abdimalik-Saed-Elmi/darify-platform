@@ -1,37 +1,49 @@
 # Status
 
-One page, at most 60 lines. Replace old text; do not add history. Tickets: GitHub issues #292 to #304.
+One page, at most 60 lines. Replace old text; do not add history. The plan is ADR-060.
 
 ## Goal
 
-1. Go live on a new server with PostgreSQL. NestJS is the front door; routes not moved yet run on Express behind it.
-2. Then move the rest to NestJS, one module at a time, until Express and MongoDB are gone.
+Move every route to NestJS and PostgreSQL, delete the old Express app, and hand Docker files to the deployment team.
+Four working days, 24 to 27 December 2026, and one spare day. Go-live comes after and has no date yet.
 
 ## Done
 
-- Monorepo, Next.js 16 website, PostgreSQL schema, install scripts in `deploy/`.
-- On NestJS: 102 of 453 read routes and 204 save routes. On Express: 686, in `apps/api/scripts/m2/route-inventory.json`.
-- Save routes needed for go-live have PostgreSQL tests in `apps/api/src/areas/pm/save-routes/`.
-- The restore test cleans up without a permission error (#293), sign-in follow-ups (#295), rent follow-ups (#294, #306).
+- Day 1: `src/areas/` became `src/platform/` and `src/business/<area>/` (ADR-060).
+- Before day 1: 306 routes on NestJS, 686 on Express. `apps/api/scripts/m2/route-inventory.json` lists them.
+
+## Routes merged by lane
+
+| Lane | Left on 21 Dec | Merged |
+| --- | --- | --- |
+| 1 Money | 119 | 0 |
+| 2 Property | 132 | 0 |
+| 3 Shop and staff | 121 | 0 |
+| 4 Platform and sign-in | 134 | 0 |
+| 5 Reports and portals | 91 | 0 |
+| 6 Utility, associations, sales | 89 | 0 |
 
 ## Next
 
-- #298 install on the test server, then #299 restore a real backup and #300 check every page as each role with
-  `apps/web/harness/page-check.mjs` (written, not yet run on the real app).
-- #301 fix broken pages by shared cause, #302 one full test day.
-- #303 opening balances as at 31 January 2027, #304 open to staff.
+- Day 1: one binder list per lane, Swagger at `/docs`, inventory moved as the example. Then two workers start, on lanes 1 and 2.
 
 ## Blocked
 
-- #298 waits for the owner: domain, server, e-mail service and backup storage (#296).
+- Nothing.
 
-## Closed at go-live
+## Bugs found during moves
 
-Associations, sales and tenant online payment. #228 (joint buyers) and #225 (handover rules) wait until after go-live.
+- None yet.
+
+## Open questions for the owner
+
+- Sorting and search of non-English text (closed pull request #61): `COLLATE "C"` fixes the order but breaks case-insensitive search
+  on 13 columns that are both sorted and searched. Branch `fix/64-text-collation` is kept.
+- Go-live issues #296 to #304 stay open and wait for the stack change. #228 and #225 wait until after go-live.
 
 ## Known, not yet done
 
-- On the test server (#298), read the API's log after a sign-in: "was not believed" means the web app does not reach the
-  API from the server's own address, and everybody then shares the limit of 50 refused sign-ins in 15 minutes.
+- Most money columns are still `Float`. They become `Decimal(18,2)` after the move (ADR-060).
 - Pictures for PDFs come only from DigitalOcean storage; another provider's host must be added in `proxy-image/route.ts`.
-- Most money columns are still `Float`. Integer cents come after Express and MongoDB are gone (ADR-056).
+- On a test server, read the API's log after a sign-in: "was not believed" means the web app does not reach the API from the
+  server's own address, and everybody then shares the limit of 50 refused sign-ins in 15 minutes.

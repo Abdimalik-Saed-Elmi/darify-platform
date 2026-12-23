@@ -208,7 +208,7 @@ export function useBusinessesStep({
    * refused, never ignored: a mistyped field must not look saved") and its service did not write a
    * head owner - so sending the key would have turned a working attach into a 400, and asking without
    * sending would have dropped the answer. It ended by naming the condition for coming back:
-   * "when `src/areas/assoc/building-attachment.service.ts` writes `ownerPersonId`". It does now.
+   * "when `src/business/assoc/building-attachment.service.ts` writes `ownerPersonId`". It does now.
    *
    * AND THE ASSOC SERVICE REQUIRES IT, so this is not merely permitted - it is demanded. Between the
    * API half of AB and the map being flipped, every association attach from this form was refused

@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
+import { assertUnitsInPm } from "@/business/pm/pm-unit-scope";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
 import { businessDateOf } from "@/utils/business-timezone";
 

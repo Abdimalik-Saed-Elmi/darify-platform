@@ -10,7 +10,7 @@ import {
   withCoveringInvoices,
   recomputeScheduleStatus,
 } from "@/services/rent-schedule.service";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
 // ----- the owner's ruling C (14 November 2026) -----
 import { guardRentScheduleUnit, rentSchedulePeriodMoved } from "@/services/rent-schedule-unit.service";
 import {

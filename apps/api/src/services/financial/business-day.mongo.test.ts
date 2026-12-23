@@ -11,8 +11,8 @@ import { bulkGenerateInvoices } from "@/services/financial/bulk-invoice-generate
 import { createPayment } from "@/controller/admin/financial/PaymentController";
 import { makeUpdateCompanyProfile } from "@/controller/admin/setting/CompanyProfileController";
 import { makeUpdateCompany } from "@/controller/global/company/CompanyController";
-import { createAssocBudget, runLevyRun } from "@/areas/assoc/levy-run.service";
-import { TIMEZONE_LOCKED_MESSAGE } from "@/areas/platform/company-time-zone";
+import { createAssocBudget, runLevyRun } from "@/business/assoc/levy-run.service";
+import { TIMEZONE_LOCKED_MESSAGE } from "@/platform/company-time-zone";
 import { bulkInvoiceGenerateSchema } from "@/validation/admin/financial/FinancialValidation";
 import { businessDayKey } from "@/utils/business-timezone";
 

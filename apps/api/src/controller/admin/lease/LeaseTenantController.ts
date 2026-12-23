@@ -1,4 +1,4 @@
-import { syncLeaseHistoryForLease } from "@/areas/pm/lease-history";
+import { syncLeaseHistoryForLease } from "@/business/pm/lease-history";
 import { Request as ExpressRequest, Response } from "express";
 import { LeaseTenantRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -8,7 +8,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertLeaseInCompany, withLeasePartiesChange } from "@/services/lease.service";
 // ----- brief 15 C (ledger review F1) -----
-import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
+import { ReservationRuleError } from "@/business/pm/reservation/reservation-rules";
 import { isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
 
 /** A change of parties refused by a Reservation's hold (400), or raced on the Unit (409); else null. */

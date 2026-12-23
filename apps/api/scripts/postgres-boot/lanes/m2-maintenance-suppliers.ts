@@ -11,7 +11,7 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import supplierAccountRoutes from "@/routes/admin/supplier/SupplierAccount.Routes";
 import reservationRoutes from "@/routes/admin/lease/Reservation.Routes";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
@@ -20,7 +20,7 @@ import { getPropertyOwnerMaintenanceById, listPropertyOwnerMaintenanceRequests }
 
 /*
  * #163: THE SIX MAINTENANCE-REQUEST READS OF THE ADMIN AND MANAGER MOUNTS THIS LANE COMPARES, NOW SERVED BY NESTJS
- * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts). Their Express router
+ * (src/business/pm/maintenance, through src/routes/nest/ported-routes.ts). Their Express router
  * (MaintenanceCompany.Routes.ts) is deleted; serve-aggregate.ts serves them behind this harness's header
  * authentication and the mounts' own guards (the pm write gate on the admin mount, a pass-through for a GET) and adds
  * these claims to the route table (ported-claims.ts). So the lane's table, and its comparator's request plan, are

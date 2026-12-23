@@ -1,6 +1,6 @@
-import { syncLeaseHistoryForUnit } from "@/areas/pm/lease-history";
-import { writeOwnershipOccupancyCache } from "@/areas/core/ownership.service";
-import { ensureRentalProfile, writeRentalFields } from "@/areas/pm/rental-profile/rental-profile.service";
+import { syncLeaseHistoryForUnit } from "@/business/pm/lease-history";
+import { writeOwnershipOccupancyCache } from "@/business/core/ownership.service";
+import { ensureRentalProfile, writeRentalFields } from "@/business/pm/rental-profile/rental-profile.service";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import type { DbClient } from "@/services/rent-schedule.service";

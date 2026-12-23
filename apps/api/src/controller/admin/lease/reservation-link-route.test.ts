@@ -53,8 +53,8 @@ import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { createPmReservationForUnit } from "@/controller/admin/lease/ReservationController";
 import { issuePmReservationLinkForUnit, listPmReservationLinksForUnit, revokePmReservationLink } from "@/controller/admin/lease/ReservationLinkController";
 import { viewReservationLink } from "@/controller/public/ReservationLinkPageController";
-import { hashReservationLinkToken } from "@/areas/pm/reservation/reservation-link.service";
-import { defaultLinkDelivery, getReservationLinkUrl, reservationLinkUrlOff } from "@/areas/pm/reservation/reservation-link-delivery";
+import { hashReservationLinkToken } from "@/business/pm/reservation/reservation-link.service";
+import { defaultLinkDelivery, getReservationLinkUrl, reservationLinkUrlOff } from "@/business/pm/reservation/reservation-link-delivery";
 import authRouter, { RESERVATION_LINK_LIMIT, reservationLinkLimiter } from "@/routes/authRoutes";
 
 registerBooksModulePorts();

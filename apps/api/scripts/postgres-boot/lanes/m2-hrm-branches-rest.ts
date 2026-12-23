@@ -18,13 +18,13 @@ import branchReportRoutes from "@/routes/admin/branch/BranchReport.Routes";
 
 /*
  * #163: the two maintenance-request reads of the /branches alias this lane compares are served by NestJS
- * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
+ * (src/business/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
  * (BuildingMaintenance.Routes.ts) is deleted. serve-aggregate.ts adds these claims to the route table (ported-claims.ts).
  */
 export const ported = [
   "GET /api/v1/admin/branches/:branchId/maintenance-requests",
   "GET /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
-  // #214: HRM people's four reads are served by NestJS (src/areas/hr/people, through src/routes/nest/binders/hr-people.ts);
+  // #214: HRM people's four reads are served by NestJS (src/business/hr/people, through src/routes/nest/binders/hr-people.ts);
   // their registrations left Hrm.Routes.ts, which this lane still mounts for the rest of /hrm (money, Phase 3).
   "GET /api/v1/admin/hrm/designations",
   "GET /api/v1/admin/hrm/designations/:designationId",

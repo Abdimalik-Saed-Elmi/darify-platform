@@ -39,7 +39,7 @@ const CLIENT = 'body:has([data-chrome="client"])';
  * same join as the catch-up labels and the quota basis names. If the two copies part, a test reddens
  * by name.").
  *
- * The other copy is `src/areas/platform/company-colours.ts` in the sukaan API repository, with its
+ * The other copy is `src/platform/company-colours.ts` in the sukaan API repository, with its
  * own `company-colours.test.ts` beside it pinning these same literals. Change both or neither.
  *
  * WHY THIS BLOCK EXISTS AT ALL: the API side was written first and pinned its figures against this
@@ -51,7 +51,7 @@ const CLIENT = 'body:has([data-chrome="client"])';
  * every machine and cannot go quiet when the other repository is not checked out.
  */
 describe("the API carries the same recipe (change both or neither)", () => {
-  const OTHER = "src/areas/platform/company-colours.ts in the sukaan API repository";
+  const OTHER = "src/platform/company-colours.ts in the sukaan API repository";
 
   it(`the two thresholds are pinned in ${OTHER}`, () => {
     expect(AA_TEXT, `AA_TEXT is mirrored in ${OTHER}`).toBe(4.5);
@@ -373,7 +373,7 @@ describe("what a company's record means", () => {
 });
 
 describe("the accent's recipe is pinned HERE too, so the join works both ways", () => {
-  const API = "src/areas/platform/company-colours.ts in the sukaan API repository";
+  const API = "src/platform/company-colours.ts in the sukaan API repository";
 
   /*
    * LANE D, 24 November 2026. The owner's ruling on the pdf accent was "one recipe, joined by the

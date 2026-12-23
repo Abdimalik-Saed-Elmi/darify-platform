@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import { assertUnitsInPm, unitIdsOutsidePm, unitRoleBeganOn, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
-import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
+import { assertUnitsInPm, unitIdsOutsidePm, unitRoleBeganOn, UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
+import { utcDayOf } from "@/business/pm/reservation/reservation-rules";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
 import logger from "@/utils/logger";
 

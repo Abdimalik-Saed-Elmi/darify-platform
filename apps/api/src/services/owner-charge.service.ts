@@ -1,15 +1,15 @@
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import { OwnerLedgerType, type Prisma } from "@prisma/client";
 import {
   postOwnerLedgerEntry,
   recalculateOwnerRunningBalances,
 } from "@/services/owner-ledger.service";
 import { decideOwnerChargeSync } from "@/services/owner-ledger-rules";
-import { dayOwnerAcrossHandover } from "@/areas/core/ownership-handover";
+import { dayOwnerAcrossHandover } from "@/business/core/ownership-handover";
 import { businessDay } from "@/services/books/books.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
-import { assertUnitsInPm, unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
-import { claimUnitLetting, ensureUnitLettingGuard } from "@/areas/pm/reservation/unit-letting-guard";
+import { assertUnitsInPm, unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
+import { claimUnitLetting, ensureUnitLettingGuard } from "@/business/pm/reservation/unit-letting-guard";
 import { businessDateOf } from "@/utils/business-timezone";
 
 /** referenceType on OWNER_CHARGE rows posted for an Expense. */

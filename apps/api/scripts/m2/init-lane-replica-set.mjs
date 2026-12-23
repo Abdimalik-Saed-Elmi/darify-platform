@@ -7,7 +7,7 @@
  * on the PostgreSQL side - the reverse of every difference M1c found. The cause was not the
  * migration. It was
  *
- *     Invalid `db.ownership.updateMany()` invocation in src/areas/core/ownership.service.ts:100
+ *     Invalid `db.ownership.updateMany()` invocation in src/business/core/ownership.service.ts:100
  *     Prisma needs to perform transactions, which requires your MongoDB server to be run as a
  *     replica set.
  *

@@ -22,7 +22,7 @@
 import { writeFileSync } from "node:fs";
 import { MongoClient, ObjectId } from "mongodb";
 import { PrismaClient } from "@prisma/client";
-import { countLiveBillDuplicates, UTILITY_BILL_COLLECTION } from "../../src/areas/utility/bill-index";
+import { countLiveBillDuplicates, UTILITY_BILL_COLLECTION } from "../../src/business/utility/bill-index";
 
 /** Either counter shape: an array of rows (before ticket 81's review fix) or `{ total, sample }` (after). */
 const totalOf = (r: unknown): number => (Array.isArray(r) ? r.length : (r as { total: number }).total);

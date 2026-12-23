@@ -205,14 +205,14 @@ describe("the storage item P's cache key rests on", () => {
  */
 const COLOUR_SITES: Readonly<Record<string, string>> = {
   "src/controller/admin/setting/CompanyProfileController.ts":
-    "WRITER - the company's own setting (PUT /admin/settings/company-profile). The two values, the audit row, and the updatedAt the dashboard's cache key is built from. Both values enter through colourField (src/areas/platform/company-colours.ts), which is where the shape, the lower-casing and the contrast refusal live.",
+    "WRITER - the company's own setting (PUT /admin/settings/company-profile). The two values, the audit row, and the updatedAt the dashboard's cache key is built from. Both values enter through colourField (src/platform/company-colours.ts), which is where the shape, the lower-casing and the contrast refusal live.",
   "src/controller/global/company/CompanyController.ts":
     "WRITER - platform staff, at registration and on PUT /company/update/:id. Also the READ the platform's company list is drawn from: it returns the Company record whole, which is how the list shows each client's colour without a second route.",
   "src/controller/auth/AuthController.ts":
     "READ - the company context the dashboard is served with (login and GET /auth/profile), through COMPANY_AUTH_SELECT and formatCompanyForClient. This is the one place the dashboard reads its own theme from.",
   "src/validation/global/CompanyValidation.ts":
-    "A VALIDATOR, NOT A WRITER - the schema both platform routes parse with. It used to carry its own regex, which took three-digit hex and never lower-cased, so platform staff could register a client with #fff: it stored, the client's dashboard painted the default for ever, and their settings screen told THEM their colours 'are not written as a color'. That was queue item X. Since the owner's ruling of 19 November 2026, 06:30, section 4, both fields are colourField from src/areas/platform/company-colours.ts - the same door as the company's own setting: six digits, stored lower-cased, measured for contrast.",
-  "src/areas/platform/company-settings/infrastructure/prisma-company-settings-b.ts":
+    "A VALIDATOR, NOT A WRITER - the schema both platform routes parse with. It used to carry its own regex, which took three-digit hex and never lower-cased, so platform staff could register a client with #fff: it stored, the client's dashboard painted the default for ever, and their settings screen told THEM their colours 'are not written as a color'. That was queue item X. Since the owner's ruling of 19 November 2026, 06:30, section 4, both fields are colourField from src/platform/company-colours.ts - the same door as the company's own setting: six digits, stored lower-cased, measured for contrast.",
+  "src/platform/company-settings/infrastructure/prisma-company-settings-b.ts":
     "READ - the Company's profile answered after it uploads its logo (POST /admin/settings/company-profile/logo, on NestJS since #233): the same columns as GET /admin/settings/company-profile. The document settings in the same file do NOT ask for the two: their select is COMPANY_SELECT_FOR_PDF, held below.",
   "src/utils/pdf-settings.ts":
     "NEITHER READS NOR SELECTS THEM, and this was the dangerous half: on this list only for the two comments that record it. Both the form pre-fill and the resolved document context used to fall through to the dashboard pair, and the resolver is the one that paints the amount-due line; both now go to the baseline, the shared company select no longer asks for the columns at all, and the resolver has its own red test because the three pre-fill cases could not catch it. Kept named so a change to the pair's meaning is still known to reach what a company sends out.",
@@ -279,7 +279,7 @@ describe("the company's two colours have one writer each, and no third", () => {
     for (const column of ["primaryColor", "secondaryColor"]) {
       expect(Object.keys(COMPANY_SELECT_FOR_PDF), `COMPANY_SELECT_FOR_PDF still asks for ${column}`).not.toContain(column);
     }
-    const adapter = fs.readFileSync(path.join(root, "src/areas/platform/company-settings/infrastructure/prisma-company-settings-b.ts"), "utf8").replace(/\r\n/g, "\n");
+    const adapter = fs.readFileSync(path.join(root, "src/platform/company-settings/infrastructure/prisma-company-settings-b.ts"), "utf8").replace(/\r\n/g, "\n");
     const documents = adapter.slice(adapter.indexOf("class PrismaDocumentSettings"), adapter.indexOf("class PrismaDemoMessages"));
     expect(documents.match(/select: [\w{]+/g), "the document form asks for columns of its own again").toEqual(["select: COMPANY_SELECT_FOR_PDF"]);
   });
@@ -352,8 +352,8 @@ describe("a colour that cannot be read is refused at the API, with the reason na
    * ADDED ON THE OWNER'S RULING OF 19 NOVEMBER 2026, 06:30, SECTION 2 (item V): "The API refuses an
    * unreadable pair at the boundary." Until then this handler checked the shape and measured
    * nothing, so the refusal lived on the settings screen alone and a direct PUT stored a pair the
-   * screen would have refused. The measurement is src/areas/platform/company-colours.ts, joined to
-   * the web's copy by src/areas/platform/company-colours.test.ts.
+   * screen would have refused. The measurement is src/platform/company-colours.ts, joined to
+   * the web's copy by src/platform/company-colours.test.ts.
    *
    * EACH CASE HERE WAS RUN AGAINST THE HANDLER AS IT STOOD BEFORE THAT CHANGE AND WAS RED: the old
    * handler answered 200 to every pair below and stored it.

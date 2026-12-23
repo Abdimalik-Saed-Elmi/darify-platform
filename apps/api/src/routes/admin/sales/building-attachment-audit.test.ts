@@ -18,14 +18,14 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { salesController } from "./Sales.Routes";
-import { AddBuildingTitleEvidence, CreateBuildingTitleChains, EndSalesBuilding, ReadSalesBuildingPeriods } from "@/areas/sales/building-door/application/sales-building-door";
-import { PrismaSalesBuildingDoor } from "@/areas/sales/building-door/infrastructure/prisma-sales-building-door";
-import { SalesBuildingDoorController } from "@/areas/sales/building-door/presentation/sales-building-door.controller";
+import { AddBuildingTitleEvidence, CreateBuildingTitleChains, EndSalesBuilding, ReadSalesBuildingPeriods } from "@/business/sales/building-door/application/sales-building-door";
+import { PrismaSalesBuildingDoor } from "@/business/sales/building-door/infrastructure/prisma-sales-building-door";
+import { SalesBuildingDoorController } from "@/business/sales/building-door/presentation/sales-building-door.controller";
 
 // #110 (P2-12): the periods read is NestJS's; the controller is built here as its module builds it.
 const salesDoor = (() => { const s = new PrismaSalesBuildingDoor(); return new SalesBuildingDoorController(new ReadSalesBuildingPeriods(s), new EndSalesBuilding(s), new CreateBuildingTitleChains(s), new AddBuildingTitleEvidence(s)); })();
 const listBuildingAttachments = (req: Request, res: Response) => salesDoor.list(req as never, res);
-import { buildingAttachmentUpdateSchema, buildingAttachSchema } from "@/areas/sales/sales.validation";
+import { buildingAttachmentUpdateSchema, buildingAttachSchema } from "@/business/sales/sales.validation";
 
 const C = "c0000000000000000000000a";
 /**

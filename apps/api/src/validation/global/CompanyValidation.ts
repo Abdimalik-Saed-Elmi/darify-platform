@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DEFAULT_COMPANY_TIMEZONE, isSupportedCompanyTimeZone } from "@/utils/business-timezone";
-import { colourField } from "@/areas/platform/company-colours";
+import { colourField } from "@/platform/company-colours";
 import { passwordSchema } from "@/lib/password-rules";
 
 // Brief 15 A (R10-G2, R10-R8(a), R10-R10(a)): one of the time zone list, exact case, and not west of
@@ -46,7 +46,7 @@ export const companySchema = z.object({
   // which took three digits and never lower-cased, and a sentence of their own - so
   // platform staff could register a client with #fff, the dashboard could not paint it, and the
   // client's settings screen told THEM their colours were not written as a colour. Six digits, stored
-  // lower-cased, and measured for contrast: see src/areas/platform/company-colours.ts.
+  // lower-cased, and measured for contrast: see src/platform/company-colours.ts.
   primaryColor: colourField("primary").optional(),
   secondaryColor: colourField("secondary").optional(),
   superAdminName: z.string().min(1, "Super admin name is required"),

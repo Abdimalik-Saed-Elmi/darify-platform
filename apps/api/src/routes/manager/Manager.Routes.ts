@@ -85,7 +85,7 @@ router.use("/buildings", managerBuildingCoreRoutes);
 
 router.use("/expenses", expenseRoutes);
 router.use("/inventory", inventoryRoutes);
-// #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/areas/stock/reference-lists);
+// #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.
 // SECURITY #26 (owner's ruling, 6 Dec 2026): the POS routes that name one tenant refuse a tenant outside the
 // manager's buildings. A route guard, not an in-handler call, because shop code may not import pm.

@@ -40,8 +40,8 @@ describe("area rules", () => {
 
   it("map the empty assoc and sales areas' future code folders (ADR-041(c))", () => {
     const resolve = makeAreaResolver(CODE_AREA_MAP);
-    expect(resolve("src/areas/assoc/levy.service.ts")).toBe("assoc");
-    expect(resolve("src/areas/sales/instalment/x.ts")).toBe("sales");
+    expect(resolve("src/business/assoc/levy.service.ts")).toBe("assoc");
+    expect(resolve("src/business/sales/instalment/x.ts")).toBe("sales");
   });
 });
 
@@ -241,7 +241,7 @@ describe("brief 8 B: assoc code on disk reads only core and platform", () => {
 
   it("finds the assoc files (domain, controller, validation)", () => {
     const paths = assocFiles.map((f) => f.path);
-    expect(paths).toEqual(expect.arrayContaining(["src/areas/assoc/association.service.ts", "src/areas/assoc/quota-rules.ts", "src/controller/admin/association/AssociationController.ts", "src/validation/admin/association/AssociationValidation.ts"]));
+    expect(paths).toEqual(expect.arrayContaining(["src/business/assoc/association.service.ts", "src/business/assoc/quota-rules.ts", "src/controller/admin/association/AssociationController.ts", "src/validation/admin/association/AssociationValidation.ts"]));
   });
 
   it("every model they touch and every file they import is assoc, core, platform, books or kernel (integration: ADR-041(c), ADR-009 levies post through books; the kernel split: every area reads the kernel)", () => {

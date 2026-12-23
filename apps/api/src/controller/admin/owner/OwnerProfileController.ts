@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { LeaseStatus, UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { unitPlaceKey, unitPlaceNamer } from "@/utils/unit-place";
-import { readRentalProfile, readRentalProfiles, rentalValuesFor, writeRentalFields } from "@/areas/pm/rental-profile/rental-profile.service";
+import { readRentalProfile, readRentalProfiles, rentalValuesFor, writeRentalFields } from "@/business/pm/rental-profile/rental-profile.service";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
@@ -27,7 +27,7 @@ import {
   ownerProfileUnitsQuerySchema,
   ownerUnitServiceChargeSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
-import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
+import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/business/pm/mandate/mandate.service";
 
 /**
  * Owner profile endpoints (issue 02): stat cards, per-Building counts, and the

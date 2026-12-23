@@ -20,7 +20,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { platformDashboard } from "./platform-dashboard.service";
-import { clearJobFailuresPort, registerJobFailuresPort } from "@/areas/platform/ports/job-failures";
+import { clearJobFailuresPort, registerJobFailuresPort } from "@/platform/ports/job-failures";
 import { registerBooksJobFailuresPort } from "@/services/books/job-failures.port";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);

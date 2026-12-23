@@ -4,7 +4,7 @@
  *
  * POST /units/:unitId/ownerships (and every other caller of runCreateOwnershipTransaction: the assignment PUT, the
  * bootstrap) opens the new Ownership in ONE transaction that ends the Unit's other active Ownerships, records the
- * Owner's Person and the Unit Events, and moves the Management Mandate (areas/pm/mandate/mandate.service.ts
+ * Owner's Person and the Unit Events, and moves the Management Mandate (business/pm/mandate/mandate.service.ts
  * syncMandatesForUnit: the old Mandate is closed with its fee terms frozen, a new one opened, the fee row re-pointed).
  * The Mandate is the money: an Owner Invoice bills a Unit's open Mandate. one_active_mandate_per_unit (migration 0005,
  * the PostgreSQL form of mandate-index.ts) allows one open, undeleted Mandate per Unit; a second is P2002, which
@@ -50,10 +50,10 @@ describe.skipIf(!PG_URL)("#207: two concurrent changes of Owner on one Unit, on 
     vi.stubEnv("SUKAAN_DB", "postgres");
     vi.stubEnv("DATABASE_URL_POSTGRES", made.url);
     vi.resetModules();
-    // The pm Module registers the Mandate observer on import (areas/core/ownership-observers.ts): the application
+    // The pm Module registers the Mandate observer on import (business/core/ownership-observers.ts): the application
     // loads it with every route that writes an Ownership (UnitAssignmentController, the fee-settings service), so the
     // service alone, imported here, would open Ownerships that no Mandate follows.
-    await import("@/areas/pm/mandate/mandate.service");
+    await import("@/business/pm/mandate/mandate.service");
     runCreateOwnershipTransaction = (await import("./ownership-creation.service")).runCreateOwnershipTransaction;
     prisma = (await import("@/lib/prisma")).default as unknown as typeof prisma;
   }, 180_000);

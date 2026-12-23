@@ -1,9 +1,9 @@
 import { RequestMethod } from "@nestjs/common";
 import { UserRole } from "@prisma/client";
 import type express from "express";
-import * as A from "@/areas/platform/company-settings/presentation/company-settings.routes";
-import { PortalSettingsModule } from "@/areas/utility/portal-settings/portal-settings.module";
-import * as R from "@/areas/utility/portal-settings/presentation/portal-settings.routes";
+import * as A from "@/platform/company-settings/presentation/company-settings.routes";
+import { PortalSettingsModule } from "@/business/utility/portal-settings/portal-settings.module";
+import * as R from "@/business/utility/portal-settings/presentation/portal-settings.routes";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import type { AreaBinder } from "./index";

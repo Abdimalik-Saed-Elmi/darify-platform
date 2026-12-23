@@ -4,17 +4,17 @@ import logger from "@/utils/logger";
 import { AppError } from "@/utils/errors";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { AuditAction, AuditLogger, EntityType } from "@/lib/audit-logger";
-import { BuildingNotFoundError } from "@/areas/core/building-role.service";
-import { BuildingRoleRuleError } from "@/areas/core/building-roles";
-import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
-import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
+import { BuildingNotFoundError } from "@/business/core/building-role.service";
+import { BuildingRoleRuleError } from "@/business/core/building-roles";
+import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/business/core/building-owner";
+import { resolveBuildingOwner } from "@/business/core/building-owner.service";
 import {
   attachAssocBuilding,
   BuildingAttachmentError,
   endAssocBuilding,
   readAssocBuildingPeriods,
   readAssocBuildingPeriodsOfAssociation,
-} from "@/areas/assoc/building-attachment.service";
+} from "@/business/assoc/building-attachment.service";
 import {
   attachAssocBuildingSchema,
   endAssocBuildingSchema,

@@ -14,12 +14,12 @@ import {
   listReservations,
   refundReservation,
   ReservationStateChanged,
-} from "@/areas/pm/reservation/reservation.service";
+} from "@/business/pm/reservation/reservation.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
-import { IllegalReservationTransition, ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
-import { pmRecordScope } from "@/areas/pm/record-scope";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
-import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal";
+import { IllegalReservationTransition, ReservationRuleError } from "@/business/pm/reservation/reservation-rules";
+import { pmRecordScope } from "@/business/pm/record-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
+import { AccessRefused, accessRefusalBody } from "@/platform/access/access-refusal";
 
 /**
  * PM Reservations (brief 14 D; round 10 R10-D1 to D5, D8): /admin/units/:unitId/reservations and

@@ -54,7 +54,7 @@ import {
 import { addChargesToInvoice } from "@/services/utility/utility-charge-rules";
 import { roundMoney, toCents } from "@/services/books/journal-rules";
 import { guardRentInvoiceUnit } from "@/services/rent-invoice-unit.service";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
 import {
   invoiceRentPeriods,
   parseRentPeriods,

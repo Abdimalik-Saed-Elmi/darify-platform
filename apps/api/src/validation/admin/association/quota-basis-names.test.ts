@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { QUOTA_BASES } from "@/areas/assoc/quota-basis";
+import { QUOTA_BASES } from "@/business/assoc/quota-basis";
 import { QUOTA_BASIS_NAMES, quotaBasisSchema } from "./AssociationValidation";
 
 /**
