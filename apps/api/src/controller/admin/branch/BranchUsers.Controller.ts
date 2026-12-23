@@ -338,7 +338,8 @@ export const updateBranchUser = async (req: Request, res: Response) => {
     }
 
     const updatedUser = await prisma.user.update({
-      where: { id: userId },
+      // Only while the role is still the one read above, which decides below whether the sessions end.
+      where: { id: userId, role: user.role },
       data: {
         ...(name && { name }),
         ...(phone !== undefined && { phone }),

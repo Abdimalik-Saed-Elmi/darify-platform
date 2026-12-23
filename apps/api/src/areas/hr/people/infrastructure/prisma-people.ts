@@ -139,8 +139,10 @@ export class PrismaStaff implements StaffPort {
     const held = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
     const ended = hashed || !data.isActive || roleChangeEndsSessions(held?.role, data.role) ? await nextSession(prisma, userId) : undefined;
     // Written out key by key, so that src/architecture/user-email-write-sites.ts can read that no email is among them.
+    // Only while the role is still the one read above: one changed in between would need its sessions ended too, so
+    // nothing is written and the edit fails.
     await prisma.user.update({
-      where: { id: userId },
+      where: { id: userId, ...(held ? { role: held.role } : {}) },
       data: {
         name: data.name,
         role: data.role as UserRole,

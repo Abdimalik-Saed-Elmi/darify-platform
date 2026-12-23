@@ -819,7 +819,8 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     await prisma.$transaction(async (tx) => {
       await tx.user.update({
-        where: { id: userId },
+        // Only while the role is still the one read above, which decides below whether the sessions end.
+        where: { id: userId, role: user.role },
         data: {
           ...(name !== undefined && { name: String(name) }),
           ...(phone !== undefined && {

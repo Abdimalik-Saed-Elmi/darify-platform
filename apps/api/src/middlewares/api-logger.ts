@@ -28,6 +28,13 @@ const SENSITIVE_FIELDS = [
 ];
 
 /**
+ * A one-time code sent under a short name: `otp` always, `code` only when it is digits, so the word codes that
+ * answers carry (EMAIL_IS_LOGIN_IDENTITY) stay readable.
+ */
+const isOneTimeCode = (lowerKey: string, value: unknown): boolean =>
+  lowerKey === 'otp' || (lowerKey === 'code' && /^\s*\d[\d\s-]*$/.test(String(value)));
+
+/**
  * Redact sensitive data from object
  */
 function redactSensitiveData(obj: any, depth: number = 0): any {
@@ -51,7 +58,7 @@ function redactSensitiveData(obj: any, depth: number = 0): any {
     const lowerKey = key.toLowerCase();
     
     // Check if this field should be redacted
-    if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field.toLowerCase()))) {
+    if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field.toLowerCase())) || isOneTimeCode(lowerKey, value)) {
       redacted[key] = '[REDACTED]';
     } else if (typeof value === 'object' && value !== null) {
       redacted[key] = redactSensitiveData(value, depth + 1);

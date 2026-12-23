@@ -310,6 +310,8 @@ changing it means every app is set up again.
   app is told to ask an administrator, who resets it on the Users screen. Each such sign-in raises an alarm on the
   platform's alarm list (`APP_SECRET_UNREADABLE`) and a line `[APP_SECRET_UNREADABLE]` in `journalctl -u sukaan-api`.
   Ask every administrator to sign in soon after the change, so that each sets up their own app first.
+  If the key was changed by mistake, put the old one back **before** any administrator signs in: an app and recovery
+  codes taken out this way do not come back with the old key.
 
 ## Codes at sign-in
 

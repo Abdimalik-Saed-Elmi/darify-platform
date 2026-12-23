@@ -46,6 +46,12 @@ describe("apiLogger redaction of the authenticator app's fields", () => {
     expect(text).toContain("deqa@example.test");
   });
 
+  it("hides a one-time code sent as code or otp, and keeps the word code of an answer", () => {
+    const text = run({ code: "573 914", nested: { otp: "648201" } }, { success: false, code: "EMAIL_IS_LOGIN_IDENTITY" }, 409);
+    for (const hidden of ["573 914", "648201"]) expect(text).not.toContain(hidden);
+    expect(text).toContain("EMAIL_IS_LOGIN_IDENTITY");
+  });
+
   it("matches the names in any case, nested and in lists", () => {
     const text = run({ outer: [{ AppCode: "112233", RECOVERYCODES: CODES, OtpAuthUrl: URL }] }, { success: false }, 400);
     for (const hidden of ["112233", ...CODES, "otpauth://"]) expect(text).not.toContain(hidden);
