@@ -723,6 +723,10 @@
       "decision": "move",
       "reason": "Browser harness: drives apps/web (the buildings, branch and unit types screens) against the served API URL (the gateway). Phase 4 (P4-buildings-screens), on the M3 dev stack: already points at the gateway (createGateway) - NestJS for the ported building and unit-type writes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
     },
+    "../../apps/web/harness/page-check.mjs": {
+      "decision": "move",
+      "reason": "Browser harness: opens every dashboard page of apps/web on a running server and only reads (go-live ticket 09). It names the buildings list to find a record to open; it holds no fixture and calls no Express handler directly, so it works through the gateway on PostgreSQL as it is."
+    },
     "../../scripts/dev-newstack.mjs": {
       "decision": "move",
       "reason": "Starts the gateway server and apps/web. M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
