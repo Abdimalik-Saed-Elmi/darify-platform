@@ -427,6 +427,7 @@ const cases: SaveRouteCase[] = [
       { why: "a paid Invoice", params: { invoiceId: INVOICE.waafi }, status: 400, error: "This invoice cannot accept payments" },
       { why: "an Invoice the payer is being asked for", params: { invoiceId: INVOICE.waiting }, status: 409, error: "A payment is already in progress for this invoice. Wait for the customer to approve, or cancel the pending attempt and try again." },
       { why: "another Company's Invoice", params: { invoiceId: INVOICE.foreign }, status: 404, error: "Invoice not found" },
+      ...(who === "staff" ? [{ why: "an Invoice of another Building", params: { invoiceId: INVOICE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager" as const] }] : []),
       ...(who === "tenant" ? [{ why: "another tenant's Invoice", params: { invoiceId: INVOICE.company }, status: 404, error: "Invoice not found" }] : [{ why: "an Invoice not paid online", params: { invoiceId: INVOICE.offline }, status: 400, error: "Online payment is not enabled for this invoice" }]),
     ],
   })),
