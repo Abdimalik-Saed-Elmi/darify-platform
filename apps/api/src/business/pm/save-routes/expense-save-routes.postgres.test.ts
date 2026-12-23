@@ -31,7 +31,7 @@ const FARTUN = person(9, "Fartun", "PROPERTY_OWNER", C);
 const LUUL = person(10, "Luul", "PROPERTY_OWNER", C); // of a Unit in BAKARA
 const D_OWNER = person(11, "Deeqa", "PROPERTY_OWNER", D);
 const S_ADMIN = person(12, "Warsame", "ADMIN", S);
-const S_MANAGER = person(13, "Zahra", "MANAGER", S);
+const S_MANAGER = person(13, "Hodan", "MANAGER", S);
 
 const HODAN = hexId(0xb01);
 const BAKARA = hexId(0xb02);
@@ -222,6 +222,10 @@ const REASON = { reason: "Typed twice by mistake" };
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
+const NO_PM_ADMIN = "the admin of a Company whose Property Management is suspended";
+const NO_PM_MANAGER = "the manager of a Company whose Property Management is suspended";
+/** The module gate's own answer (403 MODULE_DISABLED), before any handler. */
+const MODULE_DISABLED = { status: 403, error: "This needs the Property Management module." };
 const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
 /** The request names no record: each Company's staff make one of their own with it. */
 const OWN_RECORD = { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, [OTHER_BUILDING]: null };
@@ -552,7 +556,7 @@ const cases: SaveRouteCase[] = [
     money: true,
     audit: [],
     writes: { books_settings: "~1", journal_entry: "+2", journal_line: "+4" },
-    strangers: { [FOREIGN_ADMIN]: [400, "The Books Start Date is locked: Journal Entries have already been posted"] },
+    strangers: { [NO_PM_ADMIN]: null, [FOREIGN_ADMIN]: [400, "The Books Start Date is locked: Journal Entries have already been posted"] },
     async saved({ changes, app }) {
       expect(changes.books_settings.changed[0].after).toMatchObject({ company_id: E, books_start_date: "2026-05-01T00:00:00" });
       expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_INCOME -210.5", "RENT_RECEIVABLE 210.5"], "INVOICE 2": ["RENT_INCOME -300", "RENT_RECEIVABLE 300"] });
@@ -1121,21 +1125,21 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(admin|manager)/(${[
   "financial/invoices(/(auto|bulk)-generate|/:invoiceId)?$",
   "financial/owner-invoices(/generate|/:ownerInvoiceId/(cancel|send))?$",
 ].join("|")})`);
-const NO_PM_ADMIN = "the admin of a Company whose Property Management is suspended";
-const NO_PM_MANAGER = "the manager of a Company whose Property Management is suspended";
-/** The module gate's own answer (403 MODULE_DISABLED), before any handler. */
-const MODULE_DISABLED = { status: 403, error: "This needs the Property Management module." };
 /**
- * The module gate, on every save behind it: that Company is refused by the gate itself. /financial has it on both mounts,
- * /expenses on the admin mount only, so on the manager mount an expense's own refusal is the one another Company meets.
- * /accounting is the books' and has no gate: not asked.
+ * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
+ * every route of a PM mount. Where the Express mount has no such gate (/accounting, and /expenses on the manager's mount)
+ * that Company is answered as another Company is.
  */
-const ungated = (c: SaveRouteCase) => (c.strangers && FOREIGN_MANAGER in c.strangers ? c.strangers[FOREIGN_MANAGER] : ([404, "Expense not found"] as [number, string]));
-const asked = cases.map((c): SaveRouteCase => {
-  if (/^\S+ \/financial\//.test(c.route)) return c;
-  if (/^\S+ \/expenses(\/|$)/.test(c.route)) return { ...c, strangers: { ...c.strangers, [NO_PM_MANAGER]: ungated(c) } };
-  return { ...c, strangers: { ...c.strangers, [NO_PM_ADMIN]: null, [NO_PM_MANAGER]: null } };
-});
+const PM_GATED = { admin: /^\S+ \/(expenses|financial\/(invoices|owner-invoices))(\/|$)/, manager: /^\S+ \/financial\/(invoices|owner-invoices)(\/|$)/ };
+const ungated = (c: SaveRouteCase, foreign: string) => (c.strangers && foreign in c.strangers ? c.strangers[foreign] : ([404, "Expense not found"] as [number, string]));
+const asked = cases.map((c) => ({
+  ...c,
+  strangers: {
+    ...(PM_GATED.admin.test(c.route) ? {} : { [NO_PM_ADMIN]: ungated(c, FOREIGN_ADMIN) }),
+    ...(PM_GATED.manager.test(c.route) ? {} : { [NO_PM_MANAGER]: ungated(c, FOREIGN_MANAGER) }),
+    ...c.strangers,
+  },
+}));
 
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
 
