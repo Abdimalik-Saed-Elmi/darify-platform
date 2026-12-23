@@ -9,8 +9,9 @@
  *                                                   body's `to` (requireModulesFrom(handoverModules), as its router ran)
  *   /manager/... (the first three)                  the manager mount's guards (requireManagerScope included)
  *
- * (OwnershipUnderUnit.Routes.ts, OwnershipById.Routes.ts and UnitHandover.Routes.ts before #207.) Their neighbours
- * stay on Express: GET /units/:unitId/ownerships (listOwnershipsForUnit) and GET /units/:unitId/history.
+ * (OwnershipUnderUnit.Routes.ts, OwnershipById.Routes.ts and UnitHandover.Routes.ts before #207.) ADR-060 moved the two
+ * reads beside them: GET /units/:unitId/ownerships on both mounts and GET /units/:unitId/history on the admin mount,
+ * each behind its mount's guards alone (src/routes/nest/binders/property.ts).
  */
 export const UNIT_OWNERSHIPS_ROUTES = {
   admin: "api/v1/admin/units/:unitId/ownerships",
@@ -24,3 +25,6 @@ export const OWNERSHIP_BY_ID_ROUTES = {
 
 /** Admin only: the manager mount never had a handover. */
 export const UNIT_HANDOVER_ROUTE = "api/v1/admin/units/:unitId/handover";
+
+/** Admin only, as the handover. */
+export const UNIT_HISTORY_ROUTE = "api/v1/admin/units/:unitId/history";

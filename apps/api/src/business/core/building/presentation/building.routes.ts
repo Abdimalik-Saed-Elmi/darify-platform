@@ -20,6 +20,27 @@ export const BUILDING_BY_ID_ROUTES = {
   branches: "api/v1/admin/branches/:branchId",
 } as const;
 
+/** ADR-060: the Building reads, on the same three routers; GET by id is BUILDING_BY_ID_ROUTES. */
+export const BUILDINGS_ROUTES = {
+  admin: "api/v1/admin/buildings",
+  manager: "api/v1/manager/buildings",
+  branches: "api/v1/admin/branches",
+} as const;
+export const BUILDING_REPORT_ROUTES = {
+  admin: "api/v1/admin/buildings/:buildingId/report",
+  manager: "api/v1/manager/buildings/:buildingId/report",
+  branches: "api/v1/admin/branches/:branchId/report",
+} as const;
+/** The alias alone has the report under these two names as well (BranchReport.Routes.ts before ADR-060). */
+export const BRANCH_REPORTS_ROUTE = "api/v1/admin/branches/:branchId/reports";
+export const BRANCH_REPORTS_SUMMARY_ROUTE = "api/v1/admin/branches/:branchId/reports/summary";
+export const BUILDING_LOCATION_ROUTES = {
+  admin: "api/v1/admin/buildings/:buildingId/location",
+  manager: "api/v1/manager/buildings/:buildingId/location",
+} as const;
+/** Admin only: the manager mount never had it. */
+export const BUILDING_BUSINESSES_ROUTE = "api/v1/admin/buildings/:buildingId/businesses";
+
 /**
  * POST /buildings/upload/:buildingId/image (B2, the cover) and .../gallery (B3), on the same three routers. The
  * /branches alias kept `:buildingId` for these two (Building.Routes.ts registered them before the id switch).

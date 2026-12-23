@@ -23,7 +23,6 @@ export const KNOWN_UNMAPPED_FILES: readonly KnownUnmappedFile[] = [
   // ----- brief 9 GU -----
   { file: "src/config/uniqueness-cutoff.ts", basis: "proposed platform; mapping it surfaces 0 entries (GU threshold tripped at 37 > 20, so held)" },
   { file: "src/controller/admin/automation/AutomationController.ts", basis: "proposed platform; mapping it surfaces 0 entries (GU threshold tripped at 37 > 20, so held)" },
-  { file: "src/controller/admin/branch/Branch.Controller.ts", basis: "held for a decision: the branch-folder mapping is on spike/b8-a-branch-map-held (Brief 8 A; ADR-041 amendment, R5-C-8)" },
   { file: "src/controller/admin/branch/BranchReport.Controller.ts", basis: "held for a decision: the branch-folder mapping is on spike/b8-a-branch-map-held (Brief 8 A; ADR-041 amendment, R5-C-8)" },
   { file: "src/controller/admin/branch/BranchUsers.Controller.ts", basis: "held for a decision: the branch-folder mapping is on spike/b8-a-branch-map-held (Brief 8 A; ADR-041 amendment, R5-C-8)" },
   { file: "src/controller/admin/dashboard/DashboardController.ts", basis: "proposed pm; mapping it surfaces 0 entries (GU threshold tripped at 37 > 20, so held)" },

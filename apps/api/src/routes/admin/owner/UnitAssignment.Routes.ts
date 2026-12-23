@@ -1,12 +1,6 @@
 import { Router } from "express";
-import { listUnitAssignments } from "@/controller/admin/owner/UnitAssignmentController";
 import { listOwnerPayments } from "@/controller/admin/owner/OwnerFinanceController";
 
-const router = Router();
-
-router.get("/", listUnitAssignments);
-
-export default router;
-
+// ADR-060: GET /unit-assignments is served by NestJS (src/business/pm/unit-owner-writes).
 export const ownerPaymentsRouter = Router();
 ownerPaymentsRouter.get("/", listOwnerPayments);

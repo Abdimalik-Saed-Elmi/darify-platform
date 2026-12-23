@@ -8,18 +8,8 @@ import { UserRole } from "@prisma/client";
 // Import the route modules
 import companyUsersRoutes from "./user/CompanyUsers.Routes";
 import dashboardRoutes from "./dashboard/DashboardRoutes";
-import branchRoutes from "./branch/Branch.Routes";
 import branchUserRoutes from "./branch/BranchUsers.Routes";
-import branchReportRoutes from "./branch/BranchReport.Routes";
-import { buildingCoreRoutes } from "./building/Building.Routes";
-import ownershipUnderUnitRoutes from "./unit/OwnershipUnderUnit.Routes";
-import { unitHistoryRoutes } from "./unit/UnitHandover.Routes"; // brief 8 section I
 import ownerRoutes from "./owner/Owner.Routes";
-import unitAssignmentListRoutes from "./owner/UnitAssignment.Routes";
-import {
-  assignmentRouter as unitAssignmentRoutes,
-  feeSettingsRouter as unitFeeSettingsRoutes,
-} from "./owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "./owner/UnitAssignment.Routes";
 import expenseRoutes from "./expense/Expense.Routes";
 import supplierAccountRoutes from "./supplier/SupplierAccount.Routes";
@@ -29,12 +19,9 @@ import auditRoutes from "./audit/Audit.Routes";
 import reportRoutes from "./report/Report.Routes";
 import automationRoutes from "./automation/Automation.Routes";
 
-import leaseUnderUnitRoutes from "./lease/LeaseUnderUnit.Routes";
 // ----- brief 14 D -----
-import reservationUnderUnitRoutes from "./lease/ReservationUnderUnit.Routes";
 import reservationRoutes from "./lease/Reservation.Routes";
 // ----- end brief 14 D -----
-import leaseUnderTenantRoutes from "./lease/LeaseUnderTenant.Routes";
 import leaseRoutes from "./lease/Lease.Routes";
 import {
   leaseTenantsUnderLeaseRouter,
@@ -68,12 +55,7 @@ import salesTitleRoutes from "./sales/Title.Routes";
 // ----- brief 9 SW -----
 import moduleAccessRoutes from "./module-access/ModuleAccess.Routes";
 // ----- end brief 9 SW -----
-// ----- brief 15 B -----
-import personRoutes from "./person/Person.Routes";
-// ----- end brief 15 B -----
 // ----- brief 16 PA -----
-import pmBuildingAttachmentRoutes from "./building/PmBuildingAttachment.Routes";
-import buildingBusinessesRoutes from "./building/BuildingBusinesses.Routes";
 // The owner's ruling B (14 November 2026): this Company's alarms, and marking one seen.
 import alarmRoutes from "./alarm/Alarm.Routes";
 // ----- end brief 16 PA -----
@@ -130,18 +112,12 @@ adminRoutes.use("/users", companyUsersRoutes);
  * pm-write-gate-proof.test.ts walks the real router and asserts both halves: every mount below is
  * gated, and no core-owned route is.
  * ========================================================================================== */
-adminRoutes.use("/units/:unitId/leases", requirePmForWrites("/units/:unitId/leases"), leaseUnderUnitRoutes);
-// brief 14 D: PM reservations of a Unit for a prospective tenant (round 10 D)
-adminRoutes.use("/units/:unitId/reservations", requirePmForWrites("/units/:unitId/reservations"), reservationUnderUnitRoutes);
-adminRoutes.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
+// ADR-060: every route under /units/:unitId is served by NestJS - /leases and /reservations (behind the same pm write gate),
+// /ownerships, /history, /assignment and /fee-settings - and so is /unit-assignments (src/routes/nest/binders/property.ts).
 // brief 8 section I: the sale -> pm/assoc handover, and the Unit's history across the three lines
 // #207 (P3 M05): /units/:unitId/handover is served by NestJS (src/routes/nest/binders/ownership.ts), behind the same Module switch.
-adminRoutes.use("/units/:unitId/history", unitHistoryRoutes);
 // #207 (P3 M05): /units/:unitId/owners/bootstrap is served by NestJS, every route of it; so are POST /units/:unitId/ownerships,
-// PUT /units/:unitId/assignment and PUT /units/:unitId/fee-settings (behind the same pm write gate) - their reads stay below.
-adminRoutes.use("/units/:unitId/assignment", requirePmForWrites("/units/:unitId/assignment"), unitAssignmentRoutes);
-adminRoutes.use("/units/:unitId/fee-settings", requirePmForWrites("/units/:unitId/fee-settings"), unitFeeSettingsRoutes);
-adminRoutes.use("/unit-assignments", requirePmForWrites("/unit-assignments"), unitAssignmentListRoutes);
+// PUT /units/:unitId/assignment and PUT /units/:unitId/fee-settings (behind the same pm write gate).
 // #207 (P3 M05): /ownerships (PUT and DELETE /:ownershipId) is served by NestJS, every route of it; so is POST
 // /owners/:ownerId/ownerships/bulk.
 adminRoutes.use("/owners", ownerRoutes);
@@ -149,7 +125,7 @@ adminRoutes.use("/owners", ownerRoutes);
 adminRoutes.use("/associations", associationStatementRoutes);
 
 // Tenants + leases + rent (specific paths before `/leases` and `/tenants`)
-adminRoutes.use("/tenants/:tenantId/leases", requirePmForWrites("/tenants/:tenantId/leases"), leaseUnderTenantRoutes);
+// ADR-060: /tenants/:tenantId/leases is served by NestJS (src/business/pm/leases), behind the same pm write gate.
 // #203: /tenants/:tenantId/documents is served by NestJS (src/routes/nest/binders/tenants.ts), behind this pm write gate.
 adminRoutes.use("/leases/:leaseId/lease-tenants", requirePmForWrites("/leases/:leaseId/lease-tenants"), leaseTenantsUnderLeaseRouter);
 adminRoutes.use("/leases/:leaseId/schedules", requirePmForWrites("/leases/:leaseId/schedules"), rentScheduleUnderLeaseRouter);
@@ -173,25 +149,19 @@ adminRoutes.use("/communication", communicationAdminRoutes);
 adminRoutes.use("/associations", associationRoutes);
 
 // ----- brief 16 PA -----
-// The building page's "Businesses" read: the three businesses' periods, composed in the routes file.
-// Not module-gated: a switched Module at use none is answered locked, with no periods.
-adminRoutes.use("/buildings/:buildingId/businesses", buildingBusinessesRoutes);
-// Property Management's building attachment (the dated period, and the bulk attach of its Units).
-// PM has no module switch (ADR-027).
-adminRoutes.use("/pm/buildings/:buildingId", requirePmForWrites("/pm/buildings/:buildingId"), pmBuildingAttachmentRoutes);
+// ADR-060: /buildings/:buildingId/businesses and every route of /pm/buildings/:buildingId (behind the same pm write gate)
+// are served by NestJS (src/routes/nest/binders/property.ts, business-doors.ts).
 // ----- end brief 16 PA -----
 
-// Building module (canonical)
-adminRoutes.use("/buildings", buildingCoreRoutes);
+// Building module (canonical): every route of /buildings is served by NestJS (src/business/core/building).
 // #108: /buildings/:buildingId/units is served by NestJS, every route of it.
 // #163: /buildings/:buildingId/maintenance-requests is served by NestJS, every route of it, behind the same pm write gate.
 
 // Branch management routes (legacy alias → same handlers / nested resources)
 adminRoutes.use("/branches/:branchId/users", branchUserRoutes);
-adminRoutes.use("/branches/:branchId/reports", branchReportRoutes);
+// ADR-060: every read of a Building under this name (/branches, /:branchId, /report, /reports, /reports/summary) is served by NestJS.
 // #108: /branches/:branchId/units (the legacy alias) is served by NestJS, every route of it.
 // #163: /branches/:branchId/maintenance-requests (the legacy alias) is served by NestJS, every route of it, behind the same pm write gate.
-adminRoutes.use("/branches", branchRoutes);
 
 // Company settings routes (admin only) - now with modular structure
 adminRoutes.use("/settings", settingsRoutes);
@@ -235,9 +205,8 @@ adminRoutes.use("/sales/title", salesTitleRoutes);
 adminRoutes.use("/module-access", moduleAccessRoutes);
 // ----- end brief 9 SW -----
 // ----- brief 15 B -----
-// #106: search, record and read one Person are served by NestJS (src/routes/nest/ported-routes.ts);
-// "give this Person an owner login" (platform's) stays on this router.
-adminRoutes.use("/persons", personRoutes);
+// Every route of /persons is served by NestJS: search, record and read one (#106, src/business/core/person), and "give this
+// Person an owner login" (ADR-060, src/platform/owner-login).
 // ----- end brief 15 B -----
 
 export default adminRoutes;

@@ -4,7 +4,7 @@
  * exactly these paths, so a path cannot be served without its guards by being spelt twice.
  *
  * Only the admin mount has /persons (src/routes/admin/index.ts). POST /persons/:personId/owner-login is
- * platform's and stays on Express (Person.Routes.ts), beside these.
+ * platform's (src/platform/owner-login), on NestJS too since ADR-060.
  */
 export const PERSON_LIST_ROUTE = "api/v1/admin/persons";
 

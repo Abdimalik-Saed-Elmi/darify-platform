@@ -23,17 +23,7 @@
 import express from "express";
 import adminRoutes from "@/routes/admin";
 import managerRoutes from "@/routes/manager/Manager.Routes";
-import {
-  branchCoreRoutes,
-  buildingCoreRoutes,
-  managerBuildingCoreRoutes,
-} from "@/routes/admin/building/Building.Routes";
-import buildingBusinessesRoutes from "@/routes/admin/building/BuildingBusinesses.Routes";
-import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
-import { unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
-import personRoutes from "@/routes/admin/person/Person.Routes";
 import globalRoutes from "@/routes/global";
-import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
@@ -42,7 +32,6 @@ import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import companyProfileRoutes from "@/routes/admin/setting/company-profile.Routes";
 import utilityRoutes from "@/routes/utility";
-import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
@@ -50,20 +39,18 @@ export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", glob
 
 /** The module's routers, by the file and export that build them (plan section 1.1). */
 export const MODULE_ROUTERS: Array<[string, unknown]> = [
-  ["routes/admin/building/Building.Routes.ts#buildingCoreRoutes", buildingCoreRoutes],
-  ["routes/admin/building/Building.Routes.ts#managerBuildingCoreRoutes", managerBuildingCoreRoutes],
-  ["routes/admin/building/Building.Routes.ts#branchCoreRoutes", branchCoreRoutes],
-  ["routes/admin/building/BuildingBusinesses.Routes.ts#default", buildingBusinessesRoutes],
-  ["routes/admin/unit/OwnershipUnderUnit.Routes.ts#default", ownershipUnderUnitRoutes],
+  // ADR-060 (lane 2): Building.Routes.ts (the /branches alias with it), BuildingBusinesses.Routes.ts,
+  // OwnershipUnderUnit.Routes.ts, UnitHandover.Routes.ts#unitHistoryRoutes, Person.Routes.ts, PmBuildingAttachment.Routes.ts and
+  // UnitOwnerExtras.Routes.ts are deleted - every route of them is served by NestJS (src/routes/nest/binders/property.ts). Their
+  // five writes (pm's building period and the owner login) were carved out below while they were walked;
+  // owner-save-routes.postgres.test.ts and lease-save-routes.postgres.test.ts prove them.
   // #207 (P3 M05): OwnershipById.Routes.ts and UnitHandover.Routes.ts#unitHandoverRoutes are deleted - PUT and DELETE
   // /ownerships/:ownershipId and POST /units/:unitId/handover are served by NestJS (src/business/core/ownership-writes); so
-  // is POST /units/:unitId/ownerships (the GET stays on OwnershipUnderUnit.Routes.ts). Observed at the pin (O1-O3, H1).
-  ["routes/admin/unit/UnitHandover.Routes.ts#unitHistoryRoutes", unitHistoryRoutes],
+  // is POST /units/:unitId/ownerships. Observed at the pin (O1-O3, H1).
   // #108: the units router (Building.Routes.ts#buildingUnitsRoutes) and UnitCompany.Routes.ts are deleted - every
   // unit route is served by NestJS (src/business/core/unit).
   // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/business/core/unit-type).
   // #104: the facility router is deleted - every facility route is served by NestJS (src/business/core/facility).
-  ["routes/admin/person/Person.Routes.ts#default", personRoutes],
   // #153 (P3-1): the Company overrides' router on the GLOBAL mount (`/selling`) was walked here at the pin, so the write
   // comparator could read the two writes' declared models; it is deleted - every /selling route is served by NestJS
   // (src/platform/billing/overrides). The global mount stays walked for the neighbour net: a write that comes back under
@@ -71,7 +58,6 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
   // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
   // other write on the two shared routers are carved out below, each with its reason.
-  ["routes/admin/building/PmBuildingAttachment.Routes.ts#default", pmBuildingAttachmentRoutes],
   ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
   ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
   // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
@@ -109,11 +95,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // (run.ts INVENTORY), as #205 walked /financial. Pm's, not core's: PUT /units/:unitId/assignment and /fee-settings
   // (UnitOwnerExtras.Routes.ts, its GETs are reads), POST /units/:unitId/owners/bootstrap (OwnerBootstrap.Routes.ts) and
   // POST /owners/:ownerId/ownerships/bulk (Owner.Routes.ts, which M06 shares: its other writes are carved out below).
-  ["routes/admin/owner/UnitOwnerExtras.Routes.ts#assignmentRouter", unitAssignmentRoutes],
-  ["routes/admin/owner/UnitOwnerExtras.Routes.ts#feeSettingsRouter", unitFeeSettingsRoutes],
   // #207 (P3 M05): OwnerBootstrap.Routes.ts is deleted, and the three other writes moved off their routers - every one of
   // the eight is served by NestJS (src/business/pm/unit-owner-writes); observations.json keeps what each was observed to
-  // change (O4-O7). UnitOwnerExtras.Routes.ts keeps its two reads; Owner.Routes.ts keeps M06's writes, carved out below.
+  // change (O4-O7). Owner.Routes.ts keeps M06's writes, carved out below.
   ["routes/admin/owner/Owner.Routes.ts#default", ownerRoutes],
   // #203 (P2-16, plan 03 slice 5): pm's tenant routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted - every
   // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/business/pm/tenants). Their
@@ -260,13 +244,9 @@ export const CARVED_OUT: Record<string, string> = {
   ...FINANCIAL_PM_CARVED,
   ...HRM_CARVED,
   ...OWNER_M06_CARVED,
-  "POST /api/v1/admin/persons/:personId/owner-login":
-    "platform's: Person.Routes.ts:16 -> platform/owner-login/owner-login.controller.ts (plan 1.1)",
-  // #110: the doors' seven money writes (classification.md rows 2-5, 8, 12, 14-15).
-  "POST /api/v1/admin/pm/buildings/:buildingId/attachment": `${DOOR_MONEY} row 2: opens RentalUnit roles, which decide what the Owner Service Charge run bills)`,
-  "POST /api/v1/admin/pm/buildings/:buildingId/attachment/units": `${DOOR_MONEY} row 3: attaches and detaches billed Units)`,
-  "POST /api/v1/admin/pm/buildings/:buildingId/attachment/end": `${DOOR_MONEY} row 4: takes every Unit out of the charge run)`,
-  "POST /api/v1/admin/pm/buildings/:buildingId/attachment/start": `${DOOR_MONEY} row 5: moves billed days)`,
+  // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
+  // that matches no registration is a failure of the gate.
+  // #110: the doors' money writes that stay on Express (classification.md rows 8, 12, 14-15).
   "POST /api/v1/admin/associations/buildings/:buildingId/attachment": `${DOOR_MONEY} row 8: writes the Participation Quota schedule levies are apportioned by)`,
   "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end": `${DOOR_MONEY} row 12: closes the quota schedule)`,
   "POST /api/v1/admin/sales/buildings/:buildingId/attachment": `${DOOR_MONEY} row 14, TERM: writes costMinor, askingPriceMinor and currency)`,

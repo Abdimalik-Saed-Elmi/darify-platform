@@ -30,7 +30,7 @@ import jwt from "jsonwebtoken";
  *   - an edit naming a userId no User has (the handler's catch answers 500);
  *   - SECURITY #26 (the owner's ruling of 6 Dec 2026), RE-PROVEN: a manager is refused a Tenant outside his Buildings
  *     on every route that names one - the single read, the documents list and upload, the login, the edit, the delete;
- *   - the six reads, the neighbours that stay on Express (a Tenant's leases: money), and the rate limiter's window.
+ *   - the six reads, the neighbours (a Tenant's leases, on Express when this was recorded; #319 moved them), and the rate limiter's window.
  */
 const h = vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "tenants-handover-secret-32chars-xyz";
@@ -268,7 +268,7 @@ const SCENARIOS: Scenario[] = [
   { name: "manager upload 200, in scope", actor: "manager", method: "POST", path: `${M}/${T_IN}/documents`, parts: [{ name: "documentType", value: "NATIONAL_ID" }, file("file", "id.png", ID_CARD)] },
   { name: "manager upload 200, in scope by having no lease", actor: "manager", method: "POST", path: `${M}/${T_FREE}/documents`, parts: [file("file", "id.png", ID_CARD)] },
   { name: "manager upload 403, outside his buildings (SECURITY #26)", actor: "manager", method: "POST", path: `${M}/${T_OUT}/documents`, parts: [{ name: "documentType", value: "NATIONAL_ID" }, file("file", "id.png", ID_CARD)] },
-  // ---- the edges and the neighbours that stay on Express (a Tenant's leases: money)
+  // ---- the edges and the neighbours (a Tenant's leases, which #319 moved; the names are the recording's keys)
   { name: "preflight OPTIONS on the tenants list, allowed Origin", actor: null, method: "OPTIONS", path: A, headers: { origin: ORIGIN, "access-control-request-method": "POST" } },
   { name: "create 401, no token", actor: null, method: "POST", path: A, json: { displayName: "x" } },
   { name: "manager create 403, a tenant's login on the manager mount", actor: "tenantLogin", method: "POST", path: M, json: { displayName: "x" } },
@@ -524,7 +524,7 @@ describe("#203: every tenant route through the gateway answers its Express recor
     expect(body("manager upload 403, outside his buildings (SECURITY #26)").code).toBe("BUILDING_ACCESS_DENIED");
     expect(gatewayAnswers[at("manager upload 403, outside his buildings (SECURITY #26)")].stored).toEqual([]);
     expect(rowsAfter("manager upload 403, outside his buildings (SECURITY #26)").document).toHaveLength(1);
-    // the edges and the neighbours still on Express
+    // the edges and the neighbours
     expect(status("preflight OPTIONS on the tenants list, allowed Origin")).toBe(204);
     expect(status("create 401, no token")).toBe(401);
     expect(status("manager create 403, a tenant's login on the manager mount")).toBe(403);
@@ -556,8 +556,12 @@ describe("#203: the routes left Express - nothing is live twice", () => {
           `post ${X}/:tenantId/documents`,
         ]),
       );
-      // The leases under a Tenant (money) were NOT taken: Nest binds none of them.
-      expect(routes, `${X}/:tenantId/leases`).not.toContain(`get ${X}/:tenantId/leases`);
+      // Moved by #319 (ADR-060): the leases under a Tenant were left on Express here, as money. Now Nest has them.
+      expect(routes, `${X}/:tenantId/leases`).toContain(`get ${X}/:tenantId/leases`);
+    }
+    for (const name of ["neighbour: GET /tenants/:tenantId/leases stays on Express", "neighbour: GET /manager/tenants/:tenantId/leases stays on Express"]) {
+      expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
+      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
     }
   });
 });

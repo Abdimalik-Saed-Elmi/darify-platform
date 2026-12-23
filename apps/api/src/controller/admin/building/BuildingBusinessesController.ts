@@ -10,7 +10,7 @@ import { recordIdPattern } from "@/utils/record-id";
  * `GET /buildings/:buildingId/businesses` over HTTP (Brief 16 item 6; BRIEF-16-contracts.md section
  * 3.4). Core: this file imports no Module and no platform code. The three period readers and the
  * module-use reader are handed in by the composition root
- * (src/routes/admin/building/BuildingBusinesses.Routes.ts), as the unit handover's ports are
+ * (src/routes/nest/binders/building-businesses.ts), as the unit handover's ports are
  * (UnitHandoverController.ts).
  *
  * A read: no transaction and no audit row. A new endpoint: no existing response changes (ADR-018).

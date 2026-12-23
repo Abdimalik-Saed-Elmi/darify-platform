@@ -8,11 +8,7 @@
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import { Router, type Express } from "express";
-import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
-import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
-import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import reservationUnderUnitRoutes from "@/routes/admin/lease/ReservationUnderUnit.Routes";
 import globalBillingRoutes from "@/routes/global/billingRoutes";
 import * as coreAdminCompanyController from "@/controller/global/company/CompanyController";
 import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
@@ -27,6 +23,12 @@ export const ported = [
   "GET /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
   // #189: the Units of Measure read (UnitsOfMeasure.Routes.ts is deleted).
   "GET /api/v1/admin/units-of-measure",
+  // ADR-060: pm's reads under a Unit (src/routes/nest/binders/property.ts).
+  "GET /api/v1/admin/units/:unitId/leases",
+  "GET /api/v1/admin/units/:unitId/reservations",
+  "GET /api/v1/admin/units/:unitId/reservations/links",
+  "GET /api/v1/admin/units/:unitId/assignment",
+  "GET /api/v1/admin/units/:unitId/fee-settings",
 ] as const;
 
 export function mount(app: Express): void {
@@ -38,10 +40,7 @@ export function mount(app: Express): void {
    *
    * #163: buildingMaintenanceRoutes (pm's maintenance router) is deleted; its reads are NestJS's (`ported`).
    */
-  app.use("/api/v1/admin/units/:unitId/leases", requirePmForWrites("/units/:unitId/leases"), leaseUnderUnitRoutes);
-  app.use("/api/v1/admin/units/:unitId/reservations", requirePmForWrites("/units/:unitId/reservations"), reservationUnderUnitRoutes);
-  app.use("/api/v1/admin/units/:unitId/assignment", requirePmForWrites("/units/:unitId/assignment"), unitAssignmentRoutes);
-  app.use("/api/v1/admin/units/:unitId/fee-settings", requirePmForWrites("/units/:unitId/fee-settings"), unitFeeSettingsRoutes);
+  // ADR-060: /units/:unitId/leases, /reservations, /assignment and /fee-settings are served by NestJS; see `ported`.
 
   app.use("/api/v1/admin/owners", ownerRoutes);
   // #189: /units-of-measure is served by NestJS; see `ported`.

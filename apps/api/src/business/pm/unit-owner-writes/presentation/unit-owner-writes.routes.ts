@@ -10,9 +10,15 @@
  *   /manager/... (all four)                      the manager mount's guards (requireManagerScope included), no gate
  *
  * (UnitOwnerExtras.Routes.ts, OwnerBootstrap.Routes.ts and Owner.Routes.ts, src/routes/admin/index.ts and
- * Manager.Routes.ts before #207.) Their neighbours stay on Express: GET /units/:unitId/assignment and
- * /units/:unitId/fee-settings, and every other route of /owners (M06).
+ * Manager.Routes.ts before #207.) ADR-060 moved the reads beside them, GET /units/:unitId/assignment,
+ * /units/:unitId/fee-settings and /unit-assignments, behind the same gates (src/routes/nest/binders/property.ts). Every
+ * other route of /owners (M06) stays on Express.
  */
+export const UNIT_ASSIGNMENTS_ROUTES = {
+  admin: "api/v1/admin/unit-assignments",
+  manager: "api/v1/manager/unit-assignments",
+} as const;
+
 export const UNIT_ASSIGNMENT_ROUTES = {
   admin: "api/v1/admin/units/:unitId/assignment",
   manager: "api/v1/manager/units/:unitId/assignment",

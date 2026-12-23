@@ -6,17 +6,23 @@
  * lane-mounts.ts at c7af2230, moved VERBATIM - its mounts, their order and their comments are unchanged.
  */
 import { type Express } from "express";
-import { buildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 
 /**
  * #108: the two unit reads of this lane are served by NestJS (src/business/core/unit, through
  * src/routes/nest/ported-routes.ts); their Express router (Building.Routes.ts buildUnitsRoutes) is deleted.
  */
-export const ported = ["GET /api/v1/admin/buildings/:buildingId/units", "GET /api/v1/admin/buildings/:buildingId/units/:unitId"] as const;
+export const ported = [
+  "GET /api/v1/admin/buildings/:buildingId/units",
+  "GET /api/v1/admin/buildings/:buildingId/units/:unitId",
+  // ADR-060: the Building reads (src/business/core/building).
+  "GET /api/v1/admin/buildings",
+  "GET /api/v1/admin/buildings/:buildingId/report",
+  "GET /api/v1/admin/buildings/:buildingId/location",
+  "GET /api/v1/admin/buildings/:buildingId",
+] as const;
 
-export function mount(app: Express): void {
-  // ---- M1a / M1c, unchanged -----------------------------------------------------------------
-  app.use("/api/v1/admin/buildings", buildingCoreRoutes);
+export function mount(_app: Express): void {
+  // ADR-060: every route of /buildings is served by NestJS; see `ported`.
   // #108: /buildings/:buildingId/units is served by NestJS; see `ported`.
   return;
 }

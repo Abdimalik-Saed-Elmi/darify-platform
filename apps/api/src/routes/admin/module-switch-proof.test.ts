@@ -59,6 +59,7 @@ import { AREA_REGISTER } from "@/architecture/area-register";
 import { readSourceFiles } from "@/architecture/load-repo";
 import { RecordNotInScope, requireInScope, accessRefusalBody } from "@/platform/access/access-refusal";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
+import { RequestMethod } from "@nestjs/common";
 
 // The books read the modules through their ports (P2-1); plug them in as src/index.ts does: the Ledger Account
 // history names Suppliers and Tenants through them (slice 7a).
@@ -112,7 +113,12 @@ beforeAll(async () => {
   handoverAsBound.post("/", handover.unitHandoverSwitch(), (req, res) => nestHandover.handover(req as never, res as never));
   (adminRoutes as unknown as express.Router).use("/units/:unitId/handover", handoverAsBound);
   handoverRouter = handoverAsBound;
-  historyRouter = handover.unitHistoryRoutes;
+  // ADR-060: so is GET /units/:unitId/history, behind the admin mount's guards alone, with no switch
+  // (src/routes/nest/binders/property.ts).
+  const historyAsBound = express.Router({ mergeParams: true });
+  historyAsBound.get("/", (req, res) => nestHandover.history(req as never, res as never));
+  (adminRoutes as unknown as express.Router).use("/units/:unitId/history", historyAsBound);
+  historyRouter = historyAsBound;
   moduleAccessRouter = await imp("@/routes/admin/module-access/ModuleAccess.Routes");
 
   allRoutes = listRoutes(adminRoutes as never);
@@ -243,7 +249,6 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/assoc/LevyPayment.Routes.ts",
       "src/routes/admin/association/Association.Routes.ts",
       "src/routes/admin/association/AssociationStatement.Routes.ts",
-      "src/routes/admin/building/BuildingBusinesses.Routes.ts",
       "src/routes/admin/sales/Deal.Routes.ts",
       "src/routes/admin/sales/Sales.Routes.ts",
       "src/routes/admin/sales/Title.Routes.ts",
@@ -256,6 +261,9 @@ describe("the enumeration: every route, report and export that touches an assoc 
       // the same requireModule switch the Express router held (asserted by src/gateway/business-doors-handover.test.ts).
       // Since F3 (#202) that root is split one binder per area, so the importers are the two binders that register
       // them: the doors, and #194's sales title chain (asserted by src/gateway/sales-title-handover.test.ts).
+      // ADR-060: the building page's "Businesses" read is handed the assoc and sales period readers there (it was
+      // BuildingBusinesses.Routes.ts); the read answers a business at use none with no periods and never calls its reader.
+      "src/routes/nest/binders/building-businesses.ts",
       "src/routes/nest/binders/business-doors.ts",
       "src/routes/nest/binders/sales-title.ts",
     ]);
@@ -300,6 +308,54 @@ describe("the enumeration: every route, report and export that touches an assoc 
     const history = allRoutes.filter((r) => r.routers.includes(historyRouter as never));
     expect(history.map((r) => `${r.method} ${r.path}`)).toEqual(["GET /units/:unitId/history"]);
     expect(history[0].chain.some((fn) => (fn as { moduleGate?: unknown }).moduleGate)).toBe(false);
+  });
+
+  /*
+   * The same on the binding that ships (ADR-060, #319). The history router above is this file's own, so it cannot show a
+   * gate added to the real one; and pm's write gate lets every GET pass, so no request can show it either. This runs
+   * the real binder and reads the guards it puts in front of each route it binds, in both directions.
+   */
+  it("the routes #319 moved: the real binder gates pm's on the admin mount, and never history, buildings, ownerships or the owner login", async () => {
+    const { propertyBinder } = await import("@/routes/nest/binders/property");
+    type Guards = readonly { moduleGate?: unknown; pmWriteGate?: string }[];
+    const mountGuards: Guards = [];
+    const bound: Record<string, string[]> = {};
+    propertyBinder.bind({
+      adminChain: mountGuards,
+      chains: { admin: mountGuards, manager: mountGuards },
+      legacyChain: (guards: Guards) => guards,
+      gateway: { use: () => undefined },
+      consumer: {
+        apply: (guards: Guards) => ({
+          forRoutes: (...routes: { path: string; method: number }[]) => {
+            for (const r of routes) (bound[`${RequestMethod[r.method]} /${r.path.replace(/^api\/v1\//, "")}`] ??= []).push(...guards.flatMap((g) => (g.moduleGate ? [g.pmWriteGate ?? String(g.moduleGate)] : [])));
+          },
+        }),
+      },
+    } as never);
+    const ungated = Object.keys(bound).filter((r) => bound[r].length === 0);
+    expect(ungated.filter((r) => r.includes(" /admin/")).sort()).toEqual([
+      "GET /admin/branches",
+      "GET /admin/branches/:branchId",
+      "GET /admin/branches/:branchId/report",
+      "GET /admin/branches/:branchId/reports",
+      "GET /admin/branches/:branchId/reports/summary",
+      "GET /admin/buildings",
+      "GET /admin/buildings/:buildingId",
+      "GET /admin/buildings/:buildingId/businesses",
+      "GET /admin/buildings/:buildingId/location",
+      "GET /admin/buildings/:buildingId/report",
+      "GET /admin/units/:unitId/history",
+      "GET /admin/units/:unitId/ownerships",
+      "POST /admin/persons/:personId/owner-login",
+    ]);
+    // Each gated route carries one gate, made for the mount it is under. The manager mount has none, as on Express.
+    for (const [route, gates] of Object.entries(bound).filter(([, g]) => g.length > 0)) {
+      expect(gates, route).toHaveLength(1);
+      expect(route.split(" ")[1].startsWith(`/admin${gates[0]}`), `${route} behind ${gates[0]}`).toBe(true);
+    }
+    expect(Object.keys(bound).filter((r) => r.includes(" /manager/") && bound[r].length > 0)).toEqual([]);
+    expect(Object.keys(bound)).toHaveLength(38);
   });
 
   /*

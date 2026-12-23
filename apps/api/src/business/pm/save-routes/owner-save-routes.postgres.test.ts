@@ -16,12 +16,14 @@ import { booked, changesOf, day, figures, proveSaveRoutes, said, type Actor, typ
 
 const C = hexId(0xc0b); // Hamar Homes
 const D = hexId(0xd0b); // another Company
+const P = hexId(0xe0b); // a Company without Property Management
 const person = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa100 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = person(1, "Ahmed", "ADMIN", C);
 const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
 const OTHER_MANAGER = person(3, "Yusuf", "MANAGER", C); // of BAKARA
 const D_ADMIN = person(4, "Farah", "ADMIN", D);
 const D_MANAGER = person(5, "Liban", "MANAGER", D);
+const P_ADMIN = person(20, "Idil", "ADMIN", P);
 const TENANT_USER = person(6, "Amina", "TENANT", C);
 const NIMCO = person(7, "Nimco", "PROPERTY_OWNER", C); // a Unit in HODAN, 500 owed to her
 const LUUL = person(8, "Luul", "PROPERTY_OWNER", C); // a Unit in BAKARA, 200 owed to her
@@ -44,13 +46,17 @@ const TENANT_OF_W2 = hexId(0x3201);
 async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
+  // P does not hold Property Management: its Entitlement is suspended, so the admin mount's pm write gate refuses its saves.
+  await add("company", { id: P, name: "Kaaraan Homes", email: `${P}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+  await add("company_settings", { id: P, company_id: P, ...at });
+  await add("platform_entitlements", { id: P, company_id: P, capability: "pm", source: "plan", status: "suspended", starts_on: day("2026-01-01"), ...at });
   for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), utility_supplier_version: 1, ...at });
     await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
   }
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER, NIMCO, LUUL, SAHRA, D_OWNER]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, P_ADMIN, TENANT_USER, NIMCO, LUUL, SAHRA, D_OWNER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, phone: u.role === "PROPERTY_OWNER" ? "+252615550102" : null, ...at });
     if (u.role === "PROPERTY_OWNER") await add("core_persons", { id: u.id, company_id: u.companyId, user_id: u.id, kind: "INDIVIDUAL", origin: "RECORDED", name: u.name, phone: "+252615550102", ...at });
   }
@@ -100,12 +106,17 @@ async function seed(app: SaveRouteApp) {
 
 // ------------------------------------------------------------------ the requests
 
+const NO_PM = "the admin of a Company whose Property Management is suspended";
+/** The pm write gate's own answer (src/platform/access/pm-write-gate.ts), on the admin mount; the manager mount has no gate. */
+const NO_PM_ADMIN = { who: NO_PM, actor: P_ADMIN, status: 403, error: "This needs the Property Management module." };
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
 const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
+/** The same on /owners, which has no pm gate: the Company without Property Management is told what any other Company is. */
+const ownersSay = (error: string) => ({ ...foreignSays(error), [NO_PM]: [404, error] as [number, string] });
 /** The request names no record: each Company's staff make one of their own with it. */
-const OWN_RECORD = { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, [OTHER_BUILDING]: null };
+const OWN_RECORD = { [NO_PM]: null, [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, [OTHER_BUILDING]: null };
 
 const NEW_OWNER = { name: " Hibo Ahmed ", email: " Hibo@Example.Test ", password: "a-long-password", phone: "+252615550109" };
 const TOP_UP = { amount: 120.25, accountId: CASH.bank, note: "For the roof" };
@@ -125,7 +136,7 @@ const ownerMoney = (route: string, type: "OWNER_TOP_UP" | "OWNER_PAYOUT"): SaveR
     money: true,
     audit: { action: "CREATE", entity_type: "OWNER_LEDGER" },
     writes: { owner_ledger_transaction: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
-    strangers: foreignSays("Owner not found"),
+    strangers: ownersSay("Owner not found"),
     async saved({ changes, app, actor }) {
       const [row] = changes.owner_ledger_transaction.added;
       expect(row).toMatchObject({ company_id: C, owner_id: NIMCO.id, type, amount: body.amount, running_balance: 500 + moved, note: body.note, reference_type: type, recorded_by_id: actor!.id, is_deleted: false });
@@ -208,7 +219,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: { action: "UPDATE", entity_type: "USER", entity_id: NIMCO.id },
     writes: { user: "~1", core_persons: "~1" },
-    strangers: { ...foreignSays("Owner not found"), [OTHER_BUILDING]: [403, "Building not in your assignments"] },
+    strangers: { ...ownersSay("Owner not found"), [OTHER_BUILDING]: [403, "Building not in your assignments"] },
     saved({ changes }) {
       expect(changes.user.changed[0].after).toMatchObject({ id: NIMCO.id, name: "Nimco Ali", phone: "+252615550111", email: NIMCO.email, is_active: true });
       expect(changes.core_persons.changed[0].after).toMatchObject({ id: NIMCO.id, name: "Nimco Ali", phone: "+252615550111" });
@@ -226,7 +237,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: { action: "DELETE", entity_type: "USER", entity_id: SAHRA.id },
     writes: { user: "~1" },
-    strangers: foreignSays("Owner not found"),
+    strangers: ownersSay("Owner not found"),
     saved({ changes }) {
       expect(changes.user.changed[0].after).toMatchObject({ id: SAHRA.id, is_deleted: true });
     },
@@ -254,7 +265,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: { action: "UPDATE", entity_type: "UNIT", entity_id: UNIT.nimco },
     writes: { pm_rental_profiles: "~1", unit: "~1" },
-    strangers: { ...foreignSays("Owner not found"), [OTHER_BUILDING]: [403, "Building not in your assignments"] },
+    strangers: { ...ownersSay("Owner not found"), [OTHER_BUILDING]: [403, "Building not in your assignments"] },
     saved({ changes, answer }) {
       expect(changes.pm_rental_profiles.changed[0].after).toMatchObject({ unit_id: UNIT.nimco, service_charge_override: 42.5 });
       expect(answer.body?.data).toMatchObject({ unitId: UNIT.nimco, override: 42.5 });
@@ -276,7 +287,7 @@ const cases: SaveRouteCase[] = [
     status: 201,
     audit: { action: "CREATE", entity_type: "PM_BUILDING_ATTACHMENT" },
     writes: { pm_building_attachments: "+1", pm_building_owners: "+1", pm_rental_units: "+2", core_unit_events: "+2" },
-    strangers: foreignSays("Building not found"),
+    strangers: foreignSays("Building not found"), // and the gate, for the Company without Property Management
     saved({ changes, actor }) {
       expect(changes.pm_building_attachments.added[0]).toMatchObject({ company_id: C, building_id: WABERI, effective_from: "2026-12-01T00:00:00", effective_to: null, attached_by_user_id: actor!.id, owner_origin: "RECORDED" });
       expect(changes.pm_building_owners.added[0]).toMatchObject({ company_id: C, building_id: WABERI, owner_person_id: BUILDING_OWNER, effective_from: "2026-12-01T00:00:00", effective_to: null });
@@ -303,7 +314,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: { action: "UPDATE", entity_type: "PM_BUILDING_ATTACHMENT" },
     writes: { pm_rental_units: "+1 ~1", core_unit_events: "+2" },
-    strangers: foreignSays("Building not found"),
+    strangers: foreignSays("Building not found"), // and the gate, for the Company without Property Management
     saved({ changes }) {
       expect(changes.pm_rental_units.added[0]).toMatchObject({ unit_id: UNIT.j3, effective_from: "2026-12-01T00:00:00", effective_to: null });
       expect(changes.pm_rental_units.changed[0].after).toMatchObject({ unit_id: UNIT.j2, effective_from: "2026-01-01T00:00:00", effective_to: "2026-12-01T00:00:00" });
@@ -326,7 +337,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: { action: "UPDATE", entity_type: "PM_BUILDING_ATTACHMENT" },
     writes: { pm_building_attachments: "~1", pm_building_owners: "~1", pm_rental_units: "~2", core_unit_events: "+2" },
-    strangers: foreignSays("Building not found"),
+    strangers: foreignSays("Building not found"), // and the gate, for the Company without Property Management
     saved({ changes }) {
       expect(changes.pm_building_attachments.changed[0].after).toMatchObject({ building_id: JAZEERA, effective_to: "2026-12-05T00:00:00" });
       expect(changes.pm_building_owners.changed[0].after).toMatchObject({ building_id: JAZEERA, effective_to: "2026-12-05T00:00:00" });
@@ -348,7 +359,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: { action: "CORRECTION", entity_type: "PM_BUILDING_ATTACHMENT", user_id: ADMIN.id },
     writes: { pm_building_attachments: "~1", pm_rental_units: "~2", core_unit_events: "+4" },
-    strangers: foreignSays("Building not found"),
+    strangers: foreignSays("Building not found"), // and the gate, for the Company without Property Management
     saved({ changes }) {
       expect(changes.pm_building_attachments.changed[0].after).toMatchObject({ building_id: JAZEERA, effective_from: "2025-12-01T00:00:00", effective_to: null });
       expect(changes.pm_rental_units.changed.map((c) => [c.after.unit_id, c.after.effective_from]).sort()).toEqual([[UNIT.j1, "2025-12-01T00:00:00"], [UNIT.j2, "2025-12-01T00:00:00"]]);
@@ -600,7 +611,7 @@ proveSaveRoutes({
   name: "owners",
   group: GROUP,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Owner not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Owner not found" }, NO_PM_ADMIN, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
     manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Owner not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." }] },
   },
   seed,

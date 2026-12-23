@@ -11,18 +11,23 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
+import { createHash } from "node:crypto";
+import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, day, NOW, proveSaveRoutes, Upload, type Actor, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc07); // Hamar Homes
 const D = hexId(0xd07); // another Company
+const P = hexId(0xe07); // a Company without Property Management
 const staff = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa000 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = staff(1, "Ahmed", "ADMIN", C);
 const MANAGER = staff(2, "Hassan", "MANAGER", C); // of HODAN
 const OTHER_MANAGER = staff(3, "Yusuf", "MANAGER", C); // of BAKARA
 const D_ADMIN = staff(4, "Farah", "ADMIN", D);
 const D_MANAGER = staff(5, "Liban", "MANAGER", D);
+const P_ADMIN = staff(9, "Idil", "ADMIN", P);
 const OWNER = staff(6, "Nimco", "PROPERTY_OWNER", C);
 
 const HODAN = hexId(0xb01);
@@ -40,22 +45,37 @@ const PAYMENT = hexId(0x7101);
 const CASH = { bank: hexId(0x8001), foreign: hexId(0x8007) };
 const METHOD = hexId(0x8101);
 const LINK = hexId(0x9001);
+const LINK_TOKEN = "ab".repeat(32);
 let reservation = "";
 const HELD = { get reservationId() { return reservation; } }; // the app makes the id, in the seed
 
 const db = async () => (await import("@/lib/prisma")).default;
 const one = async (app: SaveRouteApp, table: string, id: string) => (await app.raw.$queryRawUnsafe<Array<{ r: Record<string, any> }>>(`SELECT to_jsonb(t) AS r FROM "${table}" t WHERE id = $1`, id))[0]?.r;
 
+/**
+ * Some reads list rows with no ORDER BY (a Building's Units, a Lease's tenants), so their order is the order on disk, which
+ * the harness's DELETE and INSERT may change. After each restore the tables are laid out by id, so that order is always one.
+ */
+let raw: SaveRouteApp["raw"];
+async function layOutById() {
+  for (const t of ["building", "unit", "lease", "lease_tenant", "rent_schedule", "ownership"]) await raw.$executeRawUnsafe(`CLUSTER "${t}" USING "${t}_pkey"`);
+}
+
 async function seed(app: SaveRouteApp) {
+  raw = app.raw;
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
+  // P does not hold Property Management: its Entitlement is suspended, so the admin mount's pm write gate refuses its saves.
+  await add("company", { id: P, name: "Kaaraan Homes", email: `${P}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+  await add("company_settings", { id: P, company_id: P, ...at });
+  await add("platform_entitlements", { id: P, company_id: P, capability: "pm", source: "plan", status: "suspended", starts_on: day("2026-01-01"), ...at });
   for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
     await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
   }
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, P_ADMIN, OWNER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
   for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
@@ -72,7 +92,7 @@ async function seed(app: SaveRouteApp) {
   }
   await add("core_persons", { id: hexId(0x3999), company_id: C, user_id: OWNER.id, kind: "INDIVIDUAL", origin: "RECORDED", name: OWNER.name, ...at });
   for (const unit of [UNIT.let, UNIT.let2]) {
-    await add("ownership", { id: unit, company_id: C, unit_id: unit, owner_id: OWNER.id, person_id: hexId(0x3999), start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
+    await add("ownership", { id: unit, company_id: C, unit_id: unit, owner_id: OWNER.id, person_id: hexId(0x3999), start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", updated_at: day(unit === UNIT.let ? "2026-11-19" : "2026-11-18") });
   }
   for (const [name, id] of Object.entries(TENANT)) {
     const companyId = name === "foreign" ? D : C;
@@ -89,7 +109,7 @@ async function seed(app: SaveRouteApp) {
     [LEASE.foreign, UNIT.foreign, TENANT.foreign, "ACTIVE", {}],
   ] as const) {
     const companyId = id === LEASE.foreign ? D : C;
-    await add("lease", { id, company_id: companyId, unit_id: unit, status, start_date: day("2026-01-01"), end_date: day("2026-12-31"), rent_amount: 400, billing_period_months: 1, currency: "USD", ...extra, ...at });
+    await add("lease", { id, company_id: companyId, unit_id: unit, status, start_date: day("2026-01-01"), end_date: day("2026-12-31"), rent_amount: 400, billing_period_months: 1, currency: "USD", ...extra, updated_at: day(`2026-11-1${id.slice(-1)}`) }); // the list is sorted by it: no two alike
     await add("lease_tenant", { id: primary(id), company_id: companyId, lease_id: id, tenant_id: tenant, role: "PRIMARY", is_active: status !== "TERMINATED", ...at });
   }
   await add("lease_tenant", { id: CO_TENANT, company_id: C, lease_id: LEASE.let, tenant_id: TENANT.bile, role: "CO_TENANT", ...at });
@@ -126,13 +146,16 @@ async function seed(app: SaveRouteApp) {
   const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "HAMAR", ...at });
   await add("pm_reservation_links", {
-    id: LINK, company_id: C, unit_id: UNIT.vacant, person_id: personOf(TENANT.free), token_hash: "seeded", hold_from: day("2027-02-01"), hold_until: day("2027-02-10"), deposit_minor: 10_000, currency: "USD",
+    id: LINK, company_id: C, unit_id: UNIT.vacant, person_id: personOf(TENANT.free), token_hash: createHash("sha256").update(LINK_TOKEN).digest("hex"), hold_from: day("2027-02-01"), hold_until: day("2027-02-10"), deposit_minor: 10_000, currency: "USD",
     sent_to: "+252615550101", channel: "SMS", expires_at: day("2027-01-31"), created_by_id: ADMIN.id,
   });
   const { createReservation } = await import("@/business/pm/reservation/reservation.service");
   reservation = (await createReservation({ companyId: C, byUserId: ADMIN.id, unitId: UNIT.held, personId: personOf(TENANT.hodo), holdFrom: "2027-01-01", holdUntil: "2027-01-15", depositMinor: 20_000, moneyAccountId: CASH.bank })).id;
 }
 
+const NO_PM = "the admin of a Company whose Property Management is suspended";
+/** The pm write gate's own answer (src/platform/access/pm-write-gate.ts), on the admin mount; the manager mount has no gate. */
+const NO_PM_ADMIN = { who: NO_PM, actor: P_ADMIN, status: 403, error: "This needs the Property Management module." };
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const cases: SaveRouteCase[] = [
@@ -427,7 +450,8 @@ const cases: SaveRouteCase[] = [
       expect(changes.core_persons.changed[0].after).toMatchObject({ id: personOf(TENANT.cali), user_id: user.id });
       expect(JSON.stringify([answer.body, changes.audit_log])).not.toMatch(/\$2[aby]\$|a-long-password/);
     },
-    strangers: { [FOREIGN_ADMIN]: [404, "No person with that id in this company."] },
+    // platform's route, behind no pm gate.
+    strangers: { [FOREIGN_ADMIN]: [404, "No person with that id in this company."], [NO_PM]: [404, "No person with that id in this company."] },
     refuses: [
       { why: "a short password", body: { email: "cali@example.test", password: "short" }, status: 400, error: '{"password":["Password must be at least 10 characters"]}' },
       { why: "another Company's person", params: { personId: personOf(TENANT.foreign) }, status: 404, error: "No person with that id in this company." },
@@ -569,14 +593,130 @@ const cases: SaveRouteCase[] = [
   },
 ];
 
+// ------------------------------------------------------------------ the reads of property (ADR-060; pg-read-routes.ts)
+
+const WRONG_ROLE = { why: "an owner is refused", actor: OWNER };
+const NOBODY = { why: "nobody signed in", actor: null };
+/** The asks every read of one record shares. `own` is a record of HODAN, `foreign` one of another Company. */
+const oneRecord = (param: string, own: string, foreign: string, more: ReadAsk[] = []): ReadAsk[] => [
+  { why: "the usual sender", params: { [param]: own } },
+  { why: "another Company's record", params: { [param]: foreign } },
+  { why: "bad input: an id that is not an id", params: { [param]: "not-an-id" } },
+  { why: "an id nobody has", params: { [param]: hexId(0xffff) } },
+  { why: "another Company's admin", actor: D_ADMIN, params: { [param]: own }, mounts: ["admin"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, params: { [param]: own }, mounts: ["admin"] },
+  { why: "a manager of another Building", actor: OTHER_MANAGER, params: { [param]: own }, mounts: ["manager"] },
+  { why: "another Company's manager", actor: D_MANAGER, params: { [param]: own }, mounts: ["manager"] },
+  { ...WRONG_ROLE, params: { [param]: own } },
+  { ...NOBODY, params: { [param]: own } },
+  ...more,
+];
+/** The asks every list shares: each sender sees their own Company's, and a manager their own Buildings'. */
+const aList = (more: ReadAsk[] = []): ReadAsk[] => [
+  { why: "the first page" },
+  { why: "another Company's admin sees its own only", actor: D_ADMIN, mounts: ["admin"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin"] },
+  { why: "a manager of another Building sees his own only", actor: OTHER_MANAGER, mounts: ["manager"] },
+  { why: "another Company's manager sees its own only", actor: D_MANAGER, mounts: ["manager"] },
+  WRONG_ROLE,
+  NOBODY,
+  ...more,
+];
+const PAGE_ZERO = { why: "bad input: page 0", query: "page=0" };
+const reads: ReadRouteCase[] = [
+  {
+    route: "GET /buildings",
+    asks: aList([PAGE_ZERO, { why: "searched by name", query: "search=hodan" }, { why: "one a page, the second page", query: "page=2&limit=1" }, { why: "those switched off", query: "isActive=false" }, { why: "bad input: a kind that is none", query: "buildingKind=CASTLE" }]),
+  },
+  { route: "GET /buildings/:buildingId", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
+  { route: "GET /buildings/:buildingId/location", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
+  { route: "GET /buildings/:buildingId/report", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
+  { route: "GET /buildings/:buildingId/businesses", mounts: ["admin"], asks: oneRecord("buildingId", HODAN, D_BUILDING) },
+  // The old /branches name of the same reads, on the admin mount only.
+  { route: "GET /branches", mounts: ["admin"], asks: aList([PAGE_ZERO, { why: "searched by name", query: "search=hodan" }, { why: "bad input: a kind that is none", query: "buildingKind=CASTLE" }]) },
+  { route: "GET /branches/:branchId", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
+  { route: "GET /branches/:branchId/report", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
+  { route: "GET /branches/:branchId/reports", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
+  { route: "GET /branches/:branchId/reports/summary", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
+  { route: "GET /units/:unitId/ownerships", asks: oneRecord("unitId", UNIT.let, UNIT.foreign, [{ why: "a Unit nobody owns", params: { unitId: UNIT.vacant } }]) },
+  { route: "GET /units/:unitId/history", mounts: ["admin"], asks: oneRecord("unitId", UNIT.let, UNIT.foreign) },
+  // This read and /unit-assignments put right the Occupancy event of a Unit they show, as they did on Express: a read that writes.
+  { route: "GET /units/:unitId/assignment", writes: { core_unit_events: "+1" }, asks: oneRecord("unitId", UNIT.let, UNIT.foreign, [{ why: "a Unit nobody owns", params: { unitId: UNIT.vacant } }]) },
+  { route: "GET /units/:unitId/fee-settings", asks: oneRecord("unitId", UNIT.let, UNIT.foreign) },
+  {
+    route: "GET /unit-assignments",
+    writes: { core_unit_events: "+2" },
+    asks: aList([
+      PAGE_ZERO,
+      { why: "assigned Units", query: "assignedOnly=true" },
+      { why: "Units nobody owns", query: "unassignedOnly=true" },
+      { why: "assigned, searched by Unit", query: "assignedOnly=true&search=let2" },
+      { why: "of one Building", query: `buildingId=${HODAN}` },
+      { why: "of a Building that is not the manager's", query: `buildingId=${BAKARA}` },
+      { why: "of another Company's Building", query: `buildingId=${D_BUILDING}` },
+      { why: "two a page, the second page", query: "page=2&limit=2" },
+      { why: "bad input: an occupancy that is none", query: "occupancyType=nonsense" },
+    ]),
+  },
+  { route: "GET /units/:unitId/leases", asks: oneRecord("unitId", UNIT.let, UNIT.foreign, [{ why: "a Unit never let", params: { unitId: UNIT.vacant } }]) },
+  { route: "GET /tenants/:tenantId/leases", asks: oneRecord("tenantId", TENANT.amina, TENANT.foreign, [{ why: "a tenant of another Building", params: { tenantId: TENANT.bakara } }]) },
+  { route: "GET /units/:unitId/reservations", mounts: ["admin"], asks: oneRecord("unitId", UNIT.held, UNIT.foreign, [{ why: "those that no longer hold", params: { unitId: UNIT.held }, query: "live=false" }]) },
+  { route: "GET /units/:unitId/reservations/links", mounts: ["admin"], asks: oneRecord("unitId", UNIT.vacant, UNIT.foreign) },
+  {
+    route: "GET /reservations",
+    mounts: ["admin"],
+    asks: aList([{ why: "of one Unit", query: `unitId=${UNIT.held}` }, { why: "of another Company's Unit", query: `unitId=${UNIT.foreign}` }, { why: "those refunded", query: "state=REFUNDED" }, { why: "bad input: a state that is none", query: "state=nonsense" }]),
+  },
+  {
+    route: "GET /reservations/:reservationId",
+    mounts: ["admin"],
+    asks: [
+      { why: "the usual sender", params: HELD },
+      { why: "another Company's admin", actor: D_ADMIN, params: HELD },
+      { why: "bad input: an id that is not an id", params: { reservationId: "not-an-id" } },
+      { why: "an id nobody has", params: { reservationId: hexId(0x9fff) } },
+      { ...WRONG_ROLE, params: HELD },
+      { ...NOBODY, params: HELD },
+    ],
+  },
+  {
+    route: "GET /reservation-link/:token",
+    mounts: ["auth"],
+    asks: [
+      { why: "nobody signed in: the offer", params: { token: LINK_TOKEN } },
+      { why: "bad input: a token that is none", params: { token: "not-a-token" } },
+      { why: "a token nobody has", params: { token: "cd".repeat(32) } },
+    ],
+  },
+  {
+    route: "GET /leases",
+    asks: aList([
+      PAGE_ZERO,
+      { why: "those running", query: "status=ACTIVE" },
+      { why: "of one tenant", query: `tenantId=${TENANT.cali}` },
+      { why: "of another Company's Unit", query: `unitId=${UNIT.foreign}` },
+      { why: "those archived", query: "isArchived=true" },
+      { why: "starting in 2027", query: "startFrom=2027-01-01" },
+      { why: "two a page, the second page", query: "page=2&limit=2" },
+      { why: "bad input: a status that is none", query: "status=nonsense" },
+    ]),
+  },
+  { route: "GET /leases/:leaseId", asks: oneRecord("leaseId", LEASE.let, LEASE.foreign) },
+  { route: "GET /leases/:leaseId/lease-tenants", asks: oneRecord("leaseId", LEASE.let, LEASE.foreign) },
+  { route: "GET /leases/:leaseId/schedules", asks: oneRecord("leaseId", LEASE.let, LEASE.foreign) },
+  { route: "GET /leases/:leaseId/documents", asks: oneRecord("leaseId", LEASE.let, LEASE.foreign) },
+];
+
 proveSaveRoutes({
   name: "leases",
   group: /^\w+ \/api\/v1\/(admin|manager)\/((leases|lease-tenants|rent-schedules|reservations)(\/|$)|units\/:unitId\/(leases|reservations)(\/|$)|persons\/:personId\/owner-login$)/,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Lease not found" }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Lease not found" }, NO_PM_ADMIN] },
     manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Lease not found" }, { who: "a manager of another Building", actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }] },
   },
   seed,
+  reset: layOutById,
   cases,
+  reads: { recording: path.join(__dirname, "__recordings__", "property-reads.json"), cases: reads },
   named: {},
 });
