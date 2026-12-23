@@ -216,7 +216,7 @@ export function rentScheduleRunsCases(engine: () => RunsEngine): void {
     const raised = await db().postingFailure.findMany({ where: { companyId: ids.company } });
     expect(raised.map((r) => [r.operation, r.sourceType, r.sourceId, r.errorName, r.errorMessage])).toEqual([
       [
-        "RENT_PERIOD_PART_BILLED", "LEASE", `${home.lease}:${hand.body.data.id}`, "PART_PERIOD_BILLED",
+        "RENT_PERIOD_PART_BILLED", "LEASE", `${home.lease}:2027-01-01`, "PART_PERIOD_BILLED",
         `Invoice ${hand.body.data.invoiceNumber} names no lease and bills 250.00 of rent for 2027-01-01 to 2027-01-15; the lease's rent for ` +
           "2027-01-01 to 2027-01-31 is 500.00. The automatic run billed nothing more for this period.",
       ],
@@ -246,5 +246,148 @@ export function rentScheduleRunsCases(engine: () => RunsEngine): void {
     const own = await leaseDiscountHistory({ id: home.lease, companyId: ids.company, discountType: "FIXED", discountAmount: 100 }, db());
     expect(own.map((h) => h.discount)).toEqual([8.33]);
     expect(await leaseDiscountHistory({ id: home.lease, companyId: ids.admin, discountType: "FIXED", discountAmount: 100 }, db())).toEqual([]);
+  });
+
+  /** The next lease of the same tenant on the same Unit, by request, once the first is marked renewed. */
+  const letAgain = async (unit: string, before: string, body: Record<string, unknown>) => {
+    await db().lease.update({ where: { id: before }, data: { status: "RENEWED" } });
+    const made = await call((await leases()).createLeaseForUnit, { rentAmount: 500, billingPeriodMonths: 1, status: "ACTIVE", tenants: [{ tenantId: ids.tenant }], ...body }, { unitId: unit });
+    expect(made, JSON.stringify(made.body.error)).toMatchObject({ status: 201 });
+    return made.body.data.id as string;
+  };
+  const alarms = () => db().postingFailure.findMany({ where: { companyId: ids.company }, orderBy: { createdAt: "asc" } });
+
+  it("a regenerate (future) of a weekly lease keeps each past-due week and makes every other week again, each once", async () => {
+    const home = await letUnit();
+    // A weekly lease without months (as older leases are stored): 100 a week, Monday to Sunday.
+    await db().lease.update({ where: { id: home.lease }, data: { paymentFrequency: "WEEKLY", billingPeriodMonths: null, rentAmount: 100 } });
+    expect((await regenerate(home.lease, "all")).status).toBe(200);
+    const weekly = await schedules(home.lease);
+    expect(weekly).toHaveLength(53);
+    expect(total(weekly.map((s) => s.expectedAmount))).toBe(5300);
+
+    // On 20 January the weeks due from 1, 4, 11 and 18 January are past due and unbilled: a future regenerate keeps them.
+    vi.setSystemTime(new Date("2027-01-20T09:00:00.000Z"));
+    const answer = await regenerate(home.lease, "future");
+    expect(answer.status, JSON.stringify(answer.body.error)).toBe(200);
+    const after = await schedules(home.lease);
+    const starts = after.map((s) => s.periodStartDate.getTime());
+    expect(starts, "each week once").toEqual([...new Set(starts)]);
+    expect(starts).toEqual(weekly.map((s) => s.periodStartDate.getTime()));
+    expect(after).toHaveLength(53);
+    expect(total(after.map((s) => s.expectedAmount))).toBe(5300);
+  });
+
+  it("two Invoices that name no Lease and together bill the whole period raise no alarm", async () => {
+    const home = await letUnit();
+    expect((await byHand(home, 1, { leaseId: undefined, rentAmount: 250, periodEndDate: "2027-01-15" })).status).toBe(201);
+    const second = await byHand(home, 1, { leaseId: undefined, rentAmount: 250, periodStartDate: "2027-01-16", dueDate: "2027-01-16" });
+    expect(second.status, JSON.stringify(second.body.error)).toBe(201);
+    expect((await auto(1)).body.data.createdCount).toBe(0);
+    expect(await alarms()).toEqual([]);
+    expect(total((await db().invoice.findMany({ where: { companyId: ids.company, unitId: home.unit } })).map((i) => i.rentAmount))).toBe(500);
+  });
+
+  it("two Invoices that name no Lease and together bill part of the period raise one alarm naming both", async () => {
+    const home = await letUnit();
+    const a = await byHand(home, 1, { leaseId: undefined, rentAmount: 100, periodEndDate: "2027-01-10" });
+    const b = await byHand(home, 1, { leaseId: undefined, rentAmount: 150, periodStartDate: "2027-01-11", periodEndDate: "2027-01-20", dueDate: "2027-01-11" });
+    expect([a.status, b.status]).toEqual([201, 201]);
+    // Four runs at once: one alarm.
+    const runs = await Promise.all([auto(1), auto(1), auto(1), auto(1)]);
+    expect(runs.map((r) => r.body.data.createdCount)).toEqual([0, 0, 0, 0]);
+    const raised = await alarms();
+    expect(raised.map((r) => [r.operation, r.sourceType, r.sourceId, r.errorName, r.errorMessage])).toEqual([
+      [
+        "RENT_PERIOD_PART_BILLED", "LEASE", `${home.lease}:2027-01-01`, "PART_PERIOD_BILLED",
+        `Invoices ${a.body.data.invoiceNumber}, ${b.body.data.invoiceNumber} name no lease and bill 250.00 of rent for ` +
+          "2027-01-01 to 2027-01-10, 2027-01-11 to 2027-01-20; the lease's rent for 2027-01-01 to 2027-01-31 is 500.00. " +
+          "The automatic run billed nothing more for this period.",
+      ],
+    ]);
+    const { listCompanyAlarms } = await import("@/services/alarms/alarm-feed.service");
+    const feed = await listCompanyAlarms({ companyId: ids.company });
+    expect(feed.rows.map((r) => r.what)).toEqual(["Rent period billed in part by hand"]);
+  });
+
+  it("an Invoice that names no Lease counts for the lease whose term it bills, not for the next lease of the same tenant and Unit", async () => {
+    const home = await letUnit({ endDate: "2027-07-10", numberOfMonths: undefined });
+    const next = await letAgain(home.unit, home.lease, { startDate: "2027-07-11", endDate: "2027-12-31" });
+    // The first lease's last days, billed by hand with no lease named, and paid.
+    const hand = await byHand(home, 7, { leaseId: undefined, rentAmount: 500, periodEndDate: "2027-07-10" });
+    expect(hand.status, JSON.stringify(hand.body.error)).toBe(201);
+    vi.setSystemTime(new Date("2027-07-12T09:00:00.000Z"));
+    expect((await pay(hand.body.data.id, home.unit, 500, 7)).status).toBe(201);
+
+    const july = (await schedules(home.lease)).at(-1)!;
+    expect(row(july)).toEqual(["2027-07-01", july.expectedAmount, 500, "PAID"]);
+    const [nextJuly] = await schedules(next);
+    expect(row(nextJuly)).toEqual(["2027-07-11", 500, 0, "OVERDUE"]);
+    const listed = await call((await scheduling()).listSchedulesForLease, {}, { leaseId: next });
+    expect(listed.body.data[0].invoice).toBeNull();
+    // The runs agree: the next lease's July is billed, at its rent.
+    expect((await auto(7, 12)).body.data.createdCount).toBe(1);
+    expect((await invoices(next)).map((i) => [ymd(i.periodStartDate), ymd(i.periodEndDate), i.rentAmount])).toEqual([["2027-07-11", "2027-08-10", 500]]);
+    expect(await alarms()).toEqual([]);
+  });
+
+  it("a fixed discount counts what the lease's own Invoices gave, after its start date is moved later", async () => {
+    const home = await letUnit({ discountType: "FIXED", discountAmount: 100 });
+    await auto(1);
+    await auto(2);
+    expect((await invoices(home.lease)).map((i) => i.rentAmount)).toEqual([491.67, 491.67]);
+    // The lease is corrected to run from February to January: January's Invoice stays the lease's own.
+    vi.setSystemTime(new Date("2027-02-10T09:00:00.000Z"));
+    const edited = await editLease(home.lease, { startDate: "2027-02-01", endDate: "2028-01-31", numberOfMonths: 12 });
+    expect(edited.status, JSON.stringify(edited.body.error)).toBe(200);
+    // 16.66 given, 83.34 left over the eleven months from March: 7.57 each, the last 7.64.
+    expect((await auto(3)).body.data.createdCount).toBe(1);
+    for (let month = 4; month <= 13; month++) await auto(((month - 1) % 12) + 1, 1, month === 13 ? 2028 : 2027);
+    const billed = await invoices(home.lease);
+    const got = billed.map((i) => [ymd(i.periodStartDate), i.rentAmount]);
+    expect(got, JSON.stringify(got)).toEqual([
+      ["2027-01-01", 491.67], ["2027-02-01", 491.67], ["2027-03-01", 492.43], ["2027-04-01", 492.43], ["2027-05-01", 492.43], ["2027-06-01", 492.43],
+      ["2027-07-01", 492.43], ["2027-08-01", 492.43], ["2027-09-01", 492.43], ["2027-10-01", 492.43], ["2027-11-01", 492.43], ["2027-12-01", 492.43],
+      ["2028-01-01", 492.36],
+    ]);
+    expect(total(billed.map((i) => i.rentAmount)), "13 months at 500, less the lease's discount of 100").toBe(6400);
+  });
+
+  it("a deposit billed by an Invoice that names no Lease and ends on the next lease's first day is the first lease's only", async () => {
+    const home = await letUnit({ securityDeposit: 300 });
+    const next = await letAgain(home.unit, home.lease, { startDate: "2028-01-01", endDate: "2028-12-31", securityDeposit: 300 });
+    await db().invoice.create({
+      data: {
+        companyId: ids.company, tenantId: ids.tenant, unitId: home.unit, buildingId: ids.building, invoiceNumber: `DEP-${n}`, totalAmount: 300, rentAmount: 0,
+        securityDepositAmount: 300, includesSecurityDeposit: true, paidAmount: 0, balance: 300, status: "PENDING", dueDate: first(12), periodStartDate: first(12), periodEndDate: first(1, 2028),
+      } as never,
+    });
+    const { isSecurityDepositCovered } = await import("@/services/financial/security-deposit-invoice.service");
+    expect(await isSecurityDepositCovered(ids.company, home.lease)).toBe(true);
+    expect(await isSecurityDepositCovered(ids.company, next)).toBe(false);
+    // The same day stored as the Company's midnight (Mogadishu, 21:00Z the evening before) answers the same.
+    await db().lease.update({ where: { id: next }, data: { startDate: new Date("2027-12-31T21:00:00.000Z") } });
+    expect(await isSecurityDepositCovered(ids.company, next)).toBe(false);
+  });
+
+  it("a deposit billed by an Invoice that names no Lease and ends on the first day of a tenant's only lease is that lease's", async () => {
+    const home = await letUnit({ securityDeposit: 300 });
+    await db().invoice.create({
+      data: {
+        companyId: ids.company, tenantId: ids.tenant, unitId: home.unit, buildingId: ids.building, invoiceNumber: `DEP-${n}`, totalAmount: 300, rentAmount: 0,
+        securityDepositAmount: 300, includesSecurityDeposit: true, paidAmount: 0, balance: 300, status: "PENDING", dueDate: first(1),
+        periodStartDate: new Date("2026-12-20T00:00:00.000Z"), periodEndDate: first(1),
+      } as never,
+    });
+    const { isSecurityDepositCovered } = await import("@/services/financial/security-deposit-invoice.service");
+    expect(await isSecurityDepositCovered(ids.company, home.lease)).toBe(true);
+
+    // An earlier lease that ran, archived since, takes the Invoice; one that was cancelled does not.
+    const next = await letAgain(home.unit, home.lease, { startDate: "2028-01-01", endDate: "2028-12-31", securityDeposit: 300 });
+    await db().lease.update({ where: { id: home.lease }, data: { startDate: new Date("2026-12-01T00:00:00.000Z"), endDate: new Date("2026-12-31T00:00:00.000Z"), isArchived: true } });
+    await db().lease.update({ where: { id: next }, data: { startDate: first(1) } });
+    expect(await isSecurityDepositCovered(ids.company, next)).toBe(false);
+    await db().lease.update({ where: { id: home.lease }, data: { status: "CANCELLED" } });
+    expect(await isSecurityDepositCovered(ids.company, next)).toBe(true);
   });
 }

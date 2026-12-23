@@ -19,40 +19,66 @@ export type ExistingPeriodInvoice = {
   invoiceNumber: string;
 };
 
+/** A lease's term: its first day and its last (null: open-ended). */
+export type LeaseTerm = { startDate: Date; endDate: Date | null };
+
+const DAY_MS = 86_400_000;
+/** The day a stored date means, as utils/lease-rent.ts reads it: one stored at the Company's midnight is that day's. */
+const utcDay = (d: Date) => Math.round(d.getTime() / DAY_MS) * DAY_MS;
+
+/**
+ * When an Invoice that names no Lease bills a lease's term: its rent period has a day in the term other than a last day
+ * that is the term's first. It starts on or before the term's last day, and starts on or after the term's first day or
+ * ends after it. The days just before a lease (1 to 31 December, or 1 December to 1 January, ahead of a lease from 1
+ * January) are the earlier lease's, not this one's: the days rentPeriodsClash, which the runs judge by, counts too.
+ */
+function unlinkedInTerm(term: LeaseTerm): Prisma.InvoiceWhereInput[] {
+  const first = utcDay(term.startDate);
+  return [
+    ...(term.endDate ? [{ periodStartDate: { lt: new Date(utcDay(term.endDate) + DAY_MS) } }] : []),
+    { OR: [{ periodStartDate: { gte: new Date(first) } }, { periodEndDate: { gte: new Date(first + DAY_MS) } }] },
+  ];
+}
+
 /**
  * Whose Invoices: a lease's own, or with `orUnlinked` also those of its tenant and Unit that name no Lease (made by
- * hand), as the invoicing runs count them; without a lease, the tenant and Unit's.
+ * hand), as the invoicing runs count them; without a lease, the tenant and Unit's. With the lease's `term`, one that
+ * names no Lease counts only when it bills that term (`unlinkedInTerm`), so two leases of the same tenant on the same
+ * Unit never both count it.
  */
 export function invoicesOfLeaseOrParty(input: {
   leaseId?: string | null;
   tenantId?: string;
   unitId?: string;
   orUnlinked?: boolean;
+  term?: LeaseTerm | null;
 }): Prisma.InvoiceWhereInput {
   const ofTenantAndUnit = { tenantId: input.tenantId, unitId: input.unitId };
   // Both ids are required: Prisma drops an undefined one, and the filter would then match other tenants' invoices.
   const unlinkedToo = input.orUnlinked && !!input.tenantId && !!input.unitId;
+  const unlinked = { ...ofTenantAndUnit, AND: [nullOrUnset("leaseId", "Invoice"), ...(input.term ? unlinkedInTerm(input.term) : [])] };
   return !input.leaseId
     ? ofTenantAndUnit
     : unlinkedToo
-      ? { OR: [{ leaseId: input.leaseId }, { ...ofTenantAndUnit, AND: [nullOrUnset("leaseId", "Invoice")] }] }
+      ? { OR: [{ leaseId: input.leaseId }, unlinked] }
       : { leaseId: input.leaseId };
 }
 
 /**
- * The tenant and Unit whose Invoices that name no Lease count as a lease's own: its active primary tenant on its Unit,
- * the same rule as the invoicing runs. Null for a lease of another Company, or one with no active primary tenant.
+ * The tenant and Unit whose Invoices that name no Lease count as a lease's own, and the lease's term they must bill:
+ * its active primary tenant on its Unit, the same rule as the invoicing runs. Null for a lease of another Company, or
+ * one with no active primary tenant.
  */
 export async function leaseRentParty(
   db: Pick<Prisma.TransactionClient, "lease">,
   lease: { id: string; companyId: string },
-): Promise<{ tenantId: string; unitId: string; startDate: Date; endDate: Date | null } | null> {
+): Promise<{ tenantId: string; unitId: string; term: LeaseTerm } | null> {
   const own = await db.lease.findFirst({
     where: { id: lease.id, companyId: lease.companyId },
     select: { unitId: true, startDate: true, endDate: true, tenants: { where: { isActive: true, role: "PRIMARY", isDeleted: false }, select: { tenantId: true }, take: 1 } },
   });
   const tenantId = own?.tenants[0]?.tenantId;
-  return own?.unitId && tenantId ? { tenantId, unitId: own.unitId, startDate: own.startDate, endDate: own.endDate } : null;
+  return own?.unitId && tenantId ? { tenantId, unitId: own.unitId, term: { startDate: own.startDate, endDate: own.endDate ?? null } } : null;
 }
 
 /**
@@ -65,13 +91,22 @@ export async function loadRentCoverageInvoices(input: {
   unitId?: string;
   leaseId?: string | null;
   excludeInvoiceId?: string;
-  /** For the invoicing runs, with a leaseId: also the tenant + unit's invoices that name no Lease (made by hand). */
+  /**
+   * For the invoicing runs, with a leaseId: also the tenant + unit's invoices that name no Lease (made by hand), those
+   * that bill the lease's term (`term`, else read from the lease).
+   */
   orUnlinked?: boolean;
+  term?: LeaseTerm | null;
   /** The transaction that will write the Invoice: a check that decides a write reads where the write happens. */
-  db?: Pick<Prisma.TransactionClient, "invoice">;
+  db?: Pick<Prisma.TransactionClient, "invoice" | "lease">;
 }): Promise<RentCoverageInvoice[]> {
-  const entityFilter = invoicesOfLeaseOrParty(input);
-  return (input.db ?? prisma).invoice.findMany({
+  const db = input.db ?? prisma;
+  const term =
+    input.term !== undefined || !input.orUnlinked || !input.leaseId
+      ? input.term
+      : await db.lease.findFirst({ where: { id: input.leaseId, companyId: input.companyId }, select: { startDate: true, endDate: true } });
+  const entityFilter = invoicesOfLeaseOrParty({ ...input, term });
+  return db.invoice.findMany({
     where: {
       companyId: input.companyId,
       isDeleted: false,
@@ -114,7 +149,7 @@ export async function findExistingInvoiceForPeriod(input: {
   /** Already-loaded coverage invoices (skips the query). */
   invoices?: RentCoverageInvoice[];
   /** The transaction that will write the Invoice. */
-  db?: Pick<Prisma.TransactionClient, "invoice">;
+  db?: Pick<Prisma.TransactionClient, "invoice" | "lease">;
 }): Promise<ExistingPeriodInvoice | null> {
   const invoices = input.invoices ?? (await loadRentCoverageInvoices(input));
   const hit = findCoveringInvoice(

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
@@ -112,10 +113,10 @@ export const POSTING_FAILURE_OPERATION = {
    */
   SCHEDULED_JOB: "SCHEDULED_JOB",
   /**
-   * The automatic invoicing run left a lease's period unbilled because an Invoice of the lease's tenant on its Unit
-   * that names no Lease (made by hand) already bills rent on some of its days, for less than the lease's rent of the
-   * period. Staff decide whether the rest is owed. errorName PART_PERIOD_BILLED; sourceType LEASE; sourceId is
-   * `<leaseId>:<invoiceId>`, raised once per pair.
+   * The automatic invoicing run left a lease's period unbilled because Invoices of the lease's tenant on its Unit
+   * that name no Lease (made by hand) already bill rent on some of its days, for less in all than the lease's rent of
+   * the period. Staff decide whether the rest is owed. errorName PART_PERIOD_BILLED; sourceType LEASE; sourceId is
+   * `<leaseId>:<first day of the period>`, raised once per lease and period (`raisePostingFailureOnce`).
    */
   RENT_PERIOD_PART_BILLED: "RENT_PERIOD_PART_BILLED",
 } as const;
@@ -181,4 +182,28 @@ export async function raisePostingFailure(input: PostingFailureInput): Promise<v
     const message = recordError instanceof Error ? recordError.message : String(recordError);
     logger.error(`${POSTING_FAILURE_TAG} NOT RECORDED (the alarm row could not be written: ${message}) ${whereOf(input)}`);
   }
+}
+
+/**
+ * The alarm raised once for `key`, its Company and its operation. The row's id is made from those three, so a second
+ * writer, at the same moment or later, is refused by the primary key on both engines and writes nothing. Logs the
+ * tagged line only for the row it wrote. Never throws. True when this call wrote the row.
+ */
+export async function raisePostingFailureOnce(input: PostingFailureInput & { key: string }): Promise<boolean> {
+  // 24 hex digits: a MongoDB ObjectId, and a plain text id on PostgreSQL.
+  const id = createHash("sha256").update(`${input.companyId}\u0000${input.operation}\u0000${input.key}`).digest("hex").slice(0, 24);
+  const { errorName, errorMessage } = errorParts(input.error);
+  try {
+    await (input.db ?? (prisma as unknown as AlarmDb)).postingFailure.create({
+      data: { id, companyId: input.companyId, operation: input.operation, sourceType: input.sourceType, sourceId: input.sourceId ?? null, errorName, errorMessage },
+      select: { id: true },
+    });
+  } catch (recordError) {
+    if ((recordError as { code?: unknown } | null)?.code === "P2002") return false;
+    const message = recordError instanceof Error ? recordError.message : String(recordError);
+    logger.error(`${POSTING_FAILURE_TAG} NOT RECORDED (the alarm row could not be written: ${message}) ${whereOf(input)}`);
+    return false;
+  }
+  logPostingFailure(input);
+  return true;
 }

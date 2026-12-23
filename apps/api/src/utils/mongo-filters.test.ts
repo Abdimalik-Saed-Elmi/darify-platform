@@ -236,9 +236,10 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         // The invoicing runs and the occupancy trend: a Lease with no end date, and an Invoice that names no Lease.
         "services/financial/auto-invoice.service.ts nullOrUnset('endDate', 'Lease')",
         'services/financial/bulk-invoice-generate.service.ts nullOrUnset("endDate", "Lease")',
-        // A Security Deposit billed by an Invoice of the lease's tenant and Unit that names no Lease.
-        'services/financial/security-deposit-invoice.service.ts nullOrUnset("leaseId", "Invoice")',
+        // An Invoice of the lease's tenant and Unit that names no Lease (the deposit reads it through invoicesOfLeaseOrParty).
         'services/financial/invoice.service.ts nullOrUnset("leaseId", "Invoice")',
+        // The part-billed alarm reads the rent Invoices of a lease's period.
+        "services/financial/auto-invoice.service.ts notTrue('isUtilityOnly', 'Invoice')",
         'services/report/occupancy.service.ts nullOrUnset("endDate", "Lease")',
         // An invitation not yet accepted: issued, closed by a new one, and accepted once.
         'areas/platform/onboarding/user-invitation.service.ts nullOrUnset("acceptedAt", "UserInvitation")',
@@ -255,6 +256,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +1: an invitation not yet accepted.
     // -1: the discount history reads a lease's Invoices through invoicesOfLeaseOrParty (invoice.service.ts).
     // +1: a deposit billed by an Invoice that names no Lease.
+    // -1: the deposit reads it through invoicesOfLeaseOrParty; +1: the part-billed alarm's rent Invoices.
     expect(found.length).toBe(49);
   });
 
