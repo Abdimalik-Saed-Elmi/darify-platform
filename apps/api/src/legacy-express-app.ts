@@ -8,7 +8,7 @@ import cookieParser from "cookie-parser";
 import chalk from "chalk";
 import logger from "./lib/logger";
 import { getRedisClient, isRedisConnected } from "./lib/redis";
-import { REQUEST_WINDOW_MS, requestLimit } from "./lib/request-limit";
+import { REQUEST_WINDOW_MS, notCounted, requestLimit } from "./lib/request-limit";
 import RedisStore from "rate-limit-redis";
 import authRouter from "./routes/authRoutes";
 import settingsRoutes from "./routes/settings/settings.Routes";
@@ -135,13 +135,7 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
       // Skip rate limiting for authenticated message notification endpoints
       // These are user-specific and authenticated, so they don't need strict rate limiting
       const path = req.path || "";
-      const url = req.originalUrl || "";
-      return (
-        path.includes("/notifications/messages") ||
-        url.includes("/webhooks/") ||
-        url.includes("/admin/settings/") ||
-        url.includes("/global/settings/")
-      );
+      return path.includes("/notifications/messages") || notCounted(req);
     },
   });
 
