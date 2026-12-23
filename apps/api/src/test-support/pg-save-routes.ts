@@ -36,6 +36,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listRoutes } from "./express-routes";
 import { listen, send } from "./gateway-arms";
 import { dropScratchSchema, insertRow, makeScratchSchema, PG_URL, sqlStatements, type Raw } from "./pg-race";
+import { askProblems, loadRecording, readCoverageProblems, readKey, realNow, recordable, RECORDING_READS, saveRecording, type ReadRouteCase, type ReadRoutes, type Recorded } from "./pg-read-routes";
 
 const API = path.resolve(__dirname, "..", "..");
 /** How long a snapshot waits for the app to end what it began, and a case for the rows it names. */
@@ -516,6 +517,8 @@ export type SaveRouteGroup = {
   also?: Array<{ title: string; run(app: SaveRouteApp): Promise<void> }>;
   /** Full route -> why it is not tested. */
   named: Record<string, string>;
+  /** Optional. The group's read routes, each answer compared with the one recorded from Express (pg-read-routes.ts). */
+  reads?: ReadRoutes;
   /**
    * Optional. Reads every answer the app gives in this group - a case's, a refusal's, a stranger's, an `also` entry's and
    * each answer of a race - and fails the test that asked for it (a group's check that no answer carries a secret).
@@ -628,5 +631,68 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
         expect(ledgerFaults(await app.rows())).toEqual([]);
       });
     }
+
+    if (g.reads) readTests(g.group, g.mounts, g.reads, () => app);
+  });
+}
+
+// ------------------------------------------------------------------ the reads of a group (ADR-060; pg-read-routes.ts)
+
+type Senders = Partial<Record<Mount, { actor: Actor | null }>>;
+
+/** One test per read route and mount: every ask answers what was recorded from Express, and the tables change only as the case says. */
+function readTests(group: RegExp, senders: Senders, reads: ReadRoutes, app: () => Started): void {
+  const runs = reads.cases.flatMap((c) => (c.mounts ?? (["admin", "manager"] as const)).map((mount) => ({ c, mount })));
+  const pathOf = (c: ReadRouteCase) => c.route.split(" ")[1];
+  const full = (c: ReadRouteCase, mount: Mount) => `GET /api/v1/${mount}${pathOf(c)}`;
+  const recorded = loadRecording(reads.recording);
+  const since = realNow();
+  const answers: Record<string, Recorded> = {};
+
+  it("the gate: every read of the group that NestJS serves is asked or named", () => {
+    expect(reads.cases.filter((c) => !c.route.startsWith("GET /")).map((c) => c.route)).toEqual([]);
+    expect(reads.cases.flatMap(askProblems)).toEqual([]);
+    expect(readCoverageProblems(group, runs.map((r) => full(r.c, r.mount)), reads.named ?? {}, inventory() as never)).toEqual([]);
+  });
+
+  for (const { c, mount } of runs) {
+    it(`${full(c, mount)}: answers what Express answered`, async () => {
+      await app().restore();
+      const before = await app().rows();
+      for (const ask of c.asks.filter((a) => !a.mounts || a.mounts.includes(mount))) {
+        const who = "actor" in ask ? (ask.actor ?? null) : (senders[mount]?.actor ?? null);
+        const to = pathOf(c).replace(/:(\w+)/g, (m, p: string) => ask.params?.[p] ?? m);
+        const answer = recordable(await app().request(who, "GET", `/${mount}${to}${ask.query ? `?${ask.query}` : ""}`), since);
+        const key = readKey(mount, c.route, ask.why);
+        answers[key] = answer;
+        if (!RECORDING_READS) expect(answer, key).toEqual(recorded[key] ?? "not recorded: record it on Express first (pg-read-routes.ts)");
+      }
+      expect(counted(changesOf(before, await app().rows())), "the tables a read changed").toEqual(c.writes ?? {});
+    });
+  }
+
+  it("the recording holds exactly the asks of the group", () => {
+    if (RECORDING_READS) return saveRecording(reads.recording, answers);
+    expect(Object.keys(recorded).sort()).toEqual(Object.keys(answers).sort());
+  });
+}
+
+export type ReadRouteGroup = Pick<SaveRouteGroup, "name" | "group" | "seed" | "reset"> & { mounts: Senders; reads: ReadRoutes };
+
+/** A group that has reads only (reports, dashboards): the same app and schema as proveSaveRoutes, and the read tests alone. */
+export function proveReadRoutes(g: ReadRouteGroup): void {
+  describe.skipIf(!PG_URL)(`read routes on a real PostgreSQL: ${g.name}`, { timeout: 60_000 }, () => {
+    let app: Started;
+    beforeAll(async () => {
+      app = await start(g.name, g.seed);
+      const [restore, reset] = [app.restore, g.reset];
+      if (reset) app.restore = async () => {
+        await restore();
+        await reset();
+      };
+      await reset?.();
+    }, 180_000);
+    afterAll(() => app?.close());
+    readTests(g.group, g.mounts, g.reads, () => app);
   });
 }
