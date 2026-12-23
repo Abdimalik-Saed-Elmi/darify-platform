@@ -283,7 +283,10 @@ number column (all money included), says whether the ledger is balanced, and dro
     sudo ls /opt/sukaan/backups/nightly
     sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/backup.js --test /opt/sukaan/backups/nightly/FILE.dump
 
-**See** `Restore checked` and `debits equal credits`.
+**See** `Restore checked` and `debits equal credits`. **If not:** the `STOPPED:` line says why.
+
+A line `LEFT OVER:` means the check is done, but the scratch database could not be dropped, usually because someone
+was still connected to it. It is as large as your database, so drop it with the command printed under that line.
 
 ### When the server is lost
 

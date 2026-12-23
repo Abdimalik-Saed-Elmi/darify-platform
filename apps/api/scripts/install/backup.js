@@ -322,10 +322,49 @@ async function restore(url, dump, name, keep) {
     if (after.ledger) console.log(`Ledger: ${after.ledger.balanced ? "debits equal credits" : "NOT balanced, in the original too"}.`);
     if (keep) console.log(`The database ${name} is ready. To use it, put its name in DATABASE_URL_POSTGRES and restart the API.`);
   } finally {
-    if (created && !(ok && keep)) await admin.$executeRawUnsafe(`DROP DATABASE ${quote(name)} WITH (FORCE)`);
-    await admin.$disconnect();
+    // Never throws, so a failed comparison keeps its own message, and the connection is always closed.
+    try {
+      if (created && !(ok && keep) && !(await drop(admin, name))) {
+        const shell = /^[A-Za-z0-9_]+$/.test(name) ? name : `'${name.replace(/'/g, `'\\''`)}'`;
+        console.error(
+          `LEFT OVER: the scratch database ${name} could not be dropped and is still there, as large as the original. ` +
+            `Drop it on the database's machine with:\n  sudo -u postgres dropdb ${shell}`,
+        );
+      }
+    } finally {
+      await admin.$disconnect();
+    }
   }
   return 0;
+}
+
+/**
+ * Drops a database this run made; false when it is still there after three tries. A plain DROP stops an autovacuum
+ * worker in it by itself and waits for it; WITH (FORCE) would have to end that worker, which a user that is not a
+ * superuser may not. So only this user's own connections there are ended first, and anyone else's makes it wait.
+ */
+async function drop(admin, name) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await admin.$queryRawUnsafe(
+        "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND usename = current_user AND pid <> pg_backend_pid()",
+        name,
+      );
+      await admin.$executeRawUnsafe(`DROP DATABASE ${quote(name)}`);
+      return true;
+    } catch (e) {
+      const seen = await admin
+        .$queryRawUnsafe(
+          "SELECT coalesce(backend_type, 'hidden from this user') AS type, coalesce(usename, 'no user') AS user FROM pg_stat_activity WHERE datname = $1",
+          name,
+        )
+        .catch(() => []);
+      const who = seen.map((s) => `${s.type}, ${s.user}`).join("; ") || "nothing";
+      console.error(`Dropping ${name} failed (try ${attempt} of 3): ${e.meta?.message || e.message} Connected to it: ${who}.`);
+      if (attempt === 3) return false;
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+    }
+  }
 }
 
 if (require.main === module) {
