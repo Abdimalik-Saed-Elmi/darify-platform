@@ -67,7 +67,9 @@ describe("brief 9 GU: the composition root wires, and is never a hop (F-2, A8)",
   it("R2: wiring an import, and re-exporting another routes file, pass (Sales.Routes.ts and Branch.Routes.ts shapes)", () => {
     const wiring = 'import { readTenancyEncumbrance } from "@/business/pm/tenancy-encumbrance";\nconst make = (x: unknown) => x;\nexport const controller = make({ readEncumbrance: (u: unknown) => readTenancyEncumbrance() });\nexport default controller;';
     expect(check([{ path: "src/routes/admin/sales/Sales.Routes.ts", text: wiring }, PM_READER])).toEqual([]);
-    expect(check([real("src/routes/admin/branch/Branch.Routes.ts"), real("src/routes/admin/building/Building.Routes.ts")])).toEqual([]);
+    const alias = 'export { branchCoreRoutes as default } from "../building/Building.Routes";\n';
+    const routes = 'import { Router } from "express";\nimport { getAllBuildings } from "@/controller/admin/building/BuildingController";\nexport const branchCoreRoutes = Router();\nbranchCoreRoutes.get("/", getAllBuildings);\n';
+    expect(check([{ path: "src/routes/admin/branch/Branch.Routes.ts", text: alias }, { path: "src/routes/admin/building/Building.Routes.ts", text: routes }])).toEqual([]);
   });
 
   it("R3 (A8): a Prisma delegate, the client, PrismaClient or $transaction in a routes file fails; an enum import passes", () => {
