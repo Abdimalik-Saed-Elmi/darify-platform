@@ -386,21 +386,10 @@ jobs:
       - name: Gate - the buildings/core write inventory is the router's (P2-01)
         run: node apps/api/scripts/p2/core-writes/gate.mjs
 
-      - name: Gate - and the plants prove the write-inventory gate would notice
-        run: bash apps/api/scripts/p2/core-writes/prove-gate.sh
-
-      # P2-04 (issue #102). Before any buildings/core Express handler is deleted, every test file and
-      # harness that reaches the module's routers, controllers or handler-private files - by import,
-      # by vi.mock, by naming the file's path, through a router mount, or by naming a module route -
-      # carries a written decision (move / keep-pinned / retire / stays) in
-      # apps/api/scripts/p2/mongo-bound-suites/decisions.json. A new test that reaches the module
-      # without one fails here, by name; so does a retired unit-level test, and a Phase 0 backfill (or
-      # its tests or runners) that comes to reach a handler.
-      - name: Gate - every test reaching the buildings/core handlers has a decision (P2-04)
-        run: node apps/api/scripts/p2/mongo-bound-suites/reach.mjs
-
-      - name: Gate - and the plants prove the P2-04 gate would notice
-        run: bash apps/api/scripts/p2/mongo-bound-suites/prove-gate.sh
+      # ADR-060, 23 December 2026: the P2-04 gate (mongo-bound-suites/reach.mjs) and its prover, and the prover of the P2-01
+      # gate above, are retired. They guarded tests that reach the buildings/core handlers through Express, and planted their
+      # faults in that module's Express routers; the last of those routers left with this change, so nothing is left to walk.
+      # The moved routes are proven on NestJS by the save-routes and read-recording tests (src/test-support).
 
       - name: Gate - the Phase 0 backfill runners still typecheck (P2-04 safeguard 3)
         run: pnpm --filter ./apps/api exec tsc -p scripts/p2/mongo-bound-suites/tsconfig.backfills.json
