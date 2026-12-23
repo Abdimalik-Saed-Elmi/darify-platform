@@ -107,13 +107,13 @@ export const adminGetWaafiPaymentStatus = async (req: Request, res: Response) =>
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
 
-    if (req.managerScope) {
-      const found = await transactionBuilding(companyId, req.params.invoiceId, req.params.referenceId);
-      if (!found) {
-        return res.status(404).json({ success: false, error: "Payment not found" });
-      }
-      if (denyIfManagerBuildingDenied(req, res, found.buildingId)) return;
+    // Whose payment it is comes first, for everyone: reading a status settles the attempt (an approval nobody has read yet
+    // is recorded as a payment), so a reference of another Company, or of another Invoice, must never reach the service.
+    const found = await transactionBuilding(companyId, req.params.invoiceId, req.params.referenceId);
+    if (!found) {
+      return res.status(404).json({ success: false, error: "Payment not found" });
     }
+    if (req.managerScope && denyIfManagerBuildingDenied(req, res, found.buildingId)) return;
 
     const tx = await getWaafiPayTransactionStatus(req.params.referenceId);
     if (!tx || tx.companyId !== companyId || tx.invoiceId !== req.params.invoiceId) {

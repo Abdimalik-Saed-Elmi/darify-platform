@@ -988,6 +988,35 @@ const sharePaid = (collected: string, unpaid: string) =>
   `The utility share of this payment has already been paid to the supplier Juba Repairs: ${collected} was collected for it, and ${unpaid} is still unpaid. The payment cannot be refunded, reversed or cancelled.`;
 
 const also = [
+  {
+    title: "the WaafiPay status of a payment, asked by someone it is not for: 404, and no table changes",
+    async run(app: SaveRouteApp) {
+      // Reading a status settles the attempt: an approval WaafiPay has given and nobody has read yet is recorded as a
+      // payment, and a refusal closes the attempt. So the reader must be known to be its own before anything is read.
+      const attempt = { company_id: C, tenant_id: TENANT.owned, status: "PENDING", phone: "252615550101", currency: "USD", updated_at: NOW };
+      const UNREAD = { approved: "INV-UNREAD-APPROVED-1", refused: "INV-UNREAD-REFUSED-1" };
+      await app.insert("waafipay_transactions", { ...attempt, id: hexId(0x72f1), reference_id: UNREAD.approved, invoice_id: INVOICE.due, amount: 400, response_code: "2001", raw_response: { responseCode: "2001", params: { state: "APPROVED", transactionId: "waafi-tx-unread" } } });
+      await app.insert("waafipay_transactions", { ...attempt, id: hexId(0x72f2), reference_id: UNREAD.refused, invoice_id: INVOICE.cash, amount: 410, response_code: "5310", raw_response: { responseCode: "5310", responseMsg: "Rejected by the payer" } });
+      const before = await app.rows();
+      for (const [invoice, reference] of [[INVOICE.due, UNREAD.approved], [INVOICE.cash, UNREAD.refused]] as const) {
+        const admin = (of: string) => `/admin/financial/invoices/${of}/waafi-status/${reference}`;
+        const tenant = `/tenant/invoices/${invoice}/waafi-status/${reference}`;
+        for (const [why, who, to] of [
+          ["another Company's admin", D_ADMIN, admin(invoice)],
+          ["the Company's admin, under another Invoice", ADMIN, admin(INVOICE.company)],
+          ["another Company's tenant", D_TENANT, tenant],
+          ["another tenant of the Company", CALI, tenant],
+        ] as const) {
+          const answer = await ok(app.request(who, "GET", to), 404);
+          expect(said(answer), `${why}, ${reference}`).toBe("Payment not found");
+          expect(changesOf(before, await app.rows()), `${why}, ${reference}`).toEqual({});
+        }
+      }
+      // Its own readers are answered, and the read settles it as before: the tenant who pays, and the Company's admin.
+      expect((await ok(app.request(AMINA, "GET", `/tenant/invoices/${INVOICE.cash}/waafi-status/${UNREAD.refused}`))).body!.data).toMatchObject({ referenceId: UNREAD.refused, status: "CANCELLED" });
+      expect((await ok(app.request(ADMIN, "GET", `/admin/financial/invoices/${INVOICE.due}/waafi-status/${UNREAD.approved}`))).body!.data).toMatchObject({ referenceId: UNREAD.approved, status: "COMPLETED" });
+    },
+  },
   undone("a tenant payment, then cancelled", "financial_payment", (app) => ok(app.request(ADMIN, "POST", "/admin/financial/payments", TENANT_PAYMENT), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/payments/${id}/cancel`, REASON))),
   undone("a tenant payment, then deleted", "financial_payment", (app) => ok(app.request(MANAGER, "POST", "/manager/financial/payments", { ...TENANT_PAYMENT, unitId: UNIT.owned }), 201), (app, id) => ok(app.request(MANAGER, "DELETE", `/manager/financial/payments/${id}`, REASON))),
   undone("a WaafiPay payment, then refunded", "financial_payment", (app) => ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE)), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/payments/${id}/refund-waafi`, {}))),
