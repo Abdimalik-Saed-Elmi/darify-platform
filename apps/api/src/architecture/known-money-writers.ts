@@ -37,7 +37,7 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
       "The same handler and the same guard: guardRentInvoiceUnit runs before the invoice and its service lines are written together.",
   },
   {
-    site: "src/controller/admin/financial/PaymentController.ts::createPayment::financialPayment",
+    site: "src/business/pm/payments/infrastructure/payment-handlers.ts::createPayment::financialPayment",
     basis:
       "Guarded by guardRentPaymentUnit (ruling G): a rent payment typed against a Unit with no invoice is judged on the day it was paid.",
   },
@@ -76,7 +76,7 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
 
   // ---- downstream of a document that was judged when it was raised ----
   {
-    site: "src/controller/admin/financial/PaymentController.ts::createBulkPayments::financialPayment",
+    site: "src/business/pm/payments/infrastructure/payment-handlers.ts::createBulkPayments::financialPayment",
     basis:
       "Every payment in the bulk screen is against an invoice, and that invoice was judged when it was raised; the handler refuses a typed Unit that is not the invoice's own.",
   },
