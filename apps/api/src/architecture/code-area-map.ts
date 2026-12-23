@@ -300,7 +300,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/utility/**",
   ),
   ...r("shop", "src/services/shop/**", "src/controller/admin/pos/**"),
-  ...r("stock", "src/services/stock/**", "src/services/supplier/**", "src/controller/admin/inventory/**", "src/controller/admin/supplier/**"),
+  ...r("stock", "src/services/stock/**", "src/services/supplier/**", "src/controller/admin/supplier/**"),
   // #189: SupplierController.ts left src/controller/admin/supplier/ (the Suppliers list is src/business/stock/reference-lists);
   // SupplierAccountController.ts stays there.
   // #214: DesignationController.ts and EmployeeController.ts left src/controller/admin/hrm/ (HRM people are src/business/hr/people);

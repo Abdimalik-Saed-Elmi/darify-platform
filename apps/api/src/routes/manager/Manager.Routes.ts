@@ -21,7 +21,6 @@ import {
 } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 import expenseRoutes from "@/routes/admin/expense/Expense.Routes";
-import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
@@ -84,7 +83,7 @@ router.use("/buildings", managerBuildingCoreRoutes);
 // #163: /buildings/:buildingId/maintenance-requests is served by NestJS, every route of it.
 
 router.use("/expenses", expenseRoutes);
-router.use("/inventory", inventoryRoutes);
+// ADR-060: /inventory/items is served by NestJS, every route of it (src/business/stock/inventory).
 // #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.
 // SECURITY #26 (owner's ruling, 6 Dec 2026): the POS routes that name one tenant refuse a tenant outside the

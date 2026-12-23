@@ -36,7 +36,6 @@ import globalRoutes from "@/routes/global";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
-import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
@@ -83,7 +82,8 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // Inventory.Routes.ts and Product.Routes.ts (src/business/shop/product-category for the shop's). Their twenty writes were
   // walked here at the pin, and observations.json keeps what each was observed to change (RL1-RL10). The two routers
   // that remain are walked for their supplies' and shop products' writes, which are money and carved out below.
-  ["routes/admin/inventory/Inventory.Routes.ts#default", inventoryRoutes],
+  // ADR-060: Inventory.Routes.ts is deleted - every /inventory/items route is served by NestJS (src/business/stock/inventory).
+  // Its eight money writes on each mount were carved out below while it was walked; shop-save-routes.postgres.test.ts proves them.
   ["routes/admin/pos/Product.Routes.ts#default", productRoutes],
   // #194 (P2-15, plan 03 slice 4): sales' title chain router (/sales/title). Its four no-money writes (a Unit's chain,
   // its location, an owner, a piece of evidence) and the inventory-item attach and detach on Sales.Routes.ts were walked
@@ -149,14 +149,6 @@ const REF_CARVED: Record<string, string> = Object.fromEntries(
   (["admin", "manager"] as const).flatMap((m) => {
     const X = MOUNTS[m];
     return [
-      [`POST ${X}/inventory/items`, `${STOCK_MONEY}; Inventory.Routes.ts: a supply, with its opening stock Batch and unit cost)`],
-      [`POST ${X}/inventory/items/:itemId/usages/preview`, `${STOCK_MONEY}; Inventory.Routes.ts: the FIFO draw cost of a usage)`],
-      [`POST ${X}/inventory/items/:itemId/usages`, `${STOCK_MONEY}; Inventory.Routes.ts: a usage drawn from Stock Batches at their cost)`],
-      [`POST ${X}/inventory/items/:itemId/adjustments`, `${STOCK_MONEY}; Inventory.Routes.ts: a Stock Adjustment, valued)`],
-      [`POST ${X}/inventory/items/:itemId/stock-in`, `${STOCK_MONEY}; Inventory.Routes.ts: a Stock Batch with its unit cost)`],
-      [`PATCH ${X}/inventory/items/:itemId/batches/:batchId/cost`, `${STOCK_MONEY}; Inventory.Routes.ts: a Stock Batch's unit cost)`],
-      [`PUT ${X}/inventory/items/:itemId`, `${STOCK_MONEY}; Inventory.Routes.ts: amend a supply, its cost included)`],
-      [`DELETE ${X}/inventory/items/:itemId`, `${STOCK_MONEY}; Inventory.Routes.ts: retire a supply and its stock)`],
       [`POST ${X}/pos/products`, `${STOCK_MONEY}; Product.Routes.ts: a Shop Product, with its selling price and unit cost)`],
       [`POST ${X}/pos/products/:productId/stock-in`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Batch with its unit cost)`],
       [`PATCH ${X}/pos/products/:productId/batches/:batchId/cost`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Batch's unit cost)`],

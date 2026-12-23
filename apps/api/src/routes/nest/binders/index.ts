@@ -9,6 +9,12 @@ import { hrPeopleBinder } from "./hr-people";
 import { companySettingsBinder } from "./company-settings";
 import { invoicesBinder } from "./invoices";
 import { portalSettingsBinder } from "./portal-settings";
+import { LANE_1_BINDERS } from "./lane-1-money";
+import { LANE_2_BINDERS } from "./lane-2-property";
+import { LANE_3_BINDERS } from "./lane-3-shop-and-staff";
+import { LANE_4_BINDERS } from "./lane-4-platform-and-sign-in";
+import { LANE_5_BINDERS } from "./lane-5-reports-and-portals";
+import { LANE_6_BINDERS } from "./lane-6-utility-associations-sales";
 
 /**
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
@@ -76,4 +82,11 @@ export const APPENDED_BINDERS: readonly AreaBinder[] = [
   invoicesBinder,
   // #233 (P2-19): Company settings B and the utility portal's settings.
   portalSettingsBinder,
+  // ADR-060: the six lanes of the stack change. Each lane appends to its own file; no two lanes share a route.
+  ...LANE_1_BINDERS,
+  ...LANE_2_BINDERS,
+  ...LANE_3_BINDERS,
+  ...LANE_4_BINDERS,
+  ...LANE_5_BINDERS,
+  ...LANE_6_BINDERS,
 ];

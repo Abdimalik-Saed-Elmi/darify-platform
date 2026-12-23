@@ -11,8 +11,10 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
+import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, proveSaveRoutes, said, type Actor, type Answer, type Changes, type Row, type SaveRouteApp, type SaveRouteCase, type Snapshot } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0e); // Hamar Homes
@@ -957,6 +959,60 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/(inventory/items|pos/products|pos/sales)(/|$)",
   "admin/supplier-accounts/(:supplierId/(bills|payouts)|bills/:billId/cancel)$",
 ].join("|")})`);
+// ------------------------------------------------------------------ the reads of Supplies (ADR-060: the first module moved)
+
+const WRONG_ROLE = { why: "a tenant is refused", actor: TENANT_USER };
+const NOBODY = { why: "nobody signed in", actor: null };
+const FOREIGN_ITEM = { why: "another Company's item is not found", params: { itemId: SUPPLY.foreign } };
+const reads: ReadRouteCase[] = [
+  { route: "GET /inventory/items/low-stock", asks: [{ why: "the items at or under their minimum" }, WRONG_ROLE, NOBODY] },
+  {
+    route: "GET /inventory/items/export",
+    asks: [{ why: "every item, as CSV" }, { why: "searched by name", query: "search=glove" }, { why: "low stock only", query: "lowStock=true" }, WRONG_ROLE],
+  },
+  {
+    route: "GET /inventory/items",
+    asks: [
+      { why: "the first page" },
+      { why: "searched by name", query: "search=glove" },
+      { why: "of one category", query: `categoryId=${SUPPLY_CATEGORY.own}` },
+      { why: "low stock only", query: "lowStock=true" },
+      { why: "sorted by what is on hand, most first", query: "sortBy=quantityOnHand&sortOrder=desc" },
+      { why: "one a page, the second page", query: "skip=1&take=1" },
+      { why: "bad input: a status that is none", query: "status=nonsense" },
+      { why: "bad input: a page size that is not a number", query: "take=abc" },
+      { why: "another Company's admin sees its own items only", actor: D_ADMIN, mounts: ["admin"] },
+      { why: "another Company's manager sees its own items only", actor: D_MANAGER, mounts: ["manager"] },
+      { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin"] },
+      WRONG_ROLE,
+      NOBODY,
+    ],
+  },
+  {
+    route: "GET /inventory/items/:itemId/usages",
+    asks: [{ why: "the item's usages", params: { itemId: SUPPLY.gloves } }, { why: "bad input: a page size that is not a number", params: { itemId: SUPPLY.gloves }, query: "take=abc" }, FOREIGN_ITEM, { ...WRONG_ROLE, params: { itemId: SUPPLY.gloves } }],
+  },
+  {
+    route: "GET /inventory/items/:itemId/history",
+    asks: [{ why: "the item's stock history", params: { itemId: SUPPLY.gloves } }, { why: "an item from before batches", params: { itemId: SUPPLY.legacy } }, FOREIGN_ITEM, { ...WRONG_ROLE, params: { itemId: SUPPLY.gloves } }],
+  },
+  {
+    route: "GET /inventory/items/:itemId/batches",
+    asks: [{ why: "the item's Stock Batches", params: { itemId: SUPPLY.gloves } }, { why: "a batch whose cost is not known", params: { itemId: SUPPLY.legacy } }, FOREIGN_ITEM, { ...WRONG_ROLE, params: { itemId: SUPPLY.gloves } }],
+  },
+  {
+    route: "GET /inventory/items/:itemId",
+    asks: [
+      { why: "one item", params: { itemId: SUPPLY.gloves } },
+      { why: "an item that was removed", params: { itemId: SUPPLY.spare } },
+      { why: "an id nobody has", params: { itemId: hexId(0x57ff) } },
+      { why: "bad input: an id that is not an id", params: { itemId: "not-an-id" } },
+      FOREIGN_ITEM,
+      { ...WRONG_ROLE, params: { itemId: SUPPLY.gloves } },
+    ],
+  },
+];
+
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
 proveSaveRoutes({
   name: "shop",
@@ -974,6 +1030,14 @@ proveSaveRoutes({
     },
   })),
   also,
+  reads: {
+    recording: path.join(__dirname, "__recordings__", "shop-reads.json"),
+    cases: reads,
+    named: {
+      "GET /api/v1/admin/pos/products/categories": "A reference list (#189): src/gateway/reference-lists-handover.test.ts compares it.",
+      "GET /api/v1/manager/pos/products/categories": "A reference list (#189): src/gateway/reference-lists-handover.test.ts compares it.",
+    },
+  },
   named: {
     "POST /api/v1/manager/pos/sales/:saleId/void": "Voiding a sale is for an admin; the manager's refusal is proved in `also`.",
     "DELETE /api/v1/manager/pos/sales/:saleId": "Removing a sale is for an admin; the manager's refusal is proved in `also`.",

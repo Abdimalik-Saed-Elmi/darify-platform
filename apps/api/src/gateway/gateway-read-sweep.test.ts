@@ -82,6 +82,7 @@ vi.mock("child_process", async (importActual) => {
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes } from "@/test-support/express-routes";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { movedReadPaths } from "./moved-routes";
 
 const C = "665f0000000000000000c001";
 const IDS = {
@@ -317,7 +318,7 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/utility/settings/pdf/context",
       "/api/v1/utility/settings/sms",
       "/api/v1/utility/settings/whatsapp",
-    ]);
+    ].concat(movedReadPaths()).sort());
   });
 
   it("every GET registration: same status, headers and body bytes on both arms", async () => {
@@ -347,7 +348,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     // six tenant reads; #204: and the six platform-catalogue reads; #205: and the eight Cash & Bank reads; #214: and the
     // four HRM people reads; #221: and the five company-settings reads; #222: and the ten invoice reads;
     // #233: and eleven more settings reads, seven of them the utility portal's.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5 - 10 - 11);
+    // ADR-060: and every read the six lanes have moved since (./moved-routes).
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5 - 10 - 11 - movedReadPaths().length);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });
