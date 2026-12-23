@@ -83,6 +83,8 @@ function aggregateOf(mount: string, routePath: string): string {
 async function nestServedRoutes(): Promise<RouteRegistration[]> {
   const { registerHandover } = await import("@/gateway/handover");
   const { PortedRoutesModule } = await import("@/routes/nest/ported-routes");
+  // Swagger's own page (/docs) is no route of the product: this inventory is taken with it off, whatever the machine's setting.
+  process.env.API_DOCS = "off";
   const { createGateway } = await import("@/gateway/create-gateway");
   const bare = express();
   registerHandover(bare, { modules: [PortedRoutesModule.register({ front: [] })], errorHandler: (err, _req, _res, next) => next(err) });
