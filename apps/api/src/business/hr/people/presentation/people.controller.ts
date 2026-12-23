@@ -6,6 +6,7 @@ import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema,
 import { employeeUniqueViolationMessage, normalizeOptionalCode, withOptionalCode } from "@/utils/validators";
 import { asksForAnotherLoginEmail, DEFAULT_STAFF_USER_ROLE, EMAIL_IS_LOGIN_IDENTITY, LOGIN_EMAIL_REQUIRED, PASSWORD_REQUIRED_FOR_LOGIN, PASSWORD_REQUIRED_TO_ENABLE } from "../domain/people";
 import { DESIGNATIONS, STAFF, syncStaffLogin, type DesignationsPort, type StaffPort, type StaffView } from "../application/people";
+import { Input } from "@/gateway/api-docs/input";
 import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "./people.routes";
 
 /**
@@ -87,6 +88,7 @@ export class HrPeopleController {
   }
 
   /** POST /hrm/designations { name, code?, description?, isActive? } (createDesignation). */
+  @Input({ body: designationCreateSchema })
   @Post(DESIGNATIONS_ROUTE)
   async createDesignation(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
@@ -121,6 +123,7 @@ export class HrPeopleController {
   }
 
   /** PUT /hrm/designations/:designationId (updateDesignation). */
+  @Input({ body: designationUpdateSchema })
   @Put(DESIGNATION_BY_ID_ROUTE)
   async updateDesignation(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
@@ -222,6 +225,7 @@ export class HrPeopleController {
   }
 
   /** POST /hrm/staff (createEmployee): the login first (if asked for), then the Employee - two writes, no transaction. */
+  @Input({ body: employeeCreateSchema })
   @Post(STAFF_ROUTE)
   async createStaffMember(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
@@ -336,6 +340,7 @@ export class HrPeopleController {
    * PUT /hrm/staff/:employeeId (updateEmployee): the login (made, edited or retired) first, then the Employee.
    * The e-mail of a staff member with a login does not change here (owner ruling of 18 December 2026).
    */
+  @Input({ body: employeeUpdateSchema })
   @Put(STAFF_BY_ID_ROUTE)
   async updateStaffMember(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {

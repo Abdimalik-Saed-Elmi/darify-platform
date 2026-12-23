@@ -12,7 +12,7 @@ its history is in three repositories being merged here — see `docs/plans/MIGRA
 | Layer | Choice |
 |---|---|
 | Monorepo | Turborepo 2, pnpm 9 workspaces, Node 22 |
-| API | NestJS 11 · presentation / application / domain / infrastructure per module · zod input checks |
+| API | NestJS 11 · presentation / application / domain / infrastructure per module · zod input checks · Swagger at `/docs`, built from those zod schemas (off in production unless `API_DOCS=on`) |
 | Database | PostgreSQL 16 · Prisma · one database, one schema |
 | Money | Most money columns are still `Float`; they become `Decimal(18,2)` after the move (ADR-060). Associations and sales use integer minor units (ADR-010) |
 | Web | Next.js 16 App Router · React 19 · Tailwind 4 · Radix · TanStack Query · Zod |

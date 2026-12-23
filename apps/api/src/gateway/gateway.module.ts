@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "http";
 import { Inject, Module, type DynamicModule, type OnModuleInit, type Provider } from "@nestjs/common";
 import { APP_FILTER, HttpAdapterHost } from "@nestjs/core";
+import { ApiDocsModule } from "./api-docs/api-docs.module";
+import { apiDocsOn } from "./api-docs/setting";
 import { handBackAsNodeMadeIt } from "./hand-back";
 import { handoverOf } from "./handover";
 import { LEGACY_ERROR_HANDLER, LegacyErrorFilter } from "./legacy-error.filter";
@@ -42,7 +44,8 @@ export class GatewayModule implements OnModuleInit {
     if (handover) {
       providers.push({ provide: LEGACY_ERROR_HANDLER, useValue: handover.errorHandler }, { provide: APP_FILTER, useClass: LegacyErrorFilter });
     }
-    return { module: GatewayModule, imports: handover?.modules ?? [], providers };
+    // ADR-060: Swagger at /docs, only where the setting shows it (./api-docs/setting.ts).
+    return { module: GatewayModule, imports: [...(handover?.modules ?? []), ...(apiDocsOn() ? [ApiDocsModule] : [])], providers };
   }
 
   constructor(

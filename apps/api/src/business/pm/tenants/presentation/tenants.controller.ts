@@ -1,5 +1,7 @@
 import { Controller, Delete, Get, Inject, Post, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { Input } from "@/gateway/api-docs/input";
+import { tenantBulkImportSchema, tenantCreateSchema, tenantCreateUserSchema, tenantListQuerySchema, tenantUpdateSchema } from "@/validation/admin/tenant/TenantValidation";
 import { TENANT_HANDLERS, type TenantHandlers } from "../application/tenants";
 import { TENANT_BY_ID_ROUTES, TENANT_CREATE_USER_ROUTES, TENANT_DOCUMENTS_ROUTES, TENANT_IMPORT_ROUTES, TENANTS_ROUTES } from "./tenants.routes";
 
@@ -13,24 +15,28 @@ export class TenantsController {
   constructor(@Inject(TENANT_HANDLERS) private readonly handlers: TenantHandlers) {}
 
   /** GET /tenants (listTenants). */
+  @Input({ query: tenantListQuerySchema })
   @Get([TENANTS_ROUTES.admin, TENANTS_ROUTES.manager])
   list(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.listTenants(req as never, res as never);
   }
 
   /** POST /tenants (createTenant). */
+  @Input({ body: tenantCreateSchema })
   @Post([TENANTS_ROUTES.admin, TENANTS_ROUTES.manager])
   create(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.createTenant(req as never, res as never);
   }
 
   /** POST /tenants/import (importTenantsBulk). */
+  @Input({ body: tenantBulkImportSchema })
   @Post([TENANT_IMPORT_ROUTES.admin, TENANT_IMPORT_ROUTES.manager])
   importBulk(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.importTenantsBulk(req as never, res as never);
   }
 
   /** POST /tenants/:tenantId/create-user (createTenantUser). */
+  @Input({ body: tenantCreateUserSchema })
   @Post([TENANT_CREATE_USER_ROUTES.admin, TENANT_CREATE_USER_ROUTES.manager])
   createUser(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.createTenantUser(req as never, res as never);
@@ -43,6 +49,7 @@ export class TenantsController {
   }
 
   /** PUT /tenants/:tenantId (updateTenant). */
+  @Input({ body: tenantUpdateSchema })
   @Put([TENANT_BY_ID_ROUTES.admin, TENANT_BY_ID_ROUTES.manager])
   update(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.updateTenant(req as never, res as never);

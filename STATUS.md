@@ -26,7 +26,8 @@ Four working days, 24 to 27 December 2026, and one spare day. Go-live comes afte
 
 ## Next
 
-- Day 1: Swagger at `/docs`. Then two workers start, on lanes 1 and 2.
+- Swagger is at `/docs`. A moved route names its zod schema with `@Input` (`src/gateway/api-docs/input.ts`).
+- Two workers start on lanes 1 and 2.
 - How a module moves: copy `src/business/stock/inventory`, its binder `src/routes/nest/binders/inventory.ts`, and the `reads` of
   `shop-save-routes.postgres.test.ts`. A lane writes only in its own `binders/lane-<n>-*.ts` and `gateway/moved-routes/lane-<n>.ts`.
 
