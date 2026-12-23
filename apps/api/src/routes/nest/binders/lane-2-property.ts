@@ -1,4 +1,5 @@
 import type { AreaBinder } from "./index";
+import { expensesBinder } from "./expenses";
 import { propertyBinder } from "./property";
 
 /**
@@ -6,6 +7,8 @@ import { propertyBinder } from "./property";
  * edits ./index.ts. Never insert, never reorder.
  */
 export const LANE_2_BINDERS: readonly AreaBinder[] = [
-  // The rest of buildings, units, unit assignments, persons, pm's building period and tenants (33 routes).
+  // The rest of buildings, units, unit assignments, persons, pm's building period and tenants (38 routes).
   propertyBinder,
+  // Expenses and Expense Categories (26 routes).
+  expensesBinder,
 ];

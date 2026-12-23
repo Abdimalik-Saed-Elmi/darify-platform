@@ -11,7 +11,6 @@ import dashboardRoutes from "./dashboard/DashboardRoutes";
 import branchUserRoutes from "./branch/BranchUsers.Routes";
 import ownerRoutes from "./owner/Owner.Routes";
 import { ownerPaymentsRouter } from "./owner/UnitAssignment.Routes";
-import expenseRoutes from "./expense/Expense.Routes";
 import supplierAccountRoutes from "./supplier/SupplierAccount.Routes";
 import posRoutes from "./pos/Pos.Routes";
 import settingsRoutes from "./setting";
@@ -167,7 +166,7 @@ adminRoutes.use("/branches/:branchId/users", branchUserRoutes);
 adminRoutes.use("/settings", settingsRoutes);
 adminRoutes.use("/chat", chatRoutes);
 // Expenses & expense categories (company-wide)
-adminRoutes.use("/expenses", requirePmForWrites("/expenses"), expenseRoutes);
+// ADR-060: /expenses is served by NestJS (src/routes/nest/binders/expenses.ts), its pm write gate included.
 // ADR-060: /inventory/items is served by NestJS, every route of it (src/business/stock/inventory).
 // #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.
