@@ -10,7 +10,8 @@ Four working days, 24 to 27 December 2026, and one spare day. Go-live comes afte
 ## Done
 
 - Day 1: `src/areas/` became `src/platform/` and `src/business/<area>/` (ADR-060).
-- Day 1: inventory items moved as the example: 30 routes (14 reads, 16 saves), in `src/business/stock/inventory`.
+- Day 1: inventory items moved as the example: 30 routes (14 reads, 16 saves), in `src/business/stock/inventory` (#315).
+- Day 1: Swagger at `/docs` (#316). A moved route names its zod schema with `@Input` (`src/gateway/api-docs/input.ts`).
 - Now: 336 routes on NestJS, 656 on Express (337 reads, 319 saves). `apps/api/scripts/m2/route-inventory.json` lists them.
 
 ## Routes merged by lane
@@ -26,18 +27,24 @@ Four working days, 24 to 27 December 2026, and one spare day. Go-live comes afte
 
 ## Next
 
-- Swagger is at `/docs`. A moved route names its zod schema with `@Input` (`src/gateway/api-docs/input.ts`).
-- Two workers start on lanes 1 and 2.
+- Lane 1 (worktree `C:/dev/dl1`, database `darify_lane_1`): payments, then invoices. Every pull request gets `money-reviewer`.
+- Lane 2 (worktree `C:/dev/dl2`, database `darify_lane_2`): the rest of buildings, units, persons, pm, tenants, and the five
+  building GETs of the `admin/branches` alias (taken from lane 3). Then lease-tenants and reservations.
+- Lane 2's first pull request empties the building handlers out of Express. The orchestrator then removes the two P2-04 steps
+  (`mongo-bound-suites` gate and prover) from `ci.yml` in that pull request: nothing is left for them to guard.
+- Lane 3 starts when memory stays under 80% with two workers; it was 84% on the evening of 23 December.
 - How a module moves: copy `src/business/stock/inventory`, its binder `src/routes/nest/binders/inventory.ts`, and the `reads` of
   `shop-save-routes.postgres.test.ts`. A lane writes only in its own `binders/lane-<n>-*.ts` and `gateway/moved-routes/lane-<n>.ts`.
 
 ## Blocked
 
-- Nothing.
+- Lane 1, utility-charges (14 routes): parked until the owner answers on the fault below. Its read cases are on the local
+  branch `lane1/utility-charges` in `C:/dev/dl1`, not pushed.
 
 ## Bugs found during moves
 
-- None yet.
+- One manager-scope fault on a money read route in today's Express code, found by lane 1 on 23 December and reported to the
+  owner the same evening. Not fixed, not moved. It does not cross companies.
 
 ## Open questions for the owner
 
