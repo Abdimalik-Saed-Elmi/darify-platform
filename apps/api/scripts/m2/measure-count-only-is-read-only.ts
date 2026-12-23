@@ -20,7 +20,7 @@ import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { BSON, MongoClient, ObjectId } from "mongodb";
 import { PrismaClient } from "@prisma/client";
-import { UTILITY_BILL_COLLECTION } from "../../src/areas/utility/bill-index";
+import { UTILITY_BILL_COLLECTION } from "../../src/business/utility/bill-index";
 import { utilityBillIndexUp } from "../utility-bill-index-up";
 
 const arg = (k: string) => {

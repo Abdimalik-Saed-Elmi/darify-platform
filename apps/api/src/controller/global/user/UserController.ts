@@ -9,7 +9,7 @@ import { UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { passwordSchema } from "@/lib/password-rules";
 import { isLocked } from "@/lib/sign-in-lock";
-import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/areas/platform/authenticator-app/app-reset";
+import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/platform/authenticator-app/app-reset";
 
 // Define custom interface for authenticated requests
 interface Request extends ExpressRequest {
@@ -526,7 +526,7 @@ export const unlockUser = async (req: Request, res: Response) => {
 /**
  * POST /api/v1/global/user/reset-app/:id
  * A lost phone: resets the authenticator app of a login of the platform's, never one's own, and ends its sessions
- * (src/areas/platform/authenticator-app/app-reset.ts). A Company's logins are their administrators' to reset.
+ * (src/platform/authenticator-app/app-reset.ts). A Company's logins are their administrators' to reset.
  */
 export const resetUserApp = async (req: Request, res: Response) => {
   const { id } = req.params;

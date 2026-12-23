@@ -33,7 +33,7 @@ import type { Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
-import { issueInvitation } from "@/areas/platform/onboarding/user-invitation.service";
+import { issueInvitation } from "@/platform/onboarding/user-invitation.service";
 import {
   platformInvitationReadiness,
   sendInvitationEmail,

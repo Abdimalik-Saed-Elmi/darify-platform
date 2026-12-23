@@ -9,7 +9,7 @@ import { guardRentPaymentUnit, handEnteredRentUnitId } from "./rent-payment-unit
 /**
  * Brief 20, ruling G: a rent Payment typed in by hand against a Unit is judged on the day it was PAID
  * (paidAt), not today, with the lease's refusal sentence. The worlds are those of
- * areas/pm/owner-charge-guard.b19.test.ts: Dayax has a Property Management period from 10 August
+ * business/pm/owner-charge-guard.b19.test.ts: Dayax has a Property Management period from 10 August
  * 2026; flat 7 holds an open role; flat 8's role ended on 1 October 2026; flat 1 never had one;
  * Waberi has no period. Every name and number is invented.
  */

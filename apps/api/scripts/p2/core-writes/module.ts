@@ -57,17 +57,17 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/building/BuildingBusinesses.Routes.ts#default", buildingBusinessesRoutes],
   ["routes/admin/unit/OwnershipUnderUnit.Routes.ts#default", ownershipUnderUnitRoutes],
   // #207 (P3 M05): OwnershipById.Routes.ts and UnitHandover.Routes.ts#unitHandoverRoutes are deleted - PUT and DELETE
-  // /ownerships/:ownershipId and POST /units/:unitId/handover are served by NestJS (src/areas/core/ownership-writes); so
+  // /ownerships/:ownershipId and POST /units/:unitId/handover are served by NestJS (src/business/core/ownership-writes); so
   // is POST /units/:unitId/ownerships (the GET stays on OwnershipUnderUnit.Routes.ts). Observed at the pin (O1-O3, H1).
   ["routes/admin/unit/UnitHandover.Routes.ts#unitHistoryRoutes", unitHistoryRoutes],
   // #108: the units router (Building.Routes.ts#buildingUnitsRoutes) and UnitCompany.Routes.ts are deleted - every
-  // unit route is served by NestJS (src/areas/core/unit).
-  // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/areas/core/unit-type).
-  // #104: the facility router is deleted - every facility route is served by NestJS (src/areas/core/facility).
+  // unit route is served by NestJS (src/business/core/unit).
+  // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/business/core/unit-type).
+  // #104: the facility router is deleted - every facility route is served by NestJS (src/business/core/facility).
   ["routes/admin/person/Person.Routes.ts#default", personRoutes],
   // #153 (P3-1): the Company overrides' router on the GLOBAL mount (`/selling`) was walked here at the pin, so the write
   // comparator could read the two writes' declared models; it is deleted - every /selling route is served by NestJS
-  // (src/areas/billing/overrides). The global mount stays walked for the neighbour net: a write that comes back under
+  // (src/platform/billing/overrides). The global mount stays walked for the neighbour net: a write that comes back under
   // /global/selling on Express reddens the gate.
   // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
   // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
@@ -76,11 +76,11 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
   ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
   // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
-  // are deleted - every maintenance-request route is served by NestJS (src/areas/pm/maintenance). Their fifteen writes
+  // are deleted - every maintenance-request route is served by NestJS (src/business/pm/maintenance). Their fifteen writes
   // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
   // #189 (P2-14, plan 03 slice 3): the reference lists. UnitsOfMeasure.Routes.ts and Supplier.Routes.ts are deleted -
-  // every route of them is served by NestJS (src/areas/stock/reference-lists) - and so are the category routes of
-  // Inventory.Routes.ts and Product.Routes.ts (src/areas/shop/product-category for the shop's). Their twenty writes were
+  // every route of them is served by NestJS (src/business/stock/reference-lists) - and so are the category routes of
+  // Inventory.Routes.ts and Product.Routes.ts (src/business/shop/product-category for the shop's). Their twenty writes were
   // walked here at the pin, and observations.json keeps what each was observed to change (RL1-RL10). The two routers
   // that remain are walked for their supplies' and shop products' writes, which are money and carved out below.
   ["routes/admin/inventory/Inventory.Routes.ts#default", inventoryRoutes],
@@ -88,7 +88,7 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #194 (P2-15, plan 03 slice 4): sales' title chain router (/sales/title). Its four no-money writes (a Unit's chain,
   // its location, an owner, a piece of evidence) and the inventory-item attach and detach on Sales.Routes.ts were walked
   // here at the pin, and observations.json keeps what each was observed to change (SI1, SI2, ST1-ST4); all six are
-  // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
+  // served by NestJS now (src/business/sales/title-chain). The router stays walked: the two holds that decide whether a sale
   // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
   ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
   // #205 (P3 M01, cash and bank core): the /financial router, on both mounts (src/routes/admin/index.ts `/financial`,
@@ -96,14 +96,14 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // route's declared model set from this inventory (run.ts INVENTORY), as #153 walked `/selling`. Its nine Cash & Bank
   // writes (/accounts 4, /payment-methods 3, /bank-deposits 2) were walked here at the pin, and observations.json keeps
   // what each was observed to change (CB1-CB9); all eighteen registrations are served by NestJS now
-  // (src/areas/books/cash-and-bank). The router stays walked: of its 26 Property Management writes, #222 (P3 M02) walked three
-  // (an Invoice's send-reminder, cancel and DELETE, IV1-IV3) at its pin, and NestJS serves them now (src/areas/pm/invoices); the other 23 are carved out below
+  // (src/business/books/cash-and-bank). The router stays walked: of its 26 Property Management writes, #222 (P3 M02) walked three
+  // (an Invoice's send-reminder, cancel and DELETE, IV1-IV3) at its pin, and NestJS serves them now (src/business/pm/invoices); the other 23 are carved out below
   // (FINANCIAL_PM_CARVED), each a later money slice, and a Cash & Bank write that comes back on Express reddens the gate.
   ["routes/admin/financial/Financial.Routes.ts#default", financialRoutes],
   // #204 (P3 M25, platform billing A - the catalogue): the plans and promo-codes routers of the GLOBAL mount
   // (src/routes/global/plansRoutes.ts, promoCodesRoutes.ts) were walked here at the pin, and observations.json keeps
   // what each of their fourteen writes was observed to change (PL1-PL10, PC1-PC4); both routers are deleted - every
-  // route of both is served by NestJS now (src/areas/billing/catalogue), as #153's `/selling`.
+  // route of both is served by NestJS now (src/platform/billing/catalogue), as #153's `/selling`.
   // #207 (P3 M05, ownership, fee settings, assignment, handover): the routers that carry the slice's other eight writes,
   // walked here at the pin because the write comparator takes every route's declared model set from this inventory
   // (run.ts INVENTORY), as #205 walked /financial. Pm's, not core's: PUT /units/:unitId/assignment and /fee-settings
@@ -112,27 +112,27 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/owner/UnitOwnerExtras.Routes.ts#assignmentRouter", unitAssignmentRoutes],
   ["routes/admin/owner/UnitOwnerExtras.Routes.ts#feeSettingsRouter", unitFeeSettingsRoutes],
   // #207 (P3 M05): OwnerBootstrap.Routes.ts is deleted, and the three other writes moved off their routers - every one of
-  // the eight is served by NestJS (src/areas/pm/unit-owner-writes); observations.json keeps what each was observed to
+  // the eight is served by NestJS (src/business/pm/unit-owner-writes); observations.json keeps what each was observed to
   // change (O4-O7). UnitOwnerExtras.Routes.ts keeps its two reads; Owner.Routes.ts keeps M06's writes, carved out below.
   ["routes/admin/owner/Owner.Routes.ts#default", ownerRoutes],
   // #203 (P2-16, plan 03 slice 5): pm's tenant routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted - every
-  // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/areas/pm/tenants). Their
+  // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/business/pm/tenants). Their
   // twelve writes were walked here at the pin, and observations.json keeps what each was observed to change (TN1-TN6).
   // The leases under a Tenant (/tenants/:tenantId/leases) are money and stay on Express: the neighbour net lists them.
   // #214 (P2-17, plan 03 slice 6): HRM's router, admin mount only. Its designation and staff writes (six) were walked here
-  // at the pin and are served by NestJS now (src/areas/hr/people); observations.json keeps what each was observed to
+  // at the pin and are served by NestJS now (src/business/hr/people); observations.json keeps what each was observed to
   // change (HR1-HR6, observe.ts set "staff");
   // its other 21 writes - allowances, deductions, salary structures, advances, payrolls - are money and carved out below.
   // The router stays walked after the port, as Title.Routes.ts does: a designation or staff write that comes back on
   // Express reddens the gate.
   ["routes/admin/hrm/Hrm.Routes.ts#default", hrmRoutes],
   // #221 (P2-18, plan 03 slice 7): the e-mail, e-mail template, SMS and WhatsApp settings routers were walked here at the
-  // pin. Their writes are served by NestJS now (src/areas/platform/company-settings) and the router files are deleted;
+  // pin. Their writes are served by NestJS now (src/platform/company-settings) and the router files are deleted;
   // observations.json keeps what each was observed to change (SA1-SA15, observe.ts set "settings-a"). The other settings
   // writes are on the neighbour net ("settings").
   // #233 (P2-19, plan 03 slice 8): the notification, document (PDF) and job-demo settings routers of the admin mount and the
   // utility portal's settings routers were walked here at the pin. Their writes, the logo upload and the portal's active
-  // provider are served by NestJS now (src/areas/platform/company-settings, src/areas/utility/portal-settings);
+  // provider are served by NestJS now (src/platform/company-settings, src/business/utility/portal-settings);
   // observations.json keeps what each was observed to change (SB1-SB16, observe.ts set "settings-b"). The two routers below
   // keep money writes, carved out.
   ["routes/admin/setting/company-profile.Routes.ts#default", companyProfileRoutes],
@@ -275,7 +275,7 @@ export const CARVED_OUT: Record<string, string> = {
   ...HRM_CARVED,
   ...OWNER_M06_CARVED,
   "POST /api/v1/admin/persons/:personId/owner-login":
-    "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)",
+    "platform's: Person.Routes.ts:16 -> platform/owner-login/owner-login.controller.ts (plan 1.1)",
   // #110: the doors' seven money writes (classification.md rows 2-5, 8, 12, 14-15).
   "POST /api/v1/admin/pm/buildings/:buildingId/attachment": `${DOOR_MONEY} row 2: opens RentalUnit roles, which decide what the Owner Service Charge run bills)`,
   "POST /api/v1/admin/pm/buildings/:buildingId/attachment/units": `${DOOR_MONEY} row 3: attaches and detaches billed Units)`,

@@ -13,7 +13,7 @@ import integrationSettingsRoutes from "@/routes/global/integrationSettingsRoutes
 import emailTemplatesRoutes from "@/routes/global/email-templates.Routes";
 
 /**
- * #233: the six utility/settings reads are served by NestJS (src/areas/utility/portal-settings, through
+ * #233: the six utility/settings reads are served by NestJS (src/business/utility/portal-settings, through
  * src/routes/nest/ported-routes.ts); their Express routers (settings-integration.Routes.ts, pdf.Routes.ts) are deleted.
  */
 export const ported = [

@@ -1,6 +1,6 @@
 import { RequestMethod } from "@nestjs/common";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { PlatformCatalogueModule } from "@/areas/billing/catalogue/catalogue.module";
+import { PlatformCatalogueModule } from "@/platform/billing/catalogue/catalogue.module";
 import {
   FEATURE_BY_KEY_ROUTE,
   FEATURES_ROUTE,
@@ -16,7 +16,7 @@ import {
   PROMO_CODE_BY_ID_ROUTE,
   PROMO_CODE_USAGES_ROUTE,
   PROMO_CODES_ROUTE,
-} from "@/areas/billing/catalogue/presentation/catalogue.routes";
+} from "@/platform/billing/catalogue/presentation/catalogue.routes";
 import type { BoundRoute } from "./chain";
 import type { AreaBinder } from "./index";
 

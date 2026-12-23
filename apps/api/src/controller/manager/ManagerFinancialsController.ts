@@ -1,4 +1,4 @@
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import prisma from "@/lib/prisma";
 import { Response } from "express";
 import type { AuthRequest } from "@/middlewares/auth";

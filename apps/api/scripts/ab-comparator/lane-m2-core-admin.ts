@@ -202,7 +202,7 @@ export function buildCoreAdminRequests(input: PlanInputs): LogicalRequest[] {
      * HISTORY IS REQUESTED BEFORE ASSIGNMENT, DELIBERATELY, AND THE REASON IS ITSELF THE FINDING.
      *
      * `GET /units/:unitId/assignment` WRITES. Its line 539 calls `reconcileOwnershipOccupancy`,
-     * which reaches `recordSourceStates` (areas/core/unit-history.service.ts:86), whose line 107
+     * which reaches `recordSourceStates` (business/core/unit-history.service.ts:86), whose line 107
      * compares each live row's id against the `source_ref` recorded on the unit's events. After the
      * port every migrated `source_ref` still holds its MongoDB ObjectId, so the reconcile decides
      * the period on file has vanished and a new one appeared, and APPENDS a CORRECTION plus a fresh

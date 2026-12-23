@@ -22,18 +22,18 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { salesController } from "./Sales.Routes";
 // #194 (P2-15): a Unit's inventory attach, detach and periods are NestJS's; its controller is built as its module builds it.
-import { SalesTitle } from "@/areas/sales/title-chain/application/sales-title";
-import { PrismaSalesTitle } from "@/areas/sales/title-chain/infrastructure/prisma-sales-title";
-import { SalesTitleController } from "@/areas/sales/title-chain/presentation/sales-title.controller";
+import { SalesTitle } from "@/business/sales/title-chain/application/sales-title";
+import { PrismaSalesTitle } from "@/business/sales/title-chain/infrastructure/prisma-sales-title";
+import { SalesTitleController } from "@/business/sales/title-chain/presentation/sales-title.controller";
 const nest = new SalesTitleController(new SalesTitle(new PrismaSalesTitle()));
 const nestInventory = {
   attachInventory: (req: Request, res: Response) => nest.attachInventory(req, res),
   detachInventory: (req: Request, res: Response) => nest.detachInventory(req, res),
   listInventory: (req: Request, res: Response) => nest.listInventory(req, res),
 };
-import { attachRentalUnit, listRentalUnitPeriods } from "@/areas/pm/rental-unit.service";
-import { listInventoryItemPeriods } from "@/areas/sales/inventory-item.service";
-import { activePeriod } from "@/areas/core/unit-roles";
+import { attachRentalUnit, listRentalUnitPeriods } from "@/business/pm/rental-unit.service";
+import { listInventoryItemPeriods } from "@/business/sales/inventory-item.service";
+import { activePeriod } from "@/business/core/unit-roles";
 
 const C = "c0000000000000000000000a";
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);

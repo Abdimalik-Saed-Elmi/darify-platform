@@ -275,7 +275,7 @@
     "$comment": "A model whose row id IS another model's row id. The migrator derives the id from the named model's legacy id instead of its own, so a lookup by the other row's id finds it on the PostgreSQL side as it does on MongoDB.",
     "UnitLettingGuard": {
       "ofModel": "Unit",
-      "why": "schema.postgres.prisma: `The Unit's id (core Unit), used as this document's own id`; read as `unitLettingGuard.findFirst({ where: { id: unitId } })` in areas/pm/reservation/unit-letting-guard.ts:53. MEASURED 26 Nov: all 34 pm_unit_letting_guards documents in the source carry the _id of a Unit document. The accounting lane's set carries this model WITHOUT this declaration, so its 34 guard rows sit under ids no unit lookup can find."
+      "why": "schema.postgres.prisma: `The Unit's id (core Unit), used as this document's own id`; read as `unitLettingGuard.findFirst({ where: { id: unitId } })` in business/pm/reservation/unit-letting-guard.ts:53. MEASURED 26 Nov: all 34 pm_unit_letting_guards documents in the source carry the _id of a Unit document. The accounting lane's set carries this model WITHOUT this declaration, so its 34 guard rows sit under ids no unit lookup can find."
     }
   }
 }

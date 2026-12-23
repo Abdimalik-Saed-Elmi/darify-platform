@@ -11,7 +11,7 @@ import { Router, type Express } from "express";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import reservationUnderUnitRoutes from "@/routes/admin/lease/ReservationUnderUnit.Routes";
 import globalBillingRoutes from "@/routes/global/billingRoutes";
 import * as coreAdminCompanyController from "@/controller/global/company/CompanyController";
@@ -19,7 +19,7 @@ import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyPro
 
 /*
  * #163: the two maintenance-request reads of /admin/buildings/:buildingId this lane compares are served by NestJS
- * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
+ * (src/business/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
  * (BuildingMaintenance.Routes.ts) is deleted. serve-aggregate.ts adds these claims to the route table (ported-claims.ts).
  */
 export const ported = [

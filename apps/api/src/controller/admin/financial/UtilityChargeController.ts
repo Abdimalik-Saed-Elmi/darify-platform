@@ -10,7 +10,7 @@ import prisma from "@/lib/prisma";
 import { unitBuildingId, unitPlaceNamer } from "@/utils/unit-place";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
 import {
   denyIfManagerLeaseDenied,
   denyIfManagerUnitDenied,

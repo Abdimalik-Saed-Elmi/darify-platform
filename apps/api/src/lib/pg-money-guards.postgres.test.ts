@@ -3,7 +3,7 @@
  * docs/plans/phase-3/02-remaining-money.md; owner ruling 1, 16 December 2026).
  *
  * MongoDB carries six partial unique indexes outside the schema (lib/partial-unique-indexes.ts,
- * areas/pm/mandate/mandate-index.ts, areas/utility/bill-index.ts). Before migration 0005,
+ * business/pm/mandate/mandate-index.ts, business/utility/bill-index.ts). Before migration 0005,
  * PostgreSQL had none of them: a double insert of each guarded duplicate was ACCEPTED on a
  * database with 0001..0004 applied (docs/docs/findings/P3-F1-pg-money-guards/before-0005-finding-a.json).
  *

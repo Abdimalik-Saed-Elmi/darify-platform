@@ -57,7 +57,7 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
 import { AREA_REGISTER } from "@/architecture/area-register";
 import { readSourceFiles } from "@/architecture/load-repo";
-import { RecordNotInScope, requireInScope, accessRefusalBody } from "@/areas/platform/access/access-refusal";
+import { RecordNotInScope, requireInScope, accessRefusalBody } from "@/platform/access/access-refusal";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 // The books read the modules through their ports (P2-1); plug them in as src/index.ts does: the Ledger Account
@@ -105,8 +105,8 @@ beforeAll(async () => {
   // gone; the handover is mounted here as the binder chains it - behind the admin mount's guards, the SAME Module switch
   // (UnitHandover.Routes.ts unitHandoverSwitch), then the NestJS controller built as its module builds it - so what this file proves of the
   // switch is still proved of the route that serves it.
-  const { ownershipWriteHandlers } = await import("@/areas/core/ownership-writes/ownership-writes.module");
-  const { OwnershipWritesController } = await import("@/areas/core/ownership-writes/presentation/ownership-writes.controller");
+  const { ownershipWriteHandlers } = await import("@/business/core/ownership-writes/ownership-writes.module");
+  const { OwnershipWritesController } = await import("@/business/core/ownership-writes/presentation/ownership-writes.controller");
   const nestHandover = new OwnershipWritesController(ownershipWriteHandlers(handover.UNIT_HANDOVER_PORTS));
   const handoverAsBound = express.Router({ mergeParams: true });
   handoverAsBound.post("/", handover.unitHandoverSwitch(), (req, res) => nestHandover.handover(req as never, res as never));
@@ -118,14 +118,14 @@ beforeAll(async () => {
   allRoutes = listRoutes(adminRoutes as never);
   const app = express();
   app.use(express.json());
-  // #205: the Cash & Bank reads are NestJS's (src/areas/books/cash-and-bank); the composition root serves them ahead of
+  // #205: the Cash & Bank reads are NestJS's (src/business/books/cash-and-bank); the composition root serves them ahead of
   // the legacy router behind the admin mount's guards. Mounted here the same way - the same three guards, then the
   // controller as its module builds it - so "the surfaces teams forget" still reach the account by id and the list.
   const { authenticate: authn, authorize: authz } = await import("@/middlewares/auth");
   const { requireWritableCompany: writable } = await import("@/middlewares/company-access");
   const { UserRole } = await import("@prisma/client");
-  const { CashAndBankController } = await import("@/areas/books/cash-and-bank/presentation/cash-and-bank.controller");
-  const { ServiceCashAndBankBooks } = await import("@/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books");
+  const { CashAndBankController } = await import("@/business/books/cash-and-bank/presentation/cash-and-bank.controller");
+  const { ServiceCashAndBankBooks } = await import("@/business/books/cash-and-bank/infrastructure/service.cash-and-bank-books");
   const cashAndBank = new CashAndBankController(new ServiceCashAndBankBooks());
   const guards = [authn, writable, authz(UserRole.ADMIN)];
   app.get("/api/v1/admin/financial/accounts", ...guards, (req, res) => void cashAndBank.listAccounts(req, res));
@@ -222,7 +222,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
    * for the next person who tries to explain this, and it left a deliberately broken sentence behind.
    *
    * Comments are stripped before the test rather than the pattern being anchored on `^\s*import`,
-   * because an import may span lines - `import {`, then the names, then `} from "@/areas/assoc/x"` -
+   * because an import may span lines - `import {`, then the names, then `} from "@/business/assoc/x"` -
    * and that `from` does not begin its line. Anchoring would have let a real importer hide, which is
    * the one thing a guard must never begin doing while looking stricter.
    */
@@ -232,11 +232,11 @@ describe("the enumeration: every route, report and export that touches an assoc 
   it("only the switched route files, the handover and the Unit's history import assoc or sales code (static scan of src)", () => {
     const importers = new Set<string>();
     for (const f of readSourceFiles()) {
-      if (/^src\/areas\/(assoc|sales)\//.test(f.path)) continue;
+      if (/^src\/business\/(assoc|sales)\//.test(f.path)) continue;
       if (/^src\/controller\/admin\/(assoc|association|sales)\//.test(f.path)) continue;
-      if (/from\s+["'](@\/areas\/(assoc|sales)\/|@\/controller\/admin\/(assoc|association|sales)\/)/.test(withoutComments(f.text))) importers.add(f.path);
+      if (/from\s+["'](@\/business\/(assoc|sales)\/|@\/controller\/admin\/(assoc|association|sales)\/)/.test(withoutComments(f.text))) importers.add(f.path);
     }
-    // src/services/books/association-accounts.ts is called BY assoc (it imports none); src/areas/core/unit-handover.ts
+    // src/services/books/association-accounts.ts is called BY assoc (it imports none); src/business/core/unit-handover.ts
     // imports only a sales TYPE; everything else is a route file gated below.
     expect([...importers].sort()).toEqual([
       "src/routes/admin/assoc/Levy.Routes.ts",
@@ -249,7 +249,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/sales/Title.Routes.ts",
       "src/routes/admin/unit/UnitHandover.Routes.ts",
       // The composition root of the ports registers Association Management's and Sales' answers to "what still names
-      // this Company?" (src/areas/platform/ports/company-records.ts). A count serves no route and no Module's records:
+      // this Company?" (src/platform/ports/company-records.ts). A count serves no route and no Module's records:
       // it is asked by the platform's Company delete, which refuses while any remain, whether the Module is on or off.
       "src/routes/books-module-ports.ts",
       // #110 (P2-12): the composition root of the NestJS routes registers the assoc and sales door modules, each behind
@@ -265,7 +265,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     const names = [...MODELS.assoc, ...MODELS.sales];
     const hits: string[] = [];
     for (const f of readSourceFiles()) {
-      if (/^src\/areas\/(assoc|sales)\//.test(f.path) || /^src\/controller\/admin\/(assoc|association|sales)\//.test(f.path)) continue;
+      if (/^src\/business\/(assoc|sales)\//.test(f.path) || /^src\/controller\/admin\/(assoc|association|sales)\//.test(f.path)) continue;
       for (const n of names) if (new RegExp(`\\.${n}\\.(find|count|aggregate|groupBy|create|update|upsert|delete)`).test(f.text)) hits.push(`${f.path} ${n}`);
     }
     expect(hits).toEqual([]);
@@ -313,7 +313,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
    * outside assoc, sales, the handover and Property Management's own mounts may carry a gate at all.
    *
    * The gate pm carries is the one-layer write gate, not `requireModule`. The two are deliberately
-   * different things (src/areas/platform/access/pm-write-gate.ts), and the shape of the tag says so:
+   * different things (src/platform/access/pm-write-gate.ts), and the shape of the tag says so:
    * a four-layer gate tags `moduleGate: ["assoc"]`, pm's tags `moduleGate: ["pm"]` AND carries the
    * mount it guards in `pmWriteGate`.
    */

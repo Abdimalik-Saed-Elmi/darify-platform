@@ -22,7 +22,7 @@ import jwt from "jsonwebtoken";
  *     the hash in the row is the same bytes on every run; the named-for checks prove with bcrypt.compareSync that it is
  *     the hash of the password the request sent. Nothing is masked. The fake client returns WHOLE rows for a nested
  *     `select`, so a `password` key inside a recorded staff member's `user` is that fake, not the app's answer: the
- *     real omission is proven on PostgreSQL by src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts;
+ *     real omission is proven on PostgreSQL by src/business/hr/people/infrastructure/prisma-people.postgres.test.ts;
  *   - a body that names a row by id (a designationId), which the comparator cannot send across two arms;
  *   - the two-row write with no transaction (ruling 3): the login is written, THEN the Employee; when the Employee's
  *     write fails the login stays (fake-prisma failOn "employee");
@@ -393,7 +393,7 @@ describe("#214: every designation and staff route through the gateway answers it
       JSON.stringify(
         {
           $comment:
-            "Written by hr-people-handover.test.ts with P2_RECORD_HR_PEOPLE=1 at the pinned ref (the last commit with the six designation and staff writes and their four reads on Express). Raw answers of the legacy app served directly and the rows each scenario left; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key inside a recorded staff member's `user` is the FAKE client returning whole rows for a nested `select` - not the app's answer; the real omission is proven on PostgreSQL by src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts.",
+            "Written by hr-people-handover.test.ts with P2_RECORD_HR_PEOPLE=1 at the pinned ref (the last commit with the six designation and staff writes and their four reads on Express). Raw answers of the legacy app served directly and the rows each scenario left; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key inside a recorded staff member's `user` is the FAKE client returning whole rows for a nested `select` - not the app's answer; the real omission is proven on PostgreSQL by src/business/hr/people/infrastructure/prisma-people.postgres.test.ts.",
           scenarios: recorded,
         },
         null,

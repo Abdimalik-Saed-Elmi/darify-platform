@@ -1,4 +1,4 @@
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import type { JournalEntry, Prisma } from "@prisma/client";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { businessDay, COMPANY_BOOK, getBooksStartDate, reverseJournalEntryById } from "./books.service";

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { associationCreateSchema, membershipChangeSchema, quotaBasisSchema, quotaPreviewSchema } from "./AssociationValidation";
 import { attachAssocBuildingSchema } from "./BuildingAttachmentValidation";
 import { unitHandoverSchema } from "@/validation/admin/unit/UnitHandoverValidation";
-import { quotaScheduleFailures } from "@/areas/assoc/quota-rules";
+import { quotaScheduleFailures } from "@/business/assoc/quota-rules";
 
 /**
  * A NEGATIVE PARTICIPATION QUOTA (the owner, 17 November 2026, 01:20).

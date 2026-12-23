@@ -16,7 +16,7 @@
  */
 import type { Request, Response } from "express";
 import logger from "@/utils/logger";
-import { RESERVATION_LINK_NOT_VALID, reservationLinkPage, ReservationLinkNotValid } from "@/areas/pm/reservation/reservation-link.service";
+import { RESERVATION_LINK_NOT_VALID, reservationLinkPage, ReservationLinkNotValid } from "@/business/pm/reservation/reservation-link.service";
 import { answerRequestFault } from "@/lib/request-fault";
 
 export const RESERVATION_LINK_NOT_VALID_CODE = "RESERVATION_LINK_NOT_VALID";

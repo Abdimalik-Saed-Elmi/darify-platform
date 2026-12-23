@@ -37,7 +37,7 @@ OUT="${1:-}"
 GATE="$HERE/reach.mjs"
 DEC="$HERE/decisions.json"
 REACH="$HERE/reach.json"
-BACKFILL="$API/src/areas/core/property/property-backfill.ts"
+BACKFILL="$API/src/business/core/property/property-backfill.ts"
 MLANE="$API/scripts/postgres-boot/lanes/m2-hrm-branches-module.ts"
 # #105: UnitTypeCompanyController.ts is deleted (every unit-type route is NestJS's); the import and source-read
 # plants were aimed at the unit controller. #108: UnitCompanyController.ts is deleted too (every unit route is
@@ -46,7 +46,7 @@ P_IMPORT="$API/src/controller/admin/unit/OwnershipController.p204plant.test.ts"
 P_HTTP="$API/scripts/p2/p204plant-http.test.ts"
 P_WALK="$API/src/routes/admin/p204plant-walk.test.ts"
 P_JOIN="$API/scripts/p2/p204plant-joined.test.ts"
-P_TPL="$API/src/areas/core/p204plant-template.test.ts"
+P_TPL="$API/src/business/core/p204plant-template.test.ts"
 P_READ="$API/src/architecture/p204plant-read.test.ts"
 P_SH="$API/scripts/m2/p204plant-sibling.sh"
 P_WEB="$REPO/apps/web/lib/p204plant.test.ts"
@@ -133,7 +133,7 @@ import { describe, expect, it } from "vitest";
 describe("P2-04 plant", () => { it("loads a controller by name", async () => { const ctl = "BuildingController"; const m = await import(`@/controller/admin/building/${ctl}`); expect(m).toBeTruthy(); }); });
 TS
 landed "$P_TPL"
-rc=$(run_gate "$REPO"); arm plant-template-import "" 1 undecided "src/areas/core/p204plant-template.test.ts" "$rc"
+rc=$(run_gate "$REPO"); arm plant-template-import "" 1 undecided "src/business/core/p204plant-template.test.ts" "$rc"
 rm -f "$P_TPL"; [ ! -e "$P_TPL" ] || exit 2
 # (c) a source read through path.join fragments
 cat > "$P_READ" <<'TS'
@@ -199,9 +199,9 @@ rc=$(run_gate "$REPO"); arm plant-retire "" 1 badDecisions "BuildingController.p
 cp "$TMP/dec.bak" "$DEC"
 
 # ---- plant-stale: a decision for a file that reaches nothing ----
-node -e "const fs=require('fs');const p=process.argv[1];const j=JSON.parse(fs.readFileSync(p,'utf8'));j.files['src/areas/core/basis-points.test.ts']={decision:'move',reason:'PLANT: a decision for a file that reaches nothing'};fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')" "$DEC"
+node -e "const fs=require('fs');const p=process.argv[1];const j=JSON.parse(fs.readFileSync(p,'utf8'));j.files['src/business/core/basis-points.test.ts']={decision:'move',reason:'PLANT: a decision for a file that reaches nothing'};fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')" "$DEC"
 grep -q 'basis-points.test.ts' "$DEC" || { echo "plant-stale did not land" >&2; exit 2; }
-rc=$(run_gate "$REPO"); arm plant-stale "" 1 staleDecisions "src/areas/core/basis-points.test.ts" "$rc"
+rc=$(run_gate "$REPO"); arm plant-stale "" 1 staleDecisions "src/business/core/basis-points.test.ts" "$rc"
 cp "$TMP/dec.bak" "$DEC"
 committed "$DEC" || { echo "decisions.json not restored" >&2; exit 2; }
 

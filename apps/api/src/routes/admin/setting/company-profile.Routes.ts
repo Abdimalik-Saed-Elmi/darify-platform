@@ -11,6 +11,6 @@ const router = Router();
 router.get("/", getCompanyProfile);
 router.get("/timezones", getCompanyTimeZoneOptions); // Brief 15 A: the time zone list
 router.put("/", makeUpdateCompanyProfile(COMPANY_TIME_ZONE_PORTS));
-// POST /logo: #233 (P2-19) - on NestJS (src/areas/platform/company-settings CompanyLogoController).
+// POST /logo: #233 (P2-19) - on NestJS (src/platform/company-settings CompanyLogoController).
 
 export default router;

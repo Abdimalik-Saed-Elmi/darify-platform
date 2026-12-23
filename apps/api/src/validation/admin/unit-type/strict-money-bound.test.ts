@@ -8,9 +8,9 @@ import {
   unitTypeUpdateSchema,
 } from "./UnitTypeValidation";
 import { buildingCreateSchema, bulkUnitCreateSchema, unitCreateSchema, unitUpdateSchema } from "@/validation/admin/building/BuildingValidation";
-import { UNIT_TYPE_RATE_MAX, UNIT_TYPE_RATE_TOO_LARGE, serviceChargeRate } from "@/areas/core/unit-type/domain/unit-type";
-import { UNIT_MONEY_MAX, UNIT_MONEY_TOO_LARGE, unitMoneyNotInCents } from "@/areas/core/unit/domain/unit";
-import { AUTO_GENERATE_RENT_MAX, AUTO_GENERATE_RENT_TOO_LARGE, autoGenerationCheck } from "@/areas/core/building/domain/building";
+import { UNIT_TYPE_RATE_MAX, UNIT_TYPE_RATE_TOO_LARGE, serviceChargeRate } from "@/business/core/unit-type/domain/unit-type";
+import { UNIT_MONEY_MAX, UNIT_MONEY_TOO_LARGE, unitMoneyNotInCents } from "@/business/core/unit/domain/unit";
+import { AUTO_GENERATE_RENT_MAX, AUTO_GENERATE_RENT_TOO_LARGE, autoGenerationCheck } from "@/business/core/building/domain/building";
 
 /**
  * #168 item 2 (the #167 review's strict-rate edge cases; taken on the recommendation, 15 Dec): every amount the

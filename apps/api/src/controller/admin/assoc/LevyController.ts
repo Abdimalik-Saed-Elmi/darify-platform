@@ -5,7 +5,7 @@ import { AppError } from "@/utils/errors";
 import type { AuthRequest } from "@/types/authTypes";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { ApportionError } from "@/utils/apportion";
-import { LevyPlanError } from "@/areas/assoc/levy-apportionment";
+import { LevyPlanError } from "@/business/assoc/levy-apportionment";
 import {
   cancelAssocBudget,
   createAssocBudget,
@@ -15,10 +15,10 @@ import {
   LevyRunIncompleteError,
   recordLevyExclusion,
   runLevyRun,
-} from "@/areas/assoc/levy-run.service";
-import { getLevyNotice } from "@/areas/assoc/levy-printables";
-import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4 is SW's refusal
-import { parseUtcDay } from "@/areas/assoc/utc-period";
+} from "@/business/assoc/levy-run.service";
+import { getLevyNotice } from "@/business/assoc/levy-printables";
+import { AccessRefused, accessRefusalBody } from "@/platform/access/access-refusal"; // brief 9 integration: layer 4 is SW's refusal
+import { parseUtcDay } from "@/business/assoc/utc-period";
 
 /**
  * Association budgets and levy runs (admin). The same handler shape as

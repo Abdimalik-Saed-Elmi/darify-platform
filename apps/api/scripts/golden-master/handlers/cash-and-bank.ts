@@ -2,7 +2,7 @@ import type { Handler } from "./handler";
 
 /**
  * Plan 02 M01: Cash & Bank, its accounts and each account's movements (stage 04). #205: NestJS's
- * (src/areas/books/cash-and-bank); the Express handlers are deleted. Answered by the NestJS CashAndBankController,
+ * (src/business/books/cash-and-bank); the Express handlers are deleted. Answered by the NestJS CashAndBankController,
  * composed as its module composes it - see ../cash-and-bank-screens.ts.
  */
 export async function cashAndBankHandlers() {

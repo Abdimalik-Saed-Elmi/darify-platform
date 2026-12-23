@@ -11,7 +11,7 @@ run(async () => {
   const email = process.argv[2];
   if (!email || process.argv.length > 3) throw new Stop("Say which Company: property-management.js <the Company's e-mail>");
   const db = connect(await openDatabase());
-  const { setEntitlement, companyCurrentUse } = require("../../dist/areas/platform/entitlements/entitlement.service");
+  const { setEntitlement, companyCurrentUse } = require("../../dist/platform/entitlements/entitlement.service");
   try {
     const company = await db.company.findFirst({ where: { email: { equals: email, mode: "insensitive" }, isDeleted: false }, select: { id: true, name: true } });
     if (!company) throw new Stop(`No Company has the e-mail ${email}. It is the one on the Company's page, not its administrator's.`);

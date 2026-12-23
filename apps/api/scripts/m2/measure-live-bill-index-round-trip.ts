@@ -19,7 +19,7 @@
 import { writeFileSync } from "node:fs";
 import { MongoClient, ObjectId } from "mongodb";
 import { PrismaClient } from "@prisma/client";
-import { UTILITY_BILL_COLLECTION } from "../../src/areas/utility/bill-index";
+import { UTILITY_BILL_COLLECTION } from "../../src/business/utility/bill-index";
 import { utilityBillIndexUp } from "../utility-bill-index-up";
 import { PREVIOUS_ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX, utilityBillIndexDown } from "../utility-bill-index-down";
 

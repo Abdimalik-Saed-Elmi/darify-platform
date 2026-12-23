@@ -50,11 +50,11 @@ const ALLOWED: Record<string, string> = {
     "The service-provider company's own first admin, made with the company.",
   "src/controller/admin/branch/BranchUsers.Controller.ts | create":
     "A branch user.",
-  "src/areas/hr/people/infrastructure/prisma-people.ts | create":
+  "src/business/hr/people/infrastructure/prisma-people.ts | create":
     "An employee's login, when HRM is asked to make one. (The employee's own contact `email` is a different column on a different model.)",
-  "src/areas/pm/tenants/infrastructure/tenant-handlers.ts | create":
+  "src/business/pm/tenants/infrastructure/tenant-handlers.ts | create":
     "A tenant's login, when one is asked for.",
-  "src/areas/platform/owner-login/owner-login.service.ts | create":
+  "src/platform/owner-login/owner-login.service.ts | create":
     "An owner login issued by platform. NOTE: the write is in the SERVICE - I first listed the controller, which writes none.",
   "src/controller/global/company/CompanyController.ts | create":
     "A client company's first administrator, made with the company at registration.",
@@ -72,7 +72,7 @@ const ALLOWED: Record<string, string> = {
     "The platform's own update, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists. It is the only update on this list that can write an address.",
 
   // ---- updates this sweep cannot read, which write no address ----
-  "src/areas/platform/authenticator-app/app-reset.ts | update":
+  "src/platform/authenticator-app/app-reset.ts | update":
     "The reset of a login's authenticator app (a lost phone). Its data is NO_APP (app-store.ts: the five app fields, each emptied) and the next session version; no address.",
   "src/controller/auth/AppController.ts | update":
     "A login switching its own authenticator app off. Its data is NO_APP (app-store.ts: the five app fields, each emptied); no address.",
@@ -226,6 +226,6 @@ describe("and the count itself", { timeout: 120_000 }, () => {
     const live = new Set(userEmailWriteSites(files).map(siteKey));
     expect(live.has("src/controller/admin/user/CompanyUsers.Controller.ts | update")).toBe(false);
     expect(live.has("src/controller/admin/utility/UtilityCompanyUsersController.ts | update")).toBe(false);
-    expect(live.has("src/areas/hr/people/infrastructure/prisma-people.ts | update")).toBe(false);
+    expect(live.has("src/business/hr/people/infrastructure/prisma-people.ts | update")).toBe(false);
   });
 });

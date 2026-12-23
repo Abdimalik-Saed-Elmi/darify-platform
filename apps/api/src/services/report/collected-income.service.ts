@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import { FinancialPaymentStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import { chargeSplitsForPayments } from "@/services/financial/payment-allocation.service";
 import type { ChargeAmounts } from "@/services/financial/charges";
 import type { DateRange, ReportScope } from "./types";

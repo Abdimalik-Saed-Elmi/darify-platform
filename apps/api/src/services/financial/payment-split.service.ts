@@ -7,7 +7,7 @@ import { postOwnerRentCollection, reverseOwnerRentCollection } from "@/services/
 import { invoiceRentPeriods } from "@/services/financial/rent-periods";
 import { applyInOrder } from "@/utils/payment-application";
 
-import { assertResplitKeepsOwner } from "@/areas/pm/unit-handover";
+import { assertResplitKeepsOwner } from "@/business/pm/unit-handover";
 import {
   allocatePaymentsChronologically,
   CHARGE_LABELS,

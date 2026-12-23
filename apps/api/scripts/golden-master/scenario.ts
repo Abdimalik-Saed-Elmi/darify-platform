@@ -89,7 +89,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     unitFeeSettingsHandlers(),
     ownerProfileHandlers(),
     ownerAdminHandlers(),
-    // #108: the unit list and unit detail screens are NestJS's (src/areas/core/unit); the Express handlers are deleted.
+    // #108: the unit list and unit detail screens are NestJS's (src/business/core/unit); the Express handlers are deleted.
     unitScreenHandlers(),
     unitAssignmentHandlers(),
     leaseHandlers(),

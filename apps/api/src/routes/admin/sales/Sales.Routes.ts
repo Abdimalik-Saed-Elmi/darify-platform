@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireModule } from "@/middlewares/module-switch";
-import { makeSalesController } from "@/areas/sales/sales.controller";
-import { readTenancyEncumbrance } from "@/areas/pm/tenancy-encumbrance";
+import { makeSalesController } from "@/business/sales/sales.controller";
+import { readTenancyEncumbrance } from "@/business/pm/tenancy-encumbrance";
 
 /**
  * The sales API (brief 8 F), mounted at /admin/sales behind authenticate, requireWritableCompany and
@@ -19,11 +19,11 @@ export const salesController = makeSalesController({ readEncumbrance: (unit) => 
 const router = Router();
 router.use(requireModule("sales"));
 
-// #194 (P2-15): a Unit's inventory periods, its attach and its detach are NestJS's (areas/sales/title-chain), behind this
+// #194 (P2-15): a Unit's inventory periods, its attach and its detach are NestJS's (business/sales/title-chain), behind this
 // same switch in src/routes/nest/ported-routes.ts.
 
 // Brief 16 (contract 3.1): the Building in sales. #110 (P2-12): its periods read, its end and the building title chain
-// and evidence are NestJS's (areas/sales/building-door); the attach and its amendment write money and stay here.
+// and evidence are NestJS's (business/sales/building-door); the attach and its amendment write money and stay here.
 router.post("/buildings/:buildingId/attachment", salesController.attachBuilding);
 router.patch("/buildings/:buildingId/attachment", salesController.updateBuildingAttachment);
 

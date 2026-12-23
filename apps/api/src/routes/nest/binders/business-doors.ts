@@ -1,23 +1,23 @@
 import type express from "express";
 import { RequestMethod } from "@nestjs/common";
 import { requireModule } from "@/middlewares/module-switch";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
-import { PmBuildingDoorModule } from "@/areas/pm/building-door/pm-building-door.module";
-import { PM_BUILDING_ATTACHMENTS_ROUTE, PM_BUILDING_OWNER_ROUTE } from "@/areas/pm/building-door/presentation/pm-building-door.routes";
-import { AssocBuildingDoorModule } from "@/areas/assoc/building-door/assoc-building-door.module";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
+import { PmBuildingDoorModule } from "@/business/pm/building-door/pm-building-door.module";
+import { PM_BUILDING_ATTACHMENTS_ROUTE, PM_BUILDING_OWNER_ROUTE } from "@/business/pm/building-door/presentation/pm-building-door.routes";
+import { AssocBuildingDoorModule } from "@/business/assoc/building-door/assoc-building-door.module";
 import {
   ASSOC_BUILDING_ATTACHMENT_ROUTE,
   ASSOC_BUILDING_ATTACHMENTS_ROUTE,
   ASSOC_COMMITTEE_ROUTE,
   ASSOC_SHARED_PARTS_ROUTE,
-} from "@/areas/assoc/building-door/presentation/assoc-building-door.routes";
-import { SalesBuildingDoorModule } from "@/areas/sales/building-door/sales-building-door.module";
+} from "@/business/assoc/building-door/presentation/assoc-building-door.routes";
+import { SalesBuildingDoorModule } from "@/business/sales/building-door/sales-building-door.module";
 import {
   SALES_BUILDING_ATTACHMENTS_ROUTE,
   SALES_BUILDING_END_ROUTE,
   SALES_BUILDING_TITLE_CHAIN_ROUTE,
   SALES_BUILDING_TITLE_EVIDENCE_ROUTE,
-} from "@/areas/sales/building-door/presentation/sales-building-door.routes";
+} from "@/business/sales/building-door/presentation/sales-building-door.routes";
 import { legacyChain, type BoundRoute, type NodeMiddleware } from "./chain";
 
 /** #110: the three businesses' building doors - their Modules, in the composition root's order. */

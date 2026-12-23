@@ -3,7 +3,7 @@ import { PRISMA_CLIENT_FILE } from "./composition-root";
 
 /**
  * ADR-057's DEPENDENCY RULE inside a layered NestJS module (issue #103, the first one:
- * src/areas/core/facility). A module is layered when it has any of the four layer folders.
+ * src/business/core/facility). A module is layered when it has any of the four layer folders.
  *
  *   domain/          imports nothing outside its own domain folder: no NestJS, no Prisma, no Express,
  *                    nothing HTTP, no package at all.
@@ -17,7 +17,8 @@ import { PRISMA_CLIENT_FILE } from "./composition-root";
  * A pure function over the source files, so a plant (a copy of the files with one bad import added) can
  * prove each rule reddens - layer-rule.test.ts.
  */
-const LAYERED = /^src\/areas\/[^/]+\/[^/]+\/(domain|application|presentation|infrastructure)\//;
+// <area folder>/<module>/<layer>/. The area folders are src/business/<area>, src/platform/billing and src/platform (ADR-060).
+const LAYERED = /^src\/(?:business\/[^/]+|platform\/billing|platform(?!\/billing\/))\/[^/]+\/(domain|application|presentation|infrastructure)\//;
 const LAYERS = ["domain", "application", "presentation", "infrastructure"] as const;
 type Layer = (typeof LAYERS)[number];
 

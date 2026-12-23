@@ -53,7 +53,7 @@ export function siblingValues(): Record<string, string[]> {
 function writtenSiblingValues(): Record<string, string[]> {
   const journal = [
     ...valuesOf("services/books/posting-plans.ts", "JOURNAL_SOURCE"),
-    ...valuesOf("areas/assoc/levy-posting-plans.ts", "LEVY_JOURNAL_SOURCE"),
+    ...valuesOf("business/assoc/levy-posting-plans.ts", "LEVY_JOURNAL_SOURCE"),
   ];
   const ownerInvoicePayment = ["OWNER_INVOICE_PAYMENT", "OWNER_INVOICE_PAYMENT_CANCEL"];
   return {
@@ -61,7 +61,7 @@ function writtenSiblingValues(): Record<string, string[]> {
     "PostingFailure.sourceId": [
       ...journal,
       ...matchesAnywhere(/\bsourceType: "([^"]+)"/g),
-      ...matchesIn("areas/assoc/levy-payments.service.ts", /LEVY_GATEWAY_SOURCE_TYPE = "([^"]+)"/g),
+      ...matchesIn("business/assoc/levy-payments.service.ts", /LEVY_GATEWAY_SOURCE_TYPE = "([^"]+)"/g),
     ],
     "AccountTransaction.referenceId": valuesOf(
       "services/financial/cash-and-bank-rules.ts",
@@ -89,7 +89,7 @@ function writtenSiblingValues(): Record<string, string[]> {
       ...valuesOf("lib/audit-logger.ts", "EntityType"),
       ...matchesAnywhere(/\bentityType: ["']([^"']+)["']/g),
       ...matchesIn("lib/process-fault.ts", /PROCESS_FAULT_AUDIT_ENTITY = "([^"]+)"/g),
-      ...matchesIn("areas/sales/sales.controller.ts", /\baudit\(req, \w+, "\w+", "([^"]+)"/g),
+      ...matchesIn("business/sales/sales.controller.ts", /\baudit\(req, \w+, "\w+", "([^"]+)"/g),
     ],
   };
 }

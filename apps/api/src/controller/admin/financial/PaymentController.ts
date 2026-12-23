@@ -39,7 +39,7 @@ import {
   type ChargeAmounts,
 } from "@/services/financial/charges";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import { businessMonthDateRange, getZonedParts } from "@/utils/business-timezone";
 import {
   paymentCreateSchema,
@@ -63,7 +63,7 @@ import {
 } from "@/services/financial/payment-delete.service";
 import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
 import { guardRentPaymentUnit, handEnteredRentUnitId as handEnteredRentUnitIdOf } from "@/services/rent-payment-unit.service";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 import { format, startOfDay } from "date-fns";
 import { invoiceDueDate, normalizeInvoiceDueDay } from "@/services/financial/invoice-dates";

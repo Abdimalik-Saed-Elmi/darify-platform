@@ -12,9 +12,9 @@ its history is in three repositories being merged here — see `docs/plans/MIGRA
 | Layer | Choice |
 |---|---|
 | Monorepo | Turborepo 2, pnpm 9 workspaces, Node 22 |
-| API | NestJS 11 · Clean Architecture per module · class-validator DTOs |
+| API | NestJS 11 · presentation / application / domain / infrastructure per module · zod input checks |
 | Database | PostgreSQL 16 · Prisma · one database, one schema |
-| Money | integer minor units (ADR-010): money, rates, quantities, basis points — never a float |
+| Money | Most money columns are still `Float`; they become `Decimal(18,2)` after the move (ADR-060). Associations and sales use integer minor units (ADR-010) |
 | Web | Next.js 16 App Router · React 19 · Tailwind 4 · Radix · TanStack Query · Zod |
 | Shared | `packages/{tsconfig,eslint,config,types,ui}` |
 | Tests | Vitest everywhere · Playwright for end-to-end |
@@ -24,7 +24,7 @@ its history is in three repositories being merged here — see `docs/plans/MIGRA
 ## Layout
 
     apps/
-      api/        NestJS. presentation / application / domain / infrastructure per module
+      api/        NestJS. `src/platform/` and `src/business/<area>/`; presentation / application / domain / infrastructure per module
       web/        Next.js. Server Components by default
     packages/
       types/      shared types — defined once, never redefined in an app

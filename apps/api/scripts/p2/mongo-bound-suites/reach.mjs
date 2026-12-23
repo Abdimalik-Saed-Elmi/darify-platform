@@ -17,9 +17,9 @@
  *  1. THE SURFACE a port deletes. Routers: the module's router files (MODULE_ROUTER_FILES, the
  *     routers scripts/p2/core-writes/module.ts walks). Controllers: every controller a module router
  *     file imports, except those NAMED as another area's (NOT_MODULE_CONTROLLERS); a stale name
- *     fails the gate. Handler-private: computed to a fixed point - a file outside src/areas/ whose
+ *     fails the gate. Handler-private: computed to a fixed point - a file outside the areas' own folders (src/business/, src/platform/) whose
  *     every non-test importer is a module controller or already handler-private (validation, utils
- *     that only the handlers use) goes with the handlers. Files under src/areas/ are the areas' own
+ *     that only the handlers use) goes with the handlers. Files under src/business/ and src/platform/ are the areas' own
  *     services and ports: the NestJS module reuses them, so they are not surface (listed as
  *     `areaFilesOnlyTheSurfaceImports` for the record).
  *  2. THE GRAPH of apps/api (src + scripts): static imports, re-exports, dynamic import(),
@@ -95,7 +95,7 @@ export const MODULE_ROUTER_EXPORTS = {
 export const NOT_MODULE_CONTROLLERS = {
   // #121: pm's BuildingMaintenanceController is no longer here - its router moved out of Building.Routes.ts
   // into BuildingMaintenance.Routes.ts, so no module router file imports it.
-  "src/areas/platform/owner-login/owner-login.controller.ts":
+  "src/platform/owner-login/owner-login.controller.ts":
     "platform's owner login, carved out of Person.Routes.ts (core-writes inventory carvedOut)",
 };
 
@@ -118,8 +118,8 @@ export const MODULE_READS = JSON.parse(fs.readFileSync(path.join(HERE, "module-r
  * handler can never break them. Measured, not asserted: each file's whole import closure is walked.
  */
 export const BACKFILL_FILES = {
-  backfills: ["src/areas/core/property/property-backfill.ts", "src/areas/core/address/address-backfill.ts"],
-  tests: ["src/areas/core/property/property-backfill.test.ts", "src/areas/core/address/address-backfill.test.ts"],
+  backfills: ["src/business/core/property/property-backfill.ts", "src/business/core/address/address-backfill.ts"],
+  tests: ["src/business/core/property/property-backfill.test.ts", "src/business/core/address/address-backfill.test.ts"],
   runners: [
     "scripts/p0-step3-property-up.ts", "scripts/p0-step3-property-down.ts", "scripts/p0-step3-property-roundtrip.ts",
     "scripts/p0-step4-address-up.ts", "scripts/p0-step4-address-down.ts", "scripts/p0-step4-address-check.ts", "scripts/p0-step4-address-hook.ts",
@@ -517,7 +517,7 @@ export function measure() {
     for (const s of [...controllers, ...handlerPrivate]) {
       for (const [t, k] of edges.get(s) ?? []) {
         if (k !== "import" || surface.has(t) || !rel(t).startsWith("src/") || !onlySurfaceImports(t)) continue;
-        if (rel(t).startsWith("src/areas/")) { areaOnly.add(t); continue; }
+        if (rel(t).startsWith("src/business/") || rel(t).startsWith("src/platform/")) { areaOnly.add(t); continue; }
         surface.add(t); handlerPrivate.add(t); grew = true;
       }
     }

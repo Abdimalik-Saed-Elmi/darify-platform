@@ -13,11 +13,11 @@ import {
   ReservationLinkNotSent,
   ReservationLinkUrlNotSet,
   revokeReservationLink,
-} from "@/areas/pm/reservation/reservation-link.service";
-import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
-import { pmRecordScope } from "@/areas/pm/record-scope";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
-import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal";
+} from "@/business/pm/reservation/reservation-link.service";
+import { ReservationRuleError } from "@/business/pm/reservation/reservation-rules";
+import { pmRecordScope } from "@/business/pm/record-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
+import { AccessRefused, accessRefusalBody } from "@/platform/access/access-refusal";
 
 /**
  * The staff end of the named-link reservation offer (the owner, 18 November 2026, 15:25 section 1):

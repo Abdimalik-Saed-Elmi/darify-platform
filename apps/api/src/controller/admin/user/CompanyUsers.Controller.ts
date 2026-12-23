@@ -7,7 +7,7 @@ import type { Prisma } from "@prisma/client";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { nextSession } from "@/lib/token-blacklist";
-import { roleChangeEndsSessions } from "@/areas/platform/authenticator-app/app-store";
+import { roleChangeEndsSessions } from "@/platform/authenticator-app/app-store";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import {
   promoteUserToTenantIfNeeded,
@@ -27,10 +27,10 @@ import {
   mayResetPasswordFor,
   PASSWORD_RESET_REFUSED,
   passwordResetRefusal,
-} from "@/areas/platform/access/password-reset-roles";
+} from "@/platform/access/password-reset-roles";
 import { passwordProblem } from "@/lib/password-rules";
 import { isLocked } from "@/lib/sign-in-lock";
-import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/areas/platform/authenticator-app/app-reset";
+import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/platform/authenticator-app/app-reset";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -1162,7 +1162,7 @@ export const unlockCompanyUser = async (req: Request, res: Response) => {
 /**
  * PATCH /api/v1/admin/users/:userId/reset-app
  * A lost phone: resets the authenticator app of a login of this Company, never one's own, and ends its sessions
- * (src/areas/platform/authenticator-app/app-reset.ts). Never on the manager mount: a manager resets nobody's app.
+ * (src/platform/authenticator-app/app-reset.ts). Never on the manager mount: a manager resets nobody's app.
  */
 export const resetCompanyUserApp = async (req: Request, res: Response) => {
   try {

@@ -21,9 +21,9 @@
  * It is NOT the rule for a standing Owner's Share. ADR-004 as amended in
  * Brief 9 (round 6 R6-C-1) withdrew "the same method as levy apportionment":
  * a standing share's leftover basis point goes to a RECORDED designated holder
- * and never rotates. That rule is src/areas/core/ownership-shares.ts, a
+ * and never rotates. That rule is src/business/core/ownership-shares.ts, a
  * separate function; neither file imports the other
- * (src/areas/core/ownership-shares.test.ts holds them apart).
+ * (src/business/core/ownership-shares.test.ts holds them apart).
  */
 
 export type ApportionWeight = { key: string; weight: number };

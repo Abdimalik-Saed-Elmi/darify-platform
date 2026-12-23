@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
-import { LEASE_MINIMUM_DESCRIPTION, LEASE_MINIMUM_UNIT, leaseMinimumFrom, LeaseMinimumError, validateLeaseMinimum } from "@/areas/pm/lease-minimum/lease-minimum-rules";
+import { LEASE_MINIMUM_DESCRIPTION, LEASE_MINIMUM_UNIT, leaseMinimumFrom, LeaseMinimumError, validateLeaseMinimum } from "@/business/pm/lease-minimum/lease-minimum-rules";
 
 /**
  * The Company's lease terms (brief 14 D; round 10 R10-D9 (a), D10): the minimum lease length, in

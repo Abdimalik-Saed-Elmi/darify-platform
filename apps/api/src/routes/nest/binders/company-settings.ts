@@ -1,7 +1,7 @@
 import { RequestMethod } from "@nestjs/common";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { CompanySettingsModule } from "@/areas/platform/company-settings/company-settings.module";
-import * as R from "@/areas/platform/company-settings/presentation/company-settings.routes";
+import { CompanySettingsModule } from "@/platform/company-settings/company-settings.module";
+import * as R from "@/platform/company-settings/presentation/company-settings.routes";
 import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
 

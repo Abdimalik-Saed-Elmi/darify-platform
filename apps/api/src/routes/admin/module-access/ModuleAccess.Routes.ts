@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getModuleAccess, putUserModuleAccess } from "@/areas/platform/entitlements/entitlement.controller";
+import { getModuleAccess, putUserModuleAccess } from "@/platform/entitlements/entitlement.controller";
 
 /**
  * Brief 9 SW: the Company administrator's module access (layer 2), under /admin/module-access

@@ -27,7 +27,7 @@ import type { JournalLineInput, JournalSourceType } from "./posting-plans";
 import { businessDayKey } from "@/utils/business-timezone";
 import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { usePostgres } from "@/lib/db-provider";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 
 /**
  * The books engine: the only writer of Journal Entries.

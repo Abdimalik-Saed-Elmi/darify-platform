@@ -9,7 +9,7 @@ import { associationDocumentLabels, type LevyNoticePrintable, type LevyReceiptPr
 /**
  * Brief 9 AS, round 6 R6-D-3, on the web template: every printed levy notice and receipt names its
  * association, as a TEST. The API's printable data has its own test (sukaan-api
- * src/areas/assoc/levy-printables.test.ts). LVY-2026-00001 and LRC-2026-00001 exist once in each
+ * src/business/assoc/levy-printables.test.ts). LVY-2026-00001 and LRC-2026-00001 exist once in each
  * association of a Company, so the rendered document must say whose it is.
  */
 

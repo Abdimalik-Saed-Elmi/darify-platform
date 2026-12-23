@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getCompanyEntitlements, putCompanyEntitlement } from "@/areas/platform/entitlements/entitlement.controller";
+import { getCompanyEntitlements, putCompanyEntitlement } from "@/platform/entitlements/entitlement.controller";
 
 /**
  * Brief 9 SW: platform staff's Entitlement switches (Phase 0 step 12; ADR-027, ADR-043), under

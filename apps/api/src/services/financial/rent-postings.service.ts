@@ -1,4 +1,4 @@
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import type { Prisma } from "@prisma/client";
 import logger from "@/utils/logger";
 import {
@@ -31,7 +31,7 @@ import {
 } from "@/services/books/books.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { assertPaymentUtilityShareUnpaid } from "@/services/supplier/supplier-bill.service";
-import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
+import { dayOwnerAcrossHandover, handoverAfterDay } from "@/business/core/ownership-handover";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureHoldingDepositAccount } from "@/services/books/holding-deposit-accounts";

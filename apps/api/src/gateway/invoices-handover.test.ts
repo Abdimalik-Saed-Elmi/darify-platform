@@ -18,7 +18,7 @@ import jwt from "jsonwebtoken";
  *   - a reminder's 2xx: the SMS provider is a FAKE (hormuud.client sendHormuudSms), so no message can leave;
  *   - the reads the comparator does not send: the bulk preview, the reminder context, an undecodable :param;
  *   - the neighbour that stays on Express (POST /financial/invoices), the preflight and the rate limiter's window.
- * Money on real tables is src/areas/pm/invoices/invoices.postgres.test.ts and the comparator, not this fake database.
+ * Money on real tables is src/business/pm/invoices/invoices.postgres.test.ts and the comparator, not this fake database.
  */
 const h = vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "invoices-handover-secret-32chars-xyzw";

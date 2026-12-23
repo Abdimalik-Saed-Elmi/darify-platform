@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { handOverUnit, type HandoverInput, type HandoverPorts, type RoleChange } from "@/areas/core/unit-handover";
-import { ensureCompanySelfPerson } from "@/areas/core/person.service";
-import { attachInventoryItem, listInventoryItemPeriods } from "@/areas/sales/inventory-item.service";
-import { salesHandoverSource } from "@/areas/sales/unit-handover-source";
-import { attachRentalUnit, listRentalUnitPeriods } from "@/areas/pm/rental-unit.service";
+import { handOverUnit, type HandoverInput, type HandoverPorts, type RoleChange } from "@/business/core/unit-handover";
+import { ensureCompanySelfPerson } from "@/business/core/person.service";
+import { attachInventoryItem, listInventoryItemPeriods } from "@/business/sales/inventory-item.service";
+import { salesHandoverSource } from "@/business/sales/unit-handover-source";
+import { attachRentalUnit, listRentalUnitPeriods } from "@/business/pm/rental-unit.service";
 import { unitHandoverSchema } from "@/validation/admin/unit/UnitHandoverValidation";
 
 /**

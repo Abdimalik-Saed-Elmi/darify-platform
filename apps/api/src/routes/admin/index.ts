@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { authenticate, authorize } from "../../middlewares/auth";
 import { requireWritableCompany } from "../../middlewares/company-access";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { UserRole } from "@prisma/client";
 
 // Import the route modules
@@ -98,7 +98,7 @@ adminRoutes.use("/users", companyUsersRoutes);
  * THE PROPERTY MANAGEMENT WRITE GATE (the owner, 16 November 2026, 20:30, ruling 2: "Buy it.")
  *
  * `requirePmForWrites` lets every GET through and asks ONE question of a write: does this Company
- * hold Property Management? See src/areas/platform/access/pm-write-gate.ts for why it asks layer 1
+ * hold Property Management? See src/platform/access/pm-write-gate.ts for why it asks layer 1
  * alone and not the four layers `requireModule` asks - putting pm behind layers 0 and 2, which are
  * unset for pm on every deployment and for every user, would refuse every PM write everywhere on the
  * first request after the deploy.
@@ -201,7 +201,7 @@ adminRoutes.use("/chat", chatRoutes);
 adminRoutes.use("/expenses", requirePmForWrites("/expenses"), expenseRoutes);
 // Inventory management (company-wide)
 adminRoutes.use("/inventory", inventoryRoutes);
-// #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/areas/stock/reference-lists);
+// #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.
 // POS / Sales Terminal
 adminRoutes.use("/pos", posRoutes);

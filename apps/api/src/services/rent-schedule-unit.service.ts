@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
-import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
+import { assertUnitsInPm } from "@/business/pm/pm-unit-scope";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
-import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
+import { utcDayOf } from "@/business/pm/reservation/reservation-rules";
 
 /**
  * Ruling C (the owner, 14 November 2026):

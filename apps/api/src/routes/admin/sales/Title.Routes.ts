@@ -6,7 +6,7 @@ import { checkDoubleSale, getHold, listHolds, previewDoubleSale, printHold, reso
  * Double-sale holds (Brief 8 H), behind the sales module switch.
  *
  * #194 (P2-15): the title chain itself - the rules, a Unit's chain, a chain, its completeness, and the chain's create,
- * edit, owner and evidence - is served by NestJS (src/areas/sales/title-chain, wired in src/routes/nest/ported-routes.ts
+ * edit, owner and evidence - is served by NestJS (src/business/sales/title-chain, wired in src/routes/nest/ported-routes.ts
  * behind this same switch, asked twice as Express asked it). What stays here decides money: the double-sale check and
  * the holds it raises, until Phase 3.
  */

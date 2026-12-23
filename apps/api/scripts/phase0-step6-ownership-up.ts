@@ -19,7 +19,7 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { OWNER_SHARE_WHOLE } from "@/areas/core/ownership.service";
+import { OWNER_SHARE_WHOLE } from "@/business/core/ownership.service";
 
 type Db = Prisma.TransactionClient & Pick<PrismaClient, "$runCommandRaw">;
 

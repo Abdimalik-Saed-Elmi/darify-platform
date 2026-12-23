@@ -125,7 +125,7 @@ const DISCRIMINATED = SET.discriminatedIdColumns ?? {};
  *
  * THE FINDING. `UnitLettingGuard` is documented in schema.postgres.prisma as "The Unit's id (core
  * Unit), used as this document's own id", and the application reads it exactly so:
- * `unitLettingGuard.findFirst({ where: { id: unitId } })` (areas/pm/reservation/
+ * `unitLettingGuard.findFirst({ where: { id: unitId } })` (business/pm/reservation/
  * unit-letting-guard.ts:53). This migrator derives every id from sha256(model | legacy id), so the
  * guard of a Unit landed under an id that is NOT that Unit's id on the PostgreSQL side: 34 guard
  * rows that no lookup by unit id can find. Nothing refused it - unlike `BooksRepostGuard`, whose

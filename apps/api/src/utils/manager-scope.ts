@@ -6,7 +6,7 @@ import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import type { ReportScope } from "@/services/report/types";
-import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
 import { answerRequestFault } from "@/lib/request-fault";
 
 /**
@@ -110,7 +110,7 @@ export async function requireManagerScope(
 
 /**
  * Brief 17 (the owner's ruling of 13 November 2026): the Units of the manager's Buildings that are
- * NOT in Property Management today (areas/pm/pm-unit-scope.ts). A building manager is Property
+ * NOT in Property Management today (business/pm/pm-unit-scope.ts). A building manager is Property
  * Management staff, so his lists leave them out. `[]` for an administrator (no manager scope), and
  * `[]` when none of the manager's Buildings has a Property Management period: the caller then adds
  * no clause and its query is the one it sent before. Read once per request.

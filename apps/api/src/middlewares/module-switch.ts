@@ -1,14 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
-import { accessRefusalBody } from "@/areas/platform/access/access-refusal";
-import { checkModuleAccess, companyMayUse, isReleased } from "@/areas/platform/access/module-access";
-import type { AccessMode } from "@/areas/platform/entitlements/current-use";
+import { accessRefusalBody } from "@/platform/access/access-refusal";
+import { checkModuleAccess, companyMayUse, isReleased } from "@/platform/access/module-access";
+import type { AccessMode } from "@/platform/entitlements/current-use";
 
 /**
  * The per-Company Module switch (brief 9 E, section SW). Platform machinery (ADR-019).
  *
  * Brief 8 F built a GLOBAL switch here: the operator setting `ENABLED_MODULES`. Brief 9 makes it per
  * Company: `requireModule` now asks the first three of the four layers on EVERY request
- * (src/areas/platform/access/module-access.ts), reading the Entitlement store with no cache:
+ * (src/platform/access/module-access.ts), reading the Entitlement store with no cache:
  *   layer 0  the operator's `ENABLED_MODULES` (kept: whether this deployment releases the Module at all);
  *   layer 1  the Company's Entitlement, as Current Use (none -> MODULE_DISABLED; there is no third
  *            state since 16 November 2026 - off means gone, and "read only" is withdrawn);
@@ -28,7 +28,7 @@ export type SwitchedModule = "sales" | "assoc";
 /**
  * SYNCHRONOUS, and unchanged from brief 8: is the Module released on this deployment
  * (`ENABLED_MODULES`)? It cannot read the store (a database read is async), so it answers layer 0
- * only. Kept for its one caller, `src/areas/assoc/levy-arrears.service.ts:126` (AS's file), which
+ * only. Kept for its one caller, `src/business/assoc/levy-arrears.service.ts:126` (AS's file), which
  * should move to `isModuleUsable` below; its call site already awaits, so the move is one line.
  */
 export function isModuleEnabled(module: SwitchedModule, _companyId: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {

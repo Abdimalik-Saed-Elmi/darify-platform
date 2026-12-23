@@ -69,27 +69,27 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
-import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
-import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
-import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
-import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
-import { PM_BUILDING_ATTACHMENTS_ROUTE, PM_BUILDING_OWNER_ROUTE } from "@/areas/pm/building-door/presentation/pm-building-door.routes";
+import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/business/core/facility/presentation/facility.routes";
+import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/business/core/building/presentation/building.routes";
+import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/business/core/person/presentation/person.routes";
+import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/business/core/unit-type/presentation/unit-type.routes";
+import { PM_BUILDING_ATTACHMENTS_ROUTE, PM_BUILDING_OWNER_ROUTE } from "@/business/pm/building-door/presentation/pm-building-door.routes";
 import {
   MAINTENANCE_BUILDING_BY_ID_ROUTES,
   MAINTENANCE_BUILDING_ROUTES,
   MAINTENANCE_COMPANY_BY_ID_ROUTES,
   MAINTENANCE_COMPANY_ROUTES,
   MAINTENANCE_COSTS_ROUTES,
-} from "@/areas/pm/maintenance/presentation/maintenance.routes";
+} from "@/business/pm/maintenance/presentation/maintenance.routes";
 import {
   TENANT_BY_ID_ROUTES,
   TENANT_CREATE_USER_ROUTES,
   TENANT_DOCUMENTS_ROUTES,
   TENANT_IMPORT_ROUTES,
   TENANTS_ROUTES,
-} from "@/areas/pm/tenants/presentation/tenants.routes";
-import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "@/areas/hr/people/presentation/people.routes";
-import * as SETTINGS from "@/areas/platform/company-settings/presentation/company-settings.routes";
+} from "@/business/pm/tenants/presentation/tenants.routes";
+import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "@/business/hr/people/presentation/people.routes";
+import * as SETTINGS from "@/platform/company-settings/presentation/company-settings.routes";
 import {
   INVENTORY_CATEGORIES_ROUTES,
   INVENTORY_CATEGORY_BY_ID_ROUTES,
@@ -97,8 +97,8 @@ import {
   SUPPLIERS_ROUTES,
   UNIT_OF_MEASURE_BY_ID_ROUTES,
   UNITS_OF_MEASURE_ROUTES,
-} from "@/areas/stock/reference-lists/presentation/reference-lists.routes";
-import { PRODUCT_CATEGORIES_ROUTES, PRODUCT_CATEGORY_BY_ID_ROUTES } from "@/areas/shop/product-category/presentation/product-category.routes";
+} from "@/business/stock/reference-lists/presentation/reference-lists.routes";
+import { PRODUCT_CATEGORIES_ROUTES, PRODUCT_CATEGORY_BY_ID_ROUTES } from "@/business/shop/product-category/presentation/product-category.routes";
 import {
   BUILDING_UNIT_BY_ID_ROUTES,
   BUILDING_UNITS_BULK_ROUTES,
@@ -108,14 +108,14 @@ import {
   UNIT_GALLERY_UPLOAD_ROUTES,
   UNIT_IMAGE_UPLOAD_ROUTES,
   UNITS_BULK_ASSIGN_TYPE_ROUTES,
-} from "@/areas/core/unit/presentation/unit.routes";
-import { OWNERSHIP_BY_ID_ROUTES, UNIT_OWNERSHIPS_ROUTES } from "@/areas/core/ownership-writes/presentation/ownership-writes.routes";
+} from "@/business/core/unit/presentation/unit.routes";
+import { OWNERSHIP_BY_ID_ROUTES, UNIT_OWNERSHIPS_ROUTES } from "@/business/core/ownership-writes/presentation/ownership-writes.routes";
 import {
   OWNER_BULK_OWNERSHIPS_ROUTES,
   UNIT_ASSIGNMENT_ROUTES,
   UNIT_FEE_SETTINGS_ROUTES,
   UNIT_OWNER_BOOTSTRAP_ROUTES,
-} from "@/areas/pm/unit-owner-writes/presentation/unit-owner-writes.routes";
+} from "@/business/pm/unit-owner-writes/presentation/unit-owner-writes.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -241,7 +241,7 @@ const HANDED_OVER_TO_NEST = [
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORIES_ROUTES.admin)}`),
   ...(["PUT", "DELETE"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORY_BY_ID_ROUTES.admin)}`),
   /* #205: the Cash & Bank core left too - every route of /financial/accounts, /financial/payment-methods and
-     /financial/bank-deposits (src/areas/books/cash-and-bank). Judged pin against head by the write comparator's M01
+     /financial/bank-deposits (src/business/books/cash-and-bank). Judged pin against head by the write comparator's M01
      scenarios, whose read-backs are these GETs, and by the golden master (stage 04, step C1). The rest of /financial
      stays. */
   "GET /financial/accounts",
@@ -257,7 +257,7 @@ const HANDED_OVER_TO_NEST = [
   "GET /financial/bank-deposits",
   "POST /financial/bank-deposits",
   "DELETE /financial/bank-deposits/:depositId",
-  /* #222: pm's invoice reads, send-reminder, cancel and DELETE left too (src/areas/pm/invoices). Judged pin against head
+  /* #222: pm's invoice reads, send-reminder, cancel and DELETE left too (src/business/pm/invoices). Judged pin against head
      by the write comparator's M02 scenarios and by the golden master (stage 01, the M9 probe). The other four invoice
      writes stay. */
   "GET /financial/invoices/kpis",
@@ -283,7 +283,7 @@ const HANDED_OVER_TO_NEST = [
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(STAFF_BY_ID_ROUTE)}`),
   /* #207 (P3 M05): the seven ownership writes of the admin mount left too - POST /units/:unitId/ownerships, PUT and DELETE
      /ownerships/:ownershipId, PUT /units/:unitId/assignment and /fee-settings, the owner bootstrap and the bulk assignment
-     (the write comparator; ownership-writes.postgres.test.ts in src/areas/core/ownership-writes drives the gateway with pm suspended:
+     (the write comparator; ownership-writes.postgres.test.ts in src/business/core/ownership-writes drives the gateway with pm suspended:
      403 MODULE_DISABLED on the assignment and the fee settings, the two that carry the pm gate). The handover is not pm's (NOT_PM). */
   `POST ${relative(UNIT_OWNERSHIPS_ROUTES.admin)}`,
   `PUT ${relative(OWNERSHIP_BY_ID_ROUTES.admin)}`,
@@ -420,7 +420,7 @@ afterAll(() => {
  * not guessing on your behalf" - the honest move is to send it, NOT to re-record the route's answer
  * as the new refusal. Re-recording would quietly throw away the pin on the successful cancel's whole
  * body, which is the only place that shape is frozen. The refusal itself is pinned by its own five
- * cases in src/areas/pm/invoices/invoice-cancel-reason.test.ts.
+ * cases in src/business/pm/invoices/invoice-cancel-reason.test.ts.
  */
 const BODY_FOR: Record<string, string> = {
   "POST /financial/invoices/:invoiceId/cancel": JSON.stringify({ reason: "Characterisation sweep" }),

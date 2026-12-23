@@ -9,7 +9,7 @@ import { CASH_AND_BANK_REFERENCE, isEmptyOpeningLine } from "@/services/financia
 import { postCashAndBankOpening } from "./event-postings.service";
 import { postJournalEntry, reverseJournalEntryById } from "./books.service";
 import { planLevyJournal } from "./levy-posting-plans";
-import { planLevyPaymentJournal } from "@/areas/assoc/levy-posting-plans";
+import { planLevyPaymentJournal } from "@/business/assoc/levy-posting-plans";
 import { changeBooksStartDate, previewStartDateChange } from "./books-start-change.service";
 import { ensureAssociationAccounts } from "./association-accounts";
 import { JOURNAL_SOURCE } from "./posting-plans";

@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import {
   BUILDING_ADDRESS_ID_SELECT,
   rebuildBuildingAddressFields,
-} from "@/areas/core/address/building-address-compat";
+} from "@/business/core/address/building-address-compat";
 import { withCoveringInvoices } from "@/services/rent-schedule.service";
 import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";

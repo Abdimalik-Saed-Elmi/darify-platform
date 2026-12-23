@@ -38,10 +38,10 @@ const SUITES = [
   "src/utils/business-timezone.business-day.test.ts",
   "src/services/financial/auto-invoice.business-day.test.ts",
   "src/services/jobs/auto-invoice.job.business-day.test.ts",
-  "src/areas/core/unit-handover.business-day.test.ts",
+  "src/business/core/unit-handover.business-day.test.ts",
   // Brief 15 A: the process-zone pin and the zone rules, under both process zones.
   "src/utils/process-zone.test.ts",
-  "src/areas/platform/company-time-zone.test.ts",
+  "src/platform/company-time-zone.test.ts",
   "src/services/books/journal-rules.test.ts",
 ];
 const ZONES = ["UTC", "Africa/Mogadishu"];

@@ -19,7 +19,7 @@ vi.mock("@/lib/prisma", () => {
   return { default: client, prisma: client };
 });
 vi.mock("@/utils/company-context", () => ({ getCompanyIdOrRespond: () => "c1" }));
-vi.mock("@/areas/platform/access/hidden-traces", () => ({ hiddenAuditEntityTypes: async () => [] }));
+vi.mock("@/platform/access/hidden-traces", () => ({ hiddenAuditEntityTypes: async () => [] }));
 
 import { getCompanyAuditLogs } from "@/controller/admin/audit/AdminAuditController";
 import {

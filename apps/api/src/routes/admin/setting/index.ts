@@ -8,7 +8,7 @@ import companyProfileRoutes from "./company-profile.Routes";
 const router = Router();
 
 router.use("/company-profile", companyProfileRoutes);
-// /email, /email-templates, /sms and /whatsapp: #221 (P2-18) - on NestJS (src/areas/platform/company-settings, bound by
+// /email, /email-templates, /sms and /whatsapp: #221 (P2-18) - on NestJS (src/platform/company-settings, bound by
 // src/routes/nest/binders/company-settings.ts).
 // /notifications, /pdf, /job-demo and /company-profile/logo: #233 (P2-19) - the same module, bound by
 // src/routes/nest/binders/portal-settings.ts.

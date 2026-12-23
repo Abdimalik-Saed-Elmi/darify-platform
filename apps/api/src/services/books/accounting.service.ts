@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import type { JournalEntry, Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import {
   postCashAndBank,
   withCashAndBankTransaction,

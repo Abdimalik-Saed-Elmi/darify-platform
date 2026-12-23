@@ -12,7 +12,7 @@
  * origin BACKFILL; application code writes RECORDED. The down script removes BACKFILL events only.
  *
  * Then it checks, Unit by Unit, that the Unit History view rebuilt from the events equals the view
- * from the rows (src/areas/core/unit-history-rules.ts says what the view is and why), and that every
+ * from the rows (src/business/core/unit-history-rules.ts says what the view is and why), and that every
  * event type it wrote is needed for that match (rebuilding without it breaks at least one Unit).
  *
  * Safe to re-run: a Unit whose events already match its rows gets nothing. Run `npx prisma db push`
@@ -21,9 +21,9 @@
  */
 import "dotenv/config";
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { syncOwnershipHistory, toFoldable } from "@/areas/core/unit-history.service";
-import { mismatches, neededTypes, viewFromRows, type FoldableEvent, type UnitHistoryView } from "@/areas/core/unit-history-rules";
-import { syncLeaseHistoryForUnit } from "@/areas/pm/lease-history";
+import { syncOwnershipHistory, toFoldable } from "@/business/core/unit-history.service";
+import { mismatches, neededTypes, viewFromRows, type FoldableEvent, type UnitHistoryView } from "@/business/core/unit-history-rules";
+import { syncLeaseHistoryForUnit } from "@/business/pm/lease-history";
 
 type Db = Prisma.TransactionClient & Pick<PrismaClient, "$runCommandRaw">;
 

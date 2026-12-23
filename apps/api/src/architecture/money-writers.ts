@@ -103,8 +103,8 @@ export const ASSOC_MONEY_MODELS = ["levy", "levyAllocation", "levyPayment", "lev
  * that was missing, and the reason a new writer of other people's money would have gone unnoticed.
  */
 export const ASSOC_MONEY_WRITERS = [
-  "src/areas/assoc/levy-run.service.ts",
-  "src/areas/assoc/levy-payments.service.ts",
+  "src/business/assoc/levy-run.service.ts",
+  "src/business/assoc/levy-payments.service.ts",
 ] as const;
 
 /**

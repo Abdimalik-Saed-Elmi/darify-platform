@@ -1,17 +1,17 @@
 import type express from "express";
 import { RequestMethod } from "@nestjs/common";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
 import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { TenantsModule } from "@/areas/pm/tenants/tenants.module";
+import { TenantsModule } from "@/business/pm/tenants/tenants.module";
 import {
   TENANT_BY_ID_ROUTES,
   TENANT_CREATE_USER_ROUTES,
   TENANT_DOCUMENTS_ROUTES,
   TENANT_IMPORT_ROUTES,
   TENANTS_ROUTES,
-} from "@/areas/pm/tenants/presentation/tenants.routes";
+} from "@/business/pm/tenants/presentation/tenants.routes";
 import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
 

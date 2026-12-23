@@ -1,14 +1,14 @@
 import type express from "express";
 import { RequestMethod } from "@nestjs/common";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
-import { MaintenanceModule } from "@/areas/pm/maintenance/maintenance.module";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
+import { MaintenanceModule } from "@/business/pm/maintenance/maintenance.module";
 import {
   MAINTENANCE_BUILDING_BY_ID_ROUTES,
   MAINTENANCE_BUILDING_ROUTES,
   MAINTENANCE_COMPANY_BY_ID_ROUTES,
   MAINTENANCE_COMPANY_ROUTES,
   MAINTENANCE_COSTS_ROUTES,
-} from "@/areas/pm/maintenance/presentation/maintenance.routes";
+} from "@/business/pm/maintenance/presentation/maintenance.routes";
 import { legacyChain, type BoundRoute, type NodeMiddleware } from "./chain";
 
 /** #163: Property Management's maintenance requests - MaintenanceModule, as the composition root registers it. */

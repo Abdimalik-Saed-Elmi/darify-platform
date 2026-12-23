@@ -4,11 +4,11 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { handOverUnit, HandoverRefused, type HandoverPorts } from "@/areas/core/unit-handover";
-import { OwnershipTransferRefused } from "@/areas/core/ownership.service";
-import { UnitRoleRuleError } from "@/areas/core/unit-roles";
+import { handOverUnit, HandoverRefused, type HandoverPorts } from "@/business/core/unit-handover";
+import { OwnershipTransferRefused } from "@/business/core/ownership.service";
+import { UnitRoleRuleError } from "@/business/core/unit-roles";
 import { AppError } from "@/utils/errors";
-import { readUnitHistory } from "@/areas/core/unit-history.service";
+import { readUnitHistory } from "@/business/core/unit-history.service";
 import { unitHandoverSchema } from "@/validation/admin/unit/UnitHandoverValidation";
 
 /**

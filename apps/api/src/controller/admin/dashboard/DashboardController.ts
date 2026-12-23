@@ -15,7 +15,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { getDashboardCommunicationSnapshot } from "@/services/sms/sms-analytics.service";
-import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
 
 interface Request extends ExpressRequest {
   user?: {

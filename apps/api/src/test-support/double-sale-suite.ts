@@ -1,13 +1,13 @@
 /**
  * The double-sale and title-chain cases (Brief 8 H), written once and run twice: on the in-memory
- * FakePrisma (src/areas/sales/double-sale.test.ts, always) and on a real local mongod
- * (src/areas/sales/double-sale.mongo.test.ts, when TITLE_TEST_URL is set). Test-only; every name,
+ * FakePrisma (src/business/sales/double-sale.test.ts, always) and on a real local mongod
+ * (src/business/sales/double-sale.mongo.test.ts, when TITLE_TEST_URL is set). Test-only; every name,
  * number and place in it is invented.
  */
 import { describe, expect, it } from "vitest";
 import type { Prisma } from "@prisma/client";
-import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldText, resolveDoubleSaleHold, type DoubleSaleMatch } from "@/areas/sales/double-sale";
-import { addTitleEvidence, addTitleLink, createTitleChain, loadTitleChainView, titleChainCompleteness } from "@/areas/sales/title/title-chain.service";
+import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldText, resolveDoubleSaleHold, type DoubleSaleMatch } from "@/business/sales/double-sale";
+import { addTitleEvidence, addTitleLink, createTitleChain, loadTitleChainView, titleChainCompleteness } from "@/business/sales/title/title-chain.service";
 
 type Db = Prisma.TransactionClient & { $transaction: (fn: (tx: Prisma.TransactionClient) => Promise<unknown>) => Promise<unknown> };
 
@@ -406,7 +406,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       // Imported here, not at the top: deal.service loads the global client, and the mongo runner
       // sets DATABASE_URL only after the imports are evaluated.
-      const { close } = await import("@/areas/sales/deal.service");
+      const { close } = await import("@/business/sales/deal.service");
       const first = await sale(db(), "RS", { state: "CLOSING" });
       const by = { companyId: COMPANY, byUserId: USER, now: NOW };
       const r1 = await close({ ...by, dealId: first.dealId, occurredAt: D("2026-11-02") }, db() as never);

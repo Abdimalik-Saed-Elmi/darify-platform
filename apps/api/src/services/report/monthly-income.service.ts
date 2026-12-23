@@ -1,6 +1,6 @@
 import { FinancialPaymentStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import { enumerateMonths } from "@/utils/date-buckets";
 import type { DateRange, ReportScope } from "./types";
 import {

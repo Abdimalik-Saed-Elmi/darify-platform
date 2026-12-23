@@ -25,7 +25,7 @@ const CWDS = [ROOT, path.join(ROOT, "apps", "api")];
 const PLANTS = [
   {
     name: "A-regexp-ctor-unseen-spelling",
-    file: "apps/api/src/areas/core/t54-plant-a-unseen.ts",
+    file: "apps/api/src/business/core/t54-plant-a-unseen.ts",
     body: 'import { z } from "zod";\nexport const plantedPersonId = z.string().regex(new RegExp("^[\\\\dA-F]{24}$", "i"), "must be an id");\n',
     mustFind: ["S2", "S3", "S4", "S5"],
     cannotFind: ["S1"],

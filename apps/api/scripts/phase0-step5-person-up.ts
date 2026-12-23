@@ -28,14 +28,14 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { createPerson } from "@/areas/core/person.service";
+import { createPerson } from "@/business/core/person.service";
 import {
   isDeletedFlagMismatch,
   planPersonBackfill,
   reconcilePersonCounts,
   type PersonReconcileFacts,
   type TenantIn,
-} from "@/areas/pm/person-backfill-rules";
+} from "@/business/pm/person-backfill-rules";
 
 type Db = Prisma.TransactionClient & Pick<PrismaClient, "$transaction" | "$runCommandRaw">;
 

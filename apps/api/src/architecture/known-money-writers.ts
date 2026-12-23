@@ -47,7 +47,7 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
       "Guarded by guardRentScheduleUnit (ruling C): a hand-made rent schedule row is judged on the days of its own period.",
   },
   {
-    site: "src/areas/pm/mandate/unit-fee-settings.service.ts::saveUnitFeeSettings::unitFeeSettings",
+    site: "src/business/pm/mandate/unit-fee-settings.service.ts::saveUnitFeeSettings::unitFeeSettings",
     basis:
       "Guarded by assertFeeSettingsUnitInPm (ruling G), which refuses a write that creates or raises a charge on a Unit outside Property Management, and claims the Unit with claimOwnerChargeUnit.",
   },
@@ -96,7 +96,7 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
       "Generated from a lease, which assertUnitMayBeLet judged over its own days when it was made and again whenever its dates were edited. Ruling C judges the hand-made row instead.",
   },
   {
-    site: "src/areas/pm/reservation/reservation.service.ts::convertReservation::financialPayment",
+    site: "src/business/pm/reservation/reservation.service.ts::convertReservation::financialPayment",
     basis:
       "The reservation service calls assertUnitsInPm before a Unit may be held, so the conversion to a lease and its non-cash payment stand on a Unit already judged.",
   },
@@ -125,7 +125,7 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
       "Guarded by assertUtilityChargeUnitInPm (the owner's fifth ruling, 16 November 2026): a service charge is judged on the days of its OWN period, never on today, in ruling C's shape and with its sentence. He ruled it with the reason: \"the question is not whether the water was used; it is whether we are the party entitled to bill for it. Outside the role we are not.\" No running-lease exception, unlike ruling J's invoices - he did not grant one. This was the last unguarded money writer on this list.",
   },
   {
-    site: "src/areas/pm/mandate/mandate.service.ts::createFeeSettingsUnderMandate::unitFeeSettings",
+    site: "src/business/pm/mandate/mandate.service.ts::createFeeSettingsUnderMandate::unitFeeSettings",
     basis:
       "NO Property Management check, and NO route reaches it: its only caller is the demo seed. The fee-settings endpoint goes through saveUnitFeeSettings, which is guarded. It is listed because an unguarded writer with no caller is one route away from being an eleventh door, and because a guard nothing reaches is a guard that rots.",
   },
@@ -138,22 +138,22 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
    * the specification's.
    */
   {
-    site: "src/areas/assoc/levy-run.service.ts::issueLevy::levy",
+    site: "src/business/assoc/levy-run.service.ts::issueLevy::levy",
     basis:
       "assertAssocMoneySingleWriter: inside the association's one money writer. The levy is raised from the budget and the participation quotas, and the amount is apportioned by quota - §3.8.1 control 2, the match to an approved fee line, is NOT built (measured at 51 hours and deferred by the owner on 16 November 2026), so nothing checks this against an authority to charge. Control 4, the three-way reconciliation, finds a discrepancy afterwards.",
   },
   {
-    site: "src/areas/assoc/levy-run.service.ts::runLevyRun::levyRun",
+    site: "src/business/assoc/levy-run.service.ts::runLevyRun::levyRun",
     basis:
       "assertAssocMoneySingleWriter: inside the association's one money writer. The run is the batch that raises the levies above; it records money only through them, and is listed because the pin is per SITE and a run that began creating rows of its own would otherwise arrive unnoticed.",
   },
   {
-    site: "src/areas/assoc/levy-payments.service.ts::recordLevyPayment::levyPayment",
+    site: "src/business/assoc/levy-payments.service.ts::recordLevyPayment::levyPayment",
     basis:
       "assertAssocMoneySingleWriter: inside the association's one money writer, and behind assertBooksOpenFor, so it cannot post into a period the books have closed. Money arriving is the safer direction - §3.8.1's controls 2 and 3 are about money LEAVING the association - and nothing here can move money out.",
   },
   {
-    site: "src/areas/assoc/levy-payments.service.ts::recordLevyPayment::levyAllocation",
+    site: "src/business/assoc/levy-payments.service.ts::recordLevyPayment::levyAllocation",
     basis:
       "assertAssocMoneySingleWriter: inside the association's one money writer, in the same transaction as the levyPayment above. The allocation is how the payment is applied across levies; it moves no money of its own and cannot exceed the payment it belongs to.",
   },

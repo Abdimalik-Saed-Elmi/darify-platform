@@ -17,7 +17,7 @@
 import { writeFileSync } from "node:fs";
 import { MongoClient, ObjectId } from "mongodb";
 import { PrismaClient } from "@prisma/client";
-import { countLiveBillDuplicates, UTILITY_BILL_COLLECTION } from "../../src/areas/utility/bill-index";
+import { countLiveBillDuplicates, UTILITY_BILL_COLLECTION } from "../../src/business/utility/bill-index";
 import { utilityBillIndexUp } from "../utility-bill-index-up";
 
 const GROUPS = 150;

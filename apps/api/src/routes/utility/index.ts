@@ -36,7 +36,7 @@ router.use(authenticate);
 router.use(requireWritableCompany);
 router.use(checkRole([UserRole.UTILITY_ADMIN]));
 
-// /my-companies, /active-company and every /settings route: #233 (P2-19) - on NestJS (src/areas/utility/portal-settings, bound
+// /my-companies, /active-company and every /settings route: #233 (P2-19) - on NestJS (src/business/utility/portal-settings, bound
 // by src/routes/nest/binders/portal-settings.ts behind these same three guards).
 router.get("/dashboard", getUtilityDashboard);
 

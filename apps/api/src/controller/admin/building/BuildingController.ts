@@ -17,13 +17,13 @@ import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/ma
 import { buildingListQuerySchema } from "@/validation/admin/building/BuildingValidation";
 import { getDashboardFinancials } from "@/services/report/dashboard-financials.service";
 // ----- brief 17 -----
-import { BuildingNotFoundError } from "@/areas/core/building-role.service";
-import { readBuildingLocation } from "@/areas/core/address/building-pin.service";
+import { BuildingNotFoundError } from "@/business/core/building-role.service";
+import { readBuildingLocation } from "@/business/core/address/building-pin.service";
 // ----- end brief 17 -----
 import {
   BUILDING_ADDRESS_ID_OMIT,
   rebuildBuildingAddressFields,
-} from "@/areas/core/address/building-address-compat";
+} from "@/business/core/address/building-address-compat";
 
 // ----- brief 17 (owner's ruling: uploaded building photographs render as broken images) -----
 // The function now lives in src/utils/uploaded-image-url.ts (the unit photographs use it too); it is
@@ -34,7 +34,7 @@ export { browserUrlForUploadedImage };
 // ----- end brief 17 -----
 
 // #109: autoGenerateBuildingUnits and buildingDataFromBody left with createBuilding for NestJS
-// (src/areas/core/building: PrismaBuildingRepository.generateUnits, domain registrationColumns).
+// (src/business/core/building: PrismaBuildingRepository.generateUnits, domain registrationColumns).
 
 // ----- brief 17 -----
 const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);
@@ -260,7 +260,7 @@ export const getBuildingById = async (req: Request, res: Response) => {
   }
 };
 
-// #109: createBuilding (POST /buildings) is served by NestJS (src/areas/core/building, CreateBuilding); its
+// #109: createBuilding (POST /buildings) is served by NestJS (src/business/core/building, CreateBuilding); its
 // registration on the legacy /branches alias is retired by the owner's ruling of 6 Dec.
 
 // ----- brief 17 -----
@@ -295,9 +295,9 @@ export const getBuildingLocation = async (req: Request, res: Response) => {
 };
 // ----- end brief 17 -----
 
-// #107: deleteBuilding moved to NestJS - src/areas/core/building/application/delete-building.ts.
+// #107: deleteBuilding moved to NestJS - src/business/core/building/application/delete-building.ts.
 
-// #107: toggleBuildingStatus moved to NestJS - src/areas/core/building/application/toggle-building-status.ts.
+// #107: toggleBuildingStatus moved to NestJS - src/business/core/building/application/toggle-building-status.ts.
 
 export const getBuildingReport = async (req: Request, res: Response) => {
   try {

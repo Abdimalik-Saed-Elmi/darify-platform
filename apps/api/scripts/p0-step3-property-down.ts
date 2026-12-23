@@ -13,7 +13,7 @@
  */
 import "dotenv/config";
 import type { Prisma } from "@prisma/client";
-import { rollbackProperties, type LiveDeleted } from "../src/areas/core/property/property-backfill";
+import { rollbackProperties, type LiveDeleted } from "../src/business/core/property/property-backfill";
 
 const fmt = (c: LiveDeleted) => `${c.live} live, ${c.deleted} deleted`;
 

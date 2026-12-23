@@ -4,9 +4,9 @@ import prisma from '../../lib/prisma';
 import { AuthRequest } from '../../middlewares/auth';
 import { createAuditLog } from '@/lib/audit-log-writer';
 import { SIGN_IN_REFUSED, giveBack, spendTry } from '@/lib/sign-in-lock';
-import { base32Encode, newAppSecret, newRecoveryCodes, otpauthUrl, stepOfCode } from '@/areas/platform/authenticator-app/app-code';
-import { appKeyConfigured, openAppSecret, recoveryCodeHash, sealAppSecret } from '@/areas/platform/authenticator-app/app-secret-crypto';
-import { NO_APP, appIsOn, appRequiredFor, confirmApp, useAppCode, useRecoveryCode } from '@/areas/platform/authenticator-app/app-store';
+import { base32Encode, newAppSecret, newRecoveryCodes, otpauthUrl, stepOfCode } from '@/platform/authenticator-app/app-code';
+import { appKeyConfigured, openAppSecret, recoveryCodeHash, sealAppSecret } from '@/platform/authenticator-app/app-secret-crypto';
+import { NO_APP, appIsOn, appRequiredFor, confirmApp, useAppCode, useRecoveryCode } from '@/platform/authenticator-app/app-store';
 import { APP_CODE_REFUSED, finishSignIn } from './AuthController';
 
 /*

@@ -16,7 +16,7 @@ import { managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Rout
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 
 /**
- * #108: the unit reads of this lane are served by NestJS (src/areas/core/unit, through src/routes/nest/ported-routes.ts);
+ * #108: the unit reads of this lane are served by NestJS (src/business/core/unit, through src/routes/nest/ported-routes.ts);
  * their Express routers (Building.Routes.ts buildUnitsRoutes, UnitCompany.Routes.ts) are deleted.
  */
 export const ported = [

@@ -3,7 +3,7 @@ import { UNIT_EXPORT_KEYS, unitExportQuery } from "./unit-export-query";
 
 /**
  * TICKET 04's testable half: a unit list exports the way buildings do. The names the server honours
- * come from `parseUnitExportQuery` in the API's `src/areas/core/excel/unit.rows.ts`
+ * come from `parseUnitExportQuery` in the API's `src/business/core/excel/unit.rows.ts`
  * (`companyUnitListQuerySchema`), and the filter ids come from the units list screen, which passes
  * `searchColumn="search"` and `filterColumn="building"` with **building ids** as its option values.
  *

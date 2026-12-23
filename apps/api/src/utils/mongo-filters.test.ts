@@ -182,7 +182,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
   }
 
   it("the set of calls is exactly this, and every one names its model", () => {
-    // The MaintenanceCostController defect (its query now in areas/pm/maintenance, #163) is FIXED by the owner's ruling of 1 December 2026:
+    // The MaintenanceCostController defect (its query now in business/pm/maintenance, #163) is FIXED by the owner's ruling of 1 December 2026:
     // the Expense query carries notCancelled("Expense"), and the inventoryUsage query carries no
     // filter at all - InventoryUsage has no cancelledAt column in either schema, and the old call
     // failed Prisma's validation on both providers, 500ing the route (money review, 1 Dec 2026).
@@ -218,21 +218,21 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/utility/utility-charge.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/utility/utility-charge.service.ts nullOrUnset("invoiceId", "UtilityCharge")',
         // M2 m2-messaging-webhooks (ticket 50): a pass-through; its callers are pinned below.
-        "areas/platform/access/hidden-traces.ts nullOrUnsetArms(field, model)",
+        "platform/access/hidden-traces.ts nullOrUnsetArms(field, model)",
         // M2 ticket 59: the inline isSet sites the helpers could not see, ported.
         'services/books/books.service.ts nullOrUnsetArms("ledgerAccountId", "ExpenseCategory")',
         'services/stock/units-of-measure.service.ts nullOrUnsetArms("baseUnitId", "SaleProduct")',
         'services/stock/units-of-measure.service.ts nullOrUnsetArms("baseUnitId", "InventoryItem")',
         'services/shop/shop-account.service.ts nullOrUnsetArms("status", "PosSale")',
-        'areas/pm/reservation/reservation-link.service.ts nullOrUnsetArms("usedAt", "ReservationLink")',
-        'areas/pm/reservation/reservation-link.service.ts nullOrUnsetArms("revokedAt", "ReservationLink")',
+        'business/pm/reservation/reservation-link.service.ts nullOrUnsetArms("usedAt", "ReservationLink")',
+        'business/pm/reservation/reservation-link.service.ts nullOrUnsetArms("revokedAt", "ReservationLink")',
         'prisma/seed.ts nullOrUnsetArms("currentPlanId", "Company")',
         // P2-12 (#110): activeInventoryItem. Before it was ported here this site was an INLINE isSet, and
         // POST /api/v1/admin/sales/buildings/:buildingId/attachment/end answered 500 on PostgreSQL.
-        'areas/sales/inventory-item.service.ts nullOrUnsetArms("effectiveTo", "SalesInventoryItem")',
+        'business/sales/inventory-item.service.ts nullOrUnsetArms("effectiveTo", "SalesInventoryItem")',
         // P2-13 (#163): the costs read moved from controller/admin/maintenance/MaintenanceCostController.ts with
         // its PR #16 ruling - a cancelled Expense is not a cost. Same call, same count.
-        'areas/pm/maintenance/infrastructure/prisma-maintenance.ts notCancelled("Expense")',
+        'business/pm/maintenance/infrastructure/prisma-maintenance.ts notCancelled("Expense")',
         // The invoicing runs and the occupancy trend: a Lease with no end date, and an Invoice that names no Lease.
         "services/financial/auto-invoice.service.ts nullOrUnset('endDate', 'Lease')",
         'services/financial/bulk-invoice-generate.service.ts nullOrUnset("endDate", "Lease")',
@@ -242,7 +242,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         "services/financial/auto-invoice.service.ts notTrue('isUtilityOnly', 'Invoice')",
         'services/report/occupancy.service.ts nullOrUnset("endDate", "Lease")',
         // An invitation not yet accepted: issued, closed by a new one, and accepted once.
-        'areas/platform/onboarding/user-invitation.service.ts nullOrUnset("acceptedAt", "UserInvitation")',
+        'platform/onboarding/user-invitation.service.ts nullOrUnset("acceptedAt", "UserInvitation")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
@@ -318,7 +318,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
       "services/books/books.service.ts",
       "services/stock/units-of-measure.service.ts",
       "services/shop/shop-account.service.ts",
-      "areas/pm/reservation/reservation-link.service.ts",
+      "business/pm/reservation/reservation-link.service.ts",
       "prisma/seed.ts",
     ]) {
       expect(read(p).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")).not.toMatch(/isSet\s*:/);

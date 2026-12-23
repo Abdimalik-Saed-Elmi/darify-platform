@@ -39,7 +39,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-vi.mock("@/areas/platform/onboarding/user-invitation.service", () => ({
+vi.mock("@/platform/onboarding/user-invitation.service", () => ({
   issueInvitation: async () => {
     h.issued += 1;
     return {

@@ -23,7 +23,7 @@ import jwt from "jsonwebtoken";
  *     fake client returns whole rows - is the same bytes on every run; the named-for checks prove with
  *     bcrypt.compareSync that it is the hash of the password the request sent. Nothing is masked. A `password` key in
  *     a recorded body is that fake returning whole rows for a `select`, not the app's answer: the real omission is
- *     proven on PostgreSQL by src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts;
+ *     proven on PostgreSQL by src/business/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts;
  *   - a document upload's 2xx (the real fallback store names the file with a nanoid; here the store is a fake that
  *     answers a url derived from the bytes, and every call is recorded with its arguments), PASSPORT_PHOTO included;
  *   - a body that names a login by userId (link, promote, refuse), which the comparator cannot send across two arms;
@@ -410,7 +410,7 @@ describe("#203: every tenant route through the gateway answers its Express recor
       JSON.stringify(
         {
           $comment:
-            "Written by tenants-handover.test.ts with P2_RECORD_TENANTS=1 at the pinned ref (the last commit with the twelve tenant writes and their six reads on Express). Raw answers of the legacy app served directly, the rows each scenario left, and what the fake object store was asked to keep; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key in a recorded body is the FAKE client returning whole rows for a `select` - not the app's answer; the real omission (no password, no hash, in the login's 201) is proven on PostgreSQL by src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts.",
+            "Written by tenants-handover.test.ts with P2_RECORD_TENANTS=1 at the pinned ref (the last commit with the twelve tenant writes and their six reads on Express). Raw answers of the legacy app served directly, the rows each scenario left, and what the fake object store was asked to keep; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key in a recorded body is the FAKE client returning whole rows for a `select` - not the app's answer; the real omission (no password, no hash, in the login's 201) is proven on PostgreSQL by src/business/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts.",
           scenarios: recorded,
         },
         null,

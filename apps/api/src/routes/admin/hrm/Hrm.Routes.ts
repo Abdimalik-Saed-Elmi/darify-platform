@@ -46,7 +46,7 @@ import {
 
 const hrmRoutes = Router();
 
-// Designations: #214 (P2-17) - on NestJS (src/areas/hr/people, bound by src/routes/nest/binders/hr-people.ts).
+// Designations: #214 (P2-17) - on NestJS (src/business/hr/people, bound by src/routes/nest/binders/hr-people.ts).
 
 // Allowances
 hrmRoutes.get("/allowances", listAllowances);
@@ -69,7 +69,7 @@ hrmRoutes.get("/salary-structures/:structureId", getSalaryStructureById);
 hrmRoutes.put("/salary-structures/:structureId", updateSalaryStructure);
 hrmRoutes.delete("/salary-structures/:structureId", deleteSalaryStructure);
 
-// Staff (employees): #214 (P2-17) - on NestJS (src/areas/hr/people, bound by src/routes/nest/binders/hr-people.ts).
+// Staff (employees): #214 (P2-17) - on NestJS (src/business/hr/people, bound by src/routes/nest/binders/hr-people.ts).
 
 // Advances
 hrmRoutes.get("/advances", listAdvances);

@@ -38,8 +38,8 @@ describe("brief 19: a detached promise is on the shrink-only list, or the build 
     expect(check(appended(BOOKS, "export function archRevB() { ensureChartOfAccounts(null as any, 'c'); }"))).toEqual([
       expect.stringMatching(/^New detached promise: src\/services\/books\/books\.service\.ts \| FLOATING \| ensureChartOfAccounts /),
     ]);
-    const importing: SourceFile = { path: "src/areas/pm/archrev-floating.ts", text: 'import { syncInvoiceBooksNow as post } from "@/services/financial/rent-postings.service";\nexport function archRevC() { post("c", "i"); }\n' };
-    expect(check([...files, importing])).toEqual([expect.stringMatching(/^New detached promise: src\/areas\/pm\/archrev-floating\.ts \| FLOATING \| post /)]);
+    const importing: SourceFile = { path: "src/business/pm/archrev-floating.ts", text: 'import { syncInvoiceBooksNow as post } from "@/services/financial/rent-postings.service";\nexport function archRevC() { post("c", "i"); }\n' };
+    expect(check([...files, importing])).toEqual([expect.stringMatching(/^New detached promise: src\/business\/pm\/archrev-floating\.ts \| FLOATING \| post /)]);
   });
 
   it("fails on a promise left with only a `.catch`, on an unawaited Prisma write, and on an async listener", () => {

@@ -25,7 +25,7 @@ router.post("/", createAssociationHandler);
 // The quota tool, stage one: compute a schedule from a basis without saving it (before the /:associationId routes).
 router.post("/quota-preview", quotaPreviewHandler);
 // Brief 16 item 4: the building-level attachment (before the /:associationId routes; none of these paths collides with them).
-// #110 (P2-12): its periods read, its amendment, shared parts and committee are NestJS's (areas/assoc/building-door);
+// #110 (P2-12): its periods read, its amendment, shared parts and committee are NestJS's (business/assoc/building-door);
 // the attach and the end, which write money, stay here.
 router.post("/buildings/:buildingId/attachment", attachBuildingHandler);
 router.post("/buildings/:buildingId/attachment/end", endBuildingAttachmentHandler);

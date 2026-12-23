@@ -1,7 +1,7 @@
 import { randomInt } from "crypto";
 import { Response } from "express";
 import { UtilityType } from "@prisma/client";
-import { requestedProvider } from "@/areas/utility/portal-settings/domain/portal-settings";
+import { requestedProvider } from "@/business/utility/portal-settings/domain/portal-settings";
 import prisma from "@/lib/prisma";
 import type { AuthRequest } from "@/middlewares/auth";
 import { findUtilityContext, type UtilityContext } from "@/services/utility/utility-context.service";

@@ -14,7 +14,7 @@ import {
 import type { AuthRequest } from "@/types/authTypes";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { assertOwnerChargeUnitInPm, findActiveUnitOwnerId } from "@/services/owner-charge.service";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
 import { deleteExpensePermanently } from "@/services/financial/expense-delete.service";
 import {
   ensureExpenseCategoriesLinked,

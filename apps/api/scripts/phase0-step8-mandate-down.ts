@@ -13,7 +13,7 @@
  */
 import "dotenv/config";
 import type { PrismaClient } from "@prisma/client";
-import { dropOneActiveMandateIndex, MANDATE_COLLECTION } from "@/areas/pm/mandate/mandate-index";
+import { dropOneActiveMandateIndex, MANDATE_COLLECTION } from "@/business/pm/mandate/mandate-index";
 
 type Db = Pick<PrismaClient, "$runCommandRaw" | "managementMandate" | "unitFeeSettings">;
 

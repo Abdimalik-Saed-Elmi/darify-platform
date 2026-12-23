@@ -30,10 +30,10 @@ export const KNOWN_DETACHED_PROMISES: readonly KnownDetachedPromise[] = [
 
   // ----- messaging and notifications -----
   // #163: the two maintenance controllers' four sites (two each) are one store's two (both routers call it).
-  { file: "src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts", kind: "VOID", what: "sendMaintenanceCreatedMessages", count: 1, basis: NOTIFY },
-  { file: "src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts", kind: "VOID", what: "sendMaintenanceUpdatedMessages", count: 1, basis: NOTIFY },
+  { file: "src/business/pm/maintenance/infrastructure/prisma-maintenance.ts", kind: "VOID", what: "sendMaintenanceCreatedMessages", count: 1, basis: NOTIFY },
+  { file: "src/business/pm/maintenance/infrastructure/prisma-maintenance.ts", kind: "VOID", what: "sendMaintenanceUpdatedMessages", count: 1, basis: NOTIFY },
   // #221: the port awaits recordOutboundMessage, whose whole body is in try/catch; the controller does not await the port.
-  { file: "src/areas/platform/company-settings/presentation/whatsapp-settings.controller.ts", kind: "VOID", what: "this.settings.logMessage", count: 2, basis: LOG_ROW },
+  { file: "src/platform/company-settings/presentation/whatsapp-settings.controller.ts", kind: "VOID", what: "this.settings.logMessage", count: 2, basis: LOG_ROW },
   { file: "src/services/messaging/automated-message.service.ts", kind: "VOID", what: "recordOutboundMessage", count: 2, basis: LOG_ROW },
   { file: "src/services/messaging/logged-send.ts", kind: "VOID", what: "recordOutboundMessage", count: 5, basis: LOG_ROW },
   { file: "src/services/sms/sms-outbound.service.ts", kind: "VOID", what: "recordOutboundMessage", count: 2, basis: LOG_ROW },

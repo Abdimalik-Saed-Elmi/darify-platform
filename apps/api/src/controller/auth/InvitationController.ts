@@ -20,7 +20,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { passwordConfirmationSchema } from "@/lib/password-rules";
-import { acceptInvitation, InvitationRuleError, readInvitation } from "@/areas/platform/onboarding/user-invitation.service";
+import { acceptInvitation, InvitationRuleError, readInvitation } from "@/platform/onboarding/user-invitation.service";
 import { answerRequestFault } from "@/lib/request-fault";
 
 /** The one sentence, for every reason a link is no good. */

@@ -21,7 +21,7 @@ import { getUnitStatementReminderContextHandler } from "@/controller/utility/Uni
 
 /*
  * #163: the two maintenance-request reads of /manager/buildings/:buildingId this lane compares are served by NestJS
- * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
+ * (src/business/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
  * (BuildingMaintenance.Routes.ts) is deleted. serve-aggregate.ts adds these claims to the route table (ported-claims.ts).
  */
 export const ported = [
@@ -29,7 +29,7 @@ export const ported = [
   "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
   // #189: the Units of Measure read (UnitsOfMeasure.Routes.ts is deleted).
   "GET /api/v1/manager/units-of-measure",
-  // #233: the utility portal's providers (src/areas/utility/portal-settings).
+  // #233: the utility portal's providers (src/business/utility/portal-settings).
   "GET /api/v1/utility/my-companies",
 ] as const;
 

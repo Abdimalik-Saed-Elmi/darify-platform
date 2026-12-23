@@ -86,9 +86,9 @@ globalRoutes.use("/alarms", platformAlarmRoutes);
 globalRoutes.use("/notifications", notificationRoutes);
 globalRoutes.use("/reports", globalReportRoutes);
 // #204: /plans and /promo-codes - the plan catalogue and the promo codes - are served by NestJS
-// (src/areas/billing/catalogue), behind this same chain.
+// (src/platform/billing/catalogue), behind this same chain.
 // Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan. #153: /selling - the
-// company overrides and the bill - is served by NestJS (src/areas/billing/overrides), behind this same chain.
+// company overrides and the bill - is served by NestJS (src/platform/billing/overrides), behind this same chain.
 globalRoutes.use("/companies", billingRoutes);
 globalRoutes.use("/payments", paymentsRoutes);
 // ----- brief 9 SW ----- platform staff hold the Module switches (ADR-027, ADR-043)

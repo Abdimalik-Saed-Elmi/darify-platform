@@ -84,19 +84,19 @@ describe("K-C6: the Unit page's currency is composed at the route (design §3.4)
     expect(result.failures).toEqual([expect.stringMatching(/probe\.ts:1 \(core\) imports src\/services\/company-currency\.ts \(platform\)\. core may not read platform\./)]);
   });
 
-  // #108: the Unit page is NestJS's (src/areas/core/unit); the composition root that hands it the lookup is
+  // #108: the Unit page is NestJS's (src/business/core/unit); the composition root that hands it the lookup is
   // src/routes/nest/ported-routes.ts, as UnitCompany.Routes.ts did before it was deleted.
   it("the route that wires the lookup is a composition root; the lookup is platform and the handler is core", () => {
     expect(isCompositionRoot("src/routes/nest/ported-routes.ts")).toBe(true);
     expect(resolve("src/services/company-currency.ts")).toBe("platform");
-    expect(resolve("src/areas/core/unit/application/read-units.ts")).toBe("core");
+    expect(resolve("src/business/core/unit/application/read-units.ts")).toBe("core");
   });
 });
 
 describe("what the split leaves as named residue this run", () => {
   // Brief 12 integration: the Brief 8/9 modules were written while core read platform (ADR-019, pre-kernel).
   // Under the kernel rules one more core -> platform model read surfaced (the handover's owner-login check,
-  // src/areas/core/ownership.service.ts -> model:User). Threshold written before counting: exactly one. It is
+  // src/business/core/ownership.service.ts -> model:User). Threshold written before counting: exactly one. It is
   // named K-C7 (K-C6 is closed) and goes with K-S1, so the pin names it here instead of being loosened.
   it("names exactly K-S1 and K-S3 on the schema allowlist, and K-C1 to K-C5 plus the integration's K-C7 on the code allowlist", () => {
     expect(KNOWN_SCHEMA_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => v.key).sort()).toEqual(["Ownership.owner -> User", "Person.userId -> User"]);
@@ -125,7 +125,7 @@ describe("D2 (ARCH-REVIEW-S5): J-3 widened to the reviewer's rewrites of d3b", (
   it("still passes: a record read by key, a bound record, Reflect.get on a non-Prisma use, and the same code in a pm file", () => {
     expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const f = (o: Record<string, number>, k: string) => { const v = o[k]; return v + 1; };" }], resolve)).toEqual([]);
     expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const g = (o: object, k: string) => String(Reflect.get(o, k));" }], resolve)).toEqual([]);
-    expect(kernelDynamicDelegateFailures([{ path: "src/areas/pm/x.ts", text: "export const h = (p: any, m: string) => { const del = p[m]; return del.count({}); };" }], resolve)).toEqual([]);
+    expect(kernelDynamicDelegateFailures([{ path: "src/business/pm/x.ts", text: "export const h = (p: any, m: string) => { const del = p[m]; return del.count({}); };" }], resolve)).toEqual([]);
     expect(kernelDynamicDelegateFailures(files, resolve)).toEqual([]); // today's repository
   });
 });

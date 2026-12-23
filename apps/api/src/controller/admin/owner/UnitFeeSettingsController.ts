@@ -9,11 +9,11 @@ import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
 import { resolveOccupancyTypeForUnit } from "@/services/ownership-occupancy.service";
 import { unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
-import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
-import { saveUnitFeeSettings } from "@/areas/pm/mandate/unit-fee-settings.service";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { feeSettingsForUnit } from "@/business/pm/mandate/mandate.service";
+import { saveUnitFeeSettings } from "@/business/pm/mandate/unit-fee-settings.service";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
-import { feeSettingsResponseShim } from "@/areas/pm/mandate/fee-settings-response-shim";
+import { feeSettingsResponseShim } from "@/business/pm/mandate/fee-settings-response-shim";
 
 interface Request extends ExpressRequest {
   user?: {

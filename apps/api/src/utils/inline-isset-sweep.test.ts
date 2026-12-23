@@ -14,9 +14,9 @@ import { describe, expect, it } from "vitest";
  * M2 ticket 79 PORTED ONE of them - controller/utility/UtilityPortalController.ts:162,
  * utilityBillPeriodWhere, which made GET /api/v1/utility/dashboard answer 500 on PostgreSQL for a
  * real UTILITY_ADMIN with periodMode=month - so the count was 6. P2-12 (#110) PORTED ANOTHER -
- * areas/sales/inventory-item.service.ts activeInventoryItem, which made POST
+ * business/sales/inventory-item.service.ts activeInventoryItem, which made POST
  * /api/v1/admin/sales/buildings/:buildingId/attachment/end answer 500 on PostgreSQL. The invitation's
- * "not accepted yet" (areas/platform/onboarding/user-invitation.service.ts) reads through nullOrUnset, so the
+ * "not accepted yet" (platform/onboarding/user-invitation.service.ts) reads through nullOrUnset, so the
  * count is 4.
  * HOW TO CHANGE IT LEGITIMATELY:
  *   - you PORTED a site through nullOrUnsetArms (its column measured, its row in ABSENT_BECAME_ON_POSTGRES

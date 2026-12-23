@@ -25,7 +25,7 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
-vi.mock("@/areas/platform/ports/building-count", () => ({ countBuildingsFor: async () => 0 }));
+vi.mock("@/platform/ports/building-count", () => ({ countBuildingsFor: async () => 0 }));
 
 const SCHEMA = fs.readFileSync(path.resolve(__dirname, "..", "..", "prisma", "schema.postgres.prisma"), "utf8");
 const ENUM = /enum CompanyOverrideKind \{([^}]*)\}/.exec(SCHEMA)![1];

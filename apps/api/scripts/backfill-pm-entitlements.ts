@@ -22,7 +22,7 @@
  * company whose PM was deliberately ended is never quietly reinstated.
  */
 import { PrismaClient } from "@prisma/client";
-import { backfillPmEntitlementForCompany, EntitlementRuleError } from "../src/areas/platform/entitlements/entitlement.service";
+import { backfillPmEntitlementForCompany, EntitlementRuleError } from "../src/platform/entitlements/entitlement.service";
 
 const prisma = new PrismaClient();
 

@@ -2,22 +2,22 @@
  * Title evidence chain and double-sale holds, over HTTP (Brief 8 section H). Mounted under
  * /admin/sales/title behind the sales module switch (src/routes/admin/sales/Title.Routes.ts).
  * Handlers follow the existing pattern (OwnershipController): company from the login, zod at the
- * edge, `{ success, data }` / `{ success: false, error }`. The work is in src/areas/sales/**.
+ * edge, `{ success, data }` / `{ success: false, error }`. The work is in src/business/sales/**.
  */
 import type { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { AppError } from "@/utils/errors";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { findPersonIdByLogin } from "@/areas/core/person.service";
-import { BuildingNotFoundError } from "@/areas/core/building-role.service";
+import { findPersonIdByLogin } from "@/business/core/person.service";
+import { BuildingNotFoundError } from "@/business/core/building-role.service";
 // ----- brief 9 AC -----
-import { DocumentNotPrivate } from "@/areas/core/document/document.service";
+import { DocumentNotPrivate } from "@/business/core/document/document.service";
 // ----- end brief 9 AC -----
-import type { createTitleChain } from "@/areas/sales/title/title-chain.service";
-import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldText, resolveDoubleSaleHold } from "@/areas/sales/double-sale";
-import { salesRecordScope } from "@/areas/sales/record-scope"; // brief 9 SA: layer 4
-import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4
+import type { createTitleChain } from "@/business/sales/title/title-chain.service";
+import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldText, resolveDoubleSaleHold } from "@/business/sales/double-sale";
+import { salesRecordScope } from "@/business/sales/record-scope"; // brief 9 SA: layer 4
+import { AccessRefused, accessRefusalBody } from "@/platform/access/access-refusal"; // brief 9 integration: layer 4
 import { holdListSchema, holdResolveSchema } from "@/validation/admin/sales/TitleValidation";
 
 interface Request extends ExpressRequest {
@@ -65,7 +65,7 @@ function body(req: Request): Record<string, unknown> {
 }
 
 // #194 (P2-15): the title chain itself - the rules, a Unit's chain, a chain, its completeness, and the chain's create,
-// edit, owner and evidence - is NestJS's (src/areas/sales/title-chain). The double-sale check and the holds stay here.
+// edit, owner and evidence - is NestJS's (src/business/sales/title-chain). The double-sale check and the holds stay here.
 
 /** GET /sales/title/deals/:dealId/double-sale: what a close would match, without raising a hold. */
 export const previewDoubleSale = async (req: Request, res: Response) => {
@@ -167,4 +167,4 @@ export const resolveHold = async (req: Request, res: Response) => {
 
 // ----- brief 16 SA: the building-level title chain (contract 3.1, ruling D3) -----
 // #110 (P2-12): POST /sales/buildings/:buildingId/title-chain and .../evidence are NestJS's
-// (areas/sales/building-door); the per-unit calls above stay here.
+// (business/sales/building-door); the per-unit calls above stay here.

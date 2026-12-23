@@ -40,9 +40,9 @@ import {
   unitUpdateSchema,
 } from "@/validation/admin/building/BuildingValidation";
 import { personRecordSchema } from "@/validation/admin/person/PersonValidation";
-import { pmBuildingOwnerSchema } from "@/areas/pm/building-attachment.validation";
+import { pmBuildingOwnerSchema } from "@/business/pm/building-attachment.validation";
 import { changeCommitteeSchema, changeSharedPartsSchema, updateAssocBuildingAttachmentSchema } from "@/validation/admin/association/BuildingAttachmentValidation";
-import { buildingAttachmentEndSchema, inventoryAttachSchema, inventoryDetachSchema } from "@/areas/sales/sales.validation";
+import { buildingAttachmentEndSchema, inventoryAttachSchema, inventoryDetachSchema } from "@/business/sales/sales.validation";
 import {
   buildingTitleChainSchema,
   buildingTitleEvidenceSchema,
@@ -150,7 +150,7 @@ export const BINDINGS: Record<string, Binding> = {
  * provider is called and no credential is real.
  *
  * WHAT THIS COMPARATOR CANNOT COMPARE, each excluded by name and held by src/gateway/company-settings-a-handover.test.ts
- * and on real PostgreSQL by src/areas/platform/company-settings/infrastructure/prisma-company-settings.postgres.test.ts:
+ * and on real PostgreSQL by src/platform/company-settings/infrastructure/prisma-company-settings.postgres.test.ts:
  *   - a write that ENCRYPTS a credential (PUT /email with a key, every PUT /sms): AES-GCM under a random IV, and a first
  *     PUT /sms makes a random webhook secret - never the same bytes on two arms. PUT /email's other writes run here on a
  *     stored credential a setup edit puts in (one fixed IV, encrypted under the harness's fake key);
@@ -167,7 +167,7 @@ function settingsABindings(): Record<string, Binding> {
   const CLIENT_ID = "the CompanyWhatsAppSettings row holds webClientId company_<the Company's id>, an id the frozen judge cannot name inside a string";
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
   const S = "/api/v1/admin/settings";
-  const at = (controller: string) => `${controller} at the pinned ref; the NestJS controllers of src/areas/platform/company-settings at HEAD`;
+  const at = (controller: string) => `${controller} at the pinned ref; the NestJS controllers of src/platform/company-settings at HEAD`;
   const E = at("EmailSettingsController.ts"), T = at("EmailTemplateController.ts"), M = at("SmsSettingsController.ts"), W = at("WhatsAppSettingsController.ts");
   const out: Record<string, Binding> = {};
   const bind = (route: string, file: string, zod: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string> = LOGOUT) => {
@@ -833,7 +833,7 @@ function maintenanceBindings(): Record<string, Binding> {
     "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
     "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
   };
-  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/areas/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
+  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
   const pmGatePinned: Record<string, Exclusion> = { "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate", "refuse-pm-suspended-before-validation") };
   const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a MaintenanceRequest", pinnedBy: "partial-failure-audit-write" };
   const handover = (what: string): Exclusion => ({ reason: `${what}: the request names a row BY ID in its body, which the comparator sends verbatim while the ids differ by design across the arms (ADR-055); compared in src/gateway/maintenance-handover.test.ts` });
@@ -2379,7 +2379,7 @@ function cashAndBankBindings(): Record<string, Binding> {
  *     bytes; the handover test runs bcrypt with one fixed salt (in the test only), so its hash is the same bytes each
  *     run, and bcrypt.compareSync proves it is the password's - nothing is masked. Its fake client returns whole rows,
  *     so the real omission of the hash from the answer is proven on PostgreSQL by
- *     src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts;
+ *     src/business/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts;
  *   - a document upload's 2xx: the stored file's url is random (the code's fallback names it with a nanoid); the
  *     handover test's object store is a fake keyed by the bytes;
  *   - a body that names a login by id (userId): the ids differ by design across the arms (ADR-055);
@@ -2406,7 +2406,7 @@ function tenantBindings(): Record<string, Binding> {
     "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
     "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
   };
-  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/areas/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
+  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
   const pmGatePinned: Record<string, Exclusion> = { "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate", "refuse-pm-suspended-before-validation") };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
   const TC = "TenantController.ts at the pinned ref; the NestJS tenants controller at HEAD";
@@ -2547,7 +2547,7 @@ function tenantBindings(): Record<string, Binding> {
  *     bcrypt hash whose salt is random, so the two arms never write the same bytes; the handover test runs bcrypt with
  *     one fixed salt (in the test only) and proves with bcrypt.compareSync that the hash is the password's. Its fake
  *     client returns whole rows for a nested select, so the real omission of the hash from the answer is proven on
- *     PostgreSQL by src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts;
+ *     PostgreSQL by src/business/hr/people/infrastructure/prisma-people.postgres.test.ts;
  *   - THE TWO-ROW WRITE AFTER ITS FIRST ROW (ruling 3, "two-row writes preserved"): the login is written, THEN the
  *     Employee, no transaction. A fault at Employee.create leaves the login - whose hash is random - so it is the
  *     handover test's (fake-prisma failOn "employee"). The comparator pins the ORDER: a fault at User.create writes no
@@ -2691,10 +2691,10 @@ function staffBindings(): Record<string, Binding> {
  *     handover's saleRef. A row has a different id on each arm and run.ts resolves ids only in a path (path-params.ts,
  *     frozen). Held by the golden master (set-up S01-S03 open three Ownerships through POST /ownerships; appended step
  *     O1/H1 assigns, bulk-assigns and hands a let Unit over - MongoDB main against head, MongoDB against PostgreSQL at
- *     head) and by the real-PostgreSQL tests at head (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts).
+ *     head) and by the real-PostgreSQL tests at head (src/business/core/ownership-writes/ownership-writes.postgres.test.ts).
  *     Their refusals that need no real id (an owner, a unit or a sale of no row) are compared here.
  *   - The bootstrap's 2xx: the new login's password is a bcrypt hash with a random salt, never the same bytes on two
- *     arms. Held by the real-PostgreSQL test at head (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts: the
+ *     arms. Held by the real-PostgreSQL test at head (src/business/core/ownership-writes/ownership-writes.postgres.test.ts: the
  *     hash proved to be the password's, the Mandate following the new Owner) and the golden master's step O1. #208 (the
  *     manager's bootstrap names no building check) is preserved, and pinned by the manager file's refusals.
  *   - ONE_ACTIVE_MANDATE (409; 500 on the bootstrap, whose catch-all does not name it): two writes racing on one Unit.
@@ -2725,8 +2725,8 @@ function ownershipBindings(): Record<string, Binding> {
   const BODY_ID = (what: string) =>
     ({ reason: `every 2xx names ${what} BY ID in the body, and run.ts resolves ids only in a path (path-params.ts, frozen): held by the golden master (set-up and appended step O1/H1; MongoDB main against head, MongoDB against PostgreSQL at head) and the real-PostgreSQL tests at head` });
   const MANDATE_RACE: Exclusion = { reason: "a second open Mandate on one Unit is reached only by two writes racing (the index one_active_mandate_per_unit): held by src/services/ownership-creation.race.postgres.test.ts at head" };
-  const OC = "OwnershipController.ts at the pinned ref; NestJS OwnershipWritesController (src/areas/core/ownership-writes) at HEAD";
-  const UA = "UnitAssignmentController.ts at the pinned ref; NestJS UnitOwnerWritesController (src/areas/pm/unit-owner-writes) at HEAD";
+  const OC = "OwnershipController.ts at the pinned ref; NestJS OwnershipWritesController (src/business/core/ownership-writes) at HEAD";
+  const UA = "UnitAssignmentController.ts at the pinned ref; NestJS UnitOwnerWritesController (src/business/pm/unit-owner-writes) at HEAD";
   const FS = "UnitFeeSettingsController.ts at the pinned ref; NestJS UnitOwnerWritesController at HEAD";
   const OB = "OwnerController.ts's bootstrapOwnerForUnit at the pinned ref; NestJS UnitOwnerWritesController at HEAD";
   const HO = "UnitHandoverController.ts's makeUnitHandoverHandler at the pinned ref; NestJS OwnershipWritesController at HEAD";
@@ -2830,7 +2830,7 @@ function ownershipBindings(): Record<string, Binding> {
       "handler:2xx": auditText("Updated fee settings for unit", "UnitFeeSettingsController.ts", "the Unit's id", ""),
       ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional with a default and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and writes the defaults - on both arms", pinnedBy: "an-array-body-is-read-as-an-empty-body-then-the-audit-write-fails" } }),
       "handler:owner-occupied-400": { reason: "the occupancy is derived from the Unit's active Lease (an OWNER occupant), and the fixture holds no owner-occupied Lease; a setup edit can set a field but not make the Lease the derivation reads: held by the real-PostgreSQL test at head" },
-      "handler:not-in-pm-409": { reason: "the refusal needs a Unit of a Building with a Property Management period whose Unit holds no role in force today, and a write that RAISES a charge on it; the scenarios write only to Hodan Towers, Bakara Plaza and Waberi Heights, which hold no period (the control of unitIdsOutsidePm: every Unit is in): held by src/areas/pm/mandate/unit-fee-settings.b20.test.ts at both refs" },
+      "handler:not-in-pm-409": { reason: "the refusal needs a Unit of a Building with a Property Management period whose Unit holds no role in force today, and a write that RAISES a charge on it; the scenarios write only to Hodan Towers, Bakara Plaza and Waberi Heights, which hold no period (the control of unitIdsOutsidePm: every Unit is in): held by src/business/pm/mandate/unit-fee-settings.b20.test.ts at both refs" },
       ...adminOnly({ "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit") }),
     });
 
@@ -2876,7 +2876,7 @@ function ownershipBindings(): Record<string, Binding> {
       }, {
         "handler:2xx": { reason: "needs a CLOSED Deal on the Unit, and the fixture holds no sales_deals (0 documents) - nor can a scenario name one in the body (run.ts resolves ids only in a path): held by the golden master's appended step H1 (a let Unit handed over; MongoDB main against head, MongoDB against PostgreSQL at head) and the real-PostgreSQL test at head" },
         "handler:handover-refused": { reason: "every refusal past SALE_NOT_FOUND needs a Deal (as handler:2xx): held by the golden master's step H1 (a second handover of the same sale: NOT_IN_SALES) and the real-PostgreSQL test at head" },
-        "handler:unit-role-409": { reason: "needs a Deal (as handler:2xx); held by src/areas/core/unit-handover tests at head" },
+        "handler:unit-role-409": { reason: "needs a Deal (as handler:2xx); held by src/business/core/unit-handover tests at head" },
         "validation:buyers:too-short": { reason: "run.ts tagMet reads too-short as a STRING sent, and buyers is an array (zod min(1)): the empty array is sent and refused 400 but can carry no tag", pinnedBy: "refuse-buyers-empty" },
         "handler:module-disabled-403": noTag("the Module switch's 403", "refuse-sales-module-not-held"),
         "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit"),
@@ -2923,7 +2923,7 @@ function invoiceBindings(): Record<string, Binding> {
         zod,
         handlerBranches: {
           ...branches,
-          "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/areas/platform/access/pm-write-gate.ts, mounted on /invoices by Financial.Routes.ts, so on both mounts): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the handler",
+          "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/platform/access/pm-write-gate.ts, mounted on /invoices by Financial.Routes.ts, so on both mounts): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the handler",
           ...(manager
             ? {
                 "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",

@@ -33,8 +33,8 @@ import { denyIfManagerBuildingDenied, denyIfManagerOwnerLinkDenied, denyIfManage
 import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
 import { assertUnitInCompany } from "@/utils/unit-access";
 // ----- brief 14 D -----
-import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
-import { LeaseMinimumError } from "@/areas/pm/lease-minimum/lease-minimum-rules";
+import { ReservationRuleError } from "@/business/pm/reservation/reservation-rules";
+import { LeaseMinimumError } from "@/business/pm/lease-minimum/lease-minimum-rules";
 // ----- end brief 14 D -----
 
 /** Brief 15 C (R10-R3 (a)): a reservation or another Lease on the same Unit committed at the same moment. */
@@ -62,7 +62,7 @@ import {
   swapLeaseUnits,
 } from "@/services/lease.service";
 import { getOutstandingBreakdownForLease } from "@/services/report/outstanding.service";
-import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { UnitNotInPropertyManagementError } from "@/business/pm/pm-unit-scope";
 import { syncUnpaidScheduleAmountsFromLease } from "@/services/rent-schedule.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
 

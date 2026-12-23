@@ -1,7 +1,7 @@
 /*
  * TICKET 91: no tracked source or configuration file may contain a control character.
  *
- * Why. Cause F20: a regex in apps/api/src/areas/utility/bill-index.ts held a literal BACKSPACE (0x08)
+ * Why. Cause F20: a regex in apps/api/src/business/utility/bill-index.ts held a literal BACKSPACE (0x08)
  * where a word boundary was meant, so that alternative could never match. The mechanism is a tool that
  * collapses a DOUBLED backslash to one: the source "\\b" became "\b", which a JavaScript string reads as
  * 0x08. That fault corrupted edits repeatedly during this programme, and F20 shows one reached main.

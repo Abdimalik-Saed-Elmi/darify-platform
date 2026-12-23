@@ -50,8 +50,8 @@ vi.mock("@/services/ownership-occupancy.service", async (importOriginal) => ({
   reconcileOwnershipOccupancy: vi.fn(async () => undefined),
 }));
 
-import { InvoicesController } from "@/areas/pm/invoices/presentation/invoices.controller";
-import { ServiceInvoiceRegister } from "@/areas/pm/invoices/infrastructure/service.invoice-register";
+import { InvoicesController } from "@/business/pm/invoices/presentation/invoices.controller";
+import { ServiceInvoiceRegister } from "@/business/pm/invoices/infrastructure/service.invoice-register";
 import { getOwnerLedger } from "./owner/OwnerFinanceController";
 
 const listInvoices = (req: Request, res: Response) => new InvoicesController(new ServiceInvoiceRegister()).listInvoices(req, res);

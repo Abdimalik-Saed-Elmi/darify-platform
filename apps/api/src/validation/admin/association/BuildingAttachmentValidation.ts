@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
+import { buildingOwnerFields } from "@/business/core/building-owner.validation";
 import { quotaBasisSchema, quotaLineSchema } from "./AssociationValidation";
 import { recordIdPattern } from "@/utils/record-id";
 

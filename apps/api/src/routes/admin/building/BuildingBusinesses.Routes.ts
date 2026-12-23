@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { makeBuildingBusinessesHandler } from "@/controller/admin/building/BuildingBusinessesController";
-import type { BuildingBusinessesDeps } from "@/areas/core/building-businesses";
-import { readSalesBuildingPeriods } from "@/areas/sales/building-attachment.service";
-import { readAssocBuildingPeriods } from "@/areas/assoc/building-attachment.service";
-import { readPmBuildingPeriods } from "@/areas/pm/building-attachment.service";
-import { MODULE_CATALOGUE } from "@/areas/platform/entitlements/catalogue";
-import { moduleUseFor } from "@/areas/platform/access/module-use";
+import type { BuildingBusinessesDeps } from "@/business/core/building-businesses";
+import { readSalesBuildingPeriods } from "@/business/sales/building-attachment.service";
+import { readAssocBuildingPeriods } from "@/business/assoc/building-attachment.service";
+import { readPmBuildingPeriods } from "@/business/pm/building-attachment.service";
+import { MODULE_CATALOGUE } from "@/platform/entitlements/catalogue";
+import { moduleUseFor } from "@/platform/access/module-use";
 
 /**
  * COMPOSITION ROOT for the building page's "Businesses" read (Brief 16 item 6;

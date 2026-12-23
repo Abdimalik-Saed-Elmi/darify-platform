@@ -14,11 +14,11 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { openAssocBuildingAttachment } from "@/areas/assoc/building-attachment.service";
+import { openAssocBuildingAttachment } from "@/business/assoc/building-attachment.service";
 import { attachBuildingHandler } from "./BuildingAttachmentController";
-import { AmendAssocBuildingAttachment, ChangeAssocCommittee, ChangeAssocSharedParts, ReadAssocBuildingPeriods } from "@/areas/assoc/building-door/application/assoc-building-door";
-import { PrismaAssocBuildingDoor } from "@/areas/assoc/building-door/infrastructure/prisma-assoc-building-door";
-import { AssocBuildingDoorController } from "@/areas/assoc/building-door/presentation/assoc-building-door.controller";
+import { AmendAssocBuildingAttachment, ChangeAssocCommittee, ChangeAssocSharedParts, ReadAssocBuildingPeriods } from "@/business/assoc/building-door/application/assoc-building-door";
+import { PrismaAssocBuildingDoor } from "@/business/assoc/building-door/infrastructure/prisma-assoc-building-door";
+import { AssocBuildingDoorController } from "@/business/assoc/building-door/presentation/assoc-building-door.controller";
 
 // #110 (P2-12): the amendment is NestJS's; the controller is built here as its module builds it.
 const assocDoor = (() => { const s = new PrismaAssocBuildingDoor(); return new AssocBuildingDoorController(new ReadAssocBuildingPeriods(s), new AmendAssocBuildingAttachment(s), new ChangeAssocSharedParts(s), new ChangeAssocCommittee(s)); })();

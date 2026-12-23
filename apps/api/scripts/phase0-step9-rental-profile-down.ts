@@ -9,7 +9,7 @@
  *   npx ts-node -r tsconfig-paths/register scripts/phase0-step9-rental-profile-down.ts [--dry-run]   (or DRY_RUN=1)
  */
 import "dotenv/config";
-import { rentalProfilesDown, type BackfillDb } from "../src/areas/pm/rental-profile/rental-profile-backfill";
+import { rentalProfilesDown, type BackfillDb } from "../src/business/pm/rental-profile/rental-profile-backfill";
 
 export default async function hook(client: unknown): Promise<void> {
   await rentalProfilesDown(client as BackfillDb, { dryRun: false, log: (m) => console.log(`    ${m}`) });

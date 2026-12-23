@@ -10,7 +10,7 @@ import {
   mayResetPasswordFor,
   PASSWORD_RESET_REFUSED,
   passwordResetRefusal,
-} from "@/areas/platform/access/password-reset-roles";
+} from "@/platform/access/password-reset-roles";
 import {
   utilityUserCreateSchema,
   utilityUserUpdateSchema,

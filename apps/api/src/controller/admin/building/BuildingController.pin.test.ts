@@ -13,14 +13,14 @@ vi.mock("@/lib/audit-log-writer", () => ({ createAuditLog: async () => undefined
 vi.mock("@/utils/plan-limits", async (importActual) => ({ ...(await importActual<typeof import("@/utils/plan-limits")>()), checkPlanLimit: async () => undefined }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 
-import { registerCompanyCountryReader } from "@/areas/core/address/company-country-port";
-import { readCompanyCountry } from "@/areas/platform/company-country";
+import { registerCompanyCountryReader } from "@/business/core/address/company-country-port";
+import { readCompanyCountry } from "@/platform/company-country";
 import * as C from "./BuildingController";
-import { BuildingController as NestBuildingController } from "@/areas/core/building/presentation/building.controller";
-import { UpdateBuilding } from "@/areas/core/building/application/update-building";
-import { CreateBuilding } from "@/areas/core/building/application/create-building";
-import { PrismaBuildingRepository } from "@/areas/core/building/infrastructure/prisma-building.repository";
-import { AuditLogBuildingTrail } from "@/areas/core/building/infrastructure/audit-log.building-audit-trail";
+import { BuildingController as NestBuildingController } from "@/business/core/building/presentation/building.controller";
+import { UpdateBuilding } from "@/business/core/building/application/update-building";
+import { CreateBuilding } from "@/business/core/building/application/create-building";
+import { PrismaBuildingRepository } from "@/business/core/building/infrastructure/prisma-building.repository";
+import { AuditLogBuildingTrail } from "@/business/core/building/infrastructure/audit-log.building-audit-trail";
 
 // #107 (B5): PUT /buildings/:buildingId is NestJS's now; the edit calls go through its controller and service,
 // wired as building.module.ts wires them (the Company writable: its guard is the route's, not under test here).

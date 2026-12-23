@@ -14,7 +14,7 @@ import type { Request, Response } from "express";
  * Written to FAIL on the parent (phase-0/boundaries @ 65a58c3: Hassan sees ten flats and Hodan and
  * Cali) and PASS after. FakePrisma with the schema, through the real handlers and report services;
  * only the global client is the fake. The predicate and the money are in
- * src/areas/pm/pm-unit-scope.b17.test.ts. Every name and number is invented.
+ * src/business/pm/pm-unit-scope.b17.test.ts. Every name and number is invented.
  *
  * NOTE: the fake returns the whole row whatever `select` says, so no row's key list is asserted.
  */
@@ -26,10 +26,10 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { UnitController } from "@/areas/core/unit/presentation/unit.controller";
-import { ListBuildingUnits, ListCompanyUnits } from "@/areas/core/unit/application/read-units";
-import { PrismaUnitRepository } from "@/areas/core/unit/infrastructure/prisma-unit.repository";
-import { pmUnitFacts } from "@/areas/pm/unit-facts";
+import { UnitController } from "@/business/core/unit/presentation/unit.controller";
+import { ListBuildingUnits, ListCompanyUnits } from "@/business/core/unit/application/read-units";
+import { PrismaUnitRepository } from "@/business/core/unit/infrastructure/prisma-unit.repository";
+import { pmUnitFacts } from "@/business/pm/unit-facts";
 import { getAllBuildings, getBuildingById, getBuildingReport } from "@/controller/admin/building/BuildingController";
 import { listOwners } from "@/controller/admin/owner/OwnerController";
 import { listUnitAssignments } from "@/controller/admin/owner/UnitAssignmentController";
@@ -58,7 +58,7 @@ const D = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const NOW = new Date("2026-11-13T09:00:00Z");
 
 /*
- * #108: the two unit lists are NestJS's (src/areas/core/unit); their Express handlers are deleted. They are driven
+ * #108: the two unit lists are NestJS's (src/business/core/unit); their Express handlers are deleted. They are driven
  * here through the real controller with the services the module binds (the others are not reached by these tests).
  */
 const unitRepo = new PrismaUnitRepository(pmUnitFacts);

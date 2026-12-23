@@ -7,7 +7,7 @@ import {
 } from "@prisma/client";
 import { addDays, addMonths, addYears, startOfDay, isBefore, max, min } from "date-fns";
 import prisma from "@/lib/prisma";
-import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { companyTimeZone } from "@/platform/company-time-zone";
 import {
   BILLING_PERIOD_STANDARD,
   type BillingPeriodStandardValue,

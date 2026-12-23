@@ -1,7 +1,7 @@
 import { RequestMethod } from "@nestjs/common";
-import { PersonModule } from "@/areas/core/person/person.module";
-import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
-import { companyWritability } from "@/areas/platform/access/company-writability";
+import { PersonModule } from "@/business/core/person/person.module";
+import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/business/core/person/presentation/person.routes";
+import { companyWritability } from "@/platform/access/company-writability";
 import type { BoundRoute } from "./chain";
 
 /** #106: the Company's Persons - PersonModule, as the composition root registers it. */

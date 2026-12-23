@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import {
   createInvoice,
   updateInvoice,
@@ -72,7 +72,7 @@ const financialRoutes = Router();
  *     /accounts            4 writes   a Cash & Bank Account
  *     /payment-methods     3 writes   how money is taken
  *     /bank-deposits       2 writes   cash banked
- *   (#205, P3 M01: these nine are NestJS's now - src/areas/books/cash-and-bank - bound by
+ *   (#205, P3 M01: these nine are NestJS's now - src/business/books/cash-and-bank - bound by
  *   src/routes/nest/binders/cash-and-bank.ts behind the mount's guards alone, still ungated.)
  *
  *   PROPERTY MANAGEMENT, gated below - every one bills somebody
@@ -108,10 +108,10 @@ financialRoutes.use("/utility-charges", requirePmForWrites("/financial/utility-c
 financialRoutes.use("/owner-invoices", requirePmForWrites("/financial/owner-invoices"));
 financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/owner-invoice-payments"));
 
-// #205 (P3 M01): /accounts, /payment-methods and /bank-deposits are NestJS's (src/areas/books/cash-and-bank),
+// #205 (P3 M01): /accounts, /payment-methods and /bank-deposits are NestJS's (src/business/books/cash-and-bank),
 // served by the gateway ahead of this router on both mounts; their Express registrations are deleted.
 
-// Invoices. #222 (P3 M02): the reads, cancel, send-reminder and DELETE are NestJS's (src/areas/pm/invoices), served by
+// Invoices. #222 (P3 M02): the reads, cancel, send-reminder and DELETE are NestJS's (src/business/pm/invoices), served by
 // the gateway ahead of this router on both mounts. The four writes below stay here until the owner rules on #222.
 financialRoutes.post("/invoices/bulk-generate", bulkInvoiceGenerate);
 financialRoutes.post("/invoices/auto-generate", autoGenerateInvoices);

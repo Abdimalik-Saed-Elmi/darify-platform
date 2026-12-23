@@ -1,4 +1,4 @@
-import { changeOwnership } from "@/areas/core/ownership.service";
+import { changeOwnership } from "@/business/core/ownership.service";
 import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
 import { UserRole } from "@prisma/client";

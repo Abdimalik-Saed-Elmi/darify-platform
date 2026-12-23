@@ -98,7 +98,7 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
   beforeAll(async () => {
     (await import("@/routes/books-module-ports")).registerBooksModulePorts();
     // Loaded beforehand, so that a side of a race spends its time in the database.
-    await Promise.all([invoices(), payments(), import("@/areas/pm/invoices/presentation/invoices.controller"), import("@/areas/pm/invoices/infrastructure/service.invoice-register"), import("@/services/utility/utility-charge.service"), import("@/controller/admin/financial/UtilityChargeController")]);
+    await Promise.all([invoices(), payments(), import("@/business/pm/invoices/presentation/invoices.controller"), import("@/business/pm/invoices/infrastructure/service.invoice-register"), import("@/services/utility/utility-charge.service"), import("@/controller/admin/financial/UtilityChargeController")]);
   }, 120_000);
   /** After the case's own assertions, so that a case that fails says what was left behind as well. */
   afterEach(() => {
@@ -156,8 +156,8 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
   const bulk = async (leases: string[]) => call((await invoices()).bulkInvoiceGenerate, { periodStart: "2025-03-01", periodEnd: "2025-03-31", selections: leases.map((leaseId) => ({ leaseId })) });
   const auto = async () => call((await invoices()).autoGenerateInvoices, {});
   const cancel = async (invoiceId: string) => {
-    const { InvoicesController } = await import("@/areas/pm/invoices/presentation/invoices.controller");
-    const { ServiceInvoiceRegister } = await import("@/areas/pm/invoices/infrastructure/service.invoice-register");
+    const { InvoicesController } = await import("@/business/pm/invoices/presentation/invoices.controller");
+    const { ServiceInvoiceRegister } = await import("@/business/pm/invoices/infrastructure/service.invoice-register");
     const c = new InvoicesController(new ServiceInvoiceRegister());
     return call((q, s) => c.cancelInvoice(q, s) as Promise<unknown>, { reason: "wrong tenant" }, { invoiceId });
   };
@@ -553,7 +553,7 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
   // ---------------------------------------------------------------- utility charges
   const metered = async () => {
     const p = db();
-    const { openPmBuildingAttachment } = await import("@/areas/pm/building-attachment.service");
+    const { openPmBuildingAttachment } = await import("@/business/pm/building-attachment.service");
     await openPmBuildingAttachment(p as never, { companyId: ids.company, buildingId: ids.building, effectiveFrom: day(1, 1), ownerRecorded: false });
     await p.rentalUnit.create({ data: { companyId: ids.company, unitId: here.unit, effectiveFrom: day(1, 1) } as never });
     for (const type of ["WATER", "ELECTRICITY"] as const) await p.utilityCompany.create({ data: { parentCompanyId: ids.company, name: type, type, isOwnCompanyUtility: true, isActive: true, isDeleted: false, ratePerUnit: 2, fixedAmount: 0 } as never });

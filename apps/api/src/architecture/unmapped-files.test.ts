@@ -22,7 +22,7 @@ describe("brief 9 GU: every checked file maps to an area, is a composition root,
   });
 
   it("passes a new file that is mapped or is a composition root", () => {
-    expect(unmappedFileFailures([...paths, "src/areas/sales/new.ts", "src/routes/admin/x/X.Routes.ts", "src/prisma/new-backfill.ts", "src/lib/x.ts"], resolve, root)).toEqual([]);
+    expect(unmappedFileFailures([...paths, "src/business/sales/new.ts", "src/routes/admin/x/X.Routes.ts", "src/prisma/new-backfill.ts", "src/lib/x.ts"], resolve, root)).toEqual([]);
   });
 
   it("fails on a stale entry: a listed file that is now mapped, or gone", () => {

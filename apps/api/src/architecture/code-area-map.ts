@@ -9,18 +9,26 @@ import { AREAS, type Area } from "./areas";
  * mapped. Unmapped files are unchecked and counted in the report. The first
  * matching rule wins, so specific files come before their directories.
  *
- * Any future `src/areas/<area>/**` file is mapped automatically (first rules).
+ * Any future file in an area's own folder is mapped automatically (first rules): `src/platform/**` for platform,
+ * `src/platform/billing/**` for billing, `src/business/<area>/**` for every other area (ADR-060).
  */
 export interface CodeAreaRule {
   glob: string;
   area: Area;
 }
 
+/** An area's own folder (ADR-060). The kernel has none here: its folder is src/kernel, below. */
+export const areaFolder = (area: Exclude<Area, "kernel">): string =>
+  area === "platform" ? "src/platform" : area === "billing" ? "src/platform/billing" : `src/business/${area}`;
+
 const r = (area: Area, ...globs: string[]): CodeAreaRule[] => globs.map((glob) => ({ glob, area }));
 
 export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
-  // Future layout: one folder per area.
-  ...AREAS.map((area) => ({ glob: `src/areas/${area}/**`, area })),
+  // One folder per area. Billing comes first: its folder is inside platform's, and the first matching rule wins.
+  ...(["billing", ...AREAS.filter((a) => a !== "billing" && a !== "kernel")] as Exclude<Area, "kernel">[]).map((area) => ({
+    glob: `${areaFolder(area)}/**`,
+    area,
+  })),
   // The kernel's own folder, once the build moves the machinery (KERNEL-SPLIT-design.md §2.3).
   { glob: "src/kernel/**", area: "kernel" },
 
@@ -98,7 +106,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ...r("platform", "src/utils/pdfGenerator.ts"),
 
   // ----- brief 8 section I -----
-  // Contract A2: each new file outside src/areas/** has its own line. The handover's HTTP layer is core
+  // Contract A2: each new file outside the areas' own folders has its own line. The handover's HTTP layer is core
   // (it imports no Module); the Modules' ports are wired in src/routes/admin/unit/UnitHandover.Routes.ts.
   ...r("core", "src/controller/admin/unit/UnitHandoverController.ts", "src/validation/admin/unit/UnitHandoverValidation.ts"),
   // ----- end brief 8 section I -----
@@ -110,8 +118,8 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ),
   ...r("platform", "src/middlewares/module-switch.ts", "src/middlewares/module-switch.test.ts"),
   // ----- brief 9 SW -----
-  // Contract §1: each new file outside src/areas/** and src/services/books/** has its own line. The
-  // store, the four layers and the hidden-trace filters are src/areas/platform/** (the first rules);
+  // Contract §1: each new file outside the areas' own folders and src/services/books/** has its own line. The
+  // store, the four layers and the hidden-trace filters are src/platform/** (the first rules);
   // the books check is src/services/books/book-access.ts (the books folder rule); the two route files
   // are under the composition root (CODE_UNCHECKED_GLOBS). The route walker is test support (platform
   // machinery, like the switch), outside load-repo's checked set.
@@ -131,20 +139,20 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // ----- end brief 17 P2-1 slice 7 -----
 
   // ----- the named reservation link (the owner, 18 November 2026, 15:25 section 1) -----
-  // Its service and delivery are src/areas/pm/reservation/** (the first rules); its staff controller is
+  // Its service and delivery are src/business/pm/reservation/** (the first rules); its staff controller is
   // under src/controller/admin/lease/** (pm); its public route is in src/routes/authRoutes.ts, a composition root that already existed. The
   // public page's controller is the one file outside those, so it has its own line.
   ...r("pm", "src/controller/public/ReservationLinkPageController.ts"),
   // ----- end the named reservation link -----
 
   // ---- specific files inside mixed folders (before their folder rules)
-  // #163: src/controller/admin/building/BuildingMaintenanceController.ts is deleted (pm's maintenance requests are src/areas/pm/maintenance).
+  // #163: src/controller/admin/building/BuildingMaintenanceController.ts is deleted (pm's maintenance requests are src/business/pm/maintenance).
   // ----- brief 8 section C ----- the assoc admin controllers (A2)
   ...r("assoc", "src/controller/admin/assoc/**"),
   // ----- end brief 8 section C -----
   ...r("books",
     "src/services/financial/cash-and-bank-*",
-    // #205: AccountController, BankDepositController and PaymentMethodController are deleted (src/areas/books/cash-and-bank).
+    // #205: AccountController, BankDepositController and PaymentMethodController are deleted (src/business/books/cash-and-bank).
     "src/controller/admin/setting/WaafiIntegrarion.ts",
     "src/controller/public/WaafiPayWebhookController.ts",
     "src/services/waafipay.service.ts",
@@ -228,7 +236,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ),
   ...r("utility", "src/utils/utility-integration-settings.ts", "src/middlewares/utility-parent-company.ts"),
   // ----- brief 8 section G -----
-  // The sales Deal controller (its service lives in src/areas/sales). src/routes/admin/sales/** is
+  // The sales Deal controller (its service lives in src/business/sales). src/routes/admin/sales/** is
   // under the composition root (CODE_UNCHECKED_GLOBS). Matches no existing glob.
   ...r("sales", "src/controller/admin/sales/**"),
   // A byte-identical copy of section F's module switch (bb120a0), with F's own map line.
@@ -236,7 +244,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // ----- end brief 8 section G -----
 
   // ----- brief 8 section F -----
-  // Everything else F adds is under src/areas/{core,pm,sales}/** (the first rules) or is the
+  // Everything else F adds is under src/business/{core,pm,sales}/** (the first rules) or is the
   // composition root src/routes/admin/sales/** (unchecked by design, CODE_UNCHECKED_GLOBS).
   ...r("platform", "src/middlewares/module-switch.ts"),
   // ----- end brief 8 section F -----
@@ -259,7 +267,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/reminders/**",
     "src/controller/admin/financial/**",
     "src/controller/admin/lease/**",
-    // #203: src/controller/admin/tenant/** is gone (pm's tenants are src/areas/pm/tenants).
+    // #203: src/controller/admin/tenant/** is gone (pm's tenants are src/business/pm/tenants).
     "src/controller/admin/rent/**",
     "src/controller/admin/owner/**",
     "src/controller/admin/maintenance/**",
@@ -272,7 +280,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/rent/**",
     "src/validation/admin/owner/**",
   ),
-  // ----- brief 8 section B: Association Management's HTTP layer (its domain code is src/areas/assoc/**) -----
+  // ----- brief 8 section B: Association Management's HTTP layer (its domain code is src/business/assoc/**) -----
   ...r("assoc", "src/controller/admin/association/**", "src/validation/admin/association/**"),
   // ----- end brief 8 section B -----
   ...r("books", "src/services/books/**", "src/controller/admin/accounting/**", "src/validation/waafipay/**",
@@ -293,9 +301,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ),
   ...r("shop", "src/services/shop/**", "src/controller/admin/pos/**"),
   ...r("stock", "src/services/stock/**", "src/services/supplier/**", "src/controller/admin/inventory/**", "src/controller/admin/supplier/**"),
-  // #189: SupplierController.ts left src/controller/admin/supplier/ (the Suppliers list is src/areas/stock/reference-lists);
+  // #189: SupplierController.ts left src/controller/admin/supplier/ (the Suppliers list is src/business/stock/reference-lists);
   // SupplierAccountController.ts stays there.
-  // #214: DesignationController.ts and EmployeeController.ts left src/controller/admin/hrm/ (HRM people are src/areas/hr/people);
+  // #214: DesignationController.ts and EmployeeController.ts left src/controller/admin/hrm/ (HRM people are src/business/hr/people);
   // the money controllers (allowances, deductions, salary structures, advances, payroll) stay there.
   ...r("hr", "src/services/hrm/**", "src/controller/admin/hrm/**", "src/validation/admin/hrm/**"),
   ...r("platform",
@@ -309,7 +317,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/controller/global/user/**",
     "src/controller/global/audit/**",
     "src/controller/global/settings/**",
-    // #221: the e-mail, e-mail template, SMS and WhatsApp controllers left this folder (src/areas/platform/company-settings).
+    // #221: the e-mail, e-mail template, SMS and WhatsApp controllers left this folder (src/platform/company-settings).
     // #233: the alert, document and job-demo controllers too.
     "src/controller/admin/setting/**",
     "src/controller/admin/user/**",

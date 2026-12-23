@@ -24,7 +24,7 @@ import {
   propertyLinkProblems,
   type BackfillClient,
   type LiveDeleted,
-} from "../src/areas/core/property/property-backfill";
+} from "../src/business/core/property/property-backfill";
 
 const fmt = (c: LiveDeleted) => `${c.live} live, ${c.deleted} deleted`;
 

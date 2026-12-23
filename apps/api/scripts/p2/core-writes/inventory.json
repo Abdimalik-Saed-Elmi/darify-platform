@@ -312,7 +312,7 @@
     },
     {
       "key": "POST /api/v1/admin/persons/:personId/owner-login",
-      "reason": "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)"
+      "reason": "platform's: Person.Routes.ts:16 -> platform/owner-login/owner-login.controller.ts (plan 1.1)"
     },
     {
       "key": "POST /api/v1/admin/pm/buildings/:buildingId/attachment",

@@ -28,10 +28,10 @@ vi.mock("@/services/integration/platform-email-template.service", () => ({
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { createBranchUser } from "@/controller/admin/branch/BranchUsers.Controller";
 import { bootstrapOwnerForUnit, createOwner } from "@/controller/admin/owner/OwnerController";
-import { HrPeopleController } from "@/areas/hr/people/presentation/people.controller";
-import { PrismaDesignations, PrismaStaff } from "@/areas/hr/people/infrastructure/prisma-people";
-import { giveOwnerLoginHandler } from "@/areas/platform/owner-login/owner-login.controller";
-import { createTenantUser } from "@/areas/pm/tenants/infrastructure/tenant-handlers";
+import { HrPeopleController } from "@/business/hr/people/presentation/people.controller";
+import { PrismaDesignations, PrismaStaff } from "@/business/hr/people/infrastructure/prisma-people";
+import { giveOwnerLoginHandler } from "@/platform/owner-login/owner-login.controller";
+import { createTenantUser } from "@/business/pm/tenants/infrastructure/tenant-handlers";
 import { createCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
 import { createUtilityCompany } from "@/controller/admin/utility/UtilityCompanyController";
 import { createUtilityCompanyUser } from "@/controller/admin/utility/UtilityCompanyUsersController";

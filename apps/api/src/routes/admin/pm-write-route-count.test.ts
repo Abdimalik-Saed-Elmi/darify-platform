@@ -27,7 +27,7 @@ vi.mock("@/middleware/authenticate", () => ({
 }));
 
 import { listRoutes } from "@/test-support/express-routes";
-import { judgePmGating, NEVER_GATED_MOUNTS, PM_GATED_MOUNTS, under } from "@/areas/platform/access/pm-write-gate";
+import { judgePmGating, NEVER_GATED_MOUNTS, PM_GATED_MOUNTS, under } from "@/platform/access/pm-write-gate";
 
 /** His ruling: maintenance is PM ("a maintenance request lives on a unit that is let to a tenant"). */
 /**

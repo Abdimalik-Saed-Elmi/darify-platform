@@ -17,8 +17,8 @@
  * with the base code, use scripts/p0-step4-address-hook.ts, which runs step 3 and then step 4.
  */
 import "dotenv/config";
-import { backfillBuildingAddresses } from "../src/areas/core/address/address-backfill";
-import type { BackfillClient, LiveDeleted } from "../src/areas/core/property/property-backfill";
+import { backfillBuildingAddresses } from "../src/business/core/address/address-backfill";
+import type { BackfillClient, LiveDeleted } from "../src/business/core/property/property-backfill";
 import { runStep4Check } from "./p0-step4-address-check";
 
 const fmt = (c: LiveDeleted) => `${c.live} live, ${c.deleted} deleted`;

@@ -16,7 +16,7 @@ const real = (path: string) => {
   if (!f) throw new Error(`no such file ${path}`);
   return f;
 };
-const PM_READER = { path: "src/areas/pm/tenancy-encumbrance.ts", text: "export const readTenancyEncumbrance = async () => ({ subjectToTenancy: false, tenancyEndsOn: null });" };
+const PM_READER = { path: "src/business/pm/tenancy-encumbrance.ts", text: "export const readTenancyEncumbrance = async () => ({ subjectToTenancy: false, tenancyEndsOn: null });" };
 
 describe("brief 9 GU: the composition root wires, and is never a hop (F-2, A8)", { timeout: 120_000 }, () => {
   it("passes on today's repository", () => {
@@ -25,20 +25,20 @@ describe("brief 9 GU: the composition root wires, and is never a hop (F-2, A8)",
   });
 
   it("the review's one-line laundering file fails twice: the re-export, and the sales file importing it", () => {
-    const hop = { path: "src/routes/admin/sales/archrev-hop.ts", text: 'export { readTenancyEncumbrance as archRevReader } from "@/areas/pm/tenancy-encumbrance";' };
-    const sales = { path: "src/areas/sales/archrev-probe.ts", text: 'import { archRevReader } from "@/routes/admin/sales/archrev-hop";\nexport const r = archRevReader;' };
+    const hop = { path: "src/routes/admin/sales/archrev-hop.ts", text: 'export { readTenancyEncumbrance as archRevReader } from "@/business/pm/tenancy-encumbrance";' };
+    const sales = { path: "src/business/sales/archrev-probe.ts", text: 'import { archRevReader } from "@/routes/admin/sales/archrev-hop";\nexport const r = archRevReader;' };
     // The hole it closes: the area check alone sees nothing (the routes file is unchecked).
     const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
     expect(checkCode({ files: [hop, sales, PM_READER], areaOfFile: makeAreaResolver(CODE_AREA_MAP), areaOfModel, coreMirrors: {}, allowlist: [] }).failures).toEqual([]);
     expect(check([hop, sales, PM_READER])).toEqual([
-      expect.stringMatching(/^src\/routes\/admin\/sales\/archrev-hop\.ts:1 re-exports names from src\/areas\/pm\/tenancy-encumbrance\.ts/),
-      expect.stringMatching(/^src\/areas\/sales\/archrev-probe\.ts:1 imports src\/routes\/admin\/sales\/archrev-hop\.ts, a composition root/),
+      expect.stringMatching(/^src\/routes\/admin\/sales\/archrev-hop\.ts:1 re-exports names from src\/business\/pm\/tenancy-encumbrance\.ts/),
+      expect.stringMatching(/^src\/business\/sales\/archrev-probe\.ts:1 imports src\/routes\/admin\/sales\/archrev-hop\.ts, a composition root/),
     ]);
   });
 
   it("R1: any checked file importing a routes file fails, by a relative path, require or dynamic import too", () => {
     const route = { path: "src/routes/admin/x/X.Routes.ts", text: "export default 1;" };
-    expect(check([route, { path: "src/areas/assoc/a.ts", text: 'import r from "../../routes/admin/x/X.Routes";\nexport const a = r;' }])).toHaveLength(1);
+    expect(check([route, { path: "src/business/assoc/a.ts", text: 'import r from "../../routes/admin/x/X.Routes";\nexport const a = r;' }])).toHaveLength(1);
     expect(check([route, { path: "src/services/s.ts", text: 'export const a = () => require("@/routes/admin/x/X.Routes");' }])).toHaveLength(1);
     expect(check([route, { path: "src/utils/u.ts", text: 'export const a = () => import("@/routes/admin/x/X.Routes");' }])).toHaveLength(1);
     // And src/index.ts, the other composition root.
@@ -53,19 +53,19 @@ describe("brief 9 GU: the composition root wires, and is never a hop (F-2, A8)",
 
   it("R2: a routes file re-exporting another area's code fails, in each form", () => {
     const forms = [
-      'export * from "@/areas/pm/tenancy-encumbrance";',
-      'import { readTenancyEncumbrance } from "@/areas/pm/tenancy-encumbrance";\nexport { readTenancyEncumbrance };',
-      'import { readTenancyEncumbrance as r } from "@/areas/pm/tenancy-encumbrance";\nexport { r as reader };',
-      'import { readTenancyEncumbrance } from "@/areas/pm/tenancy-encumbrance";\nexport default readTenancyEncumbrance;',
-      'import * as pm from "@/areas/pm/tenancy-encumbrance";\nexport const reader = pm.readTenancyEncumbrance;',
+      'export * from "@/business/pm/tenancy-encumbrance";',
+      'import { readTenancyEncumbrance } from "@/business/pm/tenancy-encumbrance";\nexport { readTenancyEncumbrance };',
+      'import { readTenancyEncumbrance as r } from "@/business/pm/tenancy-encumbrance";\nexport { r as reader };',
+      'import { readTenancyEncumbrance } from "@/business/pm/tenancy-encumbrance";\nexport default readTenancyEncumbrance;',
+      'import * as pm from "@/business/pm/tenancy-encumbrance";\nexport const reader = pm.readTenancyEncumbrance;',
     ];
     for (const text of forms) {
-      expect(check([{ path: "src/routes/admin/sales/hop.ts", text }, PM_READER]), text).toEqual([expect.stringMatching(/re-exports .* from src\/areas\/pm\/tenancy-encumbrance\.ts/)]);
+      expect(check([{ path: "src/routes/admin/sales/hop.ts", text }, PM_READER]), text).toEqual([expect.stringMatching(/re-exports .* from src\/business\/pm\/tenancy-encumbrance\.ts/)]);
     }
   });
 
   it("R2: wiring an import, and re-exporting another routes file, pass (Sales.Routes.ts and Branch.Routes.ts shapes)", () => {
-    const wiring = 'import { readTenancyEncumbrance } from "@/areas/pm/tenancy-encumbrance";\nconst make = (x: unknown) => x;\nexport const controller = make({ readEncumbrance: (u: unknown) => readTenancyEncumbrance() });\nexport default controller;';
+    const wiring = 'import { readTenancyEncumbrance } from "@/business/pm/tenancy-encumbrance";\nconst make = (x: unknown) => x;\nexport const controller = make({ readEncumbrance: (u: unknown) => readTenancyEncumbrance() });\nexport default controller;';
     expect(check([{ path: "src/routes/admin/sales/Sales.Routes.ts", text: wiring }, PM_READER])).toEqual([]);
     expect(check([real("src/routes/admin/branch/Branch.Routes.ts"), real("src/routes/admin/building/Building.Routes.ts")])).toEqual([]);
   });

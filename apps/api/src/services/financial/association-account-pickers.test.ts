@@ -7,8 +7,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { CashAndBankController } from "@/areas/books/cash-and-bank/presentation/cash-and-bank.controller";
-import { ServiceCashAndBankBooks } from "@/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
+import { CashAndBankController } from "@/business/books/cash-and-bank/presentation/cash-and-bank.controller";
+import { ServiceCashAndBankBooks } from "@/business/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
 
 // #205: the handlers are NestJS's CashAndBankController, composed as CashAndBankModule composes it.
 const cashAndBank = new CashAndBankController(new ServiceCashAndBankBooks());

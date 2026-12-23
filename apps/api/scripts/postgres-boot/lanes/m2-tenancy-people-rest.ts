@@ -13,13 +13,13 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import leaseUnderTenantRoutes from "@/routes/admin/lease/LeaseUnderTenant.Routes";
 import unitAssignmentListRoutes from "@/routes/admin/owner/UnitAssignment.Routes";
 
 /**
- * #203: the tenant reads of this lane are served by NestJS (src/areas/pm/tenants, through
+ * #203: the tenant reads of this lane are served by NestJS (src/business/pm/tenants, through
  * src/routes/nest/binders/tenants.ts); their Express routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted.
  */
 export const ported = [

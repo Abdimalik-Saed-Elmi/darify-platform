@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ownershipsHeldOn, type OwnershipSpanForPeriod } from "@/areas/core/ownership-period";
+import { ownershipsHeldOn, type OwnershipSpanForPeriod } from "@/business/core/ownership-period";
 import { ownershipHeldOn } from "./owner-invoice-rules";
 
 /**

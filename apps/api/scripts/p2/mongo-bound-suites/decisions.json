@@ -415,80 +415,80 @@
     "src/architecture/brief11-s5-kernel.test.ts": {
       "decision": "move",
       "reason": "Asserts BY PATH that UnitCompany.Routes.ts is a composition root and UnitCompanyController.ts resolves to area core (K-C6). Deleting either makes real()/resolve() fail. Re-pointed at the NestJS units module files: the same two claims must hold of them.",
-      "noLongerReaches": "#108 deleted UnitCompany.Routes.ts and UnitCompanyController.ts and re-pointed this test, as decided: K-C6 is asserted of src/routes/nest/ported-routes.ts (the composition root that binds the units module's ports) and of src/areas/core/unit/application/read-units.ts (which resolves to area core). It reads no Express router or handler of the module any more."
+      "noLongerReaches": "#108 deleted UnitCompany.Routes.ts and UnitCompanyController.ts and re-pointed this test, as decided: K-C6 is asserted of src/routes/nest/ported-routes.ts (the composition root that binds the units module's ports) and of src/business/core/unit/application/read-units.ts (which resolves to area core). It reads no Express router or handler of the module any more."
     },
     "src/architecture/composition-root.test.ts": {
       "decision": "move",
       "reason": "Reads Building.Routes.ts and Branch.Routes.ts by path to prove the composition root wires and is never a hop. The NestJS buildings module that registers the company-country reader becomes the composition root; the test is re-pointed at it."
     },
-    "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": {
+    "src/business/core/ownership-writes/ownership-writes.postgres.test.ts": {
       "decision": "move",
       "reason": "#207 (P3 M05): the real-PostgreSQL test of the ported ownership writes. It imports UNIT_HANDOVER_PORTS (and the handover's Module rule) from UnitHandover.Routes.ts to build the NestJS controller exactly as its module builds it; the Express handover registration is already deleted. When unitHistoryRoutes, the file's last route, leaves for NestJS, the ports move with it to the units composition and this import is re-pointed there; its assertions are unchanged."
     },
-    "src/areas/core/ownership-writes/unit-handover.postgres.test.ts": {
+    "src/business/core/ownership-writes/unit-handover.postgres.test.ts": {
       "decision": "move",
       "reason": "#210: the real-PostgreSQL test of the unit handover. It imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts to build the NestJS controller exactly as its module builds it, as ownership-writes.postgres.test.ts does. When unitHistoryRoutes, the file's last route, leaves for NestJS, the ports move with it to the units composition and this import is re-pointed there; its assertions are unchanged."
     },
-    "src/areas/core/ownership-single-writer.test.ts": {
+    "src/business/core/ownership-single-writer.test.ts": {
       "decision": "stays",
       "reason": "Scans every production file for writes to Ownership; names scripts/p2/core-writes/observe.ts as a read-only exception. It will scan the NestJS files automatically.",
       "whyNotACall": "It reads source text only; the 56 hits are observe.ts's and the core-writes helpers' route literals reached through its exception path, not calls."
     },
-    "src/areas/core/unit-handover.mongo.test.ts": {
+    "src/business/core/unit-handover.mongo.test.ts": {
       "decision": "move",
       "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts (the composition of the sales/pm/assoc handover ports). The port moves that composition into the NestJS units module's provider; this import is re-pointed there. Its assertions (handover across the three businesses on a real mongod, skipIf no local mongod) are unchanged and are not the comparator's to express."
     },
-    "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts": {
+    "src/business/pm/save-routes/lease-discount-billing.postgres.test.ts": {
       "decision": "stays",
       "reason": "Lease discounts on the invoiced rent, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls lease saves, invoice saves and the payment context only, none of them a buildings/core route; /units/:unitId is the parent in the path."
     },
-    "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/expense-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of expenses and their categories, invoices, owner invoices and the books, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls expense, invoice, owner invoice and accounting saves only, none of them a buildings/core route; no path in it names a Building or a Unit."
     },
-    "src/areas/pm/save-routes/lease-discount.postgres.test.ts": {
+    "src/business/pm/save-routes/lease-discount.postgres.test.ts": {
       "decision": "stays",
       "reason": "The discount of a lease on its two save routes, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls POST /units/:unitId/leases and PUT /leases/:leaseId only, neither of them a buildings/core route; /units/:unitId is the parent in the path."
     },
-    "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/lease-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of leases, rent schedules, reservations and owner logins, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls lease, rent schedule, reservation and owner-login saves only, none of them a buildings/core route; /units/:unitId and /persons/:personId are the parents in their paths."
     },
-    "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/owner-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of owners, their money and a building's period in Property Management, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls owner, owner money, owner service charge and Property Management attachment saves only, none of them a buildings/core route; /pm/buildings/:buildingId and /owners/:ownerId/units/:unitId are Property Management and owner paths that name a Building or a Unit as their parent."
     },
-    "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/payment-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes that take, split, cancel or refund a payment, and the payment settings and callbacks, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls payment, bill payment, payment settings and provider callback saves only, none of them a buildings/core route; /companies/:id is the parent in the platform billing paths."
     },
-    "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/payroll-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of payroll (allowances, deductions, salary structures, advances and payrolls), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls payroll saves only, none of them a buildings/core route; no path in it names a Building or a Unit."
     },
-    "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/utility-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of utilities (meter readings billed on Invoices, Service Providers and their logins, Bulk Bills, and the service provider portal's bills), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls utility charge, Service Provider, Bulk Bill and service provider portal saves only, none of them a buildings/core route; /units/:unitId in the portal's statement path is a utility path that names a Unit as its parent."
     },
-    "src/areas/pm/save-routes/shop-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/shop-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of the shop and stock (Supplies, Shop Products, Shop sales, and Supplier Bills and payouts), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls Supply, Shop Product, Shop sale and Supplier account saves only, none of them a buildings/core route; no path in it names a Building or a Unit."
     },
-    "src/areas/pm/save-routes/auth-users-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/auth-users-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of sign-in, users and messages (signing in and out, invitations, the Company's and the platform's logins, module access, alarms, the automation run, messages, and the platform's e-mail, SMS and WhatsApp settings), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls sign-in, user, module access, alarm, automation, message and integration saves only, none of them a buildings/core route; /branches/:branchId/users is the users router mounted under a Building's legacy alias, served by the users controller, not a buildings/core handler."
     },
-    "src/areas/pm/save-routes/platform-save-routes.postgres.test.ts": {
+    "src/business/pm/save-routes/platform-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of the platform and settings (the Company's profile and lease terms, platform staff's Companies, plans, memberships and billing settings, Module switches, e-mail templates and system settings, an audit row hidden, and a login's own password), by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls Company, plan, membership, Entitlement, e-mail template, settings, audit log and password saves only, none of them a buildings/core route; no path in it names a Building or a Unit."
@@ -498,21 +498,21 @@
       "reason": "The proofs of the pure judges in src/test-support/pg-save-routes.ts. That file loads the whole app when a suite starts it, so the walk reaches the module through the mounts; this test starts no app.",
       "whyNotACall": "It judges made-up route lists and rows; it loads no router and sends no request."
     },
-    "src/areas/platform/access/pm-write-gate.test.ts": {
+    "src/platform/access/pm-write-gate.test.ts": {
       "decision": "stays",
       "reason": "Planted failures for the pure judge judgePmGating over synthetic route lists.",
       "whyNotACall": "The 12 module paths are synthetic ListedForGating rows built in the test; no router is loaded and no route is called."
     },
-    "src/areas/platform/owner-login/owner-login.mongo.test.ts": {
+    "src/platform/owner-login/owner-login.mongo.test.ts": {
       "decision": "move",
       "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts, as unit-handover.mongo.test.ts; re-pointed at the NestJS module's provider. Its subject is platform's owner login, unchanged."
     },
-    "src/areas/pm/rental-profile/unit-creators.test.ts": {
+    "src/business/pm/rental-profile/unit-creators.test.ts": {
       "decision": "move",
       "reason": "The static half of the one-RentalProfile-per-Unit gate: it expects BuildingUnitController.ts and BuildingController.ts among the Unit creators and reads BuildingController's text. A unit-level invariant (ledger review S7) - never retired. The deletion PR names the NestJS buildings/units service files in their place, and the scan must still find every Unit creator.",
-      "noLongerReaches": "#109 deleted BuildingController's create handler and autoGenerateBuildingUnits; this test now reads src/areas/core/building/infrastructure/prisma-building.repository.ts (PrismaBuildingRepository.generateUnits, which creates each Unit with its RentalProfile in one transaction) and makes the same three assertions there. It reads no Express handler any more."
+      "noLongerReaches": "#109 deleted BuildingController's create handler and autoGenerateBuildingUnits; this test now reads src/business/core/building/infrastructure/prisma-building.repository.ts (PrismaBuildingRepository.generateUnits, which creates each Unit with its RentalProfile in one transaction) and makes the same three assertions there. It reads no Express handler any more."
     },
-    "src/areas/sales/deal-papers-private.test.ts": {
+    "src/business/sales/deal-papers-private.test.ts": {
       "decision": "stays",
       "reason": "Sales' deal papers go to the private bucket prefix.",
       "whyNotACall": "Its 'units' is an object-storage key prefix (private/units/<company>/...), asserted on a faked S3 client; no route is called."
@@ -534,7 +534,7 @@
       "decision": "move",
       "reason": "Unit tests of the unit photo handlers and that they share BuildingController's URL rule. Moved with the handlers into the NestJS units module.",
       "movedTo": [
-        "src/areas/core/unit/application/unit-pictures.photo.test.ts"
+        "src/business/core/unit/application/unit-pictures.photo.test.ts"
       ]
     },
     "src/controller/manager/manager-pm-scope.b17.test.ts": {
@@ -560,7 +560,7 @@
     },
     "src/gateway/overrides-handover.test.ts": {
       "decision": "move",
-      "reason": "Issue #153 (P3-1, M4): the proof for the four /global/selling routes (grant, revoke, the overrides and the bill), now served by NestJS (src/areas/billing/overrides). It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/overrides.json, recorded from the Express routes at e4f4cb21 (routes on Express, before the kind fix) and never re-recorded after the deletion; its twin scenarios seed the Company's overrides in the PostgreSQL client's spelling and must answer the MongoDB recording (the pin's own answer to them, the bug, is kept as postgresSpellingAtPin). The write comparator proves grant and revoke against MongoDB and PostgreSQL as well."
+      "reason": "Issue #153 (P3-1, M4): the proof for the four /global/selling routes (grant, revoke, the overrides and the bill), now served by NestJS (src/platform/billing/overrides). It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/overrides.json, recorded from the Express routes at e4f4cb21 (routes on Express, before the kind fix) and never re-recorded after the deletion; its twin scenarios seed the Company's overrides in the PostgreSQL client's spelling and must answer the MongoDB recording (the pin's own answer to them, the bug, is kept as postgresSpellingAtPin). The write comparator proves grant and revoke against MongoDB and PostgreSQL as well."
     },
     "src/gateway/building-put-handover.test.ts": {
       "decision": "move",
@@ -568,7 +568,7 @@
     },
     "src/gateway/invoices-handover.test.ts": {
       "decision": "move",
-      "reason": "Issue #222 (P3 M02): the proof for the six invoice writes (cancel, DELETE, send-reminder) and the five invoice reads per mount, now served by NestJS (src/areas/pm/invoices). It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/invoices.json, recorded from the Express routes at the pin (the last commit with them) and never re-recorded after the deletion. The write comparator proves the six writes against MongoDB and PostgreSQL as well."
+      "reason": "Issue #222 (P3 M02): the proof for the six invoice writes (cancel, DELETE, send-reminder) and the five invoice reads per mount, now served by NestJS (src/business/pm/invoices). It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/invoices.json, recorded from the Express routes at the pin (the last commit with them) and never re-recorded after the deletion. The write comparator proves the six writes against MongoDB and PostgreSQL as well."
     },
     "src/gateway/business-doors-handover.test.ts": {
       "decision": "move",
@@ -753,9 +753,9 @@
     },
     "src/gateway/platform-catalogue-handover.test.ts": {
       "decision": "move",
-      "reason": "Issue #204's proof (P3 M25, platform billing A) for every route of the platform catalogue - the ten plan writes, the four promo-code writes and the six reads of /global/plans and /global/promo-codes - now served by NestJS (src/areas/billing/catalogue). It reaches the module surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/platform-catalogue.json, recorded from the Express routes at the pinned ref (tag p3-pin/platform-catalogue/2026-12-17) and never re-recorded after the deletion; it carries what the write comparator cannot (every read, a COMPANY_LIST code's preview, the version-less plan's RECORD_VERSION_ONE_FIRST, the audit write that fails after the version, a promo code deleted twice, the global mount's guards, an undecodable :param on each router, the case and trailing-slash forms, OPTIONS and HEAD). Its neighbours still on Express are /global/payments and /global/companies."
+      "reason": "Issue #204's proof (P3 M25, platform billing A) for every route of the platform catalogue - the ten plan writes, the four promo-code writes and the six reads of /global/plans and /global/promo-codes - now served by NestJS (src/platform/billing/catalogue). It reaches the module surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/platform-catalogue.json, recorded from the Express routes at the pinned ref (tag p3-pin/platform-catalogue/2026-12-17) and never re-recorded after the deletion; it carries what the write comparator cannot (every read, a COMPANY_LIST code's preview, the version-less plan's RECORD_VERSION_ONE_FIRST, the audit write that fails after the version, a promo code deleted twice, the global mount's guards, an undecodable :param on each router, the case and trailing-slash forms, OPTIONS and HEAD). Its neighbours still on Express are /global/payments and /global/companies."
     },
-    "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": {
+    "src/platform/billing/catalogue/platform-catalogue.postgres.test.ts": {
       "decision": "move",
       "reason": "Issue #204's real-PostgreSQL proof for every 2xx of the platform catalogue that writes money (a plan created, a price change, version 1 recorded, a membership moved, a promo code created and amended) and the owner's rulings 6, 6 by analogy (FK) and 8. It imports the NestJS controllers and the service-backed ports their module binds - written for the port, so it is already where the deletion leaves the routes; no Express handler is loaded."
     },

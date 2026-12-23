@@ -24,8 +24,8 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import type { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { readPerson, searchPersons } from "@/areas/core/person-directory.service";
-import { syncOwnerPerson, syncTenantPerson } from "@/areas/pm/person-links";
+import { readPerson, searchPersons } from "@/business/core/person-directory.service";
+import { syncOwnerPerson, syncTenantPerson } from "@/business/pm/person-links";
 import { deleteOwner } from "./OwnerController";
 
 type Db = Prisma.TransactionClient;

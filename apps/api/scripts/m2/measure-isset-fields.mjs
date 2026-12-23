@@ -95,7 +95,7 @@ const FIELDS = [
   // measure there and the measurement is taken on the LANE COPY with ticket 79's plant in it: two
   // rows with the key ABSENT, one with an EXPLICIT null, three with a date.
   { model: "UtilityBill", field: "billingPeriodStart", need: "null", via: "UtilityPortalController.ts utilityBillPeriodWhere (GET /api/v1/utility/dashboard)" },
-  // P2-12 (#110): activeInventoryItem (src/areas/sales/inventory-item.service.ts), reached by POST
+  // P2-12 (#110): activeInventoryItem (src/business/sales/inventory-item.service.ts), reached by POST
   // /sales/buildings/:buildingId/attachment/end and by sales attach. `sukaan_b23_test` holds 0
   // SalesInventoryItem rows, so it is measured on a lane copy with P2-12's plant in it: two rows with the
   // key ABSENT, one with an EXPLICIT null, three with a date (docs/docs/findings/P2-12-business-doors/measure).

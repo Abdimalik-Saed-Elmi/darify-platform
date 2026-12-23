@@ -63,7 +63,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * Three spellings of one rule are three things to keep in step, and which one a person reads depends
  * on the door they came through.
  *
- * THE API CARRIES THE SAME RECIPE BY HAND, in `src/areas/platform/company-colours.ts` in the
+ * THE API CARRIES THE SAME RECIPE BY HAND, in `src/platform/company-colours.ts` in the
  * sukaan API repository, because the two repositories share no package - the same reason the chrome
  * recipe is written twice and held together by a test rather than imported.
  *

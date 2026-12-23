@@ -1,6 +1,6 @@
 import { RequestMethod } from "@nestjs/common";
-import { CompanyOverrideModule } from "@/areas/billing/overrides/company-override.module";
-import { COMPANY_BILLING_ROUTE, COMPANY_OVERRIDE_REVOKE_ROUTE, COMPANY_OVERRIDES_ROUTE } from "@/areas/billing/overrides/presentation/company-override.routes";
+import { CompanyOverrideModule } from "@/platform/billing/overrides/company-override.module";
+import { COMPANY_BILLING_ROUTE, COMPANY_OVERRIDE_REVOKE_ROUTE, COMPANY_OVERRIDES_ROUTE } from "@/platform/billing/overrides/presentation/company-override.routes";
 import type { BoundRoute } from "./chain";
 
 /** #153: the company overrides - CompanyOverrideModule, as the composition root registers it. */

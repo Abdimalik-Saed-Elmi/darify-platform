@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma";
-import { registerJobFailuresPort } from "@/areas/platform/ports/job-failures";
+import { registerJobFailuresPort } from "@/platform/ports/job-failures";
 import { POSTING_FAILURE_OPERATION } from "@/services/books/posting-failure.service";
 
 /**
