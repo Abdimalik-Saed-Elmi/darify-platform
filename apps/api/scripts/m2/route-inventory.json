@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-23T22:33:54.028Z",
+  "takenAt": "2026-12-23T22:53:21.706Z",
   "totals": {
-    "registrations": 721,
+    "registrations": 711,
     "byMethod": {
       "GET": 453,
-      "POST": 175,
+      "POST": 165,
       "PUT": 43,
       "DELETE": 30,
       "PATCH": 20
     },
     "reads": 453,
-    "writes": 268,
+    "writes": 258,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1160,11 +1160,6 @@
     "POST /api/v1/admin/chat/query",
     "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel",
     "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/send",
-    "POST /api/v1/admin/financial/owner-invoices",
-    "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/cancel",
-    "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/payments",
-    "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/send",
-    "POST /api/v1/admin/financial/owner-invoices/generate",
     "POST /api/v1/admin/financial/utility-charges",
     "POST /api/v1/admin/financial/utility-charges/bulk",
     "POST /api/v1/admin/financial/utility-charges/invoice-pending",
@@ -1263,11 +1258,6 @@
     "POST /api/v1/global/user/unlock/:id",
     "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel",
     "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/send",
-    "POST /api/v1/manager/financial/owner-invoices",
-    "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/cancel",
-    "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/payments",
-    "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/send",
-    "POST /api/v1/manager/financial/owner-invoices/generate",
     "POST /api/v1/manager/financial/utility-charges",
     "POST /api/v1/manager/financial/utility-charges/bulk",
     "POST /api/v1/manager/financial/utility-charges/invoice-pending",
@@ -1795,6 +1785,61 @@
     },
     {
       "route": "GET /api/v1/admin/financial/invoices/kpis",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoices",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/owner-invoices",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoices/:ownerInvoiceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/payments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/send",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoices/draft",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/owner-invoices/generate",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoices/generate/preview",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoices/kpis",
       "servedBy": "nest",
       "counted": "reads"
     },
@@ -2995,6 +3040,61 @@
     },
     {
       "route": "GET /api/v1/manager/financial/invoices/kpis",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoices",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/owner-invoices",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/payments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/send",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoices/draft",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/owner-invoices/generate",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoices/generate/preview",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoices/kpis",
       "servedBy": "nest",
       "counted": "reads"
     },

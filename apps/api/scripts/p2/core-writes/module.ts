@@ -171,7 +171,8 @@ const HRM_CARVED: Record<string, string> = {
 /**
  * #205 (P3 M01): the /financial router's 26 Property Management writes, per mount, less the three #222 (P3 M02) moved: an Invoice's
  * send-reminder, cancel and DELETE, and less the six writes of /payments (ADR-060: NestJS's, src/business/pm/payments;
- * payment-save-routes.postgres.test.ts proves them) and the seven other writes of /invoices (ADR-060: src/business/pm/invoices;
+ * payment-save-routes.postgres.test.ts proves them), the seven other writes of /invoices (ADR-060: src/business/pm/invoices) and
+ * the five of /owner-invoices (ADR-060: src/business/pm/owner-invoices;
  * expense- and payment-save-routes.postgres.test.ts prove them). Every one bills somebody (the
  * owner's cut of 16 November 2026, Financial.Routes.ts) and each is a later money slice of plan phase-3/02 section 3.
  */
@@ -186,11 +187,6 @@ const FINANCIAL_PM_CARVED: Record<string, string> = Object.fromEntries(
       [`POST ${F}/utility-charges/invoice-pending`, util],
       [`POST ${F}/utility-charges`, util],
       [`DELETE ${F}/utility-charges/:chargeId`, util],
-      [`POST ${F}/owner-invoices/generate`, oinv],
-      [`POST ${F}/owner-invoices`, oinv],
-      [`POST ${F}/owner-invoices/:ownerInvoiceId/cancel`, oinv],
-      [`POST ${F}/owner-invoices/:ownerInvoiceId/payments`, oinv],
-      [`POST ${F}/owner-invoices/:ownerInvoiceId/send`, oinv],
       [`POST ${F}/owner-invoice-payments/:paymentId/cancel`, oinv],
       [`POST ${F}/owner-invoice-payments/:paymentId/send`, oinv],
     ];

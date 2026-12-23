@@ -14,23 +14,12 @@ import {
 } from "@/controller/admin/financial/UtilityChargeController";
 
 import {
-  cancelOwnerInvoiceHandler,
   cancelOwnerInvoicePaymentHandler,
-  createOwnerInvoiceHandler,
-  generateOwnerInvoicesHandler,
-  getOwnerInvoiceById,
-  getOwnerInvoiceDraft,
-  getOwnerInvoiceKpis,
-  getOwnerInvoiceMessageContextHandler,
   getOwnerInvoicePaymentById,
   getOwnerReceiptMessageContextHandler,
   listOwnerInvoicePayments,
-  listOwnerInvoices,
-  previewGenerateOwnerInvoices,
-  recordOwnerInvoicePaymentHandler,
-  sendOwnerInvoiceHandler,
   sendOwnerReceiptHandler,
-} from "@/controller/admin/financial/OwnerInvoiceController";
+} from "@/business/pm/owner-invoices/infrastructure/owner-invoice-handlers";
 
 const financialRoutes = Router();
 
@@ -112,20 +101,8 @@ financialRoutes.post("/utility-charges", createUtilityCharge);
 financialRoutes.delete("/utility-charges/:chargeId", deleteUtilityCharge);
 
 // Owner Invoices (owner service charge, ADR 0004) — separate from tenant Invoices
-financialRoutes.get("/owner-invoices/kpis", getOwnerInvoiceKpis);
-financialRoutes.get("/owner-invoices/draft", getOwnerInvoiceDraft);
-financialRoutes.get("/owner-invoices/generate/preview", previewGenerateOwnerInvoices);
-financialRoutes.post("/owner-invoices/generate", generateOwnerInvoicesHandler);
-financialRoutes.get("/owner-invoices", listOwnerInvoices);
-financialRoutes.post("/owner-invoices", createOwnerInvoiceHandler);
-financialRoutes.get("/owner-invoices/:ownerInvoiceId", getOwnerInvoiceById);
-financialRoutes.post("/owner-invoices/:ownerInvoiceId/cancel", cancelOwnerInvoiceHandler);
-financialRoutes.post("/owner-invoices/:ownerInvoiceId/payments", recordOwnerInvoicePaymentHandler);
-financialRoutes.get(
-  "/owner-invoices/:ownerInvoiceId/message-context",
-  getOwnerInvoiceMessageContextHandler,
-);
-financialRoutes.post("/owner-invoices/:ownerInvoiceId/send", sendOwnerInvoiceHandler);
+// ADR-060: every /owner-invoices route is NestJS's (src/business/pm/owner-invoices), served by the gateway ahead of this
+// router on both mounts. The payments of Owner Invoices stay here.
 financialRoutes.get("/owner-invoice-payments", listOwnerInvoicePayments);
 financialRoutes.get("/owner-invoice-payments/:paymentId", getOwnerInvoicePaymentById);
 financialRoutes.post(

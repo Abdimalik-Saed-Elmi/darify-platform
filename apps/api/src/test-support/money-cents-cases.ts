@@ -239,7 +239,7 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
   // ---- Owner money: Owner Invoices, top-ups, payouts (schemas and parsing only; the services are another lane's) ----
 
   it("an Owner Invoice payment of 1.005 is refused 400, and nothing is written", async () => {
-    const owner = ctl(await import("@/controller/admin/financial/OwnerInvoiceController"));
+    const owner = ctl(await import("@/business/pm/owner-invoices/infrastructure/owner-invoice-handlers"));
     const invoice = (await db().ownerInvoice.create({
       data: { companyId: ids.company, ownerId: ids.owner, invoiceNumber: `OI-25-M${++invoiceNo}`, periodKey: "2025-03", periodStart: day(3, 1), periodEnd: day(3, 31), dueDate: day(3, 10), totalAmount: 25, balance: 25, status: "PENDING" } as never,
     })).id;
@@ -247,7 +247,7 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
   });
 
   it("an Owner Invoice created with a line of 25.005 is refused 400, and nothing is written", async () => {
-    const owner = ctl(await import("@/controller/admin/financial/OwnerInvoiceController"));
+    const owner = ctl(await import("@/business/pm/owner-invoices/infrastructure/owner-invoice-handlers"));
     await refusedAndNothingWritten(() => call(owner.createOwnerInvoiceHandler, { ownerId: ids.owner, month: "2025-03", lines: [{ unitId: ids.unit, rate: 25.005 }] }));
   });
 

@@ -957,6 +957,17 @@ const also = [
       expect(changesOf(before, await app.rows())).toEqual({});
     },
   },
+  {
+    title: "the run bills only Owners the sender reaches: a manager naming the Owner of another Building, an admin another Company's, bill nobody",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      for (const [who, mount, ownerId] of [[MANAGER, "manager", LUUL.id], [ADMIN, "admin", D_OWNER.id]] as const) {
+        const answer = await ok(app.request(who, "POST", `/${mount}/financial/owner-invoices/generate`, { month: "2026-12", ownerIds: [ownerId] }), 201);
+        expect(answer.body?.data).toMatchObject({ created: [], skipped: [] });
+      }
+      expect(changesOf(before, await app.rows()).owner_invoice).toBeUndefined();
+    },
+  },
   ...twice("an Owner Invoice by hand", ["owner_invoice", 1], 201, [409, /^Nimco already has owner invoice OSC-2026-\d{4} for 2026-12$/], sender(MANAGER, "POST", "/financial/owner-invoices", OWNER_DECEMBER), { lock: "owner_invoice", second: [409, "Nimco already has an owner invoice for 2026-12"] }),
   // At once the two runs may share the Owners between them: each Owner Invoice is named by one answer only.
   ...twice("the Owner Invoices of a month", ["owner_invoice", 3], 201, [201, /"created":\[\]/], sender(ADMIN, "POST", "/financial/owner-invoices/generate", { month: "2026-12" }), { lock: "owner_invoice", second: [201, /"created":\[/] }),
@@ -1137,8 +1148,91 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(admin|manager)/(${[
   "accounting/(?!payments/)",
   "expenses(/|$)",
   "financial/invoices(/(auto|bulk)-generate|/:invoiceId)?$",
-  "financial/owner-invoices(/generate|/:ownerInvoiceId/(cancel|send))?$",
+  "financial/owner-invoices(/(?!:ownerInvoiceId/payments$)|$)",
 ].join("|")})`);
+// ------------------------------------------------------------------ the reads of Owner Invoices (ADR-060)
+
+const WRONG_ROLE: ReadAsk = { why: "a tenant is refused", actor: TENANT_USER };
+const NOBODY_SIGNED_IN = { why: "nobody signed in", actor: null };
+const MANAGER_ON_ADMIN = { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin" as const] };
+const OF_BAKARA = { why: "a manager of another Building", actor: OTHER_MANAGER, mounts: ["manager" as const] };
+const OF_D = [
+  { why: "another Company's admin", actor: D_ADMIN, mounts: ["admin" as const] },
+  { why: "another Company's manager", actor: D_MANAGER, mounts: ["manager" as const] },
+];
+/** The module gate stops saves only: a read passes it. */
+const OF_S = [
+  { why: "the admin of a Company whose Property Management is suspended", actor: S_ADMIN, mounts: ["admin" as const] },
+  { why: "the manager of a Company whose Property Management is suspended", actor: S_MANAGER, mounts: ["manager" as const] },
+];
+const ANYONE_ELSE = [OF_BAKARA, ...OF_D, ...OF_S, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN];
+const ofOwnerInvoice = (of: keyof typeof made) => ({ params: madeId("ownerInvoiceId", of) });
+/** What every read of one Owner Invoice is asked: the other Building's and the other Company's too. */
+const ONE_OWNER_INVOICE = [
+  { why: "an unpaid one", ...ofOwnerInvoice("ownerInvoice") },
+  { why: "one paid in part", ...ofOwnerInvoice("ownerInvoicePart") },
+  { why: "a cancelled one", ...ofOwnerInvoice("ownerInvoiceCancelled") },
+  { why: "one of a Building this manager has not", ...ofOwnerInvoice("ownerInvoiceBakara") },
+  { why: "another Company's", ...ofOwnerInvoice("ownerInvoiceForeign") },
+  { why: "bad input: an id that is none", params: { ownerInvoiceId: "nonsense" } },
+  ...ANYONE_ELSE.map((a) => ({ ...a, ...ofOwnerInvoice("ownerInvoice") })),
+];
+/** The filters the list and its totals share. */
+const OWNER_INVOICE_FILTERS = [
+  { why: "of one Owner", query: `ownerId=${NIMCO.id}` },
+  { why: "of one month", query: "month=2026-11" },
+  { why: "of an Owner of a Building this manager has not", query: `ownerId=${LUUL.id}` },
+  { why: "another Company's Owner", query: `ownerId=${D_OWNER.id}` },
+  { why: "bad input: a month that is none", query: "month=2026-13" },
+  { why: "bad input: an Owner id that is none", query: "ownerId=nonsense" },
+];
+const OWNER_INVOICE_READS: ReadRouteCase[] = [
+  {
+    route: "GET /financial/owner-invoices",
+    asks: [
+      { why: "the first page" },
+      ...OWNER_INVOICE_FILTERS,
+      { why: "the unpaid ones", query: "status=UNPAID" },
+      { why: "the ones paid in part", query: "status=PARTIALLY_PAID" },
+      { why: "the cancelled ones", query: "status=CANCELLED" },
+      { why: "searched by the Owner's name", query: "search=fartun" },
+      { why: "searched by the name of an Owner of a Building this manager has not", query: "search=luul" },
+      { why: "one a page, the second page", query: "page=2&limit=1" },
+      { why: "bad input: a status that is none", query: "status=nonsense" },
+      { why: "bad input: a page size over the most", query: "limit=101" },
+      ...ANYONE_ELSE,
+    ],
+  },
+  { route: "GET /financial/owner-invoices/kpis", asks: [{ why: "the totals of every one" }, ...OWNER_INVOICE_FILTERS, ...ANYONE_ELSE] },
+  {
+    route: "GET /financial/owner-invoices/draft",
+    asks: [
+      { why: "a month not billed yet", query: `ownerId=${NIMCO.id}&month=2026-12` },
+      { why: "a month billed already", query: `ownerId=${NIMCO.id}&month=2026-11` },
+      { why: "a month before the Owner held a Unit", query: `ownerId=${NIMCO.id}&month=2019-01` },
+      { why: "an Owner of a Building this manager has not", query: `ownerId=${LUUL.id}&month=2026-12` },
+      { why: "an Owner of a Building this manager has not, before he held a Unit", query: `ownerId=${LUUL.id}&month=2019-01` },
+      { why: "another Company's Owner", query: `ownerId=${D_OWNER.id}&month=2026-12` },
+      { why: "bad input: no month", query: `ownerId=${NIMCO.id}` },
+      { why: "bad input: an Owner id that is none", query: "ownerId=nonsense&month=2026-12" },
+      ...ANYONE_ELSE.map((a) => ({ ...a, query: `ownerId=${NIMCO.id}&month=2026-12` })),
+    ],
+  },
+  {
+    route: "GET /financial/owner-invoices/generate/preview",
+    asks: [
+      { why: "a month not billed yet", query: "month=2026-12" },
+      { why: "a month billed already", query: "month=2026-11" },
+      { why: "a month before any Owner held a Unit", query: "month=2019-01" },
+      { why: "bad input: no month" },
+      { why: "bad input: a month that is none", query: "month=2026-13" },
+      ...ANYONE_ELSE.map((a) => ({ ...a, query: "month=2026-12" })),
+    ],
+  },
+  { route: "GET /financial/owner-invoices/:ownerInvoiceId", asks: ONE_OWNER_INVOICE },
+  { route: "GET /financial/owner-invoices/:ownerInvoiceId/message-context", asks: ONE_OWNER_INVOICE },
+];
+
 /**
  * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
  * every route of a PM mount. Where the Express mount has no such gate (/accounting, and /expenses on the manager's mount)
@@ -1159,7 +1253,6 @@ const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error
 
 // ------------------------------------------------------------------ the reads of expenses, as Express answered them
 
-const WRONG_ROLE: ReadAsk = { why: "a tenant is refused", actor: TENANT_USER };
 const NO_LOGIN: ReadAsk = { why: "nobody signed in", actor: null };
 /** The asks every list shares: each sender sees their own Company's, and a manager their own Buildings'. */
 const aList = (more: ReadAsk[] = []): ReadAsk[] => [
@@ -1187,7 +1280,7 @@ const oneRecord = (param: string, own: string, foreign: string, more: ReadAsk[] 
   { ...NO_LOGIN, params: { [param]: own } },
   ...more,
 ];
-const reads: ReadRouteCase[] = [
+const EXPENSE_READS: ReadRouteCase[] = [
   {
     route: "GET /expenses",
     asks: aList([
@@ -1235,6 +1328,7 @@ proveSaveRoutes({
   seed,
   cases: asked,
   also,
-  reads: { recording: path.join(__dirname, "__recordings__", "expense-reads.json"), cases: reads, named: INVOICE_READS },
+  // One recording for the group: the reads of expenses (lane 2) and of Owner Invoices (lane 1), each recorded on Express.
+  reads: { recording: path.join(__dirname, "__recordings__", "expense-reads.json"), cases: [...EXPENSE_READS, ...OWNER_INVOICE_READS], named: INVOICE_READS },
   named: { "DELETE /api/v1/manager/expenses/:expenseId/permanent": "Always refused to a manager; the refusal is proved in `also`." },
 });
