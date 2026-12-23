@@ -1,6 +1,7 @@
 import { CredentialsSignin, type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { API_URL } from "../../../../lib/config";
+import { visitorAddressHeader } from "../../../../lib/visitor-address";
 import { User } from "../../../types/global";
 import { cookies } from "next/headers";
 
@@ -158,6 +159,7 @@ export const authConfig: NextAuthConfig = {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
+                  ...visitorAddressHeader(req?.headers),
                 },
                 credentials: 'include',
                 body: JSON.stringify({
@@ -252,6 +254,7 @@ export const authConfig: NextAuthConfig = {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
+                  ...visitorAddressHeader(req?.headers),
                 },
                 credentials: 'include',
                 body: JSON.stringify({

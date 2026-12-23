@@ -1,6 +1,9 @@
 import type { Request } from "express";
 import jwt from "jsonwebtoken";
+import { isIP } from "net";
+import { networkInterfaces } from "os";
 import { JWT_Secret } from "./config";
+import logger from "./logger";
 
 /**
  * WHO A REQUEST IS COUNTED FOR. An office shares one internet address, and the web app's own server calls the API from
@@ -12,6 +15,11 @@ import { JWT_Secret } from "./config";
  */
 export const REQUEST_WINDOW_MS = 15 * 60 * 1000;
 export const REQUESTS_PER_ADDRESS = 100;
+/**
+ * Refused tries at sign-in, a code or an invitation from one address in the window. Those that succeed are not counted:
+ * a whole office signs in from one address in the morning. One login's own lock is stricter (sign-in-lock.ts: 5 tries).
+ */
+export const REFUSED_SIGN_INS_PER_ADDRESS = 50;
 const REQUESTS_PER_USER = 1000;
 
 /** API_REQUESTS_PER_USER, or 1000 when it is absent or not a number; 0 counts everybody by address. */
@@ -19,6 +27,34 @@ export function requestsPerUser(): number {
   const set = process.env.API_REQUESTS_PER_USER?.trim();
   return set && /^\d+$/.test(set) ? Number(set) : REQUESTS_PER_USER;
 }
+
+/**
+ * THE VISITOR'S ADDRESS. The web app signs people in from its own server, so the API would see one address for everybody.
+ * It says whose request it passes on in this header (apps/web/lib/visitor-address.ts), and is believed only when the
+ * request comes from this very machine, where both run; from anywhere else the header is ignored, so nobody can choose
+ * the address they are counted under.
+ */
+export const VISITOR_ADDRESS_HEADER = "x-visitor-address";
+const plain = (address: string) => address.replace(/^::ffff:(?=\d+\.)/i, "");
+const isThisMachine = (address: string) =>
+  address === "::1" || address.startsWith("127.") || Object.values(networkInterfaces()).some((list) => list?.some((one) => one.address === address));
+
+let warned = false;
+export function visitorAddress(req: Request): string {
+  const address = plain(req.ip ?? "");
+  const passedOn = req.headers[VISITOR_ADDRESS_HEADER];
+  if (typeof passedOn !== "string" || !isIP(passedOn)) return address;
+  if (isThisMachine(address)) return plain(passedOn);
+  if (!warned) {
+    warned = true;
+    logger.warn(`A request from ${address} named a visitor's address and was not believed. If that is the web app, it does not reach the API from this machine's own address, and everybody who signs in is counted together.`);
+  }
+  return address;
+}
+
+/** What the general limit leaves out: providers' webhooks and the settings screens. By the path only, never the query. */
+export const notCounted = (req: Request) =>
+  /^\/api\/v1\/(webhooks|admin\/settings|global\/settings)\//.test((req.originalUrl || "").split("?")[0]);
 
 /** The user whose valid sign-in token the request carries, read where `authenticate` reads it; null for a visitor. */
 function signedInUserId(req: Request): string | null {
@@ -49,7 +85,7 @@ export function requestLimit(perUser = requestsPerUser()) {
     max: (req: Request) => (userOf(req) ? perUser : REQUESTS_PER_ADDRESS),
     keyGenerator: (req: Request) => {
       const user = userOf(req);
-      return user ? `user:${user}` : (req.ip ?? "");
+      return user ? `user:${user}` : visitorAddress(req);
     },
   };
 }

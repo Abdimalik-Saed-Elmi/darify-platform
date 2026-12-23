@@ -7,7 +7,7 @@ import type { AddressInfo } from "net";
 
 const SECRET = "request-limit-test-secret-of-32-characters";
 vi.mock("./config", () => ({ JWT_Secret: "request-limit-test-secret-of-32-characters" }));
-import { requestLimit, requestsPerUser } from "./request-limit";
+import { notCounted, requestLimit, requestsPerUser } from "./request-limit";
 
 /** An office behind one address: every request here comes from 127.0.0.1. */
 let server: http.Server;
@@ -60,5 +60,18 @@ describe("the API's request limit", () => {
       vi.stubEnv("API_REQUESTS_PER_USER", set);
       expect(requestsPerUser(), set).toBe(want);
     }
+  });
+
+  it("counts a visitor the web app passes on by the visitor's address", async () => {
+    expect(await ask({ "x-visitor-address": "41.0.0.1" })).toMatchObject({ limit: 100, left: 99 });
+    expect(await ask({ "x-visitor-address": "41.0.0.2" })).toMatchObject({ limit: 100, left: 99 });
+    expect(await ask({ "x-visitor-address": "not an address" })).toMatchObject({ limit: 100, left: 99 });
+    expect(await ask()).toMatchObject({ limit: 100, left: 98 });
+  });
+
+  it("leaves out webhooks and settings by their path; a query that names them does not get past the limit", () => {
+    const out = (originalUrl: string) => notCounted({ originalUrl } as never);
+    for (const url of ["/api/v1/webhooks/hormuud", "/api/v1/webhooks/waafipay/platform?a=1", "/api/v1/admin/settings/sms", "/api/v1/global/settings/x"]) expect(out(url), url).toBe(true);
+    for (const url of ["/api/v1/auth/login?x=/webhooks/", "/api/v1/admin/leases?x=/admin/settings/", "/x/api/v1/webhooks/y", "/api/v1/auth/invitation/webhooks/"]) expect(out(url), url).toBe(false);
   });
 });

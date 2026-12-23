@@ -17,6 +17,7 @@ import { viewReservationLink } from '../controller/public/ReservationLinkPageCon
 import rateLimit from 'express-rate-limit';
 import { getRedisClient, isRedisConnected } from '../lib/redis';
 import RedisStore from 'rate-limit-redis';
+import { REFUSED_SIGN_INS_PER_ADDRESS, REQUEST_WINDOW_MS, visitorAddress } from '../lib/request-limit';
 
 const authRouter = Router();
 
@@ -24,8 +25,8 @@ const authRouter = Router();
 const redisClient = getRedisClient();
 
 // Rate limiting for auth endpoints with Redis store
-const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_ATTEMPTS = 10;
+const WINDOW_MS = REQUEST_WINDOW_MS;
+const MAX_ATTEMPTS = REFUSED_SIGN_INS_PER_ADDRESS;
 
 const authLimiter = rateLimit({
   store: redisClient && isRedisConnected()
@@ -37,6 +38,8 @@ const authLimiter = rateLimit({
     : undefined, // Falls back to memory store
   windowMs: WINDOW_MS,
   max: MAX_ATTEMPTS,
+  skipSuccessfulRequests: true,
+  keyGenerator: visitorAddress,
   message: (req, res) => {
     // Calculate retry after in seconds based on window
     // The reset time is typically current time + window duration
@@ -106,7 +109,7 @@ authRouter.post('/invitation/:token/accept', authLimiter, acceptInvitationReques
  * One GET, unauthenticated - the person holding the link is a prospect with no login - and a read:
  * there is no payment on the link and no public write of anything.
  *
- * ITS OWN LIMITER, AND WHY NOT `authLimiter`. `authLimiter` is 10 requests per 15 minutes per IP and
+ * ITS OWN LIMITER, AND WHY NOT `authLimiter`. `authLimiter` is 50 refused requests per 15 minutes per IP and
  * is shared with sign-in and OTP: a prospect refreshing this page would spend the budget that lets
  * the Company's own staff, behind the same office or carrier address, sign in. This one keeps its own
  * counter (`rl:reslink:`), so it can never cost anybody a sign-in, and sign-in attempts never cost a
@@ -117,7 +120,7 @@ authRouter.post('/invitation/:token/accept', authLimiter, acceptInvitationReques
  *    limiter is here so an unauthenticated route that reads four collections cannot be hammered.
  *  - Prospects on one mobile carrier commonly share an address (carrier-grade NAT), so the number has
  *    to carry several people at once, each opening the link and coming back to it: 60 is a dozen
- *    people looking five times each in a quarter of an hour. `authLimiter`'s 10 would be two.
+ *    people looking five times each in a quarter of an hour.
  *  - It sits UNDER the global limiter (100 per 15 minutes per IP, src/index.ts), which counts these
  *    requests as well and stays the real ceiling for a shared address. So this page alone can never
  *    exhaust the global budget of an address - 40 of the 100 are always left for everything else
