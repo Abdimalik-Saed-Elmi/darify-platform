@@ -8,13 +8,16 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
+import path from "path";
 import { expect } from "vitest";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { hexId } from "@/test-support/pg-race";
 import { booked, changesOf, day, figures, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0a); // Hamar Homes
 const D = hexId(0xd0a); // another Company
 const E = hexId(0xe0a); // a Company whose books hold nothing yet
+const S = hexId(0xf0a); // a Company whose Property Management is suspended
 const person = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa000 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = person(1, "Ahmed", "ADMIN", C);
 const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
@@ -27,11 +30,14 @@ const NIMCO = person(8, "Nimco", "PROPERTY_OWNER", C);
 const FARTUN = person(9, "Fartun", "PROPERTY_OWNER", C);
 const LUUL = person(10, "Luul", "PROPERTY_OWNER", C); // of a Unit in BAKARA
 const D_OWNER = person(11, "Deeqa", "PROPERTY_OWNER", D);
+const S_ADMIN = person(12, "Warsame", "ADMIN", S);
+const S_MANAGER = person(13, "Hodan", "MANAGER", S);
 
 const HODAN = hexId(0xb01);
 const BAKARA = hexId(0xb02);
 const D_BUILDING = hexId(0xb03);
 const E_BUILDING = hexId(0xb04);
+const S_BUILDING = hexId(0xb05);
 const KEYS = ["nimco", "fartun", "company", "bakara", "foreign", "fresh"] as const;
 type Key = (typeof KEYS)[number];
 const ids = (from: number) => Object.fromEntries(KEYS.map((k, i) => [k, hexId(from + i)])) as Record<Key, string>;
@@ -66,17 +72,17 @@ const madeId = (param: string, of: keyof typeof made) => ({ get [param]() { retu
 async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
-  for (const [id, name, start] of [[C, "Hamar Homes", "2026-01-01"], [D, "Banadir Homes", "2026-01-01"], [E, "Daru Homes", "2026-06-01"]]) {
+  for (const [id, name, start] of [[C, "Hamar Homes", "2026-01-01"], [D, "Banadir Homes", "2026-01-01"], [E, "Daru Homes", "2026-06-01"], [S, "Jazeera Homes", "2026-01-01"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day(start), utility_supplier_version: 1, ...at });
-    await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+    await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: id === S ? "suspended" : "active", starts_on: day("2026-01-01"), ...at });
     for (const kind of ["INVOICE", "RECEIPT"]) await add("document_number_counter", { id: `${kind}-${id}`, company_id: id, kind, period: kind === "INVOICE" ? "26" : "2026", last_number: 0, ...at });
   }
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, E_ADMIN, TENANT_USER, NIMCO, FARTUN, LUUL, D_OWNER]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, E_ADMIN, TENANT_USER, NIMCO, FARTUN, LUUL, D_OWNER, S_ADMIN, S_MANAGER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, phone: u.role === "PROPERTY_OWNER" ? "+252615550102" : null, ...at });
   }
-  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [E_BUILDING, E, "Daru House", null]] as const) {
+  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [E_BUILDING, E, "Daru House", null], [S_BUILDING, S, "Jazeera House", S_MANAGER]] as const) {
     await add("building", { id, company_id: companyId, name, ...at });
     if (manager) await add("staff_assignment", { id, company_id: companyId, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
   }
@@ -216,6 +222,10 @@ const REASON = { reason: "Typed twice by mistake" };
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
+const NO_PM_ADMIN = "the admin of a Company whose Property Management is suspended";
+const NO_PM_MANAGER = "the manager of a Company whose Property Management is suspended";
+/** The module gate's own answer (403 MODULE_DISABLED), before any handler. */
+const MODULE_DISABLED = { status: 403, error: "This needs the Property Management module." };
 const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
 /** The request names no record: each Company's staff make one of their own with it. */
 const OWN_RECORD = { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, [OTHER_BUILDING]: null };
@@ -546,7 +556,7 @@ const cases: SaveRouteCase[] = [
     money: true,
     audit: [],
     writes: { books_settings: "~1", journal_entry: "+2", journal_line: "+4" },
-    strangers: { [FOREIGN_ADMIN]: [400, "The Books Start Date is locked: Journal Entries have already been posted"] },
+    strangers: { [NO_PM_ADMIN]: null, [FOREIGN_ADMIN]: [400, "The Books Start Date is locked: Journal Entries have already been posted"] },
     async saved({ changes, app }) {
       expect(changes.books_settings.changed[0].after).toMatchObject({ company_id: E, books_start_date: "2026-05-01T00:00:00" });
       expect(await booked(app, changes)).toEqual({ INVOICE: ["RENT_INCOME -210.5", "RENT_RECEIVABLE 210.5"], "INVOICE 2": ["RENT_INCOME -300", "RENT_RECEIVABLE 300"] });
@@ -1115,16 +1125,102 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(admin|manager)/(${[
   "financial/invoices(/(auto|bulk)-generate|/:invoiceId)?$",
   "financial/owner-invoices(/generate|/:ownerInvoiceId/(cancel|send))?$",
 ].join("|")})`);
+/**
+ * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
+ * every route of a PM mount. Where the Express mount has no such gate (/accounting, and /expenses on the manager's mount)
+ * that Company is answered as another Company is.
+ */
+const PM_GATED = { admin: /^\S+ \/(expenses|financial\/(invoices|owner-invoices))(\/|$)/, manager: /^\S+ \/financial\/(invoices|owner-invoices)(\/|$)/ };
+const ungated = (c: SaveRouteCase, foreign: string) => (c.strangers && foreign in c.strangers ? c.strangers[foreign] : ([404, "Expense not found"] as [number, string]));
+const asked = cases.map((c) => ({
+  ...c,
+  strangers: {
+    ...(PM_GATED.admin.test(c.route) ? {} : { [NO_PM_ADMIN]: ungated(c, FOREIGN_ADMIN) }),
+    ...(PM_GATED.manager.test(c.route) ? {} : { [NO_PM_MANAGER]: ungated(c, FOREIGN_MANAGER) }),
+    ...c.strangers,
+  },
+}));
+
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
+
+// ------------------------------------------------------------------ the reads of expenses, as Express answered them
+
+const WRONG_ROLE: ReadAsk = { why: "a tenant is refused", actor: TENANT_USER };
+const NO_LOGIN: ReadAsk = { why: "nobody signed in", actor: null };
+/** The asks every list shares: each sender sees their own Company's, and a manager their own Buildings'. */
+const aList = (more: ReadAsk[] = []): ReadAsk[] => [
+  { why: "the usual sender" },
+  { why: "another Company's admin sees its own only", actor: D_ADMIN, mounts: ["admin"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin"] },
+  { why: "a manager of another Building sees his own only", actor: OTHER_MANAGER, mounts: ["manager"] },
+  { why: "another Company's manager sees its own only", actor: D_MANAGER, mounts: ["manager"] },
+  { why: "a Company without Property Management may still read", actor: S_ADMIN, mounts: ["admin"] },
+  { why: "a manager of a Company without Property Management may still read", actor: S_MANAGER, mounts: ["manager"] },
+  WRONG_ROLE,
+  NO_LOGIN,
+  ...more,
+];
+const oneRecord = (param: string, own: string, foreign: string, more: ReadAsk[] = []): ReadAsk[] => [
+  { why: "the usual sender", params: { [param]: own } },
+  { why: "another Company's record", params: { [param]: foreign } },
+  { why: "bad input: an id that is not an id", params: { [param]: "not-an-id" } },
+  { why: "an id nobody has", params: { [param]: NOBODY } },
+  { why: "another Company's admin", actor: D_ADMIN, params: { [param]: own }, mounts: ["admin"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, params: { [param]: own }, mounts: ["admin"] },
+  { why: "a manager of another Building", actor: OTHER_MANAGER, params: { [param]: own }, mounts: ["manager"] },
+  { why: "another Company's manager", actor: D_MANAGER, params: { [param]: own }, mounts: ["manager"] },
+  { ...WRONG_ROLE, params: { [param]: own } },
+  { ...NO_LOGIN, params: { [param]: own } },
+  ...more,
+];
+const reads: ReadRouteCase[] = [
+  {
+    route: "GET /expenses",
+    asks: aList([
+      { why: "the cancelled ones", query: "status=CANCELLED" },
+      { why: "with the cancelled ones", query: "includeCancelled=true" },
+      { why: "searched by title", query: "search=ROOF" },
+      { why: "of one Building", query: `branchId=${HODAN}` },
+      { why: "of a Building that is not the manager's", query: `branchId=${BAKARA}` },
+      { why: "of another Company's Building", query: `branchId=${D_BUILDING}` },
+      { why: "of one Unit", query: `unitId=${UNIT.nimco}` },
+      { why: "of a category with none", query: `categoryId=${CATEGORY.unused}` },
+      { why: "one a page, the second page", query: "skip=1&take=1" },
+      { why: "bad input: words for the page", query: "skip=first&take=many" },
+    ]),
+  },
+  { route: "GET /expenses/summary-by-category", asks: aList() },
+  {
+    // This read WRITES: the first time a Company opens it, the three categories the books offer are made and linked to
+    // their Ledger Accounts. Here that is the Company without Property Management, whose books hold nothing yet.
+    route: "GET /expenses/categories",
+    writes: { expense_category: "+3", ledger_account: "+3" },
+    asks: aList([{ why: "with those switched off", query: "includeInactive=true" }, { why: "searched by name", query: "search=GARDEN" }]),
+  },
+  { route: "GET /expenses/categories/:categoryId", asks: oneRecord("categoryId", CATEGORY.repairs, CATEGORY.foreign) },
+  {
+    route: "GET /expenses/:expenseId",
+    asks: oneRecord("expenseId", EXPENSE.charged, EXPENSE.foreign, [
+      { why: "a cancelled one", params: { expenseId: EXPENSE.cancelled } },
+      { why: "one of another Building", params: { expenseId: EXPENSE.bakara } },
+    ]),
+  },
+];
+
+/** The group's reads that left Express before ADR-060 (#222): their Express answers are recorded already. */
+const PROVED = "Proved against its own Express recording in src/gateway/invoices-handover.test.ts.";
+const INVOICE_READS = Object.fromEntries(["admin", "manager"].flatMap((m) => ["", "/:invoiceId"].map((p) => [`GET /api/v1/${m}/financial/invoices${p}`, PROVED])));
+
 proveSaveRoutes({
   name: "expenses",
   group: GROUP,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Expense not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
-    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Expense not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Expense not found" }, { who: NO_PM_ADMIN, actor: S_ADMIN, ...MODULE_DISABLED }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Expense not found" }, { who: NO_PM_MANAGER, actor: S_MANAGER, ...MODULE_DISABLED }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." }] },
   },
   seed,
-  cases,
+  cases: asked,
   also,
+  reads: { recording: path.join(__dirname, "__recordings__", "expense-reads.json"), cases: reads, named: INVOICE_READS },
   named: { "DELETE /api/v1/manager/expenses/:expenseId/permanent": "Always refused to a manager; the refusal is proved in `also`." },
 });

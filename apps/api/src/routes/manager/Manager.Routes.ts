@@ -13,7 +13,6 @@ import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinanc
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
-import expenseRoutes from "@/routes/admin/expense/Expense.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
@@ -70,7 +69,7 @@ router.use("/sms", smsManagerRoutes);
 // #108: /buildings/:buildingId/units is served by NestJS, every route of it.
 // #163: /buildings/:buildingId/maintenance-requests is served by NestJS, every route of it.
 
-router.use("/expenses", expenseRoutes);
+// ADR-060: /expenses is served by NestJS (src/routes/nest/binders/expenses.ts).
 // ADR-060: /inventory/items is served by NestJS, every route of it (src/business/stock/inventory).
 // #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.

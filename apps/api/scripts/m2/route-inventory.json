@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-23T20:38:05.542Z",
+  "takenAt": "2026-12-23T21:30:20.073Z",
   "totals": {
-    "registrations": 751,
+    "registrations": 735,
     "byMethod": {
       "GET": 453,
-      "POST": 193,
-      "PUT": 49,
-      "DELETE": 36,
+      "POST": 187,
+      "PUT": 45,
+      "DELETE": 30,
       "PATCH": 20
     },
     "reads": 453,
-    "writes": 298,
+    "writes": 282,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1079,9 +1079,6 @@
   ],
   "writesExcluded": [
     "DELETE /api/v1/admin/branches/:branchId/users/:userId",
-    "DELETE /api/v1/admin/expenses/:expenseId",
-    "DELETE /api/v1/admin/expenses/:expenseId/permanent",
-    "DELETE /api/v1/admin/expenses/categories/:categoryId",
     "DELETE /api/v1/admin/financial/utility-charges/:chargeId",
     "DELETE /api/v1/admin/hrm/advances/:advanceId",
     "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
@@ -1102,9 +1099,6 @@
     "DELETE /api/v1/global/company/delete/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
-    "DELETE /api/v1/manager/expenses/:expenseId",
-    "DELETE /api/v1/manager/expenses/:expenseId/permanent",
-    "DELETE /api/v1/manager/expenses/categories/:categoryId",
     "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
     "DELETE /api/v1/manager/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/manager/leases/:leaseId",
@@ -1164,9 +1158,6 @@
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
     "POST /api/v1/admin/bulk-utility-bills/payments/:paymentId/cancel",
     "POST /api/v1/admin/chat/query",
-    "POST /api/v1/admin/expenses",
-    "POST /api/v1/admin/expenses/:expenseId/cancel",
-    "POST /api/v1/admin/expenses/categories",
     "POST /api/v1/admin/financial/invoices",
     "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
     "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
@@ -1276,9 +1267,6 @@
     "POST /api/v1/global/user/reset-app/:id",
     "POST /api/v1/global/user/setup",
     "POST /api/v1/global/user/unlock/:id",
-    "POST /api/v1/manager/expenses",
-    "POST /api/v1/manager/expenses/:expenseId/cancel",
-    "POST /api/v1/manager/expenses/categories",
     "POST /api/v1/manager/financial/invoices",
     "POST /api/v1/manager/financial/invoices/:invoiceId/pay-waafi",
     "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
@@ -1330,8 +1318,6 @@
     "PUT /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
     "PUT /api/v1/admin/accounting/settings",
     "PUT /api/v1/admin/branches/:branchId/users/:userId",
-    "PUT /api/v1/admin/expenses/:expenseId",
-    "PUT /api/v1/admin/expenses/categories/:categoryId",
     "PUT /api/v1/admin/financial/invoices/:invoiceId",
     "PUT /api/v1/admin/hrm/allowances/:allowanceId",
     "PUT /api/v1/admin/hrm/deductions/:deductionId",
@@ -1364,8 +1350,6 @@
     "PUT /api/v1/global/settings/integrations/whatsapp",
     "PUT /api/v1/global/settings/system",
     "PUT /api/v1/global/user/update/:id",
-    "PUT /api/v1/manager/expenses/:expenseId",
-    "PUT /api/v1/manager/expenses/categories/:categoryId",
     "PUT /api/v1/manager/financial/invoices/:invoiceId",
     "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
     "PUT /api/v1/manager/leases/:leaseId",
@@ -1612,6 +1596,71 @@
       "route": "POST /api/v1/admin/buildings/upload/:buildingId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/expenses",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/expenses",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/expenses/:expenseId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/expenses/:expenseId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/expenses/:expenseId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/expenses/:expenseId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/expenses/:expenseId/permanent",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/expenses/categories",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/expenses/categories",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/expenses/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/expenses/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/expenses/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/expenses/summary-by-category",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/admin/facilities",
@@ -2712,6 +2761,71 @@
       "route": "POST /api/v1/manager/buildings/upload/:buildingId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/expenses",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/expenses",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/expenses/:expenseId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/expenses/:expenseId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/expenses/:expenseId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/expenses/:expenseId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/expenses/:expenseId/permanent",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/expenses/categories",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/expenses/categories",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/expenses/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/expenses/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/expenses/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/expenses/summary-by-category",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/manager/facilities",
