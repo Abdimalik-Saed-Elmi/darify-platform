@@ -17,10 +17,7 @@ import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
 import leaseRoutes from "@/routes/admin/lease/Lease.Routes";
-import {
-  leaseTenantsUnderLeaseRouter,
-  leaseTenantsByIdRouter,
-} from "@/routes/admin/lease/LeaseTenant.Routes";
+import { leaseTenantsUnderLeaseRouter } from "@/routes/admin/lease/LeaseTenant.Routes";
 import leaseDocumentsRoutes from "@/routes/admin/lease/LeaseDocuments.Routes";
 import {
   rentScheduleUnderLeaseRouter,
@@ -54,7 +51,7 @@ router.use("/owners", ownerRoutes);
 router.use("/leases/:leaseId/lease-tenants", leaseTenantsUnderLeaseRouter);
 router.use("/leases/:leaseId/schedules", rentScheduleUnderLeaseRouter);
 router.use("/leases/:leaseId/documents", leaseDocumentsRoutes);
-router.use("/lease-tenants", leaseTenantsByIdRouter);
+// ADR-060: /lease-tenants is served by NestJS (src/routes/nest/binders/reservations.ts).
 router.use("/rent-schedules", rentScheduleByIdRouter);
 router.use("/leases", leaseRoutes);
 // #203: /tenants is served by NestJS (src/routes/nest/binders/tenants.ts), every route of it.

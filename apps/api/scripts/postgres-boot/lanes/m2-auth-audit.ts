@@ -11,9 +11,15 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
 import { checkAuth, getProfile } from "@/controller/auth/AuthController";
 import { checkInvitation } from "@/controller/auth/InvitationController";
-import { viewReservationLink } from "@/controller/public/ReservationLinkPageController";
 import globalAuditRoutes from "@/routes/global/auditRoutes";
 import adminAuditRoutes from "@/routes/admin/audit/Audit.Routes";
+
+/**
+ * ADR-060: the public reservation link is served by NestJS (src/business/pm/reservation). serve-aggregate.ts serves it
+ * through the production composition root, so - unlike the reads mounted below - its own limiter is in front of it (60
+ * requests in 15 minutes from one address).
+ */
+export const ported = ["GET /api/v1/auth/reservation-link/:token"] as const;
 
 export function mount(app: Express): void {
   /*
@@ -27,7 +33,7 @@ export function mount(app: Express): void {
    *   - `authenticate` (profile) and `optionalAuth` (check) are the JWT check, replaced by the
    *     header middleware exactly as `authenticate` is in every lane. So the unauthenticated arm of
    *     checkAuth (no req.user) is UNREACHED through the harness; it reads no database.
-   *   - the three rate limiters (authLimiter, reservationLinkLimiter, profileLimiter) are NOT
+   *   - the rate limiters of these reads (authLimiter, profileLimiter) are NOT
    *     mounted. A limiter reads no database and would answer the same on both sides; mounted, it
    *     would make run 2's answers depend on how soon after run 1 it ran (10 per 15 minutes).
    * global: routes/global/index.ts:49 (authenticate: harness), :52 authorize(GLOBAL_ADMIN), then :84
@@ -38,7 +44,7 @@ export function mount(app: Express): void {
    */
   const auth = Router();
   auth.get("/invitation/:token", checkInvitation);
-  auth.get("/reservation-link/:token", viewReservationLink);
+  // ADR-060: /reservation-link/:token is served by NestJS; see `ported`.
   auth.get("/profile", getProfile);
   auth.get("/check", checkAuth);
   app.use("/api/v1/auth", auth);

@@ -1,7 +1,7 @@
 import http from "http";
 import type { AddressInfo } from "net";
-import express from "express";
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RequestMethod, type INestApplication } from "@nestjs/common";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Request, Response } from "express";
 
 /**
@@ -13,8 +13,9 @@ import type { Request, Response } from "express";
  * providers at the very end (Hormuud and the WhatsApp session), so the real delivery code - the
  * channel check and "only an accepted message counts" - runs here.
  *
- * The last block goes one step further out and drives the real auth router over HTTP, because a rate
- * limiter is middleware and no handler-level call can see which limiter a route is behind.
+ * The last block goes one step further out and drives the whole API over HTTP - the gateway, with NestJS
+ * and the Express app behind it (ADR-060: NestJS serves the link's page) - because a rate limiter is
+ * middleware and no handler-level call can see which limiter a route is behind.
  */
 type SmsInput = { companyId: string; createdById: string; toPhoneRaw: string; body: string; relatedEntityType?: string; relatedEntityId?: string };
 type WaInput = { companyId: string; to: string; body: string; scope: unknown; relatedType?: string; relatedId?: string };
@@ -53,6 +54,7 @@ import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { createPmReservationForUnit } from "@/controller/admin/lease/ReservationController";
 import { issuePmReservationLinkForUnit, listPmReservationLinksForUnit, revokePmReservationLink } from "@/controller/admin/lease/ReservationLinkController";
 import { viewReservationLink } from "@/controller/public/ReservationLinkPageController";
+import { reservationHandlers } from "@/business/pm/reservation/reservations.module";
 import { hashReservationLinkToken } from "@/business/pm/reservation/reservation-link.service";
 import { defaultLinkDelivery, getReservationLinkUrl, reservationLinkUrlOff } from "@/business/pm/reservation/reservation-link-delivery";
 import authRouter, { RESERVATION_LINK_LIMIT, reservationLinkLimiter } from "@/routes/authRoutes";
@@ -502,28 +504,43 @@ describe("POST /admin/units/:unitId/reservations with reservationLinkId", () => 
   });
 });
 
-describe("the public route's own rate limit, over HTTP through the real auth router", () => {
-  const app = express();
-  app.set("trust proxy", 1);
-  app.use(express.json());
-  app.use("/api/v1/auth", authRouter);
-  const server = http.createServer(app).listen(0);
+describe("the public route's own rate limit, over HTTP through the gateway that ships", () => {
+  let gateway: INestApplication;
+  let server: http.Server;
   const base = () => `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/auth`;
-  afterAll(() => void server.close());
+  beforeAll(async () => {
+    const { createLegacyExpressApp } = await import("@/legacy-express-app");
+    const { createGateway } = await import("@/gateway/create-gateway");
+    gateway = await createGateway(createLegacyExpressApp().app as never, { logger: false });
+    server = http.createServer(gateway.getHttpAdapter().getInstance()).listen(0);
+  }, 180_000);
+  afterAll(async () => {
+    server?.close();
+    await gateway?.close();
+  });
 
-  type Layer = { route?: { path: string; methods: Record<string, boolean>; stack: Array<{ handle: unknown }> } };
-  const routes = (authRouter as unknown as { stack: Layer[] }).stack.flatMap((l) => (l.route ? [l.route] : []));
+  type Layer = { route?: { path: string; stack: Array<{ handle: unknown }> } };
+  const express4 = (authRouter as unknown as { stack: Layer[] }).stack.flatMap((l) => (l.route ? [l.route] : []));
 
-  it("PLANTED: the page is one GET behind its OWN limiter - not the one sign-in is behind - and nothing else answers on that path", () => {
-    const mine = routes.filter((r) => r.path.startsWith("/reservation-link"));
-    expect(mine).toHaveLength(1);
-    expect(mine[0].path).toBe("/reservation-link/:token");
-    expect(Object.keys(mine[0].methods).filter((m) => mine[0].methods[m])).toEqual(["get"]);
-    expect(mine[0].stack.map((s) => s.handle)).toEqual([reservationLinkLimiter, viewReservationLink]);
-    const login = routes.find((r) => r.path === "/login")!;
+  it("PLANTED: the page is one GET behind its OWN limiter - not the one sign-in is behind - and nothing else answers on that path", async () => {
+    // What the real binder puts in front of the page (ADR-060): its own limiter and nothing else.
+    const { reservationsBinder } = await import("@/routes/nest/binders/reservations");
+    const bound: Array<{ path: string; method: number; guards: unknown }> = [];
+    const consumer = { apply: (guards: unknown) => ({ forRoutes: (...routes: Array<{ path: string; method: number }>) => routes.forEach((r) => bound.push({ ...r, guards })) }) };
+    reservationsBinder.bind({ adminChain: [], chains: {}, legacyChain: (guards: unknown) => guards, gateway: { use: () => undefined }, consumer } as never);
+    const mine = bound.filter((r) => r.path.includes("/reservation-link"));
+    expect(mine).toEqual([{ path: "api/v1/auth/reservation-link/:token", method: RequestMethod.GET, guards: [reservationLinkLimiter] }]);
+    expect(reservationHandlers.viewReservationLink).toBe(viewReservationLink);
+    expect(express4.filter((r) => r.path.startsWith("/reservation-link"))).toEqual([]);
+    const login = express4.find((r) => r.path === "/login")!;
     expect(login.stack.map((s) => s.handle)).not.toContain(reservationLinkLimiter);
-    expect(mine[0].stack[0].handle).not.toBe(login.stack[0].handle);
     expect(RESERVATION_LINK_LIMIT).toEqual({ windowMs: 15 * 60 * 1000, max: 60, prefix: "rl:reslink:" });
+  });
+
+  it("a token that does not decode fails before the page's own limiter: only the API's general limit counts it", async () => {
+    const out = await fetch(`${base()}/reservation-link/%E0%A4%A`);
+    expect(out.status).toBe(500);
+    expect(out.headers.get("ratelimit-limit")).toBe("100");
   });
 
   it("PLANTED: sixty views pass, the sixty-first is 429, and sign-in from the same address is not spent by any of them", async () => {
@@ -534,6 +551,7 @@ describe("the public route's own rate limit, over HTTP through the real auth rou
     expect(statuses.slice(0, 60).every((s) => s === 404), JSON.stringify(statuses)).toBe(true);
     expect(statuses[60]).toBe(429);
     const limited = await fetch(url);
+    expect(limited.headers.get("ratelimit-limit")).toBe("60");
     expect(await limited.json()).toMatchObject({ success: false, code: "RATE_LIMIT_EXCEEDED" });
 
     const login = await fetch(`${base()}/login`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });

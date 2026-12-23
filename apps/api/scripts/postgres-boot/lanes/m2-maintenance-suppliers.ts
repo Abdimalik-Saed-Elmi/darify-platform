@@ -13,7 +13,6 @@ import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import supplierAccountRoutes from "@/routes/admin/supplier/SupplierAccount.Routes";
-import reservationRoutes from "@/routes/admin/lease/Reservation.Routes";
 import { listTenantMaintenanceRequests } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerMaintenanceById, listPropertyOwnerMaintenanceRequests } from "@/controller/property-owner/PropertyOwnerController";
 
@@ -35,6 +34,9 @@ export const ported = [
   // #189: the Suppliers read of each mount (Supplier.Routes.ts is deleted).
   "GET /api/v1/admin/suppliers",
   "GET /api/v1/manager/suppliers",
+  // ADR-060: the Reservations reads (Reservation.Routes.ts is deleted).
+  "GET /api/v1/admin/reservations",
+  "GET /api/v1/admin/reservations/:reservationId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -53,7 +55,7 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  admin.use("/reservations", requirePmForWrites("/reservations"), reservationRoutes);
+  // ADR-060: /reservations is served by NestJS; see `ported`.
   // #163: /maintenance-requests is served by NestJS; see `ported`.
   // ADR-060: /pm/buildings/:buildingId is served by NestJS, every route of it (its four writes were its last here).
   // #189: /suppliers is served by NestJS; see `ported`.

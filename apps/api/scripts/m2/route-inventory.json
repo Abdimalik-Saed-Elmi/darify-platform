@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-23T22:53:21.706Z",
+  "takenAt": "2026-12-23T22:59:07.861Z",
   "totals": {
-    "registrations": 711,
+    "registrations": 703,
     "byMethod": {
       "GET": 453,
-      "POST": 165,
-      "PUT": 43,
-      "DELETE": 30,
+      "POST": 161,
+      "PUT": 41,
+      "DELETE": 28,
       "PATCH": 20
     },
     "reads": 453,
-    "writes": 258,
+    "writes": 250,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1086,7 +1086,6 @@
     "DELETE /api/v1/admin/hrm/payrolls/:payrollId",
     "DELETE /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
     "DELETE /api/v1/admin/hrm/salary-structures/:structureId",
-    "DELETE /api/v1/admin/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/admin/leases/:leaseId",
     "DELETE /api/v1/admin/owners/:ownerId",
     "DELETE /api/v1/admin/pos/products/:productId",
@@ -1100,7 +1099,6 @@
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
     "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
-    "DELETE /api/v1/manager/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/manager/leases/:leaseId",
     "DELETE /api/v1/manager/owners/:ownerId",
     "DELETE /api/v1/manager/pos/products/:productId",
@@ -1191,10 +1189,6 @@
     "POST /api/v1/admin/pos/products/:productId/stock-in",
     "POST /api/v1/admin/pos/sales",
     "POST /api/v1/admin/pos/sales/:saleId/void",
-    "POST /api/v1/admin/reservations/:reservationId/convert",
-    "POST /api/v1/admin/reservations/:reservationId/forfeit",
-    "POST /api/v1/admin/reservations/:reservationId/refund",
-    "POST /api/v1/admin/reservations/links/:linkId/revoke",
     "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
     "POST /api/v1/admin/sales/deals",
     "POST /api/v1/admin/sales/deals/:dealId/close",
@@ -1301,7 +1295,6 @@
     "PUT /api/v1/admin/hrm/payrolls/:payrollId",
     "PUT /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
     "PUT /api/v1/admin/hrm/salary-structures/:structureId",
-    "PUT /api/v1/admin/lease-tenants/:leaseTenantId",
     "PUT /api/v1/admin/leases/:leaseId",
     "PUT /api/v1/admin/leases/:leaseId/unit",
     "PUT /api/v1/admin/module-access/users/:userId/:capability",
@@ -1327,7 +1320,6 @@
     "PUT /api/v1/global/settings/integrations/whatsapp",
     "PUT /api/v1/global/settings/system",
     "PUT /api/v1/global/user/update/:id",
-    "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
     "PUT /api/v1/manager/leases/:leaseId",
     "PUT /api/v1/manager/leases/:leaseId/unit",
     "PUT /api/v1/manager/owners/:ownerId",
@@ -2059,6 +2051,16 @@
       "counted": "reads"
     },
     {
+      "route": "DELETE /api/v1/admin/lease-tenants/:leaseTenantId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/admin/lease-tenants/:leaseTenantId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/maintenance-requests",
       "servedBy": "nest",
       "counted": "reads"
@@ -2170,6 +2172,36 @@
     },
     {
       "route": "PUT /api/v1/admin/pos/products/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/reservations",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reservations/:reservationId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/reservations/:reservationId/convert",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/reservations/:reservationId/forfeit",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/reservations/:reservationId/refund",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/reservations/links/:linkId/revoke",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -2602,6 +2634,11 @@
       "route": "POST /api/v1/admin/units/upload/:unitId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/auth/reservation-link/:token",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/global/plans",
@@ -3262,6 +3299,16 @@
       "route": "GET /api/v1/manager/inventory/items/low-stock",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "DELETE /api/v1/manager/lease-tenants/:leaseTenantId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/manager/maintenance-requests",
