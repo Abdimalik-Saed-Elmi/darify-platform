@@ -249,8 +249,8 @@ async function syncLeaseSchedulesOfInvoice(
   leaseId: string,
   invoice: { periodStartDate: Date; periodEndDate?: Date; rentPeriods?: unknown },
 ) {
-  const starts = new Map<number, Date>();
-  starts.set(startOfDay(invoice.periodStartDate).getTime(), invoice.periodStartDate);
+  const starts = new Map<number, { start: Date; end: Date }>();
+  starts.set(startOfDay(invoice.periodStartDate).getTime(), { start: invoice.periodStartDate, end: invoice.periodStartDate });
   const periods = invoiceRentPeriods({
     id: "",
     invoiceNumber: "",
@@ -259,22 +259,27 @@ async function syncLeaseSchedulesOfInvoice(
     rentAmount: null,
     rentPeriods: invoice.rentPeriods,
   });
-  for (const p of periods) starts.set(startOfDay(p.periodStart).getTime(), p.periodStart);
+  for (const p of periods) starts.set(startOfDay(p.periodStart).getTime(), { start: p.periodStart, end: p.periodEnd });
 
   const { recomputeScheduleStatus } = await import("@/services/rent-schedule.service");
   const done = new Set<string>();
-  for (const start of starts.values()) {
-    const schedule = await prisma.rentSchedule.findFirst({
+  for (const { start, end } of starts.values()) {
+    // Every period that may show this line: those that start in its month, or, by the week, from the week it starts in
+    // to its last day.
+    const month = billingMonthBounds(start);
+    const schedules = await prisma.rentSchedule.findMany({
       where: {
         leaseId,
         isDeleted: false,
-        periodStartDate: billingMonthBounds(start),
+        periodStartDate: { gte: new Date(month.gte.getTime() - 6 * DAY_MS), lte: end > month.lte ? end : month.lte },
       },
       select: { id: true },
     });
-    if (!schedule || done.has(schedule.id)) continue;
-    done.add(schedule.id);
-    await recomputeScheduleStatus(schedule.id);
+    for (const schedule of schedules) {
+      if (done.has(schedule.id)) continue;
+      done.add(schedule.id);
+      await recomputeScheduleStatus(schedule.id);
+    }
   }
 }
 

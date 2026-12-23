@@ -278,6 +278,55 @@ export function rentScheduleRunsCases(engine: () => RunsEngine): void {
     expect(total(after.map((s) => s.expectedAmount))).toBe(5300);
   });
 
+  /** A weekly lease without months (as older leases are stored), 100 a week from Monday to Sunday, its schedule made again. */
+  const letWeekly = async () => {
+    const home = await letUnit();
+    await db().lease.update({ where: { id: home.lease }, data: { paymentFrequency: "WEEKLY", billingPeriodMonths: null, rentAmount: 100 } });
+    expect((await regenerate(home.lease, "all")).status).toBe(200);
+    return home;
+  };
+  const paidWeeks = async (lease: string) => (await schedules(lease)).filter((s) => s.paidAmount > 0).map((s) => [ymd(s.periodStartDate), s.paidAmount, s.status]);
+  const billedWeeks = async (lease: string) =>
+    (((await call((await scheduling()).listSchedulesForLease, {}, { leaseId: lease })).body.data as Array<{ periodStartDate: string | Date; invoice: { invoiceNumber: string } | null }>) ?? [])
+      .filter((r) => r.invoice)
+      .map((r) => [ymd(new Date(r.periodStartDate)), r.invoice!.invoiceNumber]);
+
+  it("a payment on a weekly lease's Invoice pays its own week only, and each week shows its own Invoice", async () => {
+    const home = await letWeekly();
+    for (const day of [4, 11, 18]) expect((await auto(1, day)).body.data.createdCount).toBe(1);
+    const billed = await invoices(home.lease);
+    expect(billed.map((i) => [ymd(i.periodStartDate), i.rentAmount])).toEqual([["2027-01-04", 100], ["2027-01-11", 100], ["2027-01-18", 100]]);
+    // The middle one, then the newest.
+    expect((await pay(billed[1].id, home.unit, 100, 1)).status).toBe(201);
+    expect(await paidWeeks(home.lease)).toEqual([["2027-01-11", 100, "PAID"]]);
+    expect((await pay(billed[2].id, home.unit, 40, 1)).status).toBe(201);
+    expect(await paidWeeks(home.lease)).toEqual([["2027-01-11", 100, "PAID"], ["2027-01-18", 40, "PARTIALLY_PAID"]]);
+    expect(await billedWeeks(home.lease)).toEqual(billed.map((i) => [ymd(i.periodStartDate), i.invoiceNumber]));
+  });
+
+  it("a new rent on a weekly lease reaches every week not yet invoiced, also in a month with an Invoice", async () => {
+    const home = await letWeekly();
+    expect((await auto(1, 4)).body.data.createdCount).toBe(1);
+    expect((await editLease(home.lease, { rentAmount: 120 })).status).toBe(200);
+    const january = (await schedules(home.lease)).filter((s) => ymd(s.periodStartDate) >= "2027-01-04" && ymd(s.periodStartDate) < "2027-02-01");
+    expect(january.map((s) => [ymd(s.periodStartDate), s.expectedAmount])).toEqual([["2027-01-04", 100], ["2027-01-11", 120], ["2027-01-18", 120], ["2027-01-25", 120]]);
+  });
+
+  it("one line by hand over several weeks of a weekly lease holds each of them, and what is paid fills them oldest first", async () => {
+    const home = await letWeekly();
+    const hand = await byHand(home, 1, { rentAmount: 500, rentPeriod: "WEEKLY" });
+    expect(hand.status, JSON.stringify(hand.body.error)).toBe(201);
+    const weeks = ["2026-12-28", "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25"];
+    expect((await billedWeeks(home.lease)).map(([start]) => start)).toEqual(weeks);
+    expect((await pay(hand.body.data.id, home.unit, 250, 1)).status).toBe(201);
+    expect((await paidWeeks(home.lease)).map(([start, paid]) => [start, paid])).toEqual([[weeks[0], 100], [weeks[1], 100], [weeks[2], 50]]);
+    expect((await pay(hand.body.data.id, home.unit, 250, 1)).status).toBe(201);
+    expect((await paidWeeks(home.lease)).map(([start, paid]) => [start, paid])).toEqual(weeks.map((w) => [w, 100]));
+    // A regenerate keeps each of them, once.
+    expect((await regenerate(home.lease, "all")).status).toBe(200);
+    expect(await schedules(home.lease)).toHaveLength(53);
+  });
+
   it("two Invoices that name no Lease and together bill the whole period raise no alarm", async () => {
     const home = await letUnit();
     expect((await byHand(home, 1, { leaseId: undefined, rentAmount: 250, periodEndDate: "2027-01-15" })).status).toBe(201);
