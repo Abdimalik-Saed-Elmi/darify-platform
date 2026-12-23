@@ -1,0 +1,3247 @@
+{
+  "admin | GET /expenses | a Company without Property Management may still read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [],
+        "total": 0,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /expenses | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /expenses | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008305",
+            "title": "Roof repair",
+            "amount": 22,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000d0a",
+            "buildingId": "000000000000000000000b03",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008203",
+            "accountId": "000000000000000000008003",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008203",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b03",
+              "name": "Lido House"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008003",
+              "name": "Other bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | bad input: words for the page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008304",
+            "title": "Stairs light",
+            "amount": 30,
+            "description": null,
+            "expenseDate": "2026-11-23T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b02",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b02",
+              "name": "Bakara Plaza"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 3,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /expenses | of a Building that is not the manager's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008304",
+            "title": "Stairs light",
+            "amount": 30,
+            "description": null,
+            "expenseDate": "2026-11-23T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b02",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b02",
+              "name": "Bakara Plaza"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | of a category with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [],
+        "total": 0,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | of another Company's Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [],
+        "total": 0,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 2,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 3,
+        "pages": 3
+      }
+    }
+  },
+  "admin | GET /expenses | searched by title": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | the cancelled ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008303",
+            "title": "Typed twice",
+            "amount": 12,
+            "description": null,
+            "expenseDate": "2026-11-22T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": "2026-11-23T00:00:00.000Z",
+            "cancelReason": "Typed twice",
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008304",
+            "title": "Stairs light",
+            "amount": 30,
+            "description": null,
+            "expenseDate": "2026-11-23T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b02",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b02",
+              "name": "Bakara Plaza"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 3,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses | with the cancelled ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008304",
+            "title": "Stairs light",
+            "amount": 30,
+            "description": null,
+            "expenseDate": "2026-11-23T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b02",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b02",
+              "name": "Bakara Plaza"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008303",
+            "title": "Typed twice",
+            "amount": 12,
+            "description": null,
+            "expenseDate": "2026-11-22T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": "2026-11-23T00:00:00.000Z",
+            "cancelReason": "Typed twice",
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 4,
+        "pages": 1
+      }
+    }
+  },
+  "admin | GET /expenses/:expenseId | a cancelled one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008303",
+        "title": "Typed twice",
+        "amount": 12,
+        "description": null,
+        "expenseDate": "2026-11-22T00:00:00.000Z",
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "buildingId": "000000000000000000000b01",
+        "unitId": null,
+        "isOwnerChargeable": false,
+        "cancelledAt": "2026-11-23T00:00:00.000Z",
+        "cancelReason": "Typed twice",
+        "cancelledById": null,
+        "maintenanceRequestId": null,
+        "categoryId": "000000000000000000008201",
+        "accountId": "000000000000000000008001",
+        "supplierId": null,
+        "category": {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>"
+        },
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "companyId": "000000000000000000000c0a"
+        },
+        "unit": null,
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank"
+        },
+        "maintenanceRequest": null
+      }
+    }
+  },
+  "admin | GET /expenses/:expenseId | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /expenses/:expenseId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /expenses/:expenseId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "admin | GET /expenses/:expenseId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "admin | GET /expenses/:expenseId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "admin | GET /expenses/:expenseId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "admin | GET /expenses/:expenseId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /expenses/:expenseId | one of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008304",
+        "title": "Stairs light",
+        "amount": 30,
+        "description": null,
+        "expenseDate": "2026-11-23T00:00:00.000Z",
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "buildingId": "000000000000000000000b02",
+        "unitId": null,
+        "isOwnerChargeable": false,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "cancelledById": null,
+        "maintenanceRequestId": null,
+        "categoryId": "000000000000000000008201",
+        "accountId": "000000000000000000008001",
+        "supplierId": null,
+        "category": {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>"
+        },
+        "building": {
+          "id": "000000000000000000000b02",
+          "name": "Bakara Plaza",
+          "companyId": "000000000000000000000c0a"
+        },
+        "unit": null,
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank"
+        },
+        "maintenanceRequest": null
+      }
+    }
+  },
+  "admin | GET /expenses/:expenseId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008301",
+        "title": "Roof repair",
+        "amount": 80,
+        "description": null,
+        "expenseDate": "2026-11-20T00:00:00.000Z",
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "buildingId": "000000000000000000000b01",
+        "unitId": "000000000000000000001001",
+        "isOwnerChargeable": true,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "cancelledById": null,
+        "maintenanceRequestId": null,
+        "categoryId": "000000000000000000008201",
+        "accountId": "000000000000000000008001",
+        "supplierId": null,
+        "category": {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>"
+        },
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "companyId": "000000000000000000000c0a"
+        },
+        "unit": {
+          "id": "000000000000000000001001",
+          "unitNumber": "nimco"
+        },
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank"
+        },
+        "maintenanceRequest": null
+      }
+    }
+  },
+  "admin | GET /expenses/categories | a Company without Property Management may still read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000f0a",
+          "ledgerAccountId": "<id 2>",
+          "ledgerAccount": {
+            "id": "<id 2>",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 3>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000f0a",
+          "ledgerAccountId": "<id 4>",
+          "ledgerAccount": {
+            "id": "<id 4>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 5>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000f0a",
+          "ledgerAccountId": "<id 6>",
+          "ledgerAccount": {
+            "id": "<id 6>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        }
+      ]
+    }
+  },
+  "admin | GET /expenses/categories | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /expenses/categories | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /expenses/categories | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 2>",
+          "ledgerAccount": {
+            "id": "<id 2>",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 3>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 4>",
+          "ledgerAccount": {
+            "id": "<id 4>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 5>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 6>",
+          "ledgerAccount": {
+            "id": "<id 6>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008203",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 7>",
+          "ledgerAccount": {
+            "id": "<id 7>",
+            "name": "Roof and walls",
+            "code": "5910",
+            "isActive": true
+          },
+          "expenseCount": 1
+        }
+      ]
+    }
+  },
+  "admin | GET /expenses/categories | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /expenses/categories | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008202",
+          "name": "Gardening",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>",
+          "ledgerAccount": {
+            "id": "<id 1>",
+            "name": "Gardening",
+            "code": "5920",
+            "isActive": true
+          },
+          "expenseCount": 0
+        }
+      ]
+    }
+  },
+  "admin | GET /expenses/categories | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008406",
+          "name": "Ferry costs",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008406",
+          "ledgerAccount": {
+            "id": "000000000000000000008406",
+            "name": "Ferry costs",
+            "code": "5950",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008202",
+          "name": "Gardening",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>",
+          "ledgerAccount": {
+            "id": "<id 1>",
+            "name": "Gardening",
+            "code": "5920",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 2>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008404",
+          "ledgerAccount": {
+            "id": "000000000000000000008404",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 3>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 4>",
+          "ledgerAccount": {
+            "id": "<id 4>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 5>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 6>",
+          "ledgerAccount": {
+            "id": "<id 6>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 7>",
+          "ledgerAccount": {
+            "id": "<id 7>",
+            "name": "Roof and walls",
+            "code": "5910",
+            "isActive": true
+          },
+          "expenseCount": 4
+        }
+      ]
+    }
+  },
+  "admin | GET /expenses/categories | with those switched off": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008406",
+          "name": "Ferry costs",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008406",
+          "ledgerAccount": {
+            "id": "000000000000000000008406",
+            "name": "Ferry costs",
+            "code": "5950",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008202",
+          "name": "Gardening",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>",
+          "ledgerAccount": {
+            "id": "<id 1>",
+            "name": "Gardening",
+            "code": "5920",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 2>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008404",
+          "ledgerAccount": {
+            "id": "000000000000000000008404",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008204",
+          "name": "Old category",
+          "description": null,
+          "isActive": false,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 3>",
+          "ledgerAccount": {
+            "id": "<id 3>",
+            "name": "Old category",
+            "code": "5930",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 4>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 5>",
+          "ledgerAccount": {
+            "id": "<id 5>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 6>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 7>",
+          "ledgerAccount": {
+            "id": "<id 7>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 8>",
+          "ledgerAccount": {
+            "id": "<id 8>",
+            "name": "Roof and walls",
+            "code": "5910",
+            "isActive": true
+          },
+          "expenseCount": 4
+        }
+      ]
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /expenses/categories/:categoryId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008201",
+        "name": "Roof and walls",
+        "description": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "ledgerAccountId": "<id 1>",
+        "expenseCount": 4
+      }
+    }
+  },
+  "admin | GET /expenses/summary-by-category | a Company without Property Management may still read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [],
+        "grandTotal": 0
+      }
+    }
+  },
+  "admin | GET /expenses/summary-by-category | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /expenses/summary-by-category | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /expenses/summary-by-category | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "categoryId": "000000000000000000008203",
+            "categoryName": "Roof and walls",
+            "totalAmount": 22
+          }
+        ],
+        "grandTotal": 22
+      }
+    }
+  },
+  "admin | GET /expenses/summary-by-category | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /expenses/summary-by-category | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "categoryId": "000000000000000000008201",
+            "categoryName": "Roof and walls",
+            "totalAmount": 155.5
+          }
+        ],
+        "grandTotal": 155.5
+      }
+    }
+  },
+  "manager | GET /expenses | a manager of a Company without Property Management may still read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [],
+        "total": 0,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | a manager of another Building sees his own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008304",
+            "title": "Stairs light",
+            "amount": 30,
+            "description": null,
+            "expenseDate": "2026-11-23T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b02",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b02",
+              "name": "Bakara Plaza"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /expenses | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008305",
+            "title": "Roof repair",
+            "amount": 22,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000d0a",
+            "buildingId": "000000000000000000000b03",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008203",
+            "accountId": "000000000000000000008003",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008203",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b03",
+              "name": "Lido House"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008003",
+              "name": "Other bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | bad input: words for the page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 2,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /expenses | of a Building that is not the manager's": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /expenses | of a category with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [],
+        "total": 0,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | of another Company's Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /expenses | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 2,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 2,
+        "pages": 2
+      }
+    }
+  },
+  "manager | GET /expenses | searched by title": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | the cancelled ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008303",
+            "title": "Typed twice",
+            "amount": 12,
+            "description": null,
+            "expenseDate": "2026-11-22T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": "2026-11-23T00:00:00.000Z",
+            "cancelReason": "Typed twice",
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 1,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 2,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses | with the cancelled ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "expenses": [
+          {
+            "id": "000000000000000000008303",
+            "title": "Typed twice",
+            "amount": 12,
+            "description": null,
+            "expenseDate": "2026-11-22T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": "2026-11-23T00:00:00.000Z",
+            "cancelReason": "Typed twice",
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008302",
+            "title": "Gate paint",
+            "amount": 45.5,
+            "description": null,
+            "expenseDate": "2026-11-21T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": null,
+            "isOwnerChargeable": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": null,
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          },
+          {
+            "id": "000000000000000000008301",
+            "title": "Roof repair",
+            "amount": 80,
+            "description": null,
+            "expenseDate": "2026-11-20T00:00:00.000Z",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0a",
+            "buildingId": "000000000000000000000b01",
+            "unitId": "000000000000000000001001",
+            "isOwnerChargeable": true,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "cancelledById": null,
+            "maintenanceRequestId": null,
+            "categoryId": "000000000000000000008201",
+            "accountId": "000000000000000000008001",
+            "supplierId": null,
+            "category": {
+              "id": "000000000000000000008201",
+              "name": "Roof and walls"
+            },
+            "building": {
+              "id": "000000000000000000000b01",
+              "name": "Hodan Towers"
+            },
+            "unit": {
+              "id": "000000000000000000001001",
+              "unitNumber": "nimco"
+            },
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank"
+            },
+            "supplier": null,
+            "maintenanceRequest": null
+          }
+        ],
+        "total": 3,
+        "pages": 1
+      }
+    }
+  },
+  "manager | GET /expenses/:expenseId | a cancelled one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008303",
+        "title": "Typed twice",
+        "amount": 12,
+        "description": null,
+        "expenseDate": "2026-11-22T00:00:00.000Z",
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "buildingId": "000000000000000000000b01",
+        "unitId": null,
+        "isOwnerChargeable": false,
+        "cancelledAt": "2026-11-23T00:00:00.000Z",
+        "cancelReason": "Typed twice",
+        "cancelledById": null,
+        "maintenanceRequestId": null,
+        "categoryId": "000000000000000000008201",
+        "accountId": "000000000000000000008001",
+        "supplierId": null,
+        "category": {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>"
+        },
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "companyId": "000000000000000000000c0a"
+        },
+        "unit": null,
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank"
+        },
+        "maintenanceRequest": null
+      }
+    }
+  },
+  "manager | GET /expenses/:expenseId | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /expenses/:expenseId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /expenses/:expenseId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "manager | GET /expenses/:expenseId | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "manager | GET /expenses/:expenseId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "manager | GET /expenses/:expenseId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense not found"
+    }
+  },
+  "manager | GET /expenses/:expenseId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /expenses/:expenseId | one of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /expenses/:expenseId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008301",
+        "title": "Roof repair",
+        "amount": 80,
+        "description": null,
+        "expenseDate": "2026-11-20T00:00:00.000Z",
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "buildingId": "000000000000000000000b01",
+        "unitId": "000000000000000000001001",
+        "isOwnerChargeable": true,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "cancelledById": null,
+        "maintenanceRequestId": null,
+        "categoryId": "000000000000000000008201",
+        "accountId": "000000000000000000008001",
+        "supplierId": null,
+        "category": {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>"
+        },
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "companyId": "000000000000000000000c0a"
+        },
+        "unit": {
+          "id": "000000000000000000001001",
+          "unitNumber": "nimco"
+        },
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank"
+        },
+        "maintenanceRequest": null
+      }
+    }
+  },
+  "manager | GET /expenses/categories | a manager of a Company without Property Management may still read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000f0a",
+          "ledgerAccountId": "<id 2>",
+          "ledgerAccount": {
+            "id": "<id 2>",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 3>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000f0a",
+          "ledgerAccountId": "<id 4>",
+          "ledgerAccount": {
+            "id": "<id 4>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 5>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000f0a",
+          "ledgerAccountId": "<id 6>",
+          "ledgerAccount": {
+            "id": "<id 6>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        }
+      ]
+    }
+  },
+  "manager | GET /expenses/categories | a manager of another Building sees his own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008406",
+          "name": "Ferry costs",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008406",
+          "ledgerAccount": {
+            "id": "000000000000000000008406",
+            "name": "Ferry costs",
+            "code": "5950",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008202",
+          "name": "Gardening",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>",
+          "ledgerAccount": {
+            "id": "<id 1>",
+            "name": "Gardening",
+            "code": "5920",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 2>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008404",
+          "ledgerAccount": {
+            "id": "000000000000000000008404",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 3>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 4>",
+          "ledgerAccount": {
+            "id": "<id 4>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 5>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 6>",
+          "ledgerAccount": {
+            "id": "<id 6>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 7>",
+          "ledgerAccount": {
+            "id": "<id 7>",
+            "name": "Roof and walls",
+            "code": "5910",
+            "isActive": true
+          },
+          "expenseCount": 4
+        }
+      ]
+    }
+  },
+  "manager | GET /expenses/categories | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /expenses/categories | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 2>",
+          "ledgerAccount": {
+            "id": "<id 2>",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 3>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 4>",
+          "ledgerAccount": {
+            "id": "<id 4>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 5>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 6>",
+          "ledgerAccount": {
+            "id": "<id 6>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008203",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0a",
+          "ledgerAccountId": "<id 7>",
+          "ledgerAccount": {
+            "id": "<id 7>",
+            "name": "Roof and walls",
+            "code": "5910",
+            "isActive": true
+          },
+          "expenseCount": 1
+        }
+      ]
+    }
+  },
+  "manager | GET /expenses/categories | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /expenses/categories | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008202",
+          "name": "Gardening",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>",
+          "ledgerAccount": {
+            "id": "<id 1>",
+            "name": "Gardening",
+            "code": "5920",
+            "isActive": true
+          },
+          "expenseCount": 0
+        }
+      ]
+    }
+  },
+  "manager | GET /expenses/categories | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008406",
+          "name": "Ferry costs",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008406",
+          "ledgerAccount": {
+            "id": "000000000000000000008406",
+            "name": "Ferry costs",
+            "code": "5950",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008202",
+          "name": "Gardening",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>",
+          "ledgerAccount": {
+            "id": "<id 1>",
+            "name": "Gardening",
+            "code": "5920",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 2>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008404",
+          "ledgerAccount": {
+            "id": "000000000000000000008404",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 3>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 4>",
+          "ledgerAccount": {
+            "id": "<id 4>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 5>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 6>",
+          "ledgerAccount": {
+            "id": "<id 6>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 7>",
+          "ledgerAccount": {
+            "id": "<id 7>",
+            "name": "Roof and walls",
+            "code": "5910",
+            "isActive": true
+          },
+          "expenseCount": 4
+        }
+      ]
+    }
+  },
+  "manager | GET /expenses/categories | with those switched off": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008406",
+          "name": "Ferry costs",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008406",
+          "ledgerAccount": {
+            "id": "000000000000000000008406",
+            "name": "Ferry costs",
+            "code": "5950",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008202",
+          "name": "Gardening",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 1>",
+          "ledgerAccount": {
+            "id": "<id 1>",
+            "name": "Gardening",
+            "code": "5920",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 2>",
+          "name": "Office",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "000000000000000000008404",
+          "ledgerAccount": {
+            "id": "000000000000000000008404",
+            "name": "Office",
+            "code": "5500",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008204",
+          "name": "Old category",
+          "description": null,
+          "isActive": false,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 3>",
+          "ledgerAccount": {
+            "id": "<id 3>",
+            "name": "Old category",
+            "code": "5930",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 4>",
+          "name": "Other Expenses",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 5>",
+          "ledgerAccount": {
+            "id": "<id 5>",
+            "name": "Other Expenses",
+            "code": "5900",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "<id 6>",
+          "name": "Repairs & Maintenance",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 7>",
+          "ledgerAccount": {
+            "id": "<id 7>",
+            "name": "Repairs & Maintenance",
+            "code": "5200",
+            "isActive": true
+          },
+          "expenseCount": 0
+        },
+        {
+          "id": "000000000000000000008201",
+          "name": "Roof and walls",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0a",
+          "ledgerAccountId": "<id 8>",
+          "ledgerAccount": {
+            "id": "<id 8>",
+            "name": "Roof and walls",
+            "code": "5910",
+            "isActive": true
+          },
+          "expenseCount": 4
+        }
+      ]
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008201",
+        "name": "Roof and walls",
+        "description": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "ledgerAccountId": "<id 1>",
+        "expenseCount": 4
+      }
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Expense category not found"
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /expenses/categories/:categoryId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008201",
+        "name": "Roof and walls",
+        "description": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0a",
+        "ledgerAccountId": "<id 1>",
+        "expenseCount": 4
+      }
+    }
+  },
+  "manager | GET /expenses/summary-by-category | a manager of a Company without Property Management may still read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [],
+        "grandTotal": 0
+      }
+    }
+  },
+  "manager | GET /expenses/summary-by-category | a manager of another Building sees his own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "categoryId": "000000000000000000008201",
+            "categoryName": "Roof and walls",
+            "totalAmount": 30
+          }
+        ],
+        "grandTotal": 30
+      }
+    }
+  },
+  "manager | GET /expenses/summary-by-category | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /expenses/summary-by-category | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "categoryId": "000000000000000000008203",
+            "categoryName": "Roof and walls",
+            "totalAmount": 22
+          }
+        ],
+        "grandTotal": 22
+      }
+    }
+  },
+  "manager | GET /expenses/summary-by-category | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /expenses/summary-by-category | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "categoryId": "000000000000000000008201",
+            "categoryName": "Roof and walls",
+            "totalAmount": 125.5
+          }
+        ],
+        "grandTotal": 125.5
+      }
+    }
+  }
+}
