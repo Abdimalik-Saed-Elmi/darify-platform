@@ -27,12 +27,12 @@ import type { MoneyWriterSite } from "./money-writers";
 export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
   // ---- guarded by one of the six ----
   {
-    site: "src/controller/admin/financial/InvoiceController.ts::createInvoice::invoice",
+    site: "src/business/pm/invoices/infrastructure/invoice-write-handlers.ts::createInvoice::invoice",
     basis:
       "Guarded by guardRentInvoiceUnit (rulings G, J and K): a hand-made rent invoice is judged on its own days, lifted only by a running lease that covers them.",
   },
   {
-    site: "src/controller/admin/financial/InvoiceController.ts::createInvoice::utilityCharge",
+    site: "src/business/pm/invoices/infrastructure/invoice-write-handlers.ts::createInvoice::utilityCharge",
     basis:
       "The same handler and the same guard: guardRentInvoiceUnit runs before the invoice and its service lines are written together.",
   },
