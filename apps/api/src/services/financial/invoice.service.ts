@@ -23,7 +23,8 @@ export type ExistingPeriodInvoice = {
 export type LeaseTerm = { startDate: Date; endDate: Date | null };
 
 const DAY_MS = 86_400_000;
-const utcDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+/** The day a stored date means, as utils/lease-rent.ts reads it: one stored at the Company's midnight is that day's. */
+const utcDay = (d: Date) => Math.round(d.getTime() / DAY_MS) * DAY_MS;
 
 /**
  * When an Invoice that names no Lease bills a lease's term: its rent period has a day in the term other than a last day

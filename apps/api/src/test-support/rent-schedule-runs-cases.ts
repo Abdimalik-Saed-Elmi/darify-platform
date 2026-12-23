@@ -365,5 +365,21 @@ export function rentScheduleRunsCases(engine: () => RunsEngine): void {
     const { isSecurityDepositCovered } = await import("@/services/financial/security-deposit-invoice.service");
     expect(await isSecurityDepositCovered(ids.company, home.lease)).toBe(true);
     expect(await isSecurityDepositCovered(ids.company, next)).toBe(false);
+    // The same day stored as the Company's midnight (Mogadishu, 21:00Z the evening before) answers the same.
+    await db().lease.update({ where: { id: next }, data: { startDate: new Date("2027-12-31T21:00:00.000Z") } });
+    expect(await isSecurityDepositCovered(ids.company, next)).toBe(false);
+  });
+
+  it("a deposit billed by an Invoice that names no Lease and ends on the first day of a tenant's only lease is that lease's", async () => {
+    const home = await letUnit({ securityDeposit: 300 });
+    await db().invoice.create({
+      data: {
+        companyId: ids.company, tenantId: ids.tenant, unitId: home.unit, buildingId: ids.building, invoiceNumber: `DEP-${n}`, totalAmount: 300, rentAmount: 0,
+        securityDepositAmount: 300, includesSecurityDeposit: true, paidAmount: 0, balance: 300, status: "PENDING", dueDate: first(1),
+        periodStartDate: new Date("2026-12-20T00:00:00.000Z"), periodEndDate: first(1),
+      } as never,
+    });
+    const { isSecurityDepositCovered } = await import("@/services/financial/security-deposit-invoice.service");
+    expect(await isSecurityDepositCovered(ids.company, home.lease)).toBe(true);
   });
 }
