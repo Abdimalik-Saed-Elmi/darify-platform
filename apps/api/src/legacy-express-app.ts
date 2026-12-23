@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import chalk from "chalk";
 import logger from "./lib/logger";
 import { getRedisClient, isRedisConnected } from "./lib/redis";
+import { REQUEST_WINDOW_MS, requestLimit } from "./lib/request-limit";
 import RedisStore from "rate-limit-redis";
 import authRouter from "./routes/authRoutes";
 import settingsRoutes from "./routes/settings/settings.Routes";
@@ -125,8 +126,8 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
             prefix: "rl:",
           } as any)
         : undefined, // Falls back to memory store
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // limit each IP to 100 requests per windowMs
+    windowMs: REQUEST_WINDOW_MS,
+    ...requestLimit(), // each signed-in user alone, everybody else by address
     message: "Too many requests from this IP, please try again later.",
     standardHeaders: true,
     legacyHeaders: false,
