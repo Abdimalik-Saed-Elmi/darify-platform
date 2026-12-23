@@ -196,7 +196,7 @@ wait $caddy_installed || { cat /tmp/caddy.log; fail "the web server could not be
 echo "127.0.0.1 app.example.test api.example.test" | sudo tee -a /etc/hosts >/dev/null
 # Only the certificate differs from a real server: this machine signs its own.
 { echo '{ local_certs }' | tr ' ' '\n'; sed 's/example\.com/example.test/' deploy/Caddyfile.example; } | sudo tee /etc/caddy/Caddyfile >/dev/null
-sudo systemctl restart caddy
+sudo systemctl restart caddy || { sudo journalctl --unit caddy --no-pager --lines 40; sudo ss -ltnp '( sport = :80 or sport = :443 or sport = :2019 )'; fail "the web server did not start"; }
 for _ in $(seq 1 20); do curl -ksf -o /dev/null https://api.example.test/health && break; sleep 1; done
 web_sign_in https://app.example.test
 curl -s -o /dev/null -w '%{redirect_url}' http://app.example.test/ | grep -q '^https://app.example.test/' || fail "HTTP is not sent on to HTTPS"

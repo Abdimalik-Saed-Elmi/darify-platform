@@ -39,19 +39,19 @@
     }
   },
   "totals": {
-    "entries": 126,
+    "entries": 127,
     "vitest": 68,
     "harness": 54,
-    "outsideApi": 4,
+    "outsideApi": 5,
     "direct": 16,
     "mount": 83,
-    "http": 26,
+    "http": 27,
     "path": 1,
     "mountNamingModuleRoutes": 51,
     "mountNamingNoModuleRoute": 32,
     "walksRoutes": 51,
     "mountNamingNoneAndWalkingNone": 11,
-    "namingOnlySegments": 24,
+    "namingOnlySegments": 25,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -592,6 +592,22 @@
         "branches",
         "buildings",
         "unit-types"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "../../apps/web/harness/page-check.mjs",
+      "kind": "outside-api",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "branches",
+        "buildings",
+        "units"
       ],
       "walksRoutes": false,
       "ownLanes": [],
