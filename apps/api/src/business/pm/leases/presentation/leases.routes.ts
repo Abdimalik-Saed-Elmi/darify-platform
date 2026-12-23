@@ -6,9 +6,13 @@
  *   /admin/tenants/:tenantId/leases  the admin mount's guards, then requirePmForWrites("/tenants/:tenantId/leases")
  *   /manager/... (both)              the manager mount's guards (requireManagerScope included), no gate
  *
- * (LeaseUnderUnit.Routes.ts and LeaseUnderTenant.Routes.ts.) /leases itself is still Lease.Routes.ts's, on Express.
+ * and (src/routes/nest/binders/reservations.ts) the same guards in front of /lease-tenants/:leaseTenantId, whose admin gate is
+ * requirePmForWrites("/lease-tenants").
+ *
+ * (LeaseUnderUnit.Routes.ts, LeaseUnderTenant.Routes.ts and LeaseTenant.Routes.ts.) /leases itself is still Lease.Routes.ts's, on Express.
  */
 const on = <P extends string>(rest: P) => ({ admin: `api/v1/admin${rest}`, manager: `api/v1/manager${rest}` }) as const;
 
 export const UNIT_LEASES_ROUTES = on("/units/:unitId/leases");
 export const TENANT_LEASES_ROUTES = on("/tenants/:tenantId/leases");
+export const LEASE_TENANT_BY_ID_ROUTES = on("/lease-tenants/:leaseTenantId");

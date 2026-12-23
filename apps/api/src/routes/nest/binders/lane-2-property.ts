@@ -1,6 +1,7 @@
 import type { AreaBinder } from "./index";
 import { expensesBinder } from "./expenses";
 import { propertyBinder } from "./property";
+import { reservationsBinder } from "./reservations";
 
 /**
  * LANE 2 OF THE STACK CHANGE (ADR-060). The lane's worker appends each module's binder here, in merge order, and never
@@ -11,4 +12,6 @@ export const LANE_2_BINDERS: readonly AreaBinder[] = [
   propertyBinder,
   // Expenses and Expense Categories (26 routes).
   expensesBinder,
+  // Reservations, the tenants of a Lease by id, and the public reservation link (11 routes).
+  reservationsBinder,
 ];

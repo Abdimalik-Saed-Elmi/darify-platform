@@ -12,8 +12,6 @@ import { authenticate, authenticateForAppEnrolment, optionalAuth } from '../midd
 import { appStatus, confirmAppSetup, startApp, switchAppOff } from '../controller/auth/AppController';
 // Phase 6 (the owner, 15 November 2026): the invitation by which a new login sets its own password.
 import { acceptInvitationRequest, checkInvitation } from '../controller/auth/InvitationController';
-// The owner, 18 November 2026, 15:25 section 1: the named reservation link's public page.
-import { viewReservationLink } from '../controller/public/ReservationLinkPageController';
 import rateLimit from 'express-rate-limit';
 import { getRedisClient, isRedisConnected } from '../lib/redis';
 import RedisStore from 'rate-limit-redis';
@@ -147,7 +145,7 @@ export const reservationLinkLimiter = rateLimit({
   }
 });
 
-authRouter.get('/reservation-link/:token', reservationLinkLimiter, viewReservationLink);
+// ADR-060: GET /reservation-link/:token is served by NestJS, behind this limiter (src/routes/nest/binders/reservations.ts).
 
 // Protected routes (authentication required)
 authRouter.get('/profile', authenticate, profileLimiter, getProfile);

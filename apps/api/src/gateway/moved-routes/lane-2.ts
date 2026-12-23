@@ -67,4 +67,16 @@ export const LANE_2_MOVED: readonly string[] = [
   "POST /api/v1/manager/expenses/:expenseId/cancel",
   "DELETE /api/v1/manager/expenses/:expenseId/permanent",
   "DELETE /api/v1/manager/expenses/:expenseId",
+  // Reservations, the tenants of a Lease by id, and the public reservation link.
+  "GET /api/v1/admin/reservations",
+  "GET /api/v1/admin/reservations/:reservationId",
+  "POST /api/v1/admin/reservations/:reservationId/refund",
+  "POST /api/v1/admin/reservations/:reservationId/convert",
+  "POST /api/v1/admin/reservations/:reservationId/forfeit",
+  "POST /api/v1/admin/reservations/links/:linkId/revoke",
+  "PUT /api/v1/admin/lease-tenants/:leaseTenantId",
+  "DELETE /api/v1/admin/lease-tenants/:leaseTenantId",
+  "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
+  "DELETE /api/v1/manager/lease-tenants/:leaseTenantId",
+  "GET /api/v1/auth/reservation-link/:token",
 ];

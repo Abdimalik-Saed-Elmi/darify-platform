@@ -18,14 +18,8 @@ import auditRoutes from "./audit/Audit.Routes";
 import reportRoutes from "./report/Report.Routes";
 import automationRoutes from "./automation/Automation.Routes";
 
-// ----- brief 14 D -----
-import reservationRoutes from "./lease/Reservation.Routes";
-// ----- end brief 14 D -----
 import leaseRoutes from "./lease/Lease.Routes";
-import {
-  leaseTenantsUnderLeaseRouter,
-  leaseTenantsByIdRouter,
-} from "./lease/LeaseTenant.Routes";
+import { leaseTenantsUnderLeaseRouter } from "./lease/LeaseTenant.Routes";
 import leaseDocumentsRoutes from "./lease/LeaseDocuments.Routes";
 import {
   rentScheduleUnderLeaseRouter,
@@ -129,11 +123,9 @@ adminRoutes.use("/associations", associationStatementRoutes);
 adminRoutes.use("/leases/:leaseId/lease-tenants", requirePmForWrites("/leases/:leaseId/lease-tenants"), leaseTenantsUnderLeaseRouter);
 adminRoutes.use("/leases/:leaseId/schedules", requirePmForWrites("/leases/:leaseId/schedules"), rentScheduleUnderLeaseRouter);
 adminRoutes.use("/leases/:leaseId/documents", requirePmForWrites("/leases/:leaseId/documents"), leaseDocumentsRoutes);
-adminRoutes.use("/lease-tenants", requirePmForWrites("/lease-tenants"), leaseTenantsByIdRouter);
+// ADR-060: /lease-tenants and /reservations are served by NestJS (src/routes/nest/binders/reservations.ts), each behind its same pm write gate.
 adminRoutes.use("/rent-schedules", requirePmForWrites("/rent-schedules"), rentScheduleByIdRouter);
 adminRoutes.use("/leases", requirePmForWrites("/leases"), leaseRoutes);
-// brief 14 D
-adminRoutes.use("/reservations", requirePmForWrites("/reservations"), reservationRoutes);
 // #203: /tenants is served by NestJS (src/routes/nest/binders/tenants.ts), every route of it, behind requirePmForWrites("/tenants").
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
