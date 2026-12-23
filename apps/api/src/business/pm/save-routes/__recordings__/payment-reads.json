@@ -121,6 +121,1529 @@
       "error": "Payment not found"
     }
   },
+  "admin | GET /financial/owner-invoice-payments | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 21,
+          "source": "ACCOUNT",
+          "reference": "ref-21",
+          "notes": null,
+          "paidAt": "2026-11-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a00e",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008003",
+            "name": "Other bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008103",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a00e",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0001",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 21,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | of an Owner Invoice nobody has": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 27.5,
+          "source": "ACCOUNT",
+          "reference": "ref-27.5",
+          "notes": null,
+          "paidAt": "2026-11-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0003",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a00d",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a00d",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0004",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 27.5,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | of one Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 3,
+        "totalPages": 3
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | searched by reference": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 27.5,
+          "source": "ACCOUNT",
+          "reference": "ref-27.5",
+          "notes": null,
+          "paidAt": "2026-11-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0003",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a00d",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a00d",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0004",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 27.5,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | searched by the Owner's name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | the cancelled ones too": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 27.5,
+          "source": "ACCOUNT",
+          "reference": "ref-27.5",
+          "notes": null,
+          "paidAt": "2026-11-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0003",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a00d",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a00d",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0004",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 27.5,
+            "balance": 0,
+            "status": "PAID"
+          }
+        },
+        {
+          "id": "<id 3>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 4>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 4>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        },
+        {
+          "id": "<id 5>",
+          "amount": 12.5,
+          "source": "ACCOUNT",
+          "reference": "ref-12.5",
+          "notes": null,
+          "paidAt": "2026-10-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0002",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": true,
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "cancelReason": "Typed twice",
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 6>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 6>",
+            "invoiceNumber": "OSC-2026-0003",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "totalAmount": 12.5,
+            "balance": 12.5,
+            "status": "OVERDUE"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 27.5,
+          "source": "ACCOUNT",
+          "reference": "ref-27.5",
+          "notes": null,
+          "paidAt": "2026-11-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0003",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a00d",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a00d",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0004",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 27.5,
+            "balance": 0,
+            "status": "PAID"
+          }
+        },
+        {
+          "id": "<id 3>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 4>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 4>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | a cancelled payment": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "amount": 12.5,
+        "source": "ACCOUNT",
+        "reference": "ref-12.5",
+        "notes": null,
+        "paidAt": "2026-10-12T00:00:00.000Z",
+        "receiptNumber": "OSR-2026-0002",
+        "invoiceBalanceAfter": 0,
+        "ownerBalanceAfter": null,
+        "isCancelled": true,
+        "cancelledAt": "2026-12-10T09:00:00.000Z",
+        "cancelReason": "Typed twice",
+        "createdAt": "<the real clock>",
+        "ownerId": "00000000000000000000a006",
+        "ownerInvoiceId": "<id 2>",
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank",
+          "type": "BANK"
+        },
+        "paymentMethod": {
+          "id": "000000000000000000008101",
+          "name": "Bank transfer"
+        },
+        "recordedBy": null,
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null
+        },
+        "ownerInvoice": {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "totalAmount": 12.5,
+          "balance": 12.5,
+          "status": "OVERDUE"
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | a payment into the bank": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "amount": 45,
+        "source": "ACCOUNT",
+        "reference": null,
+        "notes": null,
+        "paidAt": "2026-11-10T00:00:00.000Z",
+        "receiptNumber": "OSR-2026-0001",
+        "invoiceBalanceAfter": 0,
+        "ownerBalanceAfter": null,
+        "isCancelled": false,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "createdAt": "<the real clock>",
+        "ownerId": "00000000000000000000a006",
+        "ownerInvoiceId": "<id 2>",
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank",
+          "type": "BANK"
+        },
+        "paymentMethod": {
+          "id": "000000000000000000008101",
+          "name": "Bank transfer"
+        },
+        "recordedBy": null,
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null
+        },
+        "ownerInvoice": {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "totalAmount": 45,
+          "balance": 0,
+          "status": "PAID"
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | a payment of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "amount": 27.5,
+        "source": "ACCOUNT",
+        "reference": "ref-27.5",
+        "notes": null,
+        "paidAt": "2026-11-12T00:00:00.000Z",
+        "receiptNumber": "OSR-2026-0003",
+        "invoiceBalanceAfter": 0,
+        "ownerBalanceAfter": null,
+        "isCancelled": false,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "createdAt": "<the real clock>",
+        "ownerId": "00000000000000000000a00d",
+        "ownerInvoiceId": "<id 2>",
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank",
+          "type": "BANK"
+        },
+        "paymentMethod": {
+          "id": "000000000000000000008101",
+          "name": "Bank transfer"
+        },
+        "recordedBy": null,
+        "owner": {
+          "id": "00000000000000000000a00d",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": null
+        },
+        "ownerInvoice": {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0004",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "totalAmount": 27.5,
+          "balance": 0,
+          "status": "PAID"
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | another Company's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId | the admin of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | a cancelled payment": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "receipt",
+        "documentNumber": "OSR-2026-0002",
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "phone": null,
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "receiptNumber": "OSR-2026-0002",
+          "invoiceNumber": "OSC-2026-0003",
+          "period": "October 2026",
+          "amount": "$12.50",
+          "paidFrom": "Bank transfer · Main bank",
+          "paymentDate": "Oct 12, 2026",
+          "remainingBalance": "$0.00",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": false
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": false
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, we received {amount} ({paidFrom}) for owner invoice {invoiceNumber}. Receipt {receiptNumber}. Outstanding: {remainingBalance}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nThank you — we received *{amount}* ({paidFrom}) for owner invoice {invoiceNumber}.\n\nReceipt: *{receiptNumber}*\nDate: {paymentDate}\nOutstanding after this payment: *{remainingBalance}*\n\nThe receipt PDF is attached.\n\n{company}",
+          "emailSubject": "Receipt {receiptNumber} — owner invoice {invoiceNumber}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">{receiptNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">{paidFrom}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">{remainingBalance}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, we received $12.50 (Bank transfer · Main bank) for owner invoice OSC-2026-0003. Receipt OSR-2026-0002. Outstanding: $0.00. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nThank you — we received *$12.50* (Bank transfer · Main bank) for owner invoice OSC-2026-0003.\n\nReceipt: *OSR-2026-0002*\nDate: Oct 12, 2026\nOutstanding after this payment: *$0.00*\n\nThe receipt PDF is attached.\n\nHamar Homes",
+          "emailSubject": "Receipt OSR-2026-0002 — owner invoice OSC-2026-0003",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">OSR-2026-0002</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">OSC-2026-0003</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">$12.50</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">Bank transfer · Main bank</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">$0.00</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "CANCELLED"
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | a payment into the bank": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "receipt",
+        "documentNumber": "OSR-2026-0001",
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "phone": null,
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceNumber": "OSC-2026-0002",
+          "period": "November 2026",
+          "amount": "$45.00",
+          "paidFrom": "Bank transfer · Main bank",
+          "paymentDate": "Nov 10, 2026",
+          "remainingBalance": "$0.00",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": false
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": false
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, we received {amount} ({paidFrom}) for owner invoice {invoiceNumber}. Receipt {receiptNumber}. Outstanding: {remainingBalance}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nThank you — we received *{amount}* ({paidFrom}) for owner invoice {invoiceNumber}.\n\nReceipt: *{receiptNumber}*\nDate: {paymentDate}\nOutstanding after this payment: *{remainingBalance}*\n\nThe receipt PDF is attached.\n\n{company}",
+          "emailSubject": "Receipt {receiptNumber} — owner invoice {invoiceNumber}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">{receiptNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">{paidFrom}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">{remainingBalance}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, we received $45.00 (Bank transfer · Main bank) for owner invoice OSC-2026-0002. Receipt OSR-2026-0001. Outstanding: $0.00. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nThank you — we received *$45.00* (Bank transfer · Main bank) for owner invoice OSC-2026-0002.\n\nReceipt: *OSR-2026-0001*\nDate: Nov 10, 2026\nOutstanding after this payment: *$0.00*\n\nThe receipt PDF is attached.\n\nHamar Homes",
+          "emailSubject": "Receipt OSR-2026-0001 — owner invoice OSC-2026-0002",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">OSR-2026-0001</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">OSC-2026-0002</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">$45.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">Bank transfer · Main bank</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">$0.00</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "ACTIVE"
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | a payment of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "receipt",
+        "documentNumber": "OSR-2026-0003",
+        "owner": {
+          "id": "00000000000000000000a00d",
+          "name": "Luul",
+          "phone": null,
+          "email": "luul@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Luul",
+          "name": "Luul",
+          "receiptNumber": "OSR-2026-0003",
+          "invoiceNumber": "OSC-2026-0004",
+          "period": "November 2026",
+          "amount": "$27.50",
+          "paidFrom": "Bank transfer · Main bank",
+          "paymentDate": "Nov 12, 2026",
+          "remainingBalance": "$0.00",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": false
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": false
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, we received {amount} ({paidFrom}) for owner invoice {invoiceNumber}. Receipt {receiptNumber}. Outstanding: {remainingBalance}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nThank you — we received *{amount}* ({paidFrom}) for owner invoice {invoiceNumber}.\n\nReceipt: *{receiptNumber}*\nDate: {paymentDate}\nOutstanding after this payment: *{remainingBalance}*\n\nThe receipt PDF is attached.\n\n{company}",
+          "emailSubject": "Receipt {receiptNumber} — owner invoice {invoiceNumber}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">{receiptNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">{paidFrom}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">{remainingBalance}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Luul, we received $27.50 (Bank transfer · Main bank) for owner invoice OSC-2026-0004. Receipt OSR-2026-0003. Outstanding: $0.00. - Hamar Homes",
+          "whatsapp": "Hi Luul,\n\nThank you — we received *$27.50* (Bank transfer · Main bank) for owner invoice OSC-2026-0004.\n\nReceipt: *OSR-2026-0003*\nDate: Nov 12, 2026\nOutstanding after this payment: *$0.00*\n\nThe receipt PDF is attached.\n\nHamar Homes",
+          "emailSubject": "Receipt OSR-2026-0003 — owner invoice OSC-2026-0004",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Luul,</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">OSR-2026-0003</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">OSC-2026-0004</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">$27.50</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">Bank transfer · Main bank</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">$0.00</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "ACTIVE"
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | another Company's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoice-payments/:paymentId/message-context | the admin of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "admin | GET /financial/owner-payments | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-payments | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-payments | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a00e",
+          "name": "Fartun",
+          "email": "fartun@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 0,
+          "unitCount": 1,
+          "recentTransactions": []
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-payments | bad input: a page that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-payments | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 711,
+          "unitCount": 1,
+          "recentTransactions": [
+            {
+              "id": "<id 1>",
+              "type": "SERVICE_FEE",
+              "amount": 41,
+              "runningBalance": 711,
+              "note": "Service fee $41.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 2>",
+              "type": "RENT_INCOME",
+              "amount": 410,
+              "runningBalance": 752,
+              "note": "Rent payment T-7101",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 3>",
+              "type": "SERVICE_FEE",
+              "amount": 38,
+              "runningBalance": 342,
+              "note": "Service fee $38.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 4>",
+              "type": "RENT_INCOME",
+              "amount": 380,
+              "runningBalance": 380,
+              "note": "Rent payment T-7102",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 2,
+        "totalPages": 2
+      }
+    }
+  },
+  "admin | GET /financial/owner-payments | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 711,
+          "unitCount": 1,
+          "recentTransactions": [
+            {
+              "id": "<id 1>",
+              "type": "SERVICE_FEE",
+              "amount": 41,
+              "runningBalance": 711,
+              "note": "Service fee $41.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 2>",
+              "type": "RENT_INCOME",
+              "amount": 410,
+              "runningBalance": 752,
+              "note": "Rent payment T-7101",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 3>",
+              "type": "SERVICE_FEE",
+              "amount": 38,
+              "runningBalance": 342,
+              "note": "Service fee $38.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 4>",
+              "type": "RENT_INCOME",
+              "amount": 380,
+              "runningBalance": 380,
+              "note": "Rent payment T-7102",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-payments | searched by the name of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a00d",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 0,
+          "unitCount": 1,
+          "recentTransactions": []
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-payments | searched by the name of another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-payments | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-payments | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a00d",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 0,
+          "unitCount": 1,
+          "recentTransactions": []
+        },
+        {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 711,
+          "unitCount": 1,
+          "recentTransactions": [
+            {
+              "id": "<id 1>",
+              "type": "SERVICE_FEE",
+              "amount": 41,
+              "runningBalance": 711,
+              "note": "Service fee $41.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 2>",
+              "type": "RENT_INCOME",
+              "amount": 410,
+              "runningBalance": 752,
+              "note": "Rent payment T-7101",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 3>",
+              "type": "SERVICE_FEE",
+              "amount": 38,
+              "runningBalance": 342,
+              "note": "Service fee $38.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 4>",
+              "type": "RENT_INCOME",
+              "amount": 380,
+              "runningBalance": 380,
+              "note": "Rent payment T-7102",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
   "admin | GET /financial/payments | a manager is refused the admin mount": {
     "status": 403,
     "body": {
@@ -4266,6 +5789,1200 @@
     "body": {
       "success": false,
       "error": "Payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 27.5,
+          "source": "ACCOUNT",
+          "reference": "ref-27.5",
+          "notes": null,
+          "paidAt": "2026-11-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0003",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a00d",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a00d",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0004",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 27.5,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | another Company's manager": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 21,
+          "source": "ACCOUNT",
+          "reference": "ref-21",
+          "notes": null,
+          "paidAt": "2026-11-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a00e",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008003",
+            "name": "Other bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008103",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a00e",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0001",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 21,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | of an Owner Invoice nobody has": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | of one Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 12.5,
+          "source": "ACCOUNT",
+          "reference": "ref-12.5",
+          "notes": null,
+          "paidAt": "2026-10-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0002",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": true,
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "cancelReason": "Typed twice",
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0003",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "totalAmount": 12.5,
+            "balance": 12.5,
+            "status": "OVERDUE"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 2,
+        "totalPages": 2
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | searched by reference": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | searched by the Owner's name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | the cancelled ones too": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        },
+        {
+          "id": "<id 3>",
+          "amount": 12.5,
+          "source": "ACCOUNT",
+          "reference": "ref-12.5",
+          "notes": null,
+          "paidAt": "2026-10-12T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0002",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": true,
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "cancelReason": "Typed twice",
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 4>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 4>",
+            "invoiceNumber": "OSC-2026-0003",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "totalAmount": 12.5,
+            "balance": 12.5,
+            "status": "OVERDUE"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": null,
+          "notes": null,
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a006",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008001",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008101",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a006",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | a cancelled payment": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "amount": 12.5,
+        "source": "ACCOUNT",
+        "reference": "ref-12.5",
+        "notes": null,
+        "paidAt": "2026-10-12T00:00:00.000Z",
+        "receiptNumber": "OSR-2026-0002",
+        "invoiceBalanceAfter": 0,
+        "ownerBalanceAfter": null,
+        "isCancelled": true,
+        "cancelledAt": "2026-12-10T09:00:00.000Z",
+        "cancelReason": "Typed twice",
+        "createdAt": "<the real clock>",
+        "ownerId": "00000000000000000000a006",
+        "ownerInvoiceId": "<id 2>",
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank",
+          "type": "BANK"
+        },
+        "paymentMethod": {
+          "id": "000000000000000000008101",
+          "name": "Bank transfer"
+        },
+        "recordedBy": null,
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null
+        },
+        "ownerInvoice": {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "totalAmount": 12.5,
+          "balance": 12.5,
+          "status": "OVERDUE"
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | a manager of another Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | a payment into the bank": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "amount": 45,
+        "source": "ACCOUNT",
+        "reference": null,
+        "notes": null,
+        "paidAt": "2026-11-10T00:00:00.000Z",
+        "receiptNumber": "OSR-2026-0001",
+        "invoiceBalanceAfter": 0,
+        "ownerBalanceAfter": null,
+        "isCancelled": false,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "createdAt": "<the real clock>",
+        "ownerId": "00000000000000000000a006",
+        "ownerInvoiceId": "<id 2>",
+        "account": {
+          "id": "000000000000000000008001",
+          "name": "Main bank",
+          "type": "BANK"
+        },
+        "paymentMethod": {
+          "id": "000000000000000000008101",
+          "name": "Bank transfer"
+        },
+        "recordedBy": null,
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null
+        },
+        "ownerInvoice": {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "totalAmount": 45,
+          "balance": 0,
+          "status": "PAID"
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | a payment of a Building this manager has not": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | another Company's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId | the manager of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | a cancelled payment": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "receipt",
+        "documentNumber": "OSR-2026-0002",
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "phone": null,
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "receiptNumber": "OSR-2026-0002",
+          "invoiceNumber": "OSC-2026-0003",
+          "period": "October 2026",
+          "amount": "$12.50",
+          "paidFrom": "Bank transfer · Main bank",
+          "paymentDate": "Oct 12, 2026",
+          "remainingBalance": "$0.00",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": false
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": false
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, we received {amount} ({paidFrom}) for owner invoice {invoiceNumber}. Receipt {receiptNumber}. Outstanding: {remainingBalance}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nThank you — we received *{amount}* ({paidFrom}) for owner invoice {invoiceNumber}.\n\nReceipt: *{receiptNumber}*\nDate: {paymentDate}\nOutstanding after this payment: *{remainingBalance}*\n\nThe receipt PDF is attached.\n\n{company}",
+          "emailSubject": "Receipt {receiptNumber} — owner invoice {invoiceNumber}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">{receiptNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">{paidFrom}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">{remainingBalance}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, we received $12.50 (Bank transfer · Main bank) for owner invoice OSC-2026-0003. Receipt OSR-2026-0002. Outstanding: $0.00. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nThank you — we received *$12.50* (Bank transfer · Main bank) for owner invoice OSC-2026-0003.\n\nReceipt: *OSR-2026-0002*\nDate: Oct 12, 2026\nOutstanding after this payment: *$0.00*\n\nThe receipt PDF is attached.\n\nHamar Homes",
+          "emailSubject": "Receipt OSR-2026-0002 — owner invoice OSC-2026-0003",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">OSR-2026-0002</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">OSC-2026-0003</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">$12.50</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">Bank transfer · Main bank</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">$0.00</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "CANCELLED"
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | a manager of another Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | a payment into the bank": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "receipt",
+        "documentNumber": "OSR-2026-0001",
+        "owner": {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "phone": null,
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceNumber": "OSC-2026-0002",
+          "period": "November 2026",
+          "amount": "$45.00",
+          "paidFrom": "Bank transfer · Main bank",
+          "paymentDate": "Nov 10, 2026",
+          "remainingBalance": "$0.00",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": false
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": false
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, we received {amount} ({paidFrom}) for owner invoice {invoiceNumber}. Receipt {receiptNumber}. Outstanding: {remainingBalance}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nThank you — we received *{amount}* ({paidFrom}) for owner invoice {invoiceNumber}.\n\nReceipt: *{receiptNumber}*\nDate: {paymentDate}\nOutstanding after this payment: *{remainingBalance}*\n\nThe receipt PDF is attached.\n\n{company}",
+          "emailSubject": "Receipt {receiptNumber} — owner invoice {invoiceNumber}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">{receiptNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">{paidFrom}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">{remainingBalance}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, we received $45.00 (Bank transfer · Main bank) for owner invoice OSC-2026-0002. Receipt OSR-2026-0001. Outstanding: $0.00. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nThank you — we received *$45.00* (Bank transfer · Main bank) for owner invoice OSC-2026-0002.\n\nReceipt: *OSR-2026-0001*\nDate: Nov 10, 2026\nOutstanding after this payment: *$0.00*\n\nThe receipt PDF is attached.\n\nHamar Homes",
+          "emailSubject": "Receipt OSR-2026-0001 — owner invoice OSC-2026-0002",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Thank you for your payment. Your receipt is attached.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Receipt</td><td style=\"padding:6px 0;font-weight:600\">OSR-2026-0001</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Owner invoice</td><td style=\"padding:6px 0\">OSC-2026-0002</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Amount</td><td style=\"padding:6px 0;font-weight:600\">$45.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Paid</td><td style=\"padding:6px 0\">Bank transfer · Main bank</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Outstanding after</td><td style=\"padding:6px 0\">$0.00</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "ACTIVE"
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | a payment of a Building this manager has not": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | another Company's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoice-payments/:paymentId/message-context | the manager of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "manager | GET /financial/owner-payments | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a00d",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 0,
+          "unitCount": 1,
+          "recentTransactions": []
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-payments | another Company's manager": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a00e",
+          "name": "Fartun",
+          "email": "fartun@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 0,
+          "unitCount": 1,
+          "recentTransactions": []
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | bad input: a page that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-payments | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 711,
+          "unitCount": 1,
+          "recentTransactions": [
+            {
+              "id": "<id 1>",
+              "type": "SERVICE_FEE",
+              "amount": 41,
+              "note": "Service fee $41.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 2>",
+              "type": "RENT_INCOME",
+              "amount": 410,
+              "note": "Rent payment T-7101",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 3>",
+              "type": "SERVICE_FEE",
+              "amount": 38,
+              "note": "Service fee $38.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 4>",
+              "type": "RENT_INCOME",
+              "amount": 380,
+              "note": "Rent payment T-7102",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | searched by the name of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | searched by the name of another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a006",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null,
+          "isActive": true,
+          "_count": {
+            "ownerships": 1
+          },
+          "balance": 711,
+          "unitCount": 1,
+          "recentTransactions": [
+            {
+              "id": "<id 1>",
+              "type": "SERVICE_FEE",
+              "amount": 41,
+              "note": "Service fee $41.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 2>",
+              "type": "RENT_INCOME",
+              "amount": 410,
+              "note": "Rent payment T-7101",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 3>",
+              "type": "SERVICE_FEE",
+              "amount": 38,
+              "note": "Service fee $38.00",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            },
+            {
+              "id": "<id 4>",
+              "type": "RENT_INCOME",
+              "amount": 380,
+              "note": "Rent payment T-7102",
+              "feeName": null,
+              "createdAt": "<the real clock>",
+              "unit": {
+                "id": "000000000000000000001001",
+                "unitNumber": "owned",
+                "building": {
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-payments | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
     }
   },
   "manager | GET /financial/payments | a manager of another Building sees its own only": {

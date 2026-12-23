@@ -35,6 +35,8 @@ const CALI = person(9, "Cali", "TENANT", C);
 const D_TENANT = person(10, "Deeqa", "TENANT", D);
 const S_ADMIN = person(11, "Warsame", "ADMIN", S);
 const S_MANAGER = person(12, "Idil", "MANAGER", S);
+const BAKARA_OWNER = person(13, "Luul", "PROPERTY_OWNER", C); // of the Unit in BAKARA
+const D_OWNER = person(14, "Fartun", "PROPERTY_OWNER", D);
 
 const HODAN = hexId(0xb01);
 const BAKARA = hexId(0xb02);
@@ -58,7 +60,7 @@ const CALLBACK = { token: "callback-token-of-c", signing: "signing-secret-of-c",
 const API_KEY = "the-old-api-key";
 const NOBODY = hexId(0xffff);
 /** Ids the app makes in the seed. */
-const made = { ownerInvoice: "", ownerInvoicePaid: "", ownerPayment: "", bill: "", billPaid: "", billPayment: "", bulk: "", bulkPaid: "", bulkPayment: "" };
+const made = { ownerInvoice: "", ownerInvoicePaid: "", ownerPayment: "", ownerPaymentCancelled: "", ownerPaymentBakara: "", ownerPaymentForeign: "", bill: "", billPaid: "", billPayment: "", bulk: "", bulkPaid: "", bulkPayment: "" };
 const madeId = (param: string, of: keyof typeof made) => ({ get [param]() { return made[of]; } }) as Record<string, string>;
 
 const db = async () => (await import("@/lib/prisma")).default;
@@ -77,7 +79,7 @@ async function seed(app: SaveRouteApp) {
   }
   await add("company_membership", { id: MEMBERSHIP, company_id: C, plan_id: PLAN, plan_version_id: VERSION, start_date: day("2026-11-20"), end_date: day("2026-12-20"), status: "ACTIVE", ...at });
   await app.raw.$executeRawUnsafe(`UPDATE company SET current_plan_id = '${PLAN}', current_membership_id = '${MEMBERSHIP}' WHERE id = '${C}'`);
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER, PLATFORM, AMINA, CALI, D_TENANT, S_ADMIN, S_MANAGER]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER, PLATFORM, AMINA, CALI, D_TENANT, S_ADMIN, S_MANAGER, BAKARA_OWNER, D_OWNER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
   for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [S_BUILDING, S, "Jazeera House", S_MANAGER]] as const) {
@@ -191,6 +193,21 @@ async function seed(app: SaveRouteApp) {
   made.ownerInvoice = await charge("2026-12", 60);
   made.ownerInvoicePaid = await charge("2026-11", 45);
   made.ownerPayment = (await owners.recordOwnerInvoicePayment({ companyId: C, invoiceId: made.ownerInvoicePaid, amount: 45, source: "ACCOUNT", accountId: CASH.bank, paymentMethodId: METHOD.bank, paidAt: day("2026-11-10"), scope: null })).id;
+  // For the reads: a payment taken and cancelled again, one of an Owner of the other Building, and one of another Company.
+  const paid = async (owner: Actor, unitId: string, month: string, rate: number, accountId: string, paymentMethodId: string) => {
+    const companyId = owner.companyId!;
+    const invoice = await owners.createOwnerInvoice({ companyId, ownerId: owner.id, month, invoiceDate: day(`${month}-01`), lines: [{ unitId, rate }], scope: null });
+    return (await owners.recordOwnerInvoicePayment({ companyId, invoiceId: invoice.id, amount: rate, source: "ACCOUNT", accountId, paymentMethodId, reference: `ref-${rate}`, paidAt: day(`${month}-12`), scope: null })).id;
+  };
+  for (const [owner, unitId] of [[BAKARA_OWNER, UNIT.bakara], [D_OWNER, UNIT.foreign]] as const) {
+    await add("core_persons", { id: owner.id, company_id: owner.companyId, user_id: owner.id, kind: "INDIVIDUAL", origin: "RECORDED", name: owner.name, ...at });
+    await add("ownership", { id: unitId, company_id: owner.companyId, unit_id: unitId, owner_id: owner.id, person_id: owner.id, start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
+    await add("pm_management_mandates", { id: unitId, company_id: owner.companyId, unit_id: unitId, ownership_id: unitId, representative_owner_user_id: owner.id, representative_person_id: owner.id, start_date: day("2025-01-01"), is_active: true, ...at });
+  }
+  made.ownerPaymentCancelled = await paid(OWNER, UNIT.owned, "2026-10", 12.5, CASH.bank, METHOD.bank);
+  await owners.cancelOwnerInvoicePayment({ companyId: C, paymentId: made.ownerPaymentCancelled, reason: "Typed twice", userId: ADMIN.id, scope: null });
+  made.ownerPaymentBakara = await paid(BAKARA_OWNER, UNIT.bakara, "2026-11", 27.5, CASH.bank, METHOD.bank);
+  made.ownerPaymentForeign = await paid(D_OWNER, UNIT.foreign, "2026-11", 21, CASH.foreign, METHOD.foreign);
 
   // What the Company owes: a Supplier (120.40, and 30 paid) and the power company (210.60, and 75 paid).
   await add("expense_category", { id: CATEGORY, company_id: C, name: "Repairs", ...at });
@@ -1375,7 +1392,7 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/accounting/payments/",
-  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments/|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
+  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments(/|$)|owner-payments$|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
   "(admin|manager)/settings/waafipay(/|$)",
@@ -1412,6 +1429,17 @@ const ofStatus = (invoiceId: string, referenceId: string) => ({ params: { invoic
 const OF_S = [
   { why: "the admin of a Company whose Property Management is suspended", actor: S_ADMIN, mounts: ["admin" as const] },
   { why: "the manager of a Company whose Property Management is suspended", actor: S_MANAGER, mounts: ["manager" as const] },
+];
+const ANYONE_ELSE = [{ why: "a manager of another Building", actor: OTHER_MANAGER, mounts: ["manager" as const] }, ...OF_D, ...OF_S, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN];
+const ofOwnerPayment = (of: keyof typeof made) => ({ params: madeId("paymentId", of) });
+/** What every read of one Owner Invoice's payment is asked. */
+const ONE_OWNER_PAYMENT = [
+  { why: "a payment into the bank", ...ofOwnerPayment("ownerPayment") },
+  { why: "a cancelled payment", ...ofOwnerPayment("ownerPaymentCancelled") },
+  { why: "a payment of a Building this manager has not", ...ofOwnerPayment("ownerPaymentBakara") },
+  { why: "another Company's payment", ...ofOwnerPayment("ownerPaymentForeign") },
+  { why: "bad input: an id that is none", ...ofPayment("nonsense") },
+  ...ANYONE_ELSE.map((a) => ({ ...a, ...ofOwnerPayment("ownerPayment") })),
 ];
 const reads: ReadRouteCase[] = [
   {
@@ -1462,6 +1490,38 @@ const reads: ReadRouteCase[] = [
   },
   { route: "GET /financial/payments/:paymentId", asks: ONE_PAYMENT },
   { route: "GET /financial/payments/:paymentId/receipt-context", asks: ONE_PAYMENT, writes: { email_templates: "+3" } }, // the Company's templates are made at the first message
+  {
+    route: "GET /financial/owner-invoice-payments",
+    asks: [
+      { why: "the first page" },
+      { why: "the cancelled ones too", query: "includeCancelled=true" },
+      { why: "of one Owner", query: `ownerId=${OWNER.id}` },
+      { why: "searched by reference", query: "search=REF-27" },
+      { why: "searched by the Owner's name", query: "search=nimco" },
+      { why: "one a page, the second page", query: "page=2&limit=1&includeCancelled=true" },
+      { why: "of an Owner of a Building this manager has not", query: `ownerId=${BAKARA_OWNER.id}` },
+      { why: "of an Owner Invoice nobody has", query: `ownerInvoiceId=${NOBODY}` },
+      { why: "another Company's Owner", query: `ownerId=${D_OWNER.id}` },
+      { why: "bad input: an Owner id that is none", query: "ownerId=nonsense" },
+      { why: "bad input: a page size over the most", query: "limit=101" },
+      ...ANYONE_ELSE,
+    ],
+  },
+  { route: "GET /financial/owner-invoice-payments/:paymentId", asks: ONE_OWNER_PAYMENT },
+  { route: "GET /financial/owner-invoice-payments/:paymentId/message-context", asks: ONE_OWNER_PAYMENT },
+  {
+    // The Owners with what the Company holds for each, and the last entries of each one's ledger.
+    route: "GET /financial/owner-payments",
+    asks: [
+      { why: "the first page" },
+      { why: "searched by name", query: "search=NIMCO" },
+      { why: "searched by the name of an Owner of a Building this manager has not", query: "search=luul" },
+      { why: "searched by the name of another Company's Owner", query: "search=fartun" },
+      { why: "one a page, the second page", query: "page=2&limit=1" },
+      { why: "bad input: a page that is none", query: "page=0" },
+      ...ANYONE_ELSE,
+    ],
+  },
 ];
 
 /**
