@@ -1,0 +1,2549 @@
+{
+  "admin | GET /owners | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /owners | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /owners | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a10a",
+          "name": "Deeqa",
+          "email": "deeqa@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-11T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b15",
+                "building": {
+                  "id": "000000000000000000000b15",
+                  "name": "Lido House"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 1,
+        "withUnits": 1
+      }
+    }
+  },
+  "admin | GET /owners | bad input: page 0": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "admin | GET /owners | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /owners | of a Building that is not the manager's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a108",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b12",
+                "building": {
+                  "id": "000000000000000000000b12",
+                  "name": "Bakara Plaza"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 1,
+        "withUnits": 2
+      }
+    }
+  },
+  "admin | GET /owners | of another Company's Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Building not found"
+    }
+  },
+  "admin | GET /owners | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b11",
+                "building": {
+                  "id": "000000000000000000000b11",
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 1,
+        "withUnits": 2
+      }
+    }
+  },
+  "admin | GET /owners | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a108",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b12",
+                "building": {
+                  "id": "000000000000000000000b12",
+                  "name": "Bakara Plaza"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 3,
+        "totalPages": 3
+      },
+      "meta": {
+        "active": 3,
+        "withUnits": 2
+      }
+    }
+  },
+  "admin | GET /owners | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b11",
+                "building": {
+                  "id": "000000000000000000000b11",
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 1,
+        "withUnits": 1
+      }
+    }
+  },
+  "admin | GET /owners | the admin of a Company without Property Management": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 0,
+        "withUnits": 0
+      }
+    }
+  },
+  "admin | GET /owners | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a109",
+          "name": "Sahra",
+          "email": "sahra@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-10T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [],
+          "_count": {
+            "ownerships": 0
+          }
+        },
+        {
+          "id": "00000000000000000000a108",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b12",
+                "building": {
+                  "id": "000000000000000000000b12",
+                  "name": "Bakara Plaza"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        },
+        {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b11",
+                "building": {
+                  "id": "000000000000000000000b11",
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 3,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 3,
+        "withUnits": 2
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /owners/:ownerId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /owners/:ownerId | an Owner of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a108",
+        "name": "Luul",
+        "email": "luul@example.test",
+        "phone": "+252615550102",
+        "role": "PROPERTY_OWNER",
+        "isActive": true,
+        "createdAt": "2026-10-09T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "ownerships": [
+          {
+            "id": "000000000000000000001102",
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "occupancyType": "RENTAL",
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0b",
+            "unitId": "000000000000000000001102",
+            "ownerId": "00000000000000000000a108",
+            "unit": {
+              "id": "000000000000000000001102",
+              "unitNumber": "B1",
+              "status": "AVAILABLE",
+              "buildingId": "000000000000000000000b12",
+              "building": {
+                "id": "000000000000000000000b12",
+                "name": "Bakara Plaza"
+              }
+            }
+          }
+        ],
+        "balance": 200
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a109",
+        "name": "Sahra",
+        "email": "sahra@example.test",
+        "phone": "+252615550102",
+        "role": "PROPERTY_OWNER",
+        "isActive": true,
+        "createdAt": "2026-10-10T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "ownerships": [],
+        "balance": 0
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /owners/:ownerId | the admin of a Company without Property Management": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a107",
+        "name": "Nimco",
+        "email": "nimco@example.test",
+        "phone": "+252615550102",
+        "role": "PROPERTY_OWNER",
+        "isActive": true,
+        "createdAt": "2026-10-08T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "ownerships": [
+          {
+            "id": "000000000000000000001101",
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "occupancyType": "RENTAL",
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0b",
+            "unitId": "000000000000000000001101",
+            "ownerId": "00000000000000000000a107",
+            "unit": {
+              "id": "000000000000000000001101",
+              "unitNumber": "H1",
+              "status": "AVAILABLE",
+              "buildingId": "000000000000000000000b11",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            }
+          }
+        ],
+        "balance": 500
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | an Owner of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a108",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 200,
+        "ownerships": [
+          {
+            "id": "000000000000000000001102",
+            "occupancyType": "VACANT",
+            "isActive": true,
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "unit": {
+              "id": "000000000000000000001102",
+              "unitNumber": "B1",
+              "status": "AVAILABLE",
+              "building": {
+                "id": "000000000000000000000b12",
+                "name": "Bakara Plaza"
+              }
+            },
+            "feeSettings": {
+              "id": "000000000000000000001102",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10,
+              "additionalFees": []
+            }
+          }
+        ],
+        "transactions": [
+          {
+            "id": "<id 1>",
+            "type": "OWNER_TOP_UP",
+            "amount": 200,
+            "runningBalance": 200,
+            "note": "Put in",
+            "feeName": null,
+            "referenceType": "OWNER_TOP_UP",
+            "referenceId": null,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0b",
+            "ownerId": "00000000000000000000a108",
+            "unitId": null,
+            "recordedById": "00000000000000000000a101",
+            "owner": {
+              "id": "00000000000000000000a108",
+              "name": "Luul",
+              "email": "luul@example.test"
+            },
+            "unit": null,
+            "recordedBy": {
+              "id": "00000000000000000000a101",
+              "name": "Ahmed"
+            }
+          }
+        ]
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a109",
+          "name": "Sahra",
+          "email": "sahra@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 0,
+        "ownerships": [],
+        "transactions": []
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | bad input: page 0": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 500,
+        "ownerships": [
+          {
+            "id": "000000000000000000001101",
+            "occupancyType": "VACANT",
+            "isActive": true,
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "unit": {
+              "id": "000000000000000000001101",
+              "unitNumber": "H1",
+              "status": "AVAILABLE",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            },
+            "feeSettings": {
+              "id": "000000000000000000001101",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10,
+              "additionalFees": []
+            }
+          }
+        ],
+        "transactions": []
+      },
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | the admin of a Company without Property Management": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 500,
+        "ownerships": [
+          {
+            "id": "000000000000000000001101",
+            "occupancyType": "VACANT",
+            "isActive": true,
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "unit": {
+              "id": "000000000000000000001101",
+              "unitNumber": "H1",
+              "status": "AVAILABLE",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            },
+            "feeSettings": {
+              "id": "000000000000000000001101",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10,
+              "additionalFees": []
+            }
+          }
+        ],
+        "transactions": [
+          {
+            "id": "<id 1>",
+            "type": "OWNER_TOP_UP",
+            "amount": 500,
+            "runningBalance": 500,
+            "note": "Put in",
+            "feeName": null,
+            "referenceType": "OWNER_TOP_UP",
+            "referenceId": null,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0b",
+            "ownerId": "00000000000000000000a107",
+            "unitId": null,
+            "recordedById": "00000000000000000000a101",
+            "owner": {
+              "id": "00000000000000000000a107",
+              "name": "Nimco",
+              "email": "nimco@example.test"
+            },
+            "unit": null,
+            "recordedBy": {
+              "id": "00000000000000000000a101",
+              "name": "Ahmed"
+            }
+          }
+        ]
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/ledger | without the Ownerships": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 500,
+        "ownerships": [],
+        "transactions": [
+          {
+            "id": "<id 1>",
+            "type": "OWNER_TOP_UP",
+            "amount": 500,
+            "runningBalance": 500,
+            "note": "Put in",
+            "feeName": null,
+            "referenceType": "OWNER_TOP_UP",
+            "referenceId": null,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0b",
+            "ownerId": "00000000000000000000a107",
+            "unitId": null,
+            "recordedById": "00000000000000000000a101",
+            "owner": {
+              "id": "00000000000000000000a107",
+              "name": "Nimco",
+              "email": "nimco@example.test"
+            },
+            "unit": null,
+            "recordedBy": {
+              "id": "00000000000000000000a101",
+              "name": "Ahmed"
+            }
+          }
+        ]
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | an Owner of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a108",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102",
+          "isActive": true,
+          "createdAt": "2026-10-09T00:00:00.000Z"
+        },
+        "balance": 200,
+        "units": {
+          "total": 1,
+          "rented": 0,
+          "ownerOccupied": 0,
+          "vacant": 1
+        },
+        "buildings": [
+          {
+            "id": "000000000000000000000b12",
+            "name": "Bakara Plaza",
+            "total": 1,
+            "rented": 0,
+            "ownerOccupied": 0,
+            "vacant": 1
+          }
+        ],
+        "serviceCharge": {
+          "monthlyTotal": 0,
+          "unitsWithoutRate": 1,
+          "outstanding": 0,
+          "openInvoices": 0,
+          "paidThisYear": 0
+        }
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a109",
+          "name": "Sahra",
+          "email": "sahra@example.test",
+          "phone": "+252615550102",
+          "isActive": true,
+          "createdAt": "2026-10-10T00:00:00.000Z"
+        },
+        "balance": 0,
+        "units": {
+          "total": 0,
+          "rented": 0,
+          "ownerOccupied": 0,
+          "vacant": 0
+        },
+        "buildings": [],
+        "serviceCharge": {
+          "monthlyTotal": 0,
+          "unitsWithoutRate": 0,
+          "outstanding": 0,
+          "openInvoices": 0,
+          "paidThisYear": 0
+        }
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | the admin of a Company without Property Management": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/summary | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z"
+        },
+        "balance": 500,
+        "units": {
+          "total": 1,
+          "rented": 0,
+          "ownerOccupied": 0,
+          "vacant": 1
+        },
+        "buildings": [
+          {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers",
+            "total": 1,
+            "rented": 0,
+            "ownerOccupied": 0,
+            "vacant": 1
+          }
+        ],
+        "serviceCharge": {
+          "monthlyTotal": 30,
+          "unitsWithoutRate": 0,
+          "outstanding": 0,
+          "openInvoices": 0,
+          "paidThisYear": 0
+        }
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | an Owner of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001102",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001102",
+            "unitNumber": "B1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b12",
+              "name": "Bakara Plaza"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001102",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": null,
+            "source": "NONE",
+            "override": null,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | bad input: page 0": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | of a Building that is not the manager's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | of another Company's Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | searched by Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | searched by Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | searched, none found": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /owners/:ownerId/units | the admin of a Company without Property Management": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /owners/:ownerId/units | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners | a manager of another Building sees his own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a109",
+          "name": "Sahra",
+          "email": "sahra@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-10T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [],
+          "_count": {
+            "ownerships": 0
+          }
+        },
+        {
+          "id": "00000000000000000000a108",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b12",
+                "building": {
+                  "id": "000000000000000000000b12",
+                  "name": "Bakara Plaza"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 2,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 2,
+        "withUnits": 1
+      }
+    }
+  },
+  "manager | GET /owners | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /owners | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a10a",
+          "name": "Deeqa",
+          "email": "deeqa@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-11T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b15",
+                "building": {
+                  "id": "000000000000000000000b15",
+                  "name": "Lido House"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 1,
+        "withUnits": 1
+      }
+    }
+  },
+  "manager | GET /owners | bad input: page 0": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "manager | GET /owners | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /owners | of a Building that is not the manager's": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners | of another Company's Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Building not found"
+    }
+  },
+  "manager | GET /owners | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b11",
+                "building": {
+                  "id": "000000000000000000000b11",
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 1,
+        "withUnits": 1
+      }
+    }
+  },
+  "manager | GET /owners | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b11",
+                "building": {
+                  "id": "000000000000000000000b11",
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 2,
+        "totalPages": 2
+      },
+      "meta": {
+        "active": 2,
+        "withUnits": 1
+      }
+    }
+  },
+  "manager | GET /owners | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b11",
+                "building": {
+                  "id": "000000000000000000000b11",
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 1,
+        "withUnits": 1
+      }
+    }
+  },
+  "manager | GET /owners | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a109",
+          "name": "Sahra",
+          "email": "sahra@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-10T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [],
+          "_count": {
+            "ownerships": 0
+          }
+        },
+        {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "role": "PROPERTY_OWNER",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "ownerships": [
+            {
+              "unit": {
+                "buildingId": "000000000000000000000b11",
+                "building": {
+                  "id": "000000000000000000000b11",
+                  "name": "Hodan Towers"
+                }
+              }
+            }
+          ],
+          "_count": {
+            "ownerships": 1
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 2,
+        "totalPages": 1
+      },
+      "meta": {
+        "active": 2,
+        "withUnits": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /owners/:ownerId | an Owner of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a109",
+        "name": "Sahra",
+        "email": "sahra@example.test",
+        "phone": "+252615550102",
+        "role": "PROPERTY_OWNER",
+        "isActive": true,
+        "createdAt": "2026-10-10T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "ownerships": [],
+        "balance": 0
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /owners/:ownerId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a107",
+        "name": "Nimco",
+        "email": "nimco@example.test",
+        "phone": "+252615550102",
+        "role": "PROPERTY_OWNER",
+        "isActive": true,
+        "createdAt": "2026-10-08T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "ownerships": [
+          {
+            "id": "000000000000000000001101",
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "occupancyType": "RENTAL",
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0b",
+            "unitId": "000000000000000000001101",
+            "ownerId": "00000000000000000000a107",
+            "unit": {
+              "id": "000000000000000000001101",
+              "unitNumber": "H1",
+              "status": "AVAILABLE",
+              "buildingId": "000000000000000000000b11",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            }
+          }
+        ],
+        "balance": 500
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | an Owner of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a109",
+          "name": "Sahra",
+          "email": "sahra@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 0,
+        "ownerships": [],
+        "transactions": []
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | bad input: page 0": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 500,
+        "ownerships": [
+          {
+            "id": "000000000000000000001101",
+            "occupancyType": "VACANT",
+            "isActive": true,
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "unit": {
+              "id": "000000000000000000001101",
+              "unitNumber": "H1",
+              "status": "AVAILABLE",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            },
+            "feeSettings": {
+              "id": "000000000000000000001101",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10,
+              "additionalFees": []
+            }
+          }
+        ],
+        "transactions": []
+      },
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 500,
+        "ownerships": [
+          {
+            "id": "000000000000000000001101",
+            "occupancyType": "VACANT",
+            "isActive": true,
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "unit": {
+              "id": "000000000000000000001101",
+              "unitNumber": "H1",
+              "status": "AVAILABLE",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            },
+            "feeSettings": {
+              "id": "000000000000000000001101",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10,
+              "additionalFees": []
+            }
+          }
+        ],
+        "transactions": []
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/ledger | without the Ownerships": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true
+        },
+        "balance": 500,
+        "ownerships": [],
+        "transactions": []
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | an Owner of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a109",
+          "name": "Sahra",
+          "email": "sahra@example.test",
+          "phone": "+252615550102",
+          "isActive": true,
+          "createdAt": "2026-10-10T00:00:00.000Z"
+        },
+        "balance": 0,
+        "units": {
+          "total": 0,
+          "rented": 0,
+          "ownerOccupied": 0,
+          "vacant": 0
+        },
+        "buildings": [],
+        "serviceCharge": {
+          "monthlyTotal": 0,
+          "unitsWithoutRate": 0,
+          "outstanding": 0,
+          "openInvoices": 0,
+          "paidThisYear": 0
+        }
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /owners/:ownerId/summary | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a107",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102",
+          "isActive": true,
+          "createdAt": "2026-10-08T00:00:00.000Z"
+        },
+        "balance": 500,
+        "units": {
+          "total": 1,
+          "rented": 0,
+          "ownerOccupied": 0,
+          "vacant": 1
+        },
+        "buildings": [
+          {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers",
+            "total": 1,
+            "rented": 0,
+            "ownerOccupied": 0,
+            "vacant": 1
+          }
+        ],
+        "serviceCharge": {
+          "monthlyTotal": 30,
+          "unitsWithoutRate": 0,
+          "outstanding": 0,
+          "openInvoices": 0,
+          "paidThisYear": 0
+        }
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/units | a login that is not an Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | an Owner of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | an Owner with no Unit and no money": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/units | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | bad input: page 0": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/units | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | of a Building that is not the manager's": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | of another Company's Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /owners/:ownerId/units | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/units | searched by Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/units | searched by Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/units | searched, none found": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /owners/:ownerId/units | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "ownershipId": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            },
+            "unitType": "2+1"
+          },
+          "occupancy": "VACANT",
+          "leaseId": null,
+          "tenant": null,
+          "feeSettings": {
+            "id": "000000000000000000001101",
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 10,
+            "additionalFees": []
+          },
+          "serviceCharge": {
+            "amount": 30,
+            "source": "OVERRIDE",
+            "override": 30,
+            "unitTypeRate": null
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  }
+}
