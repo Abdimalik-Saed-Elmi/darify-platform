@@ -7,54 +7,54 @@ One page, at most 60 lines. Replace old text; do not add history. The plan is AD
 Move every route to NestJS and PostgreSQL, delete the old Express app, and hand Docker files to the deployment team.
 Four working days, 24 to 27 December 2026, and one spare day. Go-live comes after and has no date yet.
 
-## Done
+## Done (night of 23 to 24 December)
 
-- Day 1: `src/areas/` became `src/platform/` and `src/business/<area>/` (ADR-060).
-- Day 1: inventory items moved as the example: 30 routes (14 reads, 16 saves), in `src/business/stock/inventory` (#315).
-- Day 1: Swagger at `/docs` (#316). A moved route names its zod schema with `@Input` (`src/gateway/api-docs/input.ts`).
-- Now: 336 routes on NestJS, 656 on Express (337 reads, 319 saves). `apps/api/scripts/m2/route-inventory.json` lists them.
+- Folders (`src/platform/`, `src/business/<area>/`), the inventory example (#315) and Swagger at `/docs` (#316).
+- 175 of the 686 routes are moved and merged; 511 are left on Express. `apps/api/scripts/m2/route-inventory.json` lists them.
+- Two faults in today's Express code were fixed first, each with a test that failed before: #321 (a manager could list the
+  service bills of a Unit outside his Buildings) and #323 (another Company's user could make a WaafiPay attempt settle).
+- CI no longer runs the P2-04 gate, its prover and the P2-01 prover (#319): the building handlers they guarded left Express.
 
-## Routes merged by lane
-
-| Lane | Left on 21 Dec | Merged |
-| --- | --- | --- |
-| 1 Money | 119 | 0 |
-| 2 Property | 132 | 0 |
-| 3 Shop and staff | 121 | 30 |
-| 4 Platform and sign-in | 134 | 0 |
-| 5 Reports and portals | 91 | 0 |
-| 6 Utility, associations, sales | 89 | 0 |
+| Lane | Left on 21 Dec | Merged | Pull requests |
+| --- | --- | --- | --- |
+| 1 Money | 119 | 70 | #318 payments, #320 invoices, #324 owner invoices, #326 utility charges, #327 WaafiPay status |
+| 2 Property | 132 | 75 | #319 buildings, units, persons, tenants (with 5 branch reads of lane 3), #322 expenses, #325 reservations |
+| 3 Shop and staff | 121 | 30 | #315 inventory |
+| 4 Platform and sign-in | 134 | 0 | |
+| 5 Reports and portals | 91 | 0 | |
+| 6 Utility, associations, sales | 89 | 0 | |
 
 ## Next
 
-- Lane 1 (worktree `C:/dev/dl1`, database `darify_lane_1`): payments, then invoices. Every pull request gets `money-reviewer`.
-- Lane 2 (worktree `C:/dev/dl2`, database `darify_lane_2`): the rest of buildings, units, persons, pm, tenants, and the five
-  building GETs of the `admin/branches` alias (taken from lane 3). Then lease-tenants and reservations.
-- Lane 2's first pull request empties the building handlers out of Express. The orchestrator then removes the two P2-04 steps
-  (`mongo-bound-suites` gate and prover) from `ci.yml` in that pull request: nothing is left for them to guard.
-- Lane 3 starts when memory stays under 80% with two workers; it was 84% on the evening of 23 December.
-- How a module moves: copy `src/business/stock/inventory`, its binder `src/routes/nest/binders/inventory.ts`, and the `reads` of
-  `shop-save-routes.postgres.test.ts`. A lane writes only in its own `binders/lane-<n>-*.ts` and `gateway/moved-routes/lane-<n>.ts`.
+- Lane 1 (worktree `C:/dev/dl1`, database `darify_lane_1`): owner-invoice-payments and owner-payments; the rest of `/financial`;
+  `/accounting` in two pull requests; WaafiPay webhooks last. Every pull request is read by an independent reviewer.
+- Lane 2 (worktree `C:/dev/dl2`, database `darify_lane_2`): owners, the lease reads with rent-schedules, the lease saves.
+- Lane 3 starts when memory stays under 80% with two workers.
+- A worker stacks its own pull requests. The orchestrator stacks the open ones of all lanes before merging, redoes
+  "Generated lists" on each, and merges them in order after one CI round; `main` then holds the exact tree CI passed.
 
-## Blocked
+## Bugs found during moves (in today's code, not fixed, the move keeps them)
 
-- Lane 1, utility-charges (14 routes): parked until the owner answers on the fault below. Its read cases are on the local
-  branch `lane1/utility-charges` in `C:/dev/dl1`, not pushed.
-
-## Bugs found during moves
-
-- One manager-scope fault on a money read route in today's Express code, found by lane 1 on 23 December and reported to the
-  owner the same evening. Not fixed, not moved. It does not cross companies.
+- The manager mount has no Property Management gate on `/expenses`, `/leases`, `/lease-tenants` and `/rent-schedules`: a manager of
+  a Company whose module is suspended can still save there. The admin mount has the gate. Owner's decision.
+- `GET .../waafi-status/...` can record a payment and passes the gate as a read, also for a suspended Company.
+- `createOwnerInvoice` looks for an existing invoice before it checks the manager's Buildings: a manager may learn the name and
+  invoice number of another Building's Owner (same Company). Read in the code only, not yet proved by a test.
+- Managers can create, rename and delete Company-wide expense categories. `GET /expenses/categories` creates three on first use.
+- A PUT on a lease tenant can leave a lease with no main tenant, and does not update the lease history.
+- 500 instead of 400: `GET /expenses?skip=-1`; `createBulkPayments` when every row is refused; an undecodable id in some URLs.
+- Audit rows of Owner Invoice saves have no Company. The reservation-link limiter counts per process, never in Redis.
+- `GET /reservations` ignores a wrong state. Building reads list Units in no fixed order. Two Unit reads write Unit events.
+- Flaky in CI, passed on a second run: `scripts/import/load.postgres.test.ts`, "fails when a translation is removed".
 
 ## Open questions for the owner
 
-- Sorting and search of non-English text (closed pull request #61): `COLLATE "C"` fixes the order but breaks case-insensitive search
-  on 13 columns that are both sorted and searched. Branch `fix/64-text-collation` is kept.
-- Go-live issues #296 to #304 stay open and wait for the stack change. #228 and #225 wait until after go-live.
+- The new go-live cut-off (the first module is done).
+- Sorting and search of non-English text (closed pull request #61); branch `fix/64-text-collation` is kept.
+- Go-live issues #296 to #304 wait for the stack change. #228 and #225 wait until after go-live.
 
 ## Known, not yet done
 
 - Most money columns are still `Float`. They become `Decimal(18,2)` after the move (ADR-060).
+- Old harness scripts still name deleted routers (`plant-delete-module-routers.mjs`, `prove-read-reference.mjs`, `observe.ts`).
 - Pictures for PDFs come only from DigitalOcean storage; another provider's host must be added in `proxy-image/route.ts`.
-- On a test server, read the API's log after a sign-in: "was not believed" means the web app does not reach the API from the
-  server's own address, and everybody then shares the limit of 50 refused sign-ins in 15 minutes.
