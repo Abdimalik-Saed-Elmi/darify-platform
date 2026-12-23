@@ -310,6 +310,48 @@ export function rentScheduleRunsCases(engine: () => RunsEngine): void {
     expect(feed.rows.map((r) => r.what)).toEqual(["Rent period billed in part by hand"]);
   });
 
+  it("one line by hand across two months at one month's rent bills the first; the second, billed by nobody, raises the alarm", async () => {
+    const home = await letUnit();
+    const hand = await byHand(home, 1, { leaseId: undefined, rentAmount: 500, periodStartDate: "2027-01-15", periodEndDate: "2027-02-14", dueDate: "2027-01-15" });
+    expect(hand.status, JSON.stringify(hand.body.error)).toBe(201);
+    expect((await auto(1, 20)).body.data.createdCount).toBe(0);
+    expect(await alarms(), "January's 500 is billed").toEqual([]);
+    expect((await auto(2)).body.data.createdCount).toBe(0);
+    expect((await alarms()).map((r) => [r.sourceId, r.errorName, r.errorMessage])).toEqual([
+      [
+        `${home.lease}:2027-02-01`, "PART_PERIOD_BILLED",
+        `Invoice ${hand.body.data.invoiceNumber} names no lease and bills 500.00 of rent for 2027-01-15 to 2027-02-14, of which 0.00 is left for ` +
+          "this period after the periods before it; the lease's rent for 2027-02-01 to 2027-02-28 is 500.00. The automatic run billed nothing more for this period.",
+      ],
+    ]);
+  });
+
+  it("one line by hand that bills two whole months raises no alarm, also when the rent goes up in between", async () => {
+    const home = await letUnit();
+    expect((await byHand(home, 1, { leaseId: undefined, rentAmount: 1000, periodEndDate: "2027-02-28" })).status).toBe(201);
+    const raised = await letUnit({ rentAmount: 400 });
+    expect((await byHand(raised, 1, { leaseId: undefined, rentAmount: 900, periodEndDate: "2027-02-28" })).status).toBe(201);
+    expect((await auto(1)).body.data.createdCount).toBe(0);
+    vi.setSystemTime(new Date("2027-02-01T08:00:00.000Z"));
+    expect((await editLease(raised.lease, { rentAmount: 500 })).status).toBe(200);
+    expect((await auto(2)).body.data.createdCount).toBe(0);
+    expect((await alarms()).map((r) => r.errorMessage)).toEqual([]);
+  });
+
+  it("a line by hand across two months counts for the second when the lease's own Invoice bills the first", async () => {
+    const home = await letUnit();
+    expect((await auto(1)).body.data.createdCount).toBe(1);
+    const [january] = await invoices(home.lease);
+    await db().invoice.create({
+      data: {
+        companyId: ids.company, tenantId: ids.tenant, unitId: home.unit, buildingId: ids.building, invoiceNumber: `HAND-${n}`, totalAmount: 500, rentAmount: 500,
+        paidAmount: 0, balance: 500, status: "PENDING", dueDate: january.dueDate, periodStartDate: new Date("2027-01-15T00:00:00.000Z"), periodEndDate: new Date("2027-02-14T00:00:00.000Z"),
+      } as never,
+    });
+    expect((await auto(2)).body.data.createdCount).toBe(0);
+    expect((await alarms()).map((r) => r.errorMessage)).toEqual([]);
+  });
+
   it("an Invoice that names no Lease counts for the lease whose term it bills, not for the next lease of the same tenant and Unit", async () => {
     const home = await letUnit({ endDate: "2027-07-10", numberOfMonths: undefined });
     const next = await letAgain(home.unit, home.lease, { startDate: "2027-07-11", endDate: "2027-12-31" });

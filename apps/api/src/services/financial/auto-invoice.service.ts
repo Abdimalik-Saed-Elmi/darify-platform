@@ -181,7 +181,11 @@ export async function autoGenerateInvoicesForCompany(
       throw err;
     });
     if (!createdInvoice) {
-      if (skippedFor) await alarmIfPartBilledByHand(companyId, lease.id, rentLine);
+      if (skippedFor) {
+        const periodOf = (day: Date) =>
+          billingPeriodContaining(day, { standard, months, frequency: lease.paymentFrequency, leaseStart: lease.startDate });
+        await alarmIfPartBilledByHand(lease, rentLine, periodOf);
+      }
       continue;
     }
     await attachPendingUtilityCharges(createdInvoice.id, { utilitiesPeriod });
@@ -196,13 +200,15 @@ export async function autoGenerateInvoicesForCompany(
  * The run leaves a period alone when an Invoice already bills rent on any of its days. When no Invoice of the lease's
  * own does, and the Invoices of its tenant on its Unit that name no Lease (made by hand) bill less in all than the
  * lease's rent of the period, the rest is neither billed nor shown: the Company's alarm says so, once for the lease and
- * period, and staff decide. Never throws: the run carries on.
+ * period, and staff decide. A line that also bills days of the periods before counts for what is left of it once their
+ * rent is billed, so no amount counts twice. Never throws: the run carries on.
  */
-export async function alarmIfPartBilledByHand(
-  companyId: string,
-  leaseId: string,
+async function alarmIfPartBilledByHand(
+  lease: Parameters<typeof leaseRentNow>[0] & { startDate: Date },
   period: { periodStart: Date; periodEnd: Date; amount: number },
+  periodOf: (day: Date) => { periodStart: Date; periodEnd: Date } | null,
 ): Promise<void> {
+  const { id: leaseId, companyId } = lease;
   try {
     const party = await leaseRentParty(prisma, { id: leaseId, companyId });
     if (!party) return;
@@ -222,14 +228,18 @@ export async function alarmIfPartBilledByHand(
       .sort((a, b) => a.lines[0].periodStart.getTime() - b.lines[0].periodStart.getTime() || a.invoice.invoiceNumber.localeCompare(b.invoice.invoiceNumber));
     if (covering.length === 0 || covering.some((c) => c.invoice.leaseId)) return;
     const billed = covering.flatMap((c) => c.lines);
-    const billedCents = billed.reduce((sum, p) => sum + toCents(p.amount), 0);
+    const lines = invoices.flatMap((invoice) => invoiceRentPeriods(invoice));
+    const before = await periodsSharingLines(lease, period, lines, periodOf);
+    const linesCents = billed.reduce((sum, p) => sum + toCents(p.amount), 0);
+    const billedCents = rentCentsLeftFor(period, before, lines);
     if (billedCents >= toCents(period.amount)) return;
     const day = (d: Date) => d.toISOString().slice(0, 10);
     const one = covering.length === 1;
     const error = new Error(
       `${one ? 'Invoice' : 'Invoices'} ${covering.map((c) => c.invoice.invoiceNumber).join(', ')} ${one ? 'names' : 'name'} no lease and ` +
-        `${one ? 'bills' : 'bill'} ${(billedCents / 100).toFixed(2)} of rent for ` +
-        `${billed.map((p) => `${day(p.periodStart)} to ${day(p.periodEnd)}`).join(', ')}; the lease's rent for ` +
+        `${one ? 'bills' : 'bill'} ${(linesCents / 100).toFixed(2)} of rent for ` +
+        `${billed.map((p) => `${day(p.periodStart)} to ${day(p.periodEnd)}`).join(', ')}` +
+        `${billedCents < linesCents ? `, of which ${(billedCents / 100).toFixed(2)} is left for this period after the periods before it` : ''}; the lease's rent for ` +
         `${day(period.periodStart)} to ${day(period.periodEnd)} is ${(toCents(period.amount) / 100).toFixed(2)}. ` +
         'The automatic run billed nothing more for this period.',
     );
@@ -239,4 +249,52 @@ export async function alarmIfPartBilledByHand(
   } catch (err) {
     logger.error(`Automatic invoicing: the alarm for lease ${leaseId} could not be raised`, err);
   }
+}
+
+/**
+ * The lease's periods before `period` that share a rent line with the one after them, oldest first, each with its rent:
+ * what its Rent Schedule row expects, never more than the lease's rent (the row of a period billed by a longer line
+ * holds the whole line), so a rent raised since does not count for the months before.
+ */
+async function periodsSharingLines(
+  lease: Parameters<typeof leaseRentNow>[0] & { startDate: Date },
+  period: { periodStart: Date; periodEnd: Date },
+  lines: ReadonlyArray<{ periodStart: Date; periodEnd: Date }>,
+  periodOf: (day: Date) => { periodStart: Date; periodEnd: Date } | null,
+): Promise<Array<{ periodStart: Date; periodEnd: Date; amount: number }>> {
+  const found: Array<{ periodStart: Date; periodEnd: Date; amount: number }> = [];
+  let after = period;
+  while (after.periodStart > lease.startDate) {
+    const earlier = periodOf(new Date(after.periodStart.getTime() - 86_400_000));
+    if (!earlier || earlier.periodStart >= after.periodStart) break;
+    const next = after;
+    if (!lines.some((l) => rentPeriodsClash(l, earlier) && rentPeriodsClash(l, next))) break;
+    const rent = (await leaseRentNow(lease, earlier.periodStart)).rent;
+    const row = await prisma.rentSchedule.findFirst({
+      where: { companyId: lease.companyId, leaseId: lease.id, isDeleted: false, periodStartDate: earlier.periodStart },
+      select: { expectedAmount: true },
+    });
+    found.unshift({ ...earlier, amount: row ? Math.min(rent, row.expectedAmount) : rent });
+    after = earlier;
+  }
+  return found;
+}
+
+/** The cents the lines bill for `period`: each period in turn takes its rent, first from the lines that end soonest. */
+function rentCentsLeftFor(
+  period: { periodStart: Date; periodEnd: Date; amount: number },
+  before: ReadonlyArray<{ periodStart: Date; periodEnd: Date; amount: number }>,
+  lines: ReadonlyArray<{ periodStart: Date; periodEnd: Date; amount: number }>,
+): number {
+  const left = lines.map((line) => ({ line, cents: toCents(line.amount) })).sort((a, b) => a.line.periodEnd.getTime() - b.line.periodEnd.getTime());
+  for (const earlier of before) {
+    let owed = toCents(earlier.amount);
+    for (const l of left) {
+      if (!rentPeriodsClash(l.line, earlier)) continue;
+      const taken = Math.min(l.cents, owed);
+      l.cents -= taken;
+      owed -= taken;
+    }
+  }
+  return left.reduce((sum, l) => sum + (rentPeriodsClash(l.line, period) ? l.cents : 0), 0);
 }
