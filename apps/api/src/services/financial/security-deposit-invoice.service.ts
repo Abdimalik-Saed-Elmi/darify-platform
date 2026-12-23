@@ -8,7 +8,9 @@ import { invoicesOfLeaseOrParty, leaseRentParty } from "@/services/financial/inv
  * name no Lease (made by hand) and bill the lease's term, the same rule as the invoicing runs (`invoicesOfLeaseOrParty`).
  * So one for the days before a renewal (to the renewal's first day included) is the earlier lease's, and the renewal
  * still bills its own deposit. A tenant's first lease on the Unit has no earlier one to leave it to: one that ends on
- * its first day, or bills the day before, is its own, and the deposit is not billed twice. Not deleted, not cancelled: a cancelled Invoice frees the deposit to be billed again.
+ * its first day, or bills the day before, is its own, and the deposit is not billed twice. A cancelled or deleted lease
+ * is no earlier one; an archived one is, as it ran. Not deleted, not cancelled: a cancelled Invoice frees the deposit to
+ * be billed again.
  */
 export async function depositInvoicesWhere(
   companyId: string,
@@ -16,19 +18,21 @@ export async function depositInvoicesWhere(
   db: Pick<Prisma.TransactionClient, "lease"> = prisma,
 ): Promise<Prisma.InvoiceWhereInput> {
   const party = await leaseRentParty(db, { id: leaseId, companyId });
-  const earlier =
-    party &&
-    (await db.lease.findFirst({
-      where: {
-        companyId,
-        unitId: party.unitId,
-        id: { not: leaseId },
-        startDate: { lt: party.term.startDate },
-        isDeleted: false,
-        tenants: { some: { tenantId: party.tenantId, isDeleted: false } },
-      },
-      select: { id: true },
-    }));
+  // `isDeleted` is judged on the rows as read: a MongoDB document may lack it (live-lease.ts).
+  const before = party
+    ? await db.lease.findMany({
+        where: {
+          companyId,
+          unitId: party.unitId,
+          id: { not: leaseId },
+          startDate: { lt: party.term.startDate },
+          status: { not: "CANCELLED" },
+          tenants: { some: { tenantId: party.tenantId } },
+        },
+        select: { isDeleted: true, tenants: { where: { tenantId: party.tenantId }, select: { isDeleted: true } } },
+      })
+    : [];
+  const earlier = before.some((l) => l.isDeleted !== true && l.tenants.some((t) => t.isDeleted !== true));
   const term = party && !earlier ? { ...party.term, startDate: new Date(party.term.startDate.getTime() - 86_400_000) } : party?.term;
   return {
     companyId,

@@ -381,5 +381,13 @@ export function rentScheduleRunsCases(engine: () => RunsEngine): void {
     });
     const { isSecurityDepositCovered } = await import("@/services/financial/security-deposit-invoice.service");
     expect(await isSecurityDepositCovered(ids.company, home.lease)).toBe(true);
+
+    // An earlier lease that ran, archived since, takes the Invoice; one that was cancelled does not.
+    const next = await letAgain(home.unit, home.lease, { startDate: "2028-01-01", endDate: "2028-12-31", securityDeposit: 300 });
+    await db().lease.update({ where: { id: home.lease }, data: { startDate: new Date("2026-12-01T00:00:00.000Z"), endDate: new Date("2026-12-31T00:00:00.000Z"), isArchived: true } });
+    await db().lease.update({ where: { id: next }, data: { startDate: first(1) } });
+    expect(await isSecurityDepositCovered(ids.company, next)).toBe(false);
+    await db().lease.update({ where: { id: home.lease }, data: { status: "CANCELLED" } });
+    expect(await isSecurityDepositCovered(ids.company, next)).toBe(true);
   });
 }
