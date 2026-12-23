@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import logger from '../lib/logger';
 
 /**
- * Fields that should be redacted from logs
+ * Fields that should be redacted from logs. A key is redacted when its name, in any case, contains one of these.
  */
 const SENSITIVE_FIELDS = [
   'password',
@@ -20,7 +20,19 @@ const SENSITIVE_FIELDS = [
   'cvv',
   'ssn',
   'socialSecurityNumber',
+  // The authenticator app: its key (also inside the otpauth address), a code of it, and the recovery codes.
+  'otpauthUrl',
+  'appCode',
+  'recoveryCode',
+  'recoveryCodes',
 ];
+
+/**
+ * A one-time code sent under a short name: `otp` always, `code` only when it is digits, so the word codes that
+ * answers carry (EMAIL_IS_LOGIN_IDENTITY) stay readable.
+ */
+const isOneTimeCode = (lowerKey: string, value: unknown): boolean =>
+  lowerKey === 'otp' || (lowerKey === 'code' && /^\s*\d[\d\s-]*$/.test(String(value)));
 
 /**
  * Redact sensitive data from object
@@ -46,7 +58,7 @@ function redactSensitiveData(obj: any, depth: number = 0): any {
     const lowerKey = key.toLowerCase();
     
     // Check if this field should be redacted
-    if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field.toLowerCase()))) {
+    if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field.toLowerCase())) || isOneTimeCode(lowerKey, value)) {
       redacted[key] = '[REDACTED]';
     } else if (typeof value === 'object' && value !== null) {
       redacted[key] = redactSensitiveData(value, depth + 1);

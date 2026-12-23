@@ -305,6 +305,13 @@ changing it means every app is set up again.
   ten recovery codes that appear: each signs in once if the phone is lost. An administrator cannot switch the app off.
 - **Anybody else** (managers, owners, tenants) may turn the app on, and off again, in their settings.
 - **A wrong code** counts as a wrong password: after five, the login is locked for 15 minutes.
+- **After `SMS_CREDENTIALS_KEY` is changed** no app set up before can be checked. An administrator who signs in with
+  the right password is signed out everywhere and shown a new QR code, as at a first sign-in. Anybody else who chose the
+  app is told to ask an administrator, who resets it on the Users screen. Each such sign-in raises an alarm on the
+  platform's alarm list (`APP_SECRET_UNREADABLE`) and a line `[APP_SECRET_UNREADABLE]` in `journalctl -u sukaan-api`.
+  Ask every administrator to sign in soon after the change, so that each sets up their own app first.
+  If the key was changed by mistake, put the old one back **before** any administrator signs in: an app and recovery
+  codes taken out this way do not come back with the old key.
 
 ## Codes at sign-in
 

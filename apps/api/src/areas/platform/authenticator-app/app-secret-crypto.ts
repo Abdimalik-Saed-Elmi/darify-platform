@@ -17,7 +17,8 @@ import { normaliseRecoveryCode } from "./app-code";
  * same text, which is what the one-statement removal compares, and without the setting a stolen row cannot be tried.
  *
  * Changing SMS_CREDENTIALS_KEY therefore ends every app and every recovery code, as it ends the saved passwords: each
- * person then sets the app up again (an administrator at the next sign-in; deploy/README.md says so).
+ * person then sets the app up again. An administrator does it at the next sign-in, and anybody else after an
+ * administrator resets their app; an alarm is raised for each (app-unreadable.ts; deploy/README.md says so).
  */
 const SETTING = "SMS_CREDENTIALS_KEY";
 const VERSION = "v1";

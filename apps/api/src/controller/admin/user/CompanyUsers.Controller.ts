@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { nextSession } from "@/lib/token-blacklist";
+import { roleChangeEndsSessions } from "@/areas/platform/authenticator-app/app-store";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import {
   promoteUserToTenantIfNeeded,
@@ -818,7 +819,8 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     await prisma.$transaction(async (tx) => {
       await tx.user.update({
-        where: { id: userId },
+        // Only while the role is still the one read above, which decides below whether the sessions end.
+        where: { id: userId, role: user.role },
         data: {
           ...(name !== undefined && { name: String(name) }),
           ...(phone !== undefined && {
@@ -833,8 +835,11 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
           // unchanged one has nothing to write. Writing it anyway would tell the next reader the
           // address is editable here, which is how this route stayed open while I reported it shut.
           ...(hashedPassword && { password: hashedPassword, failedSignIns: 0, signInLockedUntil: null }),
-          // A new password, or the login switched off, ends every session it had, in this same write.
-          ...((hashedPassword || (isActive !== undefined && !isActive)) && { sessionVersion: await nextSession(tx, userId) }),
+          // A new password, the login switched off, or a role taken on or left that must use the authenticator app,
+          // ends every session it had, in this same write.
+          ...((hashedPassword || (isActive !== undefined && !isActive) || roleChangeEndsSessions(user.role, role === undefined ? undefined : String(role))) && {
+            sessionVersion: await nextSession(tx, userId),
+          }),
         },
       });
 

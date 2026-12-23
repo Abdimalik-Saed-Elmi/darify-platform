@@ -6,6 +6,7 @@ import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import { nextSession } from "@/lib/token-blacklist";
+import { roleChangeEndsSessions } from "@/areas/platform/authenticator-app/app-store";
 import { passwordProblem } from "@/lib/password-rules";
 
 interface Request extends ExpressRequest {
@@ -337,14 +338,16 @@ export const updateBranchUser = async (req: Request, res: Response) => {
     }
 
     const updatedUser = await prisma.user.update({
-      where: { id: userId },
+      // Only while the role is still the one read above, which decides below whether the sessions end.
+      where: { id: userId, role: user.role },
       data: {
         ...(name && { name }),
         ...(phone !== undefined && { phone }),
         ...(role && { role: role as UserRole }),
         ...(isActive !== undefined && { isActive }),
-        // Switched off, the login's sessions end: switching it on again does not bring them back.
-        ...(isActive === false && { sessionVersion: await nextSession(prisma, userId) }),
+        // Switched off, or given or taken a role that must use the authenticator app, the login's sessions end:
+        // switching it on again does not bring them back.
+        ...((isActive === false || roleChangeEndsSessions(user.role, role ? String(role) : undefined)) && { sessionVersion: await nextSession(prisma, userId) }),
       },
       select: {
         id: true,

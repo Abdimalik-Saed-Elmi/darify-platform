@@ -16,6 +16,7 @@ import { NOBODY, SIGN_IN_REFUSED, giveBack, isLocked, spendTry } from '@/lib/sig
 import { APP_ENROLMENT_PURPOSE } from '../../middlewares/auth';
 import { appIsOn, appRequiredFor, useAppCode, useRecoveryCode } from '@/areas/platform/authenticator-app/app-store';
 import { appKeyConfigured } from '@/areas/platform/authenticator-app/app-secret-crypto';
+import { APP_UNREADABLE, appUnreadable, dropUnreadableApp, refuseUnreadableApp } from '@/areas/platform/authenticator-app/app-unreadable';
 import { PASSWORD_MAX } from '@/lib/password-rules';
 import { withCacheBust } from '@/utils/cache-bust-url';
 
@@ -348,6 +349,21 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
      * up (middlewares/auth.ts, APP_ENROLMENT_PURPOSE): no other route takes it. For these logins the app is the second
      * step, in place of a code sent by e-mail or WhatsApp, whatever LOGIN_ENV says.
      */
+    /*
+     * AN APP THIS SERVER'S KEY CANNOT OPEN (app-unreadable.ts): an administrator's counts as none, so it is taken out,
+     * its sessions end, and the step below gives only the token that sets up a new one. Anybody else's is refused until
+     * an administrator resets it. An alarm is raised either way.
+     */
+    if (appUnreadable(user)) {
+      if (!appRequiredFor(user.role)) {
+        await refuseUnreadableApp(user);
+        return res.status(403).json({ success: false, error: APP_UNREADABLE, code: 'APP_UNREADABLE' });
+      }
+      const now = await dropUnreadableApp(user);
+      if (!now) return res.status(401).json({ success: false, error: SIGN_IN_REFUSED, code: 'INVALID_CREDENTIALS' });
+      Object.assign(user, now);
+    }
+
     if (appIsOn(user) || appRequiredFor(user.role)) {
       if (!appIsOn(user)) {
         if (!appKeyConfigured()) {
