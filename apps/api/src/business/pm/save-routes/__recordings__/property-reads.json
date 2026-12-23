@@ -1,4 +1,842 @@
 {
+  "admin | GET /branches | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /branches | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /branches | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000000b03",
+          "name": "Lido House",
+          "code": null,
+          "description": null,
+          "buildingKind": "MIXED_USE",
+          "location": null,
+          "address": null,
+          "streetAddress": null,
+          "city": null,
+          "state": null,
+          "postalCode": null,
+          "country": null,
+          "phone": null,
+          "email": null,
+          "imageUrl": null,
+          "floors": null,
+          "totalUnits": null,
+          "yearBuilt": null,
+          "yearRenovated": null,
+          "parkingSpaces": null,
+          "propertyManager": null,
+          "managerPhone": null,
+          "managerEmail": null,
+          "notes": null,
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d07",
+          "staffAssignments": [
+            {
+              "user": {
+                "id": "00000000000000000000a005",
+                "name": "Liban",
+                "email": "liban@example.test",
+                "role": "MANAGER",
+                "isActive": true
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "000000000000000000001007"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 1,
+            "propertyOwners": 0,
+            "totalWarehouses": 0
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /branches | bad input: a kind that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "buildingKind": [
+          "Invalid option: expected one of \"RESIDENTIAL\"|\"COMMERCIAL\"|\"MIXED_USE\""
+        ]
+      }
+    }
+  },
+  "admin | GET /branches | bad input: page 0": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "admin | GET /branches | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "code": null,
+          "description": null,
+          "buildingKind": "MIXED_USE",
+          "location": null,
+          "address": null,
+          "streetAddress": null,
+          "city": null,
+          "state": null,
+          "postalCode": null,
+          "country": null,
+          "phone": null,
+          "email": null,
+          "imageUrl": null,
+          "floors": null,
+          "totalUnits": null,
+          "yearBuilt": null,
+          "yearRenovated": null,
+          "parkingSpaces": null,
+          "propertyManager": null,
+          "managerPhone": null,
+          "managerEmail": null,
+          "notes": null,
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c07",
+          "staffAssignments": [
+            {
+              "user": {
+                "id": "00000000000000000000a002",
+                "name": "Hassan",
+                "email": "hassan@example.test",
+                "role": "MANAGER",
+                "isActive": true
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "000000000000000000001001"
+            },
+            {
+              "id": "000000000000000000001002"
+            },
+            {
+              "id": "000000000000000000001003"
+            },
+            {
+              "id": "000000000000000000001004"
+            },
+            {
+              "id": "000000000000000000001005"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 5,
+            "propertyOwners": 1,
+            "totalWarehouses": 0
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /branches | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000000b02",
+          "name": "Bakara Plaza",
+          "code": null,
+          "description": null,
+          "buildingKind": "MIXED_USE",
+          "location": null,
+          "address": null,
+          "streetAddress": null,
+          "city": null,
+          "state": null,
+          "postalCode": null,
+          "country": null,
+          "phone": null,
+          "email": null,
+          "imageUrl": null,
+          "floors": null,
+          "totalUnits": null,
+          "yearBuilt": null,
+          "yearRenovated": null,
+          "parkingSpaces": null,
+          "propertyManager": null,
+          "managerPhone": null,
+          "managerEmail": null,
+          "notes": null,
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c07",
+          "staffAssignments": [
+            {
+              "user": {
+                "id": "00000000000000000000a003",
+                "name": "Yusuf",
+                "email": "yusuf@example.test",
+                "role": "MANAGER",
+                "isActive": true
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "000000000000000000001006"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 1,
+            "propertyOwners": 0,
+            "totalWarehouses": 0
+          }
+        },
+        {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "code": null,
+          "description": null,
+          "buildingKind": "MIXED_USE",
+          "location": null,
+          "address": null,
+          "streetAddress": null,
+          "city": null,
+          "state": null,
+          "postalCode": null,
+          "country": null,
+          "phone": null,
+          "email": null,
+          "imageUrl": null,
+          "floors": null,
+          "totalUnits": null,
+          "yearBuilt": null,
+          "yearRenovated": null,
+          "parkingSpaces": null,
+          "propertyManager": null,
+          "managerPhone": null,
+          "managerEmail": null,
+          "notes": null,
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c07",
+          "staffAssignments": [
+            {
+              "user": {
+                "id": "00000000000000000000a002",
+                "name": "Hassan",
+                "email": "hassan@example.test",
+                "role": "MANAGER",
+                "isActive": true
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "000000000000000000001001"
+            },
+            {
+              "id": "000000000000000000001002"
+            },
+            {
+              "id": "000000000000000000001003"
+            },
+            {
+              "id": "000000000000000000001004"
+            },
+            {
+              "id": "000000000000000000001005"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 5,
+            "propertyOwners": 1,
+            "totalWarehouses": 0
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /branches/:branchId | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /branches/:branchId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /branches/:branchId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches/:branchId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000b01",
+        "name": "Hodan Towers",
+        "code": null,
+        "description": null,
+        "buildingKind": "MIXED_USE",
+        "location": null,
+        "address": null,
+        "streetAddress": null,
+        "city": null,
+        "state": null,
+        "postalCode": null,
+        "country": null,
+        "phone": null,
+        "email": null,
+        "imageUrl": null,
+        "floors": null,
+        "totalUnits": null,
+        "yearBuilt": null,
+        "yearRenovated": null,
+        "parkingSpaces": null,
+        "propertyManager": null,
+        "managerPhone": null,
+        "managerEmail": null,
+        "notes": null,
+        "amenities": [],
+        "isHeadOffice": false,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c07",
+        "staffAssignments": [
+          {
+            "id": "000000000000000000000b01",
+            "role": "MANAGER",
+            "user": {
+              "id": "00000000000000000000a002",
+              "name": "Hassan",
+              "email": "hassan@example.test",
+              "role": "MANAGER",
+              "phone": null,
+              "isActive": true
+            }
+          }
+        ],
+        "units": [
+          {
+            "id": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000001002"
+          },
+          {
+            "id": "000000000000000000001003"
+          },
+          {
+            "id": "000000000000000000001004"
+          },
+          {
+            "id": "000000000000000000001005"
+          }
+        ],
+        "documents": []
+      }
+    }
+  },
+  "admin | GET /branches/:branchId/report | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /branches/:branchId/report | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/report | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /branches/:branchId/report | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/report | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/report | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/report | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches/:branchId/report | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "branch": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "buildingKind": "MIXED_USE",
+          "floors": null,
+          "isHeadOffice": false,
+          "isActive": true,
+          "address": null,
+          "city": null,
+          "country": null,
+          "phone": null,
+          "email": null
+        },
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "buildingKind": "MIXED_USE",
+          "floors": null,
+          "isHeadOffice": false,
+          "isActive": true,
+          "address": null,
+          "city": null,
+          "country": null,
+          "phone": null,
+          "email": null
+        },
+        "metrics": {
+          "totalUsers": 1,
+          "activeUsers": 1,
+          "usersByRole": {
+            "GLOBAL_ADMIN": 0,
+            "ADMIN": 0,
+            "MANAGER": 1,
+            "PROPERTY_OWNER": 0,
+            "TENANT": 0
+          },
+          "totalUnits": 5,
+          "unitsByStatus": {
+            "AVAILABLE": 3,
+            "OCCUPIED": 2
+          },
+          "unitsByOccupancy": {
+            "rented": 2,
+            "ownerOccupied": 0,
+            "vacant": 3
+          },
+          "occupancyRate": 0.4,
+          "maintenanceTotal": 0,
+          "maintenanceOpen": 0,
+          "leasesActive": 2,
+          "rentCollectedMTD": 900,
+          "rentExpectedMTD": 1450,
+          "collectionRateMTD": 0.6207,
+          "outstanding": 550,
+          "overdueCount": 2,
+          "overdueAmount": 800
+        },
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /branches/:branchId/reports | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /branches/:branchId/reports | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /branches/:branchId/reports | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches/:branchId/reports | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "branch": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "buildingKind": "MIXED_USE",
+          "floors": null,
+          "isHeadOffice": false,
+          "isActive": true,
+          "address": null,
+          "city": null,
+          "country": null,
+          "phone": null,
+          "email": null
+        },
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "buildingKind": "MIXED_USE",
+          "floors": null,
+          "isHeadOffice": false,
+          "isActive": true,
+          "address": null,
+          "city": null,
+          "country": null,
+          "phone": null,
+          "email": null
+        },
+        "metrics": {
+          "totalUsers": 1,
+          "activeUsers": 1,
+          "usersByRole": {
+            "GLOBAL_ADMIN": 0,
+            "ADMIN": 0,
+            "MANAGER": 1,
+            "PROPERTY_OWNER": 0,
+            "TENANT": 0
+          },
+          "totalUnits": 5,
+          "unitsByStatus": {
+            "AVAILABLE": 3,
+            "OCCUPIED": 2
+          },
+          "unitsByOccupancy": {
+            "rented": 2,
+            "ownerOccupied": 0,
+            "vacant": 3
+          },
+          "occupancyRate": 0.4,
+          "maintenanceTotal": 0,
+          "maintenanceOpen": 0,
+          "leasesActive": 2,
+          "rentCollectedMTD": 900,
+          "rentExpectedMTD": 1450,
+          "collectionRateMTD": 0.6207,
+          "outstanding": 550,
+          "overdueCount": 2,
+          "overdueAmount": 800
+        },
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches/:branchId/reports/summary | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "branch": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "buildingKind": "MIXED_USE",
+          "floors": null,
+          "isHeadOffice": false,
+          "isActive": true,
+          "address": null,
+          "city": null,
+          "country": null,
+          "phone": null,
+          "email": null
+        },
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers",
+          "buildingKind": "MIXED_USE",
+          "floors": null,
+          "isHeadOffice": false,
+          "isActive": true,
+          "address": null,
+          "city": null,
+          "country": null,
+          "phone": null,
+          "email": null
+        },
+        "metrics": {
+          "totalUsers": 1,
+          "activeUsers": 1,
+          "usersByRole": {
+            "GLOBAL_ADMIN": 0,
+            "ADMIN": 0,
+            "MANAGER": 1,
+            "PROPERTY_OWNER": 0,
+            "TENANT": 0
+          },
+          "totalUnits": 5,
+          "unitsByStatus": {
+            "AVAILABLE": 3,
+            "OCCUPIED": 2
+          },
+          "unitsByOccupancy": {
+            "rented": 2,
+            "ownerOccupied": 0,
+            "vacant": 3
+          },
+          "occupancyRate": 0.4,
+          "maintenanceTotal": 0,
+          "maintenanceOpen": 0,
+          "leasesActive": 2,
+          "rentCollectedMTD": 900,
+          "rentExpectedMTD": 1450,
+          "collectionRateMTD": 0.6207,
+          "outstanding": 550,
+          "overdueCount": 2,
+          "overdueAmount": 800
+        },
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
   "admin | GET /buildings | a manager is refused the admin mount": {
     "status": 403,
     "body": {
@@ -167,12 +1005,6 @@
           ],
           "units": [
             {
-              "id": "000000000000000000001004"
-            },
-            {
-              "id": "000000000000000000001005"
-            },
-            {
               "id": "000000000000000000001001"
             },
             {
@@ -180,6 +1012,12 @@
             },
             {
               "id": "000000000000000000001003"
+            },
+            {
+              "id": "000000000000000000001004"
+            },
+            {
+              "id": "000000000000000000001005"
             }
           ],
           "metrics": {
@@ -243,12 +1081,6 @@
           ],
           "units": [
             {
-              "id": "000000000000000000001004"
-            },
-            {
-              "id": "000000000000000000001005"
-            },
-            {
               "id": "000000000000000000001001"
             },
             {
@@ -256,6 +1088,12 @@
             },
             {
               "id": "000000000000000000001003"
+            },
+            {
+              "id": "000000000000000000001004"
+            },
+            {
+              "id": "000000000000000000001005"
             }
           ],
           "metrics": {
@@ -5321,12 +6159,6 @@
           ],
           "units": [
             {
-              "id": "000000000000000000001004"
-            },
-            {
-              "id": "000000000000000000001005"
-            },
-            {
               "id": "000000000000000000001001"
             },
             {
@@ -5334,6 +6166,12 @@
             },
             {
               "id": "000000000000000000001003"
+            },
+            {
+              "id": "000000000000000000001004"
+            },
+            {
+              "id": "000000000000000000001005"
             }
           ],
           "metrics": {

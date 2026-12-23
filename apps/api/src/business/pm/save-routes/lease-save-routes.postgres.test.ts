@@ -50,7 +50,17 @@ const HELD = { get reservationId() { return reservation; } }; // the app makes t
 const db = async () => (await import("@/lib/prisma")).default;
 const one = async (app: SaveRouteApp, table: string, id: string) => (await app.raw.$queryRawUnsafe<Array<{ r: Record<string, any> }>>(`SELECT to_jsonb(t) AS r FROM "${table}" t WHERE id = $1`, id))[0]?.r;
 
+/**
+ * Some reads list rows with no ORDER BY (a Building's Units, a Lease's tenants), so their order is the order on disk, which
+ * the harness's DELETE and INSERT may change. After each restore the tables are laid out by id, so that order is always one.
+ */
+let raw: SaveRouteApp["raw"];
+async function layOutById() {
+  for (const t of ["building", "unit", "lease", "lease_tenant", "rent_schedule", "ownership"]) await raw.$executeRawUnsafe(`CLUSTER "${t}" USING "${t}_pkey"`);
+}
+
 async function seed(app: SaveRouteApp) {
+  raw = app.raw;
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
   for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
@@ -612,6 +622,12 @@ const reads: ReadRouteCase[] = [
   { route: "GET /buildings/:buildingId/location", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
   { route: "GET /buildings/:buildingId/report", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
   { route: "GET /buildings/:buildingId/businesses", mounts: ["admin"], asks: oneRecord("buildingId", HODAN, D_BUILDING) },
+  // The old /branches name of the same reads, on the admin mount only.
+  { route: "GET /branches", mounts: ["admin"], asks: aList([PAGE_ZERO, { why: "searched by name", query: "search=hodan" }, { why: "bad input: a kind that is none", query: "buildingKind=CASTLE" }]) },
+  { route: "GET /branches/:branchId", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
+  { route: "GET /branches/:branchId/report", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
+  { route: "GET /branches/:branchId/reports", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
+  { route: "GET /branches/:branchId/reports/summary", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },
   { route: "GET /units/:unitId/ownerships", asks: oneRecord("unitId", UNIT.let, UNIT.foreign, [{ why: "a Unit nobody owns", params: { unitId: UNIT.vacant } }]) },
   { route: "GET /units/:unitId/history", mounts: ["admin"], asks: oneRecord("unitId", UNIT.let, UNIT.foreign) },
   // This read and /unit-assignments put right the Occupancy event of a Unit they show, as they did on Express: a read that writes.
@@ -689,6 +705,7 @@ proveSaveRoutes({
     manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Lease not found" }, { who: "a manager of another Building", actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }] },
   },
   seed,
+  reset: layOutById,
   cases,
   reads: { recording: path.join(__dirname, "__recordings__", "property-reads.json"), cases: reads },
   named: {},
