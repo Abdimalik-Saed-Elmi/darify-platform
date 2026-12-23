@@ -289,6 +289,16 @@ export const getTenantWaafiPaymentStatus = async (
       return res.status(404).json({ success: false, error: "Tenant profile not found" });
     }
 
+    // Whose payment it is comes first: reading a status settles the attempt (an approval nobody has read yet is recorded as
+    // a payment), so another tenant's reference, or another Invoice's, must never reach the service.
+    const own = await prisma.waafiPayTransaction.findUnique({
+      where: { referenceId: req.params.referenceId },
+      select: { tenantId: true, invoiceId: true },
+    });
+    if (!own || own.tenantId !== tenant.id || own.invoiceId !== req.params.invoiceId) {
+      return res.status(404).json({ success: false, error: "Payment not found" });
+    }
+
     const tx = await getWaafiPayTransactionStatus(req.params.referenceId);
     if (!tx || tx.tenantId !== tenant.id || tx.invoiceId !== req.params.invoiceId) {
       return res.status(404).json({ success: false, error: "Payment not found" });
