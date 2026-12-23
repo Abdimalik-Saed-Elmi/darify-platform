@@ -1,0 +1,3817 @@
+{
+  "admin | GET /financial/owner-invoices | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoices | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoices | another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 21,
+          "paidAmount": 0,
+          "balance": 21,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00b",
+            "name": "Deeqa",
+            "email": "deeqa@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Month must be YYYY-MM"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"PENDING\"|\"PARTIALLY_PAID\"|\"PAID\"|\"OVERDUE\"|\"CANCELLED\"|\"UNPAID\""
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoices | of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0004",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 27.5,
+          "paidAmount": 0,
+          "balance": 27.5,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00a",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | of one Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-10:cancelled:<id 2>",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "invoiceDate": "2026-10-01T00:00:00.000Z",
+          "dueDate": "2026-10-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 35.5,
+          "paidAmount": 0,
+          "balance": 0,
+          "status": "CANCELLED",
+          "notes": null,
+          "cancelReason": "Wrong month",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | of one month": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0004",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 27.5,
+          "paidAmount": 0,
+          "balance": 27.5,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00a",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 3>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 4,
+        "totalPages": 4
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | searched by the Owner's name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | searched by the name of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0004",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 27.5,
+          "paidAmount": 0,
+          "balance": 27.5,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00a",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | the cancelled ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-10:cancelled:<id 1>",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "invoiceDate": "2026-10-01T00:00:00.000Z",
+          "dueDate": "2026-10-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 35.5,
+          "paidAmount": 0,
+          "balance": 0,
+          "status": "CANCELLED",
+          "notes": null,
+          "cancelReason": "Wrong month",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0004",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 27.5,
+          "paidAmount": 0,
+          "balance": 27.5,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00a",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 3>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 4>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-10:cancelled:<id 4>",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "invoiceDate": "2026-10-01T00:00:00.000Z",
+          "dueDate": "2026-10-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 35.5,
+          "paidAmount": 0,
+          "balance": 0,
+          "status": "CANCELLED",
+          "notes": null,
+          "cancelReason": "Wrong month",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | the ones paid in part": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices | the unpaid ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0004",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 27.5,
+          "paidAmount": 0,
+          "balance": 27.5,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00a",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 3>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | a cancelled one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0001",
+        "periodKey": "2026-10:cancelled:<id 1>",
+        "periodStart": "2026-10-01T00:00:00.000Z",
+        "periodEnd": "2026-10-31T00:00:00.000Z",
+        "invoiceDate": "2026-10-01T00:00:00.000Z",
+        "dueDate": "2026-10-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 35.5,
+        "paidAmount": 0,
+        "balance": 0,
+        "status": "CANCELLED",
+        "notes": null,
+        "cancelReason": "Wrong month",
+        "cancelledAt": "2026-12-10T09:00:00.000Z",
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001001",
+            "buildingId": "000000000000000000000b01",
+            "unitLabel": "nimco",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 35.5,
+            "rateSource": "OVERRIDE",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "amount": 35.5
+          }
+        ],
+        "payments": [],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 35.5,
+              "units": 1,
+              "amount": 35.5
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 35.5
+        },
+        "ownerBalance": 415.45,
+        "maxFromBalance": 0,
+        "isOverdue": false
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | an unpaid one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0002",
+        "periodKey": "2026-11",
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "periodEnd": "2026-11-30T00:00:00.000Z",
+        "invoiceDate": "2026-11-01T00:00:00.000Z",
+        "dueDate": "2026-11-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 45,
+        "paidAmount": 0,
+        "balance": 45,
+        "status": "OVERDUE",
+        "notes": null,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001001",
+            "buildingId": "000000000000000000000b01",
+            "unitLabel": "nimco",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 45,
+            "rateSource": "MANUAL",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "amount": 45
+          }
+        ],
+        "payments": [],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 45,
+              "units": 1,
+              "amount": 45
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 45
+        },
+        "ownerBalance": 415.45,
+        "maxFromBalance": 45,
+        "isOverdue": true
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | one of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0004",
+        "periodKey": "2026-11",
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "periodEnd": "2026-11-30T00:00:00.000Z",
+        "invoiceDate": "2026-11-01T00:00:00.000Z",
+        "dueDate": "2026-11-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 27.5,
+        "paidAmount": 0,
+        "balance": 27.5,
+        "status": "OVERDUE",
+        "notes": null,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a00a",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102"
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001004",
+            "buildingId": "000000000000000000000b02",
+            "unitLabel": "bakara",
+            "buildingName": "Bakara Plaza",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 27.5,
+            "rateSource": "OVERRIDE",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "amount": 27.5
+          }
+        ],
+        "payments": [],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 27.5,
+              "units": 1,
+              "amount": 27.5
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 27.5
+        },
+        "ownerBalance": 0,
+        "maxFromBalance": 0,
+        "isOverdue": true
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | one paid in part": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0003",
+        "periodKey": "2026-11",
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "periodEnd": "2026-11-30T00:00:00.000Z",
+        "invoiceDate": "2026-11-01T00:00:00.000Z",
+        "dueDate": "2026-11-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 24.25,
+        "paidAmount": 10,
+        "balance": 14.25,
+        "status": "PARTIALLY_PAID",
+        "notes": null,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a009",
+          "name": "Fartun",
+          "email": "fartun@example.test",
+          "phone": "+252615550102"
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001002",
+            "buildingId": "000000000000000000000b01",
+            "unitLabel": "fartun",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 24.25,
+            "rateSource": "OVERRIDE",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "amount": 24.25
+          }
+        ],
+        "payments": [
+          {
+            "id": "<id 3>",
+            "amount": 10,
+            "source": "ACCOUNT",
+            "reference": null,
+            "notes": null,
+            "paidAt": "2026-11-10T00:00:00.000Z",
+            "receiptNumber": "OSR-2026-0001",
+            "invoiceBalanceAfter": 14.25,
+            "ownerBalanceAfter": null,
+            "isCancelled": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "createdAt": "<the real clock>",
+            "ownerId": "00000000000000000000a009",
+            "ownerInvoiceId": "<id 1>",
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank",
+              "type": "BANK"
+            },
+            "paymentMethod": {
+              "id": "000000000000000000008101",
+              "name": "Bank transfer"
+            },
+            "recordedBy": null,
+            "owner": {
+              "id": "00000000000000000000a009",
+              "name": "Fartun",
+              "email": "fartun@example.test",
+              "phone": "+252615550102"
+            },
+            "ownerInvoice": {
+              "id": "<id 1>",
+              "invoiceNumber": "OSC-2026-0003",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "totalAmount": 24.25,
+              "balance": 14.25,
+              "status": "PARTIALLY_PAID"
+            }
+          }
+        ],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 24.25,
+              "units": 1,
+              "amount": 24.25
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 24.25
+        },
+        "ownerBalance": 0,
+        "maxFromBalance": 0,
+        "isOverdue": true
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId | the admin of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | a cancelled one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "invoice",
+        "documentNumber": "OSC-2026-0001",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "phone": "+252615550102",
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "invoiceNumber": "OSC-2026-0001",
+          "period": "October 2026",
+          "periodLabel": "October 2026",
+          "units": "1 unit",
+          "amount": "$0.00",
+          "remainingBalance": "$0.00",
+          "totalAmount": "$35.50",
+          "paidAmount": "$0.00",
+          "dueDate": "Oct 10, 2026",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": true
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": true
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, owner invoice {invoiceNumber} for {period} ({units}) is {amount}, due {dueDate}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nYour owner service charge invoice *{invoiceNumber}* for *{period}* covers {units}.\n\nTotal: {totalAmount}\nBalance due: *{amount}*\nDue date: *{dueDate}*\n\nThe invoice PDF is attached.\n\nThank you,\n{company}",
+          "emailSubject": "Owner invoice {invoiceNumber} — {period}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Please find attached your owner service charge invoice for <strong>{period}</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">{units}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">{totalAmount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">{dueDate}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, owner invoice OSC-2026-0001 for October 2026 (1 unit) is $0.00, due Oct 10, 2026. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nYour owner service charge invoice *OSC-2026-0001* for *October 2026* covers 1 unit.\n\nTotal: $35.50\nBalance due: *$0.00*\nDue date: *Oct 10, 2026*\n\nThe invoice PDF is attached.\n\nThank you,\nHamar Homes",
+          "emailSubject": "Owner invoice OSC-2026-0001 — October 2026",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Please find attached your owner service charge invoice for <strong>October 2026</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">OSC-2026-0001</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">1 unit</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">$35.50</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">$0.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">Oct 10, 2026</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "CANCELLED"
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | an unpaid one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "invoice",
+        "documentNumber": "OSC-2026-0002",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "phone": "+252615550102",
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "invoiceNumber": "OSC-2026-0002",
+          "period": "November 2026",
+          "periodLabel": "November 2026",
+          "units": "1 unit",
+          "amount": "$45.00",
+          "remainingBalance": "$45.00",
+          "totalAmount": "$45.00",
+          "paidAmount": "$0.00",
+          "dueDate": "Nov 10, 2026",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": true
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": true
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, owner invoice {invoiceNumber} for {period} ({units}) is {amount}, due {dueDate}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nYour owner service charge invoice *{invoiceNumber}* for *{period}* covers {units}.\n\nTotal: {totalAmount}\nBalance due: *{amount}*\nDue date: *{dueDate}*\n\nThe invoice PDF is attached.\n\nThank you,\n{company}",
+          "emailSubject": "Owner invoice {invoiceNumber} — {period}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Please find attached your owner service charge invoice for <strong>{period}</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">{units}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">{totalAmount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">{dueDate}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, owner invoice OSC-2026-0002 for November 2026 (1 unit) is $45.00, due Nov 10, 2026. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nYour owner service charge invoice *OSC-2026-0002* for *November 2026* covers 1 unit.\n\nTotal: $45.00\nBalance due: *$45.00*\nDue date: *Nov 10, 2026*\n\nThe invoice PDF is attached.\n\nThank you,\nHamar Homes",
+          "emailSubject": "Owner invoice OSC-2026-0002 — November 2026",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Please find attached your owner service charge invoice for <strong>November 2026</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">OSC-2026-0002</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">1 unit</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">$45.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">$45.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">Nov 10, 2026</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "OVERDUE"
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | one of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "invoice",
+        "documentNumber": "OSC-2026-0004",
+        "owner": {
+          "id": "00000000000000000000a00a",
+          "name": "Luul",
+          "phone": "+252615550102",
+          "email": "luul@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Luul",
+          "name": "Luul",
+          "invoiceNumber": "OSC-2026-0004",
+          "period": "November 2026",
+          "periodLabel": "November 2026",
+          "units": "1 unit",
+          "amount": "$27.50",
+          "remainingBalance": "$27.50",
+          "totalAmount": "$27.50",
+          "paidAmount": "$0.00",
+          "dueDate": "Nov 10, 2026",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": true
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": true
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, owner invoice {invoiceNumber} for {period} ({units}) is {amount}, due {dueDate}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nYour owner service charge invoice *{invoiceNumber}* for *{period}* covers {units}.\n\nTotal: {totalAmount}\nBalance due: *{amount}*\nDue date: *{dueDate}*\n\nThe invoice PDF is attached.\n\nThank you,\n{company}",
+          "emailSubject": "Owner invoice {invoiceNumber} — {period}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Please find attached your owner service charge invoice for <strong>{period}</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">{units}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">{totalAmount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">{dueDate}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Luul, owner invoice OSC-2026-0004 for November 2026 (1 unit) is $27.50, due Nov 10, 2026. - Hamar Homes",
+          "whatsapp": "Hi Luul,\n\nYour owner service charge invoice *OSC-2026-0004* for *November 2026* covers 1 unit.\n\nTotal: $27.50\nBalance due: *$27.50*\nDue date: *Nov 10, 2026*\n\nThe invoice PDF is attached.\n\nThank you,\nHamar Homes",
+          "emailSubject": "Owner invoice OSC-2026-0004 — November 2026",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Luul,</p>\n  <p>Please find attached your owner service charge invoice for <strong>November 2026</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">OSC-2026-0004</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">1 unit</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">$27.50</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">$27.50</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">Nov 10, 2026</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "OVERDUE"
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | one paid in part": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "invoice",
+        "documentNumber": "OSC-2026-0003",
+        "owner": {
+          "id": "00000000000000000000a009",
+          "name": "Fartun",
+          "phone": "+252615550102",
+          "email": "fartun@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Fartun",
+          "name": "Fartun",
+          "invoiceNumber": "OSC-2026-0003",
+          "period": "November 2026",
+          "periodLabel": "November 2026",
+          "units": "1 unit",
+          "amount": "$14.25",
+          "remainingBalance": "$14.25",
+          "totalAmount": "$24.25",
+          "paidAmount": "$10.00",
+          "dueDate": "Nov 10, 2026",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": true
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": true
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, owner invoice {invoiceNumber} for {period} ({units}) is {amount}, due {dueDate}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nYour owner service charge invoice *{invoiceNumber}* for *{period}* covers {units}.\n\nTotal: {totalAmount}\nBalance due: *{amount}*\nDue date: *{dueDate}*\n\nThe invoice PDF is attached.\n\nThank you,\n{company}",
+          "emailSubject": "Owner invoice {invoiceNumber} — {period}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Please find attached your owner service charge invoice for <strong>{period}</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">{units}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">{totalAmount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">{dueDate}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Fartun, owner invoice OSC-2026-0003 for November 2026 (1 unit) is $14.25, due Nov 10, 2026. - Hamar Homes",
+          "whatsapp": "Hi Fartun,\n\nYour owner service charge invoice *OSC-2026-0003* for *November 2026* covers 1 unit.\n\nTotal: $24.25\nBalance due: *$14.25*\nDue date: *Nov 10, 2026*\n\nThe invoice PDF is attached.\n\nThank you,\nHamar Homes",
+          "emailSubject": "Owner invoice OSC-2026-0003 — November 2026",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Fartun,</p>\n  <p>Please find attached your owner service charge invoice for <strong>November 2026</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">OSC-2026-0003</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">1 unit</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">$24.25</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">$14.25</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">Nov 10, 2026</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "PARTIALLY_PAID"
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/:ownerInvoiceId/message-context | the admin of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | a month before the Owner held a Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 415.45,
+        "period": {
+          "key": "2019-01",
+          "start": "2019-01-01T00:00:00.000Z",
+          "end": "2019-01-31T00:00:00.000Z",
+          "defaultDueDate": "2019-01-10T00:00:00.000Z"
+        },
+        "lines": [],
+        "unitsWithoutRate": 0,
+        "existingInvoice": null
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | a month billed already": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 415.45,
+        "period": {
+          "key": "2026-11",
+          "start": "2026-11-01T00:00:00.000Z",
+          "end": "2026-11-30T00:00:00.000Z",
+          "defaultDueDate": "2026-11-10T00:00:00.000Z"
+        },
+        "lines": [
+          {
+            "unitId": "000000000000000000001001",
+            "unitLabel": "nimco",
+            "buildingId": "000000000000000000000b01",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 35.5,
+            "rateSource": "OVERRIDE"
+          }
+        ],
+        "unitsWithoutRate": 0,
+        "existingInvoice": {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0002",
+          "status": "OVERDUE"
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | a month not billed yet": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 415.45,
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "lines": [
+          {
+            "unitId": "000000000000000000001001",
+            "unitLabel": "nimco",
+            "buildingId": "000000000000000000000b01",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 35.5,
+            "rateSource": "OVERRIDE"
+          }
+        ],
+        "unitsWithoutRate": 0,
+        "existingInvoice": null
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a00a",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 0,
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "lines": [
+          {
+            "unitId": "000000000000000000001004",
+            "unitLabel": "bakara",
+            "buildingId": "000000000000000000000b02",
+            "buildingName": "Bakara Plaza",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 27.5,
+            "rateSource": "OVERRIDE"
+          }
+        ],
+        "unitsWithoutRate": 0,
+        "existingInvoice": null
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | an Owner of a Building this manager has not, before he held a Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a00a",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 0,
+        "period": {
+          "key": "2019-01",
+          "start": "2019-01-01T00:00:00.000Z",
+          "end": "2019-01-31T00:00:00.000Z",
+          "defaultDueDate": "2019-01-10T00:00:00.000Z"
+        },
+        "lines": [],
+        "unitsWithoutRate": 0,
+        "existingInvoice": null
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | bad input: no month": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Invalid input: expected string, received undefined"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoices/draft | the admin of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | a month before any Owner held a Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2019-01",
+          "start": "2019-01-01T00:00:00.000Z",
+          "end": "2019-01-31T00:00:00.000Z",
+          "defaultDueDate": "2019-01-10T00:00:00.000Z"
+        },
+        "rows": [],
+        "totals": {
+          "owners": 0,
+          "ready": 0,
+          "units": 0,
+          "amount": 0
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | a month billed already": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-11",
+          "start": "2026-11-01T00:00:00.000Z",
+          "end": "2026-11-30T00:00:00.000Z",
+          "defaultDueDate": "2026-11-10T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "owner": {
+              "id": "00000000000000000000a009",
+              "name": "Fartun",
+              "email": "fartun@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 24.25,
+            "status": "ALREADY_INVOICED",
+            "existingInvoice": {
+              "id": "<id 1>",
+              "invoiceNumber": "OSC-2026-0003"
+            }
+          },
+          {
+            "owner": {
+              "id": "00000000000000000000a00a",
+              "name": "Luul",
+              "email": "luul@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 27.5,
+            "status": "ALREADY_INVOICED",
+            "existingInvoice": {
+              "id": "<id 2>",
+              "invoiceNumber": "OSC-2026-0004"
+            }
+          },
+          {
+            "owner": {
+              "id": "00000000000000000000a008",
+              "name": "Nimco",
+              "email": "nimco@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 35.5,
+            "status": "ALREADY_INVOICED",
+            "existingInvoice": {
+              "id": "<id 3>",
+              "invoiceNumber": "OSC-2026-0002"
+            }
+          }
+        ],
+        "totals": {
+          "owners": 3,
+          "ready": 0,
+          "units": 0,
+          "amount": 0
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | a month not billed yet": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "owner": {
+              "id": "00000000000000000000a009",
+              "name": "Fartun",
+              "email": "fartun@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 24.25,
+            "status": "READY",
+            "existingInvoice": null
+          },
+          {
+            "owner": {
+              "id": "00000000000000000000a00a",
+              "name": "Luul",
+              "email": "luul@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 27.5,
+            "status": "READY",
+            "existingInvoice": null
+          },
+          {
+            "owner": {
+              "id": "00000000000000000000a008",
+              "name": "Nimco",
+              "email": "nimco@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 35.5,
+            "status": "READY",
+            "existingInvoice": null
+          }
+        ],
+        "totals": {
+          "owners": 3,
+          "ready": 3,
+          "units": 3,
+          "amount": 87.25
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "owner": {
+              "id": "00000000000000000000a00b",
+              "name": "Deeqa",
+              "email": "deeqa@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 21,
+            "status": "READY",
+            "existingInvoice": null
+          }
+        ],
+        "totals": {
+          "owners": 1,
+          "ready": 1,
+          "units": 1,
+          "amount": 21
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Month must be YYYY-MM"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | bad input: no month": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Invalid input: expected string, received undefined"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoices/generate/preview | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "rows": [],
+        "totals": {
+          "owners": 0,
+          "ready": 0,
+          "units": 0,
+          "amount": 0
+        }
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 0,
+        "billed": 0,
+        "collected": 0,
+        "outstanding": 0,
+        "overdueCount": 0,
+        "overdueAmount": 0
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 1,
+        "billed": 21,
+        "collected": 0,
+        "outstanding": 21,
+        "overdueCount": 1,
+        "overdueAmount": 21
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Month must be YYYY-MM"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 1,
+        "billed": 27.5,
+        "collected": 0,
+        "outstanding": 27.5,
+        "overdueCount": 1,
+        "overdueAmount": 27.5
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | of one Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 1,
+        "billed": 45,
+        "collected": 0,
+        "outstanding": 45,
+        "overdueCount": 1,
+        "overdueAmount": 45
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | of one month": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 3,
+        "billed": 96.75,
+        "collected": 10,
+        "outstanding": 86.75,
+        "overdueCount": 3,
+        "overdueAmount": 86.75
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 0,
+        "billed": 0,
+        "collected": 0,
+        "outstanding": 0,
+        "overdueCount": 0,
+        "overdueAmount": 0
+      }
+    }
+  },
+  "admin | GET /financial/owner-invoices/kpis | the totals of every one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 3,
+        "billed": 96.75,
+        "collected": 10,
+        "outstanding": 86.75,
+        "overdueCount": 3,
+        "overdueAmount": 86.75
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0004",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 27.5,
+          "paidAmount": 0,
+          "balance": 27.5,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00a",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoices | another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | another Company's manager": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 21,
+          "paidAmount": 0,
+          "balance": 21,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a00b",
+            "name": "Deeqa",
+            "email": "deeqa@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Month must be YYYY-MM"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"PENDING\"|\"PARTIALLY_PAID\"|\"PAID\"|\"OVERDUE\"|\"CANCELLED\"|\"UNPAID\""
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoices | of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | of one Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-10:cancelled:<id 2>",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "invoiceDate": "2026-10-01T00:00:00.000Z",
+          "dueDate": "2026-10-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 35.5,
+          "paidAmount": 0,
+          "balance": 0,
+          "status": "CANCELLED",
+          "notes": null,
+          "cancelReason": "Wrong month",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | of one month": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 3,
+        "totalPages": 3
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | searched by the Owner's name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | searched by the name of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | the cancelled ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-10:cancelled:<id 1>",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "invoiceDate": "2026-10-01T00:00:00.000Z",
+          "dueDate": "2026-10-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 35.5,
+          "paidAmount": 0,
+          "balance": 0,
+          "status": "CANCELLED",
+          "notes": null,
+          "cancelReason": "Wrong month",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 3>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-10:cancelled:<id 3>",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "invoiceDate": "2026-10-01T00:00:00.000Z",
+          "dueDate": "2026-10-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 35.5,
+          "paidAmount": 0,
+          "balance": 0,
+          "status": "CANCELLED",
+          "notes": null,
+          "cancelReason": "Wrong month",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | the ones paid in part": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices | the unpaid ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 24.25,
+          "paidAmount": 10,
+          "balance": 14.25,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a009",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 0,
+          "balance": 45,
+          "status": "OVERDUE",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a008",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": "+252615550102"
+          },
+          "isOverdue": true
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | a cancelled one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0001",
+        "periodKey": "2026-10:cancelled:<id 1>",
+        "periodStart": "2026-10-01T00:00:00.000Z",
+        "periodEnd": "2026-10-31T00:00:00.000Z",
+        "invoiceDate": "2026-10-01T00:00:00.000Z",
+        "dueDate": "2026-10-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 35.5,
+        "paidAmount": 0,
+        "balance": 0,
+        "status": "CANCELLED",
+        "notes": null,
+        "cancelReason": "Wrong month",
+        "cancelledAt": "2026-12-10T09:00:00.000Z",
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001001",
+            "buildingId": "000000000000000000000b01",
+            "unitLabel": "nimco",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 35.5,
+            "rateSource": "OVERRIDE",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "amount": 35.5
+          }
+        ],
+        "payments": [],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 35.5,
+              "units": 1,
+              "amount": 35.5
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 35.5
+        },
+        "ownerBalance": 415.45,
+        "maxFromBalance": 0,
+        "isOverdue": false
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | a manager of another Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | an unpaid one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0002",
+        "periodKey": "2026-11",
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "periodEnd": "2026-11-30T00:00:00.000Z",
+        "invoiceDate": "2026-11-01T00:00:00.000Z",
+        "dueDate": "2026-11-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 45,
+        "paidAmount": 0,
+        "balance": 45,
+        "status": "OVERDUE",
+        "notes": null,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001001",
+            "buildingId": "000000000000000000000b01",
+            "unitLabel": "nimco",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 45,
+            "rateSource": "MANUAL",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "amount": 45
+          }
+        ],
+        "payments": [],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 45,
+              "units": 1,
+              "amount": 45
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 45
+        },
+        "ownerBalance": 415.45,
+        "maxFromBalance": 45,
+        "isOverdue": true
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | one of a Building this manager has not": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | one paid in part": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0003",
+        "periodKey": "2026-11",
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "periodEnd": "2026-11-30T00:00:00.000Z",
+        "invoiceDate": "2026-11-01T00:00:00.000Z",
+        "dueDate": "2026-11-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 24.25,
+        "paidAmount": 10,
+        "balance": 14.25,
+        "status": "PARTIALLY_PAID",
+        "notes": null,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a009",
+          "name": "Fartun",
+          "email": "fartun@example.test",
+          "phone": "+252615550102"
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001002",
+            "buildingId": "000000000000000000000b01",
+            "unitLabel": "fartun",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 24.25,
+            "rateSource": "OVERRIDE",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "amount": 24.25
+          }
+        ],
+        "payments": [
+          {
+            "id": "<id 3>",
+            "amount": 10,
+            "source": "ACCOUNT",
+            "reference": null,
+            "notes": null,
+            "paidAt": "2026-11-10T00:00:00.000Z",
+            "receiptNumber": "OSR-2026-0001",
+            "invoiceBalanceAfter": 14.25,
+            "ownerBalanceAfter": null,
+            "isCancelled": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "createdAt": "<the real clock>",
+            "ownerId": "00000000000000000000a009",
+            "ownerInvoiceId": "<id 1>",
+            "account": {
+              "id": "000000000000000000008001",
+              "name": "Main bank",
+              "type": "BANK"
+            },
+            "paymentMethod": {
+              "id": "000000000000000000008101",
+              "name": "Bank transfer"
+            },
+            "recordedBy": null,
+            "owner": {
+              "id": "00000000000000000000a009",
+              "name": "Fartun",
+              "email": "fartun@example.test",
+              "phone": "+252615550102"
+            },
+            "ownerInvoice": {
+              "id": "<id 1>",
+              "invoiceNumber": "OSC-2026-0003",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "totalAmount": 24.25,
+              "balance": 14.25,
+              "status": "PARTIALLY_PAID"
+            }
+          }
+        ],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 24.25,
+              "units": 1,
+              "amount": 24.25
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 24.25
+        },
+        "ownerBalance": 0,
+        "maxFromBalance": 0,
+        "isOverdue": true
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId | the manager of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | a cancelled one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "invoice",
+        "documentNumber": "OSC-2026-0001",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "phone": "+252615550102",
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "invoiceNumber": "OSC-2026-0001",
+          "period": "October 2026",
+          "periodLabel": "October 2026",
+          "units": "1 unit",
+          "amount": "$0.00",
+          "remainingBalance": "$0.00",
+          "totalAmount": "$35.50",
+          "paidAmount": "$0.00",
+          "dueDate": "Oct 10, 2026",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": true
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": true
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, owner invoice {invoiceNumber} for {period} ({units}) is {amount}, due {dueDate}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nYour owner service charge invoice *{invoiceNumber}* for *{period}* covers {units}.\n\nTotal: {totalAmount}\nBalance due: *{amount}*\nDue date: *{dueDate}*\n\nThe invoice PDF is attached.\n\nThank you,\n{company}",
+          "emailSubject": "Owner invoice {invoiceNumber} — {period}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Please find attached your owner service charge invoice for <strong>{period}</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">{units}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">{totalAmount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">{dueDate}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, owner invoice OSC-2026-0001 for October 2026 (1 unit) is $0.00, due Oct 10, 2026. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nYour owner service charge invoice *OSC-2026-0001* for *October 2026* covers 1 unit.\n\nTotal: $35.50\nBalance due: *$0.00*\nDue date: *Oct 10, 2026*\n\nThe invoice PDF is attached.\n\nThank you,\nHamar Homes",
+          "emailSubject": "Owner invoice OSC-2026-0001 — October 2026",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Please find attached your owner service charge invoice for <strong>October 2026</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">OSC-2026-0001</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">1 unit</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">$35.50</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">$0.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">Oct 10, 2026</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "CANCELLED"
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | a manager of another Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | an unpaid one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "invoice",
+        "documentNumber": "OSC-2026-0002",
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "phone": "+252615550102",
+          "email": "nimco@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Nimco",
+          "name": "Nimco",
+          "invoiceNumber": "OSC-2026-0002",
+          "period": "November 2026",
+          "periodLabel": "November 2026",
+          "units": "1 unit",
+          "amount": "$45.00",
+          "remainingBalance": "$45.00",
+          "totalAmount": "$45.00",
+          "paidAmount": "$0.00",
+          "dueDate": "Nov 10, 2026",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": true
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": true
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, owner invoice {invoiceNumber} for {period} ({units}) is {amount}, due {dueDate}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nYour owner service charge invoice *{invoiceNumber}* for *{period}* covers {units}.\n\nTotal: {totalAmount}\nBalance due: *{amount}*\nDue date: *{dueDate}*\n\nThe invoice PDF is attached.\n\nThank you,\n{company}",
+          "emailSubject": "Owner invoice {invoiceNumber} — {period}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Please find attached your owner service charge invoice for <strong>{period}</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">{units}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">{totalAmount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">{dueDate}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Nimco, owner invoice OSC-2026-0002 for November 2026 (1 unit) is $45.00, due Nov 10, 2026. - Hamar Homes",
+          "whatsapp": "Hi Nimco,\n\nYour owner service charge invoice *OSC-2026-0002* for *November 2026* covers 1 unit.\n\nTotal: $45.00\nBalance due: *$45.00*\nDue date: *Nov 10, 2026*\n\nThe invoice PDF is attached.\n\nThank you,\nHamar Homes",
+          "emailSubject": "Owner invoice OSC-2026-0002 — November 2026",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Nimco,</p>\n  <p>Please find attached your owner service charge invoice for <strong>November 2026</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">OSC-2026-0002</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">1 unit</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">$45.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">$45.00</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">Nov 10, 2026</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "OVERDUE"
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | one of a Building this manager has not": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | one paid in part": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "kind": "invoice",
+        "documentNumber": "OSC-2026-0003",
+        "owner": {
+          "id": "00000000000000000000a009",
+          "name": "Fartun",
+          "phone": "+252615550102",
+          "email": "fartun@example.test"
+        },
+        "companyName": "Hamar Homes",
+        "currency": "USD",
+        "mergeVars": {
+          "ownerName": "Fartun",
+          "name": "Fartun",
+          "invoiceNumber": "OSC-2026-0003",
+          "period": "November 2026",
+          "periodLabel": "November 2026",
+          "units": "1 unit",
+          "amount": "$14.25",
+          "remainingBalance": "$14.25",
+          "totalAmount": "$24.25",
+          "paidAmount": "$10.00",
+          "dueDate": "Nov 10, 2026",
+          "company": "Hamar Homes",
+          "companyName": "Hamar Homes",
+          "companyLogo": "",
+          "year": "2026"
+        },
+        "channels": {
+          "sms": {
+            "configured": true,
+            "hasPhone": true
+          },
+          "whatsapp": {
+            "configured": false,
+            "hasPhone": true
+          },
+          "email": {
+            "configured": false,
+            "hasEmail": true
+          }
+        },
+        "templates": {
+          "sms": "Hi {ownerName}, owner invoice {invoiceNumber} for {period} ({units}) is {amount}, due {dueDate}. - {company}",
+          "whatsapp": "Hi {ownerName},\n\nYour owner service charge invoice *{invoiceNumber}* for *{period}* covers {units}.\n\nTotal: {totalAmount}\nBalance due: *{amount}*\nDue date: *{dueDate}*\n\nThe invoice PDF is attached.\n\nThank you,\n{company}",
+          "emailSubject": "Owner invoice {invoiceNumber} — {period}",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear {ownerName},</p>\n  <p>Please find attached your owner service charge invoice for <strong>{period}</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">{invoiceNumber}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">{units}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">{totalAmount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">{amount}</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">{dueDate}</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— {company}</p></div>"
+        },
+        "preview": {
+          "sms": "Hi Fartun, owner invoice OSC-2026-0003 for November 2026 (1 unit) is $14.25, due Nov 10, 2026. - Hamar Homes",
+          "whatsapp": "Hi Fartun,\n\nYour owner service charge invoice *OSC-2026-0003* for *November 2026* covers 1 unit.\n\nTotal: $24.25\nBalance due: *$14.25*\nDue date: *Nov 10, 2026*\n\nThe invoice PDF is attached.\n\nThank you,\nHamar Homes",
+          "emailSubject": "Owner invoice OSC-2026-0003 — November 2026",
+          "emailBody": "<div style=\"font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px\">\n  <p>Dear Fartun,</p>\n  <p>Please find attached your owner service charge invoice for <strong>November 2026</strong>.</p>\n  <table style=\"width:100%;border-collapse:collapse;margin:16px 0\">\n    <tr><td style=\"padding:6px 0;color:#64748b\">Invoice</td><td style=\"padding:6px 0;font-weight:600\">OSC-2026-0003</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Units</td><td style=\"padding:6px 0\">1 unit</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Total</td><td style=\"padding:6px 0\">$24.25</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Balance due</td><td style=\"padding:6px 0;font-weight:600;color:#dc2626\">$14.25</td></tr>\n    <tr><td style=\"padding:6px 0;color:#64748b\">Due date</td><td style=\"padding:6px 0\">Nov 10, 2026</td></tr>\n  </table><p style=\"color:#64748b;font-size:13px\">— Hamar Homes</p></div>"
+        },
+        "status": "PARTIALLY_PAID"
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/:ownerInvoiceId/message-context | the manager of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This owner invoice covers units outside your buildings",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | a month before the Owner held a Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 415.45,
+        "period": {
+          "key": "2019-01",
+          "start": "2019-01-01T00:00:00.000Z",
+          "end": "2019-01-31T00:00:00.000Z",
+          "defaultDueDate": "2019-01-10T00:00:00.000Z"
+        },
+        "lines": [],
+        "unitsWithoutRate": 0,
+        "existingInvoice": null
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | a month billed already": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 415.45,
+        "period": {
+          "key": "2026-11",
+          "start": "2026-11-01T00:00:00.000Z",
+          "end": "2026-11-30T00:00:00.000Z",
+          "defaultDueDate": "2026-11-10T00:00:00.000Z"
+        },
+        "lines": [
+          {
+            "unitId": "000000000000000000001001",
+            "unitLabel": "nimco",
+            "buildingId": "000000000000000000000b01",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 35.5,
+            "rateSource": "OVERRIDE"
+          }
+        ],
+        "unitsWithoutRate": 0,
+        "existingInvoice": {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0002",
+          "status": "OVERDUE"
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | a month not billed yet": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "owner": {
+          "id": "00000000000000000000a008",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": "+252615550102"
+        },
+        "ownerBalance": 415.45,
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "lines": [
+          {
+            "unitId": "000000000000000000001001",
+            "unitLabel": "nimco",
+            "buildingId": "000000000000000000000b01",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 35.5,
+            "rateSource": "OVERRIDE"
+          }
+        ],
+        "unitsWithoutRate": 0,
+        "existingInvoice": null
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | an Owner of a Building this manager has not": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This owner invoice covers units outside your buildings",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | an Owner of a Building this manager has not, before he held a Unit": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | another Company's Owner": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | bad input: no month": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Invalid input: expected string, received undefined"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoices/draft | the manager of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "owner": {
+              "id": "00000000000000000000a00a",
+              "name": "Luul",
+              "email": "luul@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 27.5,
+            "status": "READY",
+            "existingInvoice": null
+          }
+        ],
+        "totals": {
+          "owners": 1,
+          "ready": 1,
+          "units": 1,
+          "amount": 27.5
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | a month before any Owner held a Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2019-01",
+          "start": "2019-01-01T00:00:00.000Z",
+          "end": "2019-01-31T00:00:00.000Z",
+          "defaultDueDate": "2019-01-10T00:00:00.000Z"
+        },
+        "rows": [],
+        "totals": {
+          "owners": 0,
+          "ready": 0,
+          "units": 0,
+          "amount": 0
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | a month billed already": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-11",
+          "start": "2026-11-01T00:00:00.000Z",
+          "end": "2026-11-30T00:00:00.000Z",
+          "defaultDueDate": "2026-11-10T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "owner": {
+              "id": "00000000000000000000a009",
+              "name": "Fartun",
+              "email": "fartun@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 24.25,
+            "status": "ALREADY_INVOICED",
+            "existingInvoice": {
+              "id": "<id 1>",
+              "invoiceNumber": "OSC-2026-0003"
+            }
+          },
+          {
+            "owner": {
+              "id": "00000000000000000000a008",
+              "name": "Nimco",
+              "email": "nimco@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 35.5,
+            "status": "ALREADY_INVOICED",
+            "existingInvoice": {
+              "id": "<id 2>",
+              "invoiceNumber": "OSC-2026-0002"
+            }
+          }
+        ],
+        "totals": {
+          "owners": 2,
+          "ready": 0,
+          "units": 0,
+          "amount": 0
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | a month not billed yet": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "owner": {
+              "id": "00000000000000000000a009",
+              "name": "Fartun",
+              "email": "fartun@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 24.25,
+            "status": "READY",
+            "existingInvoice": null
+          },
+          {
+            "owner": {
+              "id": "00000000000000000000a008",
+              "name": "Nimco",
+              "email": "nimco@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 35.5,
+            "status": "READY",
+            "existingInvoice": null
+          }
+        ],
+        "totals": {
+          "owners": 2,
+          "ready": 2,
+          "units": 2,
+          "amount": 59.75
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | another Company's manager": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "rows": [
+          {
+            "owner": {
+              "id": "00000000000000000000a00b",
+              "name": "Deeqa",
+              "email": "deeqa@example.test",
+              "phone": "+252615550102"
+            },
+            "unitCount": 1,
+            "unitsWithoutRate": 0,
+            "totalAmount": 21,
+            "status": "READY",
+            "existingInvoice": null
+          }
+        ],
+        "totals": {
+          "owners": 1,
+          "ready": 1,
+          "units": 1,
+          "amount": 21
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Month must be YYYY-MM"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | bad input: no month": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Invalid input: expected string, received undefined"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoices/generate/preview | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "period": {
+          "key": "2026-12",
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2026-12-31T00:00:00.000Z",
+          "defaultDueDate": "2026-12-10T00:00:00.000Z"
+        },
+        "rows": [],
+        "totals": {
+          "owners": 0,
+          "ready": 0,
+          "units": 0,
+          "amount": 0
+        }
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 1,
+        "billed": 27.5,
+        "collected": 0,
+        "outstanding": 27.5,
+        "overdueCount": 1,
+        "overdueAmount": 27.5
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | another Company's Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 0,
+        "billed": 0,
+        "collected": 0,
+        "outstanding": 0,
+        "overdueCount": 0,
+        "overdueAmount": 0
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | another Company's manager": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 1,
+        "billed": 21,
+        "collected": 0,
+        "outstanding": 21,
+        "overdueCount": 1,
+        "overdueAmount": 21
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Month must be YYYY-MM"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | bad input: an Owner id that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "ownerId": [
+          "Invalid id"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | of an Owner of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 0,
+        "billed": 0,
+        "collected": 0,
+        "outstanding": 0,
+        "overdueCount": 0,
+        "overdueAmount": 0
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | of one Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 1,
+        "billed": 45,
+        "collected": 0,
+        "outstanding": 45,
+        "overdueCount": 1,
+        "overdueAmount": 45
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | of one month": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 2,
+        "billed": 69.25,
+        "collected": 10,
+        "outstanding": 59.25,
+        "overdueCount": 2,
+        "overdueAmount": 59.25
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 0,
+        "billed": 0,
+        "collected": 0,
+        "outstanding": 0,
+        "overdueCount": 0,
+        "overdueAmount": 0
+      }
+    }
+  },
+  "manager | GET /financial/owner-invoices/kpis | the totals of every one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "count": 2,
+        "billed": 69.25,
+        "collected": 10,
+        "outstanding": 59.25,
+        "overdueCount": 2,
+        "overdueAmount": 59.25
+      }
+    }
+  }
+}
