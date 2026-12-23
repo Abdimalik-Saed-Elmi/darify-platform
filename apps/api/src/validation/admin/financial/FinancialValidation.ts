@@ -465,3 +465,51 @@ export const bulkInvoiceGenerateSchema = z.object({
     )
     .min(1),
 }).refine(utilitiesDatesPaired, utilitiesDatesMessage);
+
+// In-house Utility Charges (business/pm/utility-charges)
+const utilityChargeTypeSchema = z.enum(["WATER", "ELECTRICITY", "WASTE"]);
+
+export const utilityChargeCreateSchema = z.object({
+  unitId: z.string().min(1),
+  type: utilityChargeTypeSchema,
+  periodStart: z.coerce.date(),
+  periodEnd: z.coerce.date(),
+  currentReading: z.coerce.number().min(0).optional().nullable(),
+  readingDate: z.coerce.date().optional().nullable(),
+  meterSerial: z.string().trim().max(60).optional().nullable(),
+  notes: z.string().optional(),
+});
+
+export const utilityChargeBulkCreateSchema = z.object({
+  periodStart: z.coerce.date(),
+  periodEnd: z.coerce.date(),
+  charges: z
+    .array(
+      z.object({
+        unitId: z.string().min(1),
+        type: utilityChargeTypeSchema,
+        currentReading: z.coerce.number().min(0).optional().nullable(),
+        readingDate: z.coerce.date().optional().nullable(),
+        meterSerial: z.string().trim().max(60).optional().nullable(),
+      }),
+    )
+    .min(1)
+    .max(500),
+});
+
+export const utilityChargeInvoicePendingSchema = z.object({ leaseId: z.string().min(1) });
+
+export const utilityChargeListQuerySchema = z.object({
+  buildingId: z.string().optional(),
+  unitId: z.string().optional(),
+  status: z.enum(["pending", "invoiced"]).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
+export const meterReportQuerySchema = z.object({
+  type: z.enum(["ELECTRICITY", "WATER"]),
+  /** Billing month, YYYY-MM. */
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  buildingId: z.string().optional(),
+});
