@@ -200,10 +200,21 @@ export const listUtilityCharges = async (req: Request, res: Response) => {
       unitIds = units.map((u) => u.id);
     }
 
+    // A manager who names a Unit gets it only if it is in a Building of his (and in the one he named, if he named one):
+    // the Unit he asks for is added to his Buildings' filter, never put in its place. Otherwise the list is empty.
+    let unitOutOfScope = false;
+    if (req.managerScope && q.unitId) {
+      const unit = await prisma.unit.findFirst({
+        where: { id: q.unitId, companyId, buildingId: scope.value },
+        select: { id: true },
+      });
+      unitOutOfScope = !unit;
+    }
+
     const where: Prisma.UtilityChargeWhereInput = {
       companyId,
       isDeleted: false,
-      ...(q.unitId ? { unitId: q.unitId } : unitIds ? { unitId: { in: unitIds } } : {}),
+      ...(unitOutOfScope ? { unitId: { in: [] } } : q.unitId ? { unitId: q.unitId } : unitIds ? { unitId: { in: unitIds } } : {}),
       ...(q.status === "pending" ? { amount: { gt: 0 }, AND: [nullOrUnset("invoiceId", "UtilityCharge")] } : {}),
       ...(q.status === "invoiced" ? { invoiceId: { not: null } } : {}),
     };
