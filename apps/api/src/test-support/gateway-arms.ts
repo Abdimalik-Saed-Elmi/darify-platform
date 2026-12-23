@@ -66,6 +66,9 @@ export async function listen(handler: Handler): Promise<{ server: http.Server; b
 }
 
 export async function startArms(build: () => Handler, createGateway: (legacy: Handler) => Promise<INestApplication>): Promise<Arms> {
+  // The recordings were made when every request was counted by address, and they hold its headers. What they prove is
+  // that a moved route answers the same bytes; who a request is counted for has its own test (lib/request-limit.test.ts).
+  process.env.API_REQUESTS_PER_USER = "0";
   const before = await listen(build());
   const gateway = await createGateway(build());
   const after = await listen(gateway.getHttpAdapter().getInstance());
