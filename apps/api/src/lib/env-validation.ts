@@ -189,6 +189,13 @@ const envSchema: EnvVar[] = [
       'Secret used to encrypt Hormuud API passwords at rest (any length; hashed to AES-256 key)',
   },
   {
+    name: 'API_DOCS',
+    required: false,
+    description: 'Whether /docs shows the API document: on or off. Unset, it is shown outside production only.',
+    validate: (value) => ['on', 'off'].includes(value.trim().toLowerCase()),
+    errorMessage: 'API_DOCS must be on or off',
+  },
+  {
     name: 'API_PUBLIC_URL',
     required: false,
     description:
