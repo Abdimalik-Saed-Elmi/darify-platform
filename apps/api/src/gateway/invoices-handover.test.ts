@@ -378,7 +378,7 @@ describe("#222: the routes left Express - nothing is live twice", () => {
       expect(routes).toEqual(expect.arrayContaining([`get ${I}`, `get ${I}/kpis`, `get ${I}/bulk-generate/preview`, `get ${I}/:invoiceId`, `delete ${I}/:invoiceId`, `get ${I}/:invoiceId/reminder-context`, `post ${I}/:invoiceId/send-reminder`, `post ${I}/:invoiceId/cancel`]));
       // The four writes #222 left on Express, and the three WaafiPay writes: taken by pull request lane1/invoice-writes (ADR-060).
       for (const r of [`post ${I}`, `put ${I}/:invoiceId`, `post ${I}/bulk-generate`, `post ${I}/auto-generate`, `post ${I}/:invoiceId/pay-waafi`, `post ${I}/:invoiceId/waafi-cancel/:referenceId`, `post ${I}/:invoiceId/waafi-settle/:referenceId`]) expect(routes).toContain(r);
-      expect(routes).not.toContain(`get ${I}/:invoiceId/waafi-status/:referenceId`); // still on Express
+      expect(routes).toContain(`get ${I}/:invoiceId/waafi-status/:referenceId`); // moved by pull request lane1/waafi-status (ADR-060)
     }
   });
 });

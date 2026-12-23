@@ -28,6 +28,8 @@ export const ported = [
   "GET /api/v1/admin/financial/utility-charges/units",
   "GET /api/v1/admin/financial/utility-charges/report",
   "GET /api/v1/admin/financial/utility-charges",
+  // and the status of a WaafiPay payment (src/business/pm/invoices)
+  "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
 ] as const;
 
 export function mount(app: Express): void {

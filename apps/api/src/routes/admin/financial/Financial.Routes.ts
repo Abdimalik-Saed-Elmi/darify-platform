@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import { adminGetWaafiPaymentStatus, getWaafiPayAvailability } from "@/controller/admin/financial/WaafiPayInvoiceController";
+import { getWaafiPayAvailability } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 
 import {
@@ -68,12 +68,8 @@ financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/ow
 // #205 (P3 M01): /accounts, /payment-methods and /bank-deposits are NestJS's (src/business/books/cash-and-bank),
 // served by the gateway ahead of this router on both mounts; their Express registrations are deleted.
 
-// Invoices. #222 (P3 M02) and ADR-060: every /invoices route but the one below is NestJS's (src/business/pm/invoices), served
-// by the gateway ahead of this router on both mounts.
-financialRoutes.get(
-  "/invoices/:invoiceId/waafi-status/:referenceId",
-  adminGetWaafiPaymentStatus,
-);
+// Invoices. #222 (P3 M02) and ADR-060: every /invoices route is NestJS's (src/business/pm/invoices), served by the gateway
+// ahead of this router on both mounts.
 financialRoutes.get("/waafipay/availability", getWaafiPayAvailability);
 
 // Payments. ADR-060: every /payments route is NestJS's (src/business/pm/payments), served by the gateway ahead of this

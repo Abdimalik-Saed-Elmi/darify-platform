@@ -1,4 +1,4 @@
-import { Controller, Inject, Post, Put, Req, Res } from "@nestjs/common";
+import { Controller, Get, Inject, Post, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Input } from "@/gateway/api-docs/input";
 import {
@@ -16,11 +16,12 @@ import {
   INVOICE_PAY_WAAFI_ROUTES,
   INVOICE_WAAFI_CANCEL_ROUTES,
   INVOICE_WAAFI_SETTLE_ROUTES,
+  INVOICE_WAAFI_STATUS_ROUTES,
   INVOICES_ROUTES,
 } from "./invoices.routes";
 
 /**
- * THE INVOICE WRITES ON NESTJS (ADR-060): raise, edit, the two runs, and the WaafiPay writes that hang off an Invoice. Each
+ * THE INVOICE WRITES ON NESTJS (ADR-060): raise, edit, the two runs, and the WaafiPay routes that hang off an Invoice. Each
  * route answers through the handler its Express router called (../application/invoice-writes.ts), in that router's order.
  */
 @Controller()
@@ -60,6 +61,12 @@ export class InvoiceWritesController {
   @Post([INVOICE_PAY_WAAFI_ROUTES.admin, INVOICE_PAY_WAAFI_ROUTES.manager])
   payWaafi(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.adminPayInvoiceWaafi(req as never, res as never);
+  }
+
+  /** GET /invoices/:invoiceId/waafi-status/:referenceId (adminGetWaafiPaymentStatus): the read settles an attempt WaafiPay has answered. */
+  @Get([INVOICE_WAAFI_STATUS_ROUTES.admin, INVOICE_WAAFI_STATUS_ROUTES.manager])
+  waafiStatus(@Req() req: Request, @Res() res: Response): Promise<unknown> {
+    return this.handlers.adminGetWaafiPaymentStatus(req as never, res as never);
   }
 
   /** POST /invoices/:invoiceId/waafi-cancel/:referenceId (adminCancelWaafiPayment). */

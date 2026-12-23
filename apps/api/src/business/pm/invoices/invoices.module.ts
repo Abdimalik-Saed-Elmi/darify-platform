@@ -1,5 +1,5 @@
 import { Module, type DynamicModule } from "@nestjs/common";
-import { adminCancelWaafiPayment, adminPayInvoiceWaafi, adminSettleWaafiPayment } from "@/controller/admin/financial/WaafiPayInvoiceController";
+import { adminCancelWaafiPayment, adminGetWaafiPaymentStatus, adminPayInvoiceWaafi, adminSettleWaafiPayment } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { INVOICE_REGISTER } from "./application/invoice-register";
 import { INVOICE_WRITE_HANDLERS, type InvoiceWriteHandlers } from "./application/invoice-writes";
 import { autoGenerateInvoices, bulkInvoiceGenerate, createInvoice, updateInvoice } from "./infrastructure/invoice-write-handlers";
@@ -14,6 +14,7 @@ export const invoiceWriteHandlers: InvoiceWriteHandlers = {
   createInvoice,
   updateInvoice,
   adminPayInvoiceWaafi,
+  adminGetWaafiPaymentStatus,
   adminCancelWaafiPayment,
   adminSettleWaafiPayment,
 } as unknown as InvoiceWriteHandlers;
