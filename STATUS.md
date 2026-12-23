@@ -31,6 +31,7 @@ Associations, sales and tenant online payment. #228 (joint buyers) and #225 (han
 
 ## Known, not yet done
 
-- The web app signs everybody in from its own server's address, so all staff share the sign-in limit of 10 in 15 minutes.
-- The fresh-install proof failed at the start of Caddy in two runs on 23 December 2026; the cause is not known. It now prints Caddy's log.
+- On the test server (#298), read the API's log after a sign-in: "was not believed" means the web app does not reach the
+  API from the server's own address, and everybody then shares the limit of 50 refused sign-ins in 15 minutes.
+- Pictures for PDFs come only from DigitalOcean storage; another provider's host must be added in `proxy-image/route.ts`.
 - Most money columns are still `Float`. Integer cents come after Express and MongoDB are gone (ADR-056).
