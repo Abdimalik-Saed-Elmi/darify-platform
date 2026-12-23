@@ -28,6 +28,8 @@ import {
   findInvoiceForScheduleMonth,
   invoiceRentPeriods,
   rentPaidForPeriod,
+  rentPeriodsClash,
+  type RentCoverageInvoice,
 } from "@/services/financial/rent-periods";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
 import { businessDayKey } from "@/utils/business-timezone";
@@ -48,6 +50,31 @@ export function schedulePeriodKey(
 ): (periodStart: Date) => string {
   const months = resolveBillingPeriodMonths(lease.billingPeriodMonths, lease.paymentFrequency);
   return months != null && months >= 1 ? (d) => calendarMonthKey(d, timeZone) : (d) => businessDayKey(d, timeZone);
+}
+
+type SchedulePeriod = { periodStartDate: Date; periodEndDate: Date };
+type PeriodLength = Pick<Lease, "paymentFrequency" | "billingPeriodMonths">;
+
+/** A lease billed by the week: its frequency says so and it names no months. */
+const billedByWeek = (lease: PeriodLength) => !(Number(resolveBillingPeriodMonths(lease.billingPeriodMonths, lease.paymentFrequency)) >= 1);
+
+const DAY_MS = 86_400_000;
+const daysBetween = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / DAY_MS);
+
+/**
+ * The Invoice covering a schedule period, and its rent line. By the period's key; a week that no line starts with is
+ * covered by a line over any of its days (one made by hand from mid-week, or for a whole month).
+ */
+function invoiceOfSchedule<T extends RentCoverageInvoice>(invoices: T[], schedule: SchedulePeriod, lease: PeriodLength, timeZone: string) {
+  const own = findInvoiceForScheduleMonth(invoices, schedule.periodStartDate, timeZone, schedulePeriodKey(lease, timeZone));
+  if (own || !billedByWeek(lease)) return own;
+  const week = { periodStart: schedule.periodStartDate, periodEnd: schedule.periodEndDate };
+  for (const invoice of invoices) {
+    const periods = invoiceRentPeriods(invoice);
+    const index = periods.findIndex((p) => rentPeriodsClash(p, week));
+    if (index >= 0) return { invoice, period: periods[index], index, periods };
+  }
+  return null;
 }
 
 /** Due date is period start; optional billingDay overrides day-of-month on that month. */
@@ -274,7 +301,7 @@ export async function recomputeScheduleStatus(
       isDeleted: false,
       status: { not: "CANCELLED" },
       AND: [notTrue("isUtilityOnly", "Invoice")],
-      periodStartDate: { lte: addDays(month.lte, 1) },
+      periodStartDate: { lte: max([addDays(month.lte, 1), schedule.periodEndDate]) },
       periodEndDate: { gte: addDays(month.gte, -1) },
     },
     orderBy: { createdAt: "desc" },
@@ -285,7 +312,16 @@ export async function recomputeScheduleStatus(
       },
     },
   });
-  const covering = findInvoiceForScheduleMonth(candidates, schedule.periodStartDate, await companyTimeZone(db, schedule.companyId));
+  const lease = await db.lease.findFirst({
+    where: { id: schedule.leaseId, companyId: schedule.companyId },
+    select: { discountAmount: true, paymentFrequency: true, billingPeriodMonths: true },
+  });
+  if (!lease) return;
+  const covering = invoiceOfSchedule(candidates, schedule, lease, await companyTimeZone(db, schedule.companyId));
+  // A line over several weeks pays them oldest first: the weeks of it before this one.
+  const byWeek = !!covering && billedByWeek(lease);
+  const weeksBefore = byWeek ? Math.max(0, Math.ceil(daysBetween(covering.period.periodStart, schedule.periodStartDate) / 7)) : 0;
+  const severalWeeks = byWeek && daysBetween(covering.period.periodStart, covering.period.periodEnd) > 7;
   const invoice = covering?.invoice ?? null;
 
   let rentPaid = 0;
@@ -297,14 +333,14 @@ export async function recomputeScheduleStatus(
     let invoiceRentPaid = 0;
     for (const split of splits.values()) invoiceRentPaid += split.RENT;
     rentPaid = rentPaidForPeriod(covering.periods, covering.index, invoiceRentPaid);
+    if (weeksBefore > 0) rentPaid = Math.max(0, Math.round((rentPaid - weeksBefore * schedule.expectedAmount) * 100) / 100);
   }
   // Where a lease discount is or was in play, the Invoice says what the period was charged: the schedule follows it.
   let expectedAmount = schedule.expectedAmount;
   const charged = covering?.period.amount ?? 0;
-  if (invoice && charged > 0 && charged !== expectedAmount) {
-    const lease = await db.lease.findFirst({ where: { id: schedule.leaseId }, select: { discountAmount: true } });
+  if (invoice && charged > 0 && charged !== expectedAmount && !severalWeeks) {
     const billedUnderDiscount = !!covering?.period.discountType && covering.period.discountType !== "NONE";
-    if ((lease?.discountAmount ?? 0) > 0 || billedUnderDiscount) expectedAmount = charged;
+    if ((lease.discountAmount ?? 0) > 0 || billedUnderDiscount) expectedAmount = charged;
   }
   const paidAmount = Math.min(rentPaid, expectedAmount);
   const status = computeInitialScheduleStatus(
@@ -338,7 +374,7 @@ export async function syncSchedulesFromInvoices(
  * Each schedule period with the rent Invoice covering it, or `invoice: null`
  * ("not yet invoiced").
  */
-export async function withCoveringInvoices<T extends { periodStartDate: Date }>(
+export async function withCoveringInvoices<T extends SchedulePeriod>(
   companyId: string,
   leaseId: string,
   rows: T[],
@@ -367,15 +403,17 @@ export async function withCoveringInvoices<T extends { periodStartDate: Date }>(
   });
   // Every rent period an invoice carries (back rent + current) counts as invoiced.
   const tz = await companyTimeZone(prisma, companyId);
-  const byMonth = new Map<string, (typeof invoices)[number]>();
+  const lease = await prisma.lease.findFirst({ where: { id: leaseId, companyId }, select: { paymentFrequency: true, billingPeriodMonths: true } });
+  const keyOf = lease ? schedulePeriodKey(lease, tz) : (d: Date) => calendarMonthKey(d, tz);
+  const byKey = new Map<string, (typeof invoices)[number]>();
   for (const inv of invoices) {
     for (const p of invoiceRentPeriods(inv)) {
-      const key = calendarMonthKey(p.periodStart, tz);
-      if (!byMonth.has(key)) byMonth.set(key, inv);
+      const key = keyOf(p.periodStart);
+      if (!byKey.has(key)) byKey.set(key, inv);
     }
   }
   return rows.map((r) => {
-    const inv = byMonth.get(calendarMonthKey(r.periodStartDate, tz));
+    const inv = byKey.get(keyOf(r.periodStartDate)) ?? (lease && billedByWeek(lease) ? invoiceOfSchedule(invoices, r, lease, tz)?.invoice : undefined);
     return {
       ...r,
       invoice: inv
@@ -397,7 +435,7 @@ export async function softDeleteSchedulesForRegenerate(
 
   const schedules = await db.rentSchedule.findMany({
     where: { leaseId, isDeleted: false },
-    select: { id: true, companyId: true, periodStartDate: true, dueDate: true, paidAmount: true },
+    select: { id: true, companyId: true, periodStartDate: true, periodEndDate: true, dueDate: true, paidAmount: true },
   });
   if (schedules.length === 0) return;
   // A period on an Invoice keeps its schedule, whatever the scope: it follows its Invoice. So does a period paid in
@@ -408,10 +446,9 @@ export async function softDeleteSchedulesForRegenerate(
   const invoices = await loadRentCoverageInvoices({ companyId, leaseId, ...party, orUnlinked: true, db });
   const lease = await db.lease.findFirst({ where: { id: leaseId, companyId }, select: { paymentFrequency: true, billingPeriodMonths: true } });
   const timeZone = await companyTimeZone(db, companyId);
-  const keyOf = lease ? schedulePeriodKey(lease, timeZone) : undefined;
 
   for (const s of schedules) {
-    if (findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone, keyOf)) continue;
+    if (lease ? invoiceOfSchedule(invoices, s, lease, timeZone) : findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone)) continue;
     if (s.paidAmount > 0) continue;
     if (scope === "future" && isBefore(startOfDay(s.dueDate), today)) continue;
     await db.rentSchedule.update({
@@ -521,7 +558,7 @@ export async function syncUnpaidScheduleAmountsFromLease(
 
   const schedules = await db.rentSchedule.findMany({
     where: { leaseId, companyId, isDeleted: false },
-    select: { id: true, periodStartDate: true, expectedAmount: true, paidAmount: true, dueDate: true, status: true },
+    select: { id: true, periodStartDate: true, periodEndDate: true, expectedAmount: true, paidAmount: true, dueDate: true, status: true },
   });
 
   const party = await leaseRentParty(db, { id: leaseId, companyId });
@@ -531,7 +568,7 @@ export async function syncUnpaidScheduleAmountsFromLease(
 
   const groups = new Map<string, { status: RentScheduleStatus; expectedAmount: number; ids: string[] }>();
   for (const s of schedules) {
-    if (findInvoiceForScheduleMonth(invoices, s.periodStartDate, timeZone)) continue;
+    if (invoiceOfSchedule(invoices, s, lease, timeZone)) continue;
     const periodAmount = leaseRentForPeriod(lease, s.periodStartDate, undefined, history).rent;
     if (s.expectedAmount === periodAmount) continue;
     const status = computeInitialScheduleStatus(
