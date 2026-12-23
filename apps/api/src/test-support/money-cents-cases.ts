@@ -136,7 +136,7 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
   it("a 791.67 Payment on an Invoice stored as 791.6700000000001 is recorded when the form sends that billedAmount", async () => {
     expect(TAIL).not.toBe(791.67);
     const id = await openInvoice(TAIL);
-    const payments = ctl(await import("@/controller/admin/financial/PaymentController"));
+    const payments = ctl(await import("@/business/pm/payments/infrastructure/payment-handlers"));
     created(await call(payments.createPayment, payBody(id, { amount: 791.67, billedAmount: TAIL })), "payment");
     const payment = await db().financialPayment.findFirstOrThrow({ where: { invoiceId: id } });
     expect(payment.amount).toBe(791.67);
@@ -145,14 +145,14 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
 
   it("a Payment on an Invoice records the Invoice's own total as billed, not the body's billedAmount", async () => {
     const id = await openInvoice();
-    const payments = ctl(await import("@/controller/admin/financial/PaymentController"));
+    const payments = ctl(await import("@/business/pm/payments/infrastructure/payment-handlers"));
     created(await call(payments.createPayment, payBody(id, { billedAmount: 300.005 })), "payment");
     expect((await db().financialPayment.findFirstOrThrow({ where: { invoiceId: id } })).billedAmount).toBe(300);
   });
 
   it("a Payment whose discountValue is 1.005 is refused 400, and nothing is written", async () => {
     const id = await openInvoice();
-    const payments = ctl(await import("@/controller/admin/financial/PaymentController"));
+    const payments = ctl(await import("@/business/pm/payments/infrastructure/payment-handlers"));
     await refusedAndNothingWritten(() => call(payments.createPayment, payBody(id, { discountType: "FIXED", discountValue: 1.005 })));
   });
 
@@ -318,7 +318,7 @@ export function moneyCentsCases(engine: () => MoneyCentsEngine): void {
 
   it("a Payment's split fixed to a rent part of 99.995 is refused 400, and nothing is written", async () => {
     const id = await openInvoice();
-    const payments = ctl(await import("@/controller/admin/financial/PaymentController"));
+    const payments = ctl(await import("@/business/pm/payments/infrastructure/payment-handlers"));
     const payment = created(await call(payments.createPayment, payBody(id, { amount: 100 })), "payment");
     const accounting = ctl(await import("@/controller/admin/accounting/AccountingController"));
     await refusedAndNothingWritten(() => call(accounting.postFixPaymentSplit, { RENT: 99.995, WATER: 0.005 }, { paymentId: payment.id }));

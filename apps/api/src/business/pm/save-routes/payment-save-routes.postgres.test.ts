@@ -12,13 +12,16 @@
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
 import { createHmac } from "node:crypto";
+import path from "node:path";
 import { inspect } from "node:util";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, figures, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type Headers, type SaveRouteApp, type SaveRouteCase, type Snapshot } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0a); // Hamar Homes
 const D = hexId(0xd0a); // another Company
+const S = hexId(0xe0a); // a Company whose Property Management is suspended
 const person = (n: number, name: string, role: string, companyId: string | null): Actor => ({ id: hexId(0xa000 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = person(1, "Ahmed", "ADMIN", C);
 const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
@@ -30,17 +33,21 @@ const PLATFORM = person(7, "Sahra", "GLOBAL_ADMIN", null);
 const AMINA = person(8, "Amina", "TENANT", C);
 const CALI = person(9, "Cali", "TENANT", C);
 const D_TENANT = person(10, "Deeqa", "TENANT", D);
+const S_ADMIN = person(11, "Warsame", "ADMIN", S);
+const S_MANAGER = person(12, "Idil", "MANAGER", S);
 
 const HODAN = hexId(0xb01);
 const BAKARA = hexId(0xb02);
 const D_BUILDING = hexId(0xb03);
+const S_BUILDING = hexId(0xb04);
 const UNIT = { owned: hexId(0x1001), company: hexId(0x1002), bakara: hexId(0x1003), foreign: hexId(0x1004) };
 const TENANT = { owned: hexId(0x2001), company: hexId(0x2002), bakara: hexId(0x2003), foreign: hexId(0x2004) };
 const LEASE = { owned: hexId(0x4001), company: hexId(0x4002), bakara: hexId(0x4003), foreign: hexId(0x4004) };
 const PERIOD = { sep: hexId(0x6009), oct: hexId(0x6010), nov: hexId(0x6011), dec: hexId(0x6012) };
 /** due: rent 400, deposit 300, water 25.50, power 14.50. cash: 410 of rent 410 + deposit 100 paid. waafi: paid by WaafiPay. waiting: the payer has not answered. */
 const INVOICE = { due: hexId(0x7001), company: hexId(0x7002), cash: hexId(0x7003), waafi: hexId(0x7004), waiting: hexId(0x7005), cancelled: hexId(0x7006), bakara: hexId(0x7007), foreign: hexId(0x7008), offline: hexId(0x7009), power: hexId(0x700a) };
-const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x7103) };
+/** bakara: of the other Building. cancelled and bakaraCancelled: taken and cancelled again. */
+const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x7103), bakara: hexId(0x7104), cancelled: hexId(0x7105), bakaraCancelled: hexId(0x7106) };
 const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", checking: "INV-CHECKING-1", platform: "plat_waiting_1", platformChecking: "plat_checking_1" };
 const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), empty: hexId(0x8004) };
 const METHOD = { bank: hexId(0x8101), waafi: hexId(0x8102), foreign: hexId(0x8103) };
@@ -62,18 +69,18 @@ async function seed(app: SaveRouteApp) {
   const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
   await add("subscription_plan", { id: PLAN, name: "Growth", monthly_price: 80, setup_price: 0, max_buildings: 5, max_staff_users: 10, ...at });
   await add("subscription_plan_version", { id: VERSION, plan_id: PLAN, version: 1, monthly_price: 49.5, setup_price: 0, price_per_extra_building: 10, max_buildings: 1, max_staff_users: 10, effective_from: day("2026-01-01") });
-  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
-    for (const capability of ["pm", "pos"]) await add("platform_entitlements", { id: `${id.slice(0, -2)}${capability}`, company_id: id, capability, source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+    for (const capability of ["pm", "pos"]) await add("platform_entitlements", { id: `${id.slice(0, -2)}${capability}`, company_id: id, capability, source: "plan", status: id === S && capability === "pm" ? "suspended" : "active", starts_on: day("2026-01-01"), ...at });
   }
   await add("company_membership", { id: MEMBERSHIP, company_id: C, plan_id: PLAN, plan_version_id: VERSION, start_date: day("2026-11-20"), end_date: day("2026-12-20"), status: "ACTIVE", ...at });
   await app.raw.$executeRawUnsafe(`UPDATE company SET current_plan_id = '${PLAN}', current_membership_id = '${MEMBERSHIP}' WHERE id = '${C}'`);
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER, PLATFORM, AMINA, CALI, D_TENANT]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER, PLATFORM, AMINA, CALI, D_TENANT, S_ADMIN, S_MANAGER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
-  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
+  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [S_BUILDING, S, "Jazeera House", S_MANAGER]] as const) {
     await add("building", { id, company_id: companyId, name, ...at });
     await add("staff_assignment", { id, company_id: companyId, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
   }
@@ -150,6 +157,11 @@ async function seed(app: SaveRouteApp) {
   await pay(PAYMENT.waafi, C, INVOICE.waafi, "owned", 380, CASH.mobile, METHOD.waafi, "10", { gatewayReference: REF.waafi });
   await pay(PAYMENT.cash, C, INVOICE.cash, "owned", 410, CASH.bank, METHOD.bank, "11");
   await pay(PAYMENT.foreign, D, INVOICE.foreign, "foreign", 60, CASH.foreign, METHOD.foreign, "12");
+  await pay(PAYMENT.bakara, C, INVOICE.bakara, "bakara", 70, CASH.bank, METHOD.bank, "12");
+  await pay(PAYMENT.cancelled, C, INVOICE.offline, "company", 35, CASH.bank, METHOD.bank, "11");
+  await pay(PAYMENT.bakaraCancelled, C, INVOICE.bakara, "bakara", 45, CASH.bank, METHOD.bank, "12");
+  const { cancelPaymentRecord } = await import("@/services/financial/payment-delete.service");
+  for (const id of [PAYMENT.cancelled, PAYMENT.bakaraCancelled]) await cancelPaymentRecord(C, id, { reason: "Typed twice", cancelledById: ADMIN.id, byAdministrator: true });
 
   // Online payment, and what WaafiPay was already asked.
   const secrets = { api_key_encrypted: encryptSmsSecret(API_KEY), webhook_signing_secret_encrypted: encryptSmsSecret(CALLBACK.signing), api_url: app.waafi.url };
@@ -222,6 +234,10 @@ const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
 const FOREIGN_TENANT = "another Company's tenant";
+const NO_PM_ADMIN = "the admin of a Company whose Property Management is suspended";
+const NO_PM_MANAGER = "the manager of a Company whose Property Management is suspended";
+/** The module gate's own answer (403 MODULE_DISABLED), before any handler. */
+const MODULE_DISABLED = { status: 403, error: "This needs the Property Management module." };
 const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
 
 /** Rows a payment added to the Owner's ledger. */
@@ -268,6 +284,8 @@ const cases: SaveRouteCase[] = [
       { why: "another Unit", body: { ...TENANT_PAYMENT, unitId: UNIT.company }, status: 400, error: "Unit does not match invoice" },
       { why: "a receipt number in use", body: { ...TENANT_PAYMENT, receiptNumber: "T-7101" }, status: 409, error: "This receipt number is already used. Leave it empty to get the next number." },
       { why: "an Invoice of another Building", body: { ...TENANT_PAYMENT, invoiceId: INVOICE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "a Tenant of another Building", body: { ...TENANT_PAYMENT, tenantId: TENANT.bakara }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
+      { why: "a Lease of another Building", body: { ...TENANT_PAYMENT, leaseId: LEASE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
     ],
   },
   {
@@ -289,6 +307,8 @@ const cases: SaveRouteCase[] = [
       { why: "no payment", body: { payments: [] }, status: 400, error: '{"payments":["Too small: expected array to have >=1 items"]}' },
       { why: "an amount of nothing", body: { payments: [FULL_PAYMENT, { ...TENANT_PAYMENT, amount: 0 }] }, status: 400, error: '{"payments":["Too small: expected number to be >0"]}' },
       // Each beside a good payment, which must not be taken either. Which row and which rule: `also`, below.
+      { why: "an Invoice of another Building", body: { payments: [TENANT_PAYMENT, { ...FULL_PAYMENT, invoiceId: INVOICE.bakara, tenantId: TENANT.bakara, amount: 10 }] }, status: 400, error: "Bulk payment validation failed", mounts: ["manager"] },
+      { why: "a Lease of another Building", body: { payments: [{ ...TENANT_PAYMENT, leaseId: LEASE.bakara }] }, status: 400, error: "Bulk payment validation failed", mounts: ["manager"] },
       ...BULK_REFUSED.map(([why, body]) => ({ why, body: { payments: [TENANT_PAYMENT, body] }, status: 400, error: "Bulk payment validation failed" })),
     ],
   },
@@ -310,6 +330,7 @@ const cases: SaveRouteCase[] = [
     refuses: [
       { why: "no reason", body: {}, status: 400, error: "Give a reason for cancelling this payment" },
       { why: "another Company's payment", params: { paymentId: PAYMENT.foreign }, status: 404, error: "Payment not found" },
+      { why: "a payment of another Building", params: { paymentId: PAYMENT.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
       { why: "a payment WaafiPay took", params: { paymentId: PAYMENT.waafi }, status: 409, error: "WaafiPay gateway payments cannot be cancelled. Use Refund WaafiPay instead so the gateway and ledger stay in sync." },
     ],
   })),
@@ -1333,19 +1354,91 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "tenant/invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$)",
   "webhooks/",
 ].join("|")})`);
+
+// ------------------------------------------------------------------ the reads of Payments (ADR-060)
+
+const WRONG_ROLE = { why: "a tenant is refused", actor: AMINA };
+const NOBODY_SIGNED_IN = { why: "nobody signed in", actor: null };
+const MANAGER_ON_ADMIN = { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin" as const] };
+const OF_D = [
+  { why: "another Company's admin", actor: D_ADMIN, mounts: ["admin" as const] },
+  { why: "another Company's manager", actor: D_MANAGER, mounts: ["manager" as const] },
+];
+const ofPayment = (id: string) => ({ params: { paymentId: id } });
+/** What every read of one Payment is asked: the other Building's and the other Company's too. */
+const ONE_PAYMENT = [
+  { why: "a payment into the bank", ...ofPayment(PAYMENT.cash) },
+  { why: "a payment WaafiPay took", ...ofPayment(PAYMENT.waafi) },
+  { why: "a cancelled payment", ...ofPayment(PAYMENT.cancelled) },
+  { why: "a payment of a Building this manager has not", ...ofPayment(PAYMENT.bakara) },
+  { why: "a cancelled payment of a Building this manager has not", ...ofPayment(PAYMENT.bakaraCancelled) },
+  { why: "another Company's payment", ...ofPayment(PAYMENT.foreign) },
+  { why: "bad input: an id that is none", ...ofPayment("nonsense") },
+  { why: "a manager of another Building", actor: OTHER_MANAGER, mounts: ["manager" as const], ...ofPayment(PAYMENT.cash) },
+  ...[...OF_D, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN].map((a) => ({ ...a, ...ofPayment(PAYMENT.cash) })),
+];
+const reads: ReadRouteCase[] = [
+  {
+    route: "GET /financial/payments",
+    asks: [
+      { why: "the first page" },
+      { why: "the cancelled ones too", query: "includeCancelled=true" },
+      { why: "the cancelled ones only", query: "status=CANCELLED" },
+      { why: "paid in full", query: "status=PAID" },
+      { why: "paid in full or in part", query: "statusGroup=PAID_OR_PARTIAL" },
+      { why: "of one Building", query: `buildingId=${HODAN}` },
+      { why: "of one Unit", query: `unitId=${UNIT.owned}` },
+      { why: "of one tenant", query: `tenantId=${TENANT.owned}` },
+      { why: "into one Cash & Bank Account", query: `accountId=${CASH.mobile}` },
+      { why: "of one billing month", query: "month=11&year=2026" },
+      { why: "paid between two days", query: "dateFrom=2026-10-01&dateTo=2026-10-31" },
+      { why: "searched by receipt number", query: "search=7101" },
+      { why: "one a page, the second page", query: "page=2&limit=1" },
+      { why: "of a Building this manager has not", query: `buildingId=${BAKARA}` },
+      { why: "of a Unit of a Building this manager has not", query: `unitId=${UNIT.bakara}` },
+      { why: "of a tenant of a Building this manager has not", query: `tenantId=${TENANT.bakara}` },
+      { why: "of a Unit of a Building this manager has not, beside his own Building", query: `unitId=${UNIT.bakara}&buildingId=${HODAN}` },
+      { why: "searched by the receipt number of a payment of a Building this manager has not", query: "search=7104" },
+      { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+      { why: "another Company's Unit", query: `unitId=${UNIT.foreign}` },
+      { why: "another Company's tenant", query: `tenantId=${TENANT.foreign}` },
+      { why: "another Company's account", query: `accountId=${CASH.foreign}` },
+      { why: "bad input: a status that is none", query: "status=nonsense" },
+      { why: "bad input: a page size over the most", query: "limit=101" },
+      { why: "bad input: a month that is none", query: "month=13" },
+      { why: "a manager of another Building sees its own only", actor: OTHER_MANAGER, mounts: ["manager"] },
+      ...OF_D, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN,
+    ],
+  },
+  { route: "GET /financial/payments/:paymentId", asks: ONE_PAYMENT },
+  { route: "GET /financial/payments/:paymentId/receipt-context", asks: ONE_PAYMENT, writes: { email_templates: "+3" } }, // the Company's templates are made at the first message
+];
+
+/**
+ * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
+ * every route of a PM mount. Any other route has no such gate, so there that Company is answered as another Company is.
+ */
+const PM_GATED = /^\S+ \/financial\/(invoices|payments|owner-invoices|owner-invoice-payments)(\/|$)/;
+const ungated = (c: SaveRouteCase, foreign: string) => (c.strangers && foreign in c.strangers ? c.strangers[foreign] : ([404, "Payment not found"] as [number, string]));
+const asked = cases.map((c) => (PM_GATED.test(c.route) ? c : { ...c, strangers: { ...c.strangers, [NO_PM_ADMIN]: ungated(c, FOREIGN_ADMIN), [NO_PM_MANAGER]: ungated(c, FOREIGN_MANAGER) } }));
+
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
 proveSaveRoutes({
   name: "payments",
   group: GROUP,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
-    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: NO_PM_ADMIN, actor: S_ADMIN, ...MODULE_DISABLED }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: NO_PM_MANAGER, actor: S_MANAGER, ...MODULE_DISABLED }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
     tenant: { actor: AMINA, strangers: [{ who: FOREIGN_TENANT, actor: D_TENANT, status: 404, error: "Invoice not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }] },
     global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
     webhooks: { actor: null, strangers: [] },
   },
   seed,
-  cases,
+  cases: asked,
   also,
   named: {},
+  reads: {
+    recording: path.join(__dirname, "__recordings__", "payment-reads.json"),
+    cases: reads,
+  },
 });

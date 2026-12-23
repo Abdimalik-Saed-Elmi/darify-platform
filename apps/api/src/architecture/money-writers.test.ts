@@ -49,7 +49,7 @@ describe("ruling I: a money writer that is not accounted for fails the build", (
     // The hole a "does this file mention a guard?" check would leave: the file is gated, so a new
     // site inside it would pass. The pin is per site, so it does not.
     const patched = files.map((f) =>
-      f.path === "src/controller/admin/financial/PaymentController.ts"
+      f.path === "src/business/pm/payments/infrastructure/payment-handlers.ts"
         ? { ...f, text: `${f.text}\nexport async function alsoCharges(tx: never) {\n  return (tx as never as { financialPayment: { create: (a: unknown) => unknown } }).financialPayment.create({});\n}\n` }
         : f,
     );

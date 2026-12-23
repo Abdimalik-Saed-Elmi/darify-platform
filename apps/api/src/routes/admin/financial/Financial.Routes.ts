@@ -13,17 +13,7 @@ import {
   adminSettleWaafiPayment,
   getWaafiPayAvailability,
 } from "@/controller/admin/financial/WaafiPayInvoiceController";
-import {
-  listPayments,
-  getPaymentById,
-  createPayment,
-  createBulkPayments,
-  cancelPayment,
-  refundWaafiPayment,
-  getTenantPaymentContext,
-  getPaymentReceiptContextHandler,
-  sendPaymentReceiptHandler,
-} from "@/controller/admin/financial/PaymentController";
+import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 
 import {
   createUtilityCharge,
@@ -133,25 +123,9 @@ financialRoutes.post(
 );
 financialRoutes.get("/waafipay/availability", getWaafiPayAvailability);
 
-// Payments
-financialRoutes.get("/payments", listPayments);
-financialRoutes.post("/payments/bulk", createBulkPayments);
-financialRoutes.post("/payments", createPayment);
-financialRoutes.get("/payments/:paymentId", getPaymentById);
-financialRoutes.post("/payments/:paymentId/cancel", cancelPayment);
-financialRoutes.delete("/payments/:paymentId", cancelPayment);
-financialRoutes.get(
-  "/payments/:paymentId/receipt-context",
-  getPaymentReceiptContextHandler,
-);
-financialRoutes.post(
-  "/payments/:paymentId/send-receipt",
-  sendPaymentReceiptHandler,
-);
-financialRoutes.post(
-  "/payments/:paymentId/refund-waafi",
-  refundWaafiPayment,
-);
+// Payments. ADR-060: every /payments route is NestJS's (src/business/pm/payments), served by the gateway ahead of this
+// router on both mounts. The write gate on /payments above stays while this router is mounted, so a write to a path that
+// does not exist answers as before.
 financialRoutes.get("/tenants/:tenantId/payment-context", getTenantPaymentContext);
 
 // In-house Utility Charges (Meter Readings billed on Invoices)

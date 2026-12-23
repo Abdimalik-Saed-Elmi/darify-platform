@@ -27,7 +27,7 @@ import { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { autoGenerateInvoices } from "@/controller/admin/financial/InvoiceController";
 import { getOwnerInvoiceDraft } from "@/controller/admin/financial/OwnerInvoiceController";
-import { cancelPayment, createBulkPayments, getPaymentById } from "@/controller/admin/financial/PaymentController";
+import { cancelPayment, createBulkPayments, getPaymentById } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { deleteOwner, getOwnerById, listOwners, updateOwner } from "@/controller/admin/owner/OwnerController";
 import { createOwnershipForUnit, updateOwnership } from "@/controller/admin/unit/OwnershipController";
 import { createLeaseForUnit } from "@/controller/admin/lease/LeaseController";

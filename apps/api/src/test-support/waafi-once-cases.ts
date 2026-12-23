@@ -130,7 +130,7 @@ type Handler = (req: never, res: never) => Promise<unknown>;
 const HANDLERS = {
   createInvoice: async () => (await import("@/controller/admin/financial/InvoiceController")).createInvoice,
   pay: async () => (await import("@/controller/admin/financial/WaafiPayInvoiceController")).adminPayInvoiceWaafi,
-  refund: async () => (await import("@/controller/admin/financial/PaymentController")).refundWaafiPayment,
+  refund: async () => (await import("@/business/pm/payments/infrastructure/payment-handlers")).refundWaafiPayment,
   callback: async () => (await import("@/controller/public/WaafiPayWebhookController")).waafiPayCallbackWebhook,
   tenantCancel: async () => (await import("@/controller/tenant/TenantInvoiceController")).cancelTenantWaafiPayment,
   tenantPay: async () => (await import("@/controller/tenant/TenantInvoiceController")).payTenantInvoiceWaafi,
@@ -142,7 +142,7 @@ const HANDLERS = {
   platformCallback: async () => (await import("@/controller/public/PlatformWaafiPayWebhookController")).platformWaafiPayWebhook,
   markPaid: async () => (await import("@/controller/global/billing/MembershipController")).markSubscriptionPaymentPaid,
   platformSettle: async () => (await import("@/controller/global/billing/PlatformWaafiPayController") as Record<string, unknown>).settlePlatformWaafiNotTaken,
-  cancelPayment: async () => (await import("@/controller/admin/financial/PaymentController")).cancelPayment,
+  cancelPayment: async () => (await import("@/business/pm/payments/infrastructure/payment-handlers")).cancelPayment,
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Answer = { status: number; body: any };

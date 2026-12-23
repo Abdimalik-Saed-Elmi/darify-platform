@@ -66,7 +66,7 @@ export function paymentCentsCases(engine: () => PaymentCentsEngine): void {
     await handler({ user: { ...who, companyId: ids.company }, body, params, query: {}, headers: {}, get: () => undefined } as never, res as never);
     return out;
   };
-  const payments = async () => (await import("@/controller/admin/financial/PaymentController")) as unknown as Record<string, Handler>;
+  const payments = async () => (await import("@/business/pm/payments/infrastructure/payment-handlers")) as unknown as Record<string, Handler>;
   const waafiAdmin = async () => (await import("@/controller/admin/financial/WaafiPayInvoiceController")) as unknown as Record<string, Handler>;
   const tenantPortal = async () => (await import("@/controller/tenant/TenantInvoiceController")) as unknown as Record<string, Handler>;
   const leases = async () => (await import("@/controller/admin/lease/LeaseController")) as unknown as Record<string, Handler>;
