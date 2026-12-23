@@ -19,7 +19,7 @@ import { tenantReceivableByTenant } from "@/services/books/books-subledgers.serv
 import { getOccupancySnapshot } from "@/services/report/occupancy.service";
 import { getRentCollection } from "@/services/report/rent-collection.service";
 import { prepareUtilityCharge } from "@/services/utility/utility-charge.service";
-import { listUtilityChargeUnits } from "@/controller/admin/financial/UtilityChargeController";
+import { listUtilityChargeUnits } from "@/business/pm/utility-charges/infrastructure/utility-charge-handlers";
 import type { Request, Response } from "express";
 
 const C = "67d9361000000000000000c1";

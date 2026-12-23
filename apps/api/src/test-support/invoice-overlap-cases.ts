@@ -98,7 +98,7 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
   beforeAll(async () => {
     (await import("@/routes/books-module-ports")).registerBooksModulePorts();
     // Loaded beforehand, so that a side of a race spends its time in the database.
-    await Promise.all([invoices(), payments(), import("@/business/pm/invoices/presentation/invoices.controller"), import("@/business/pm/invoices/infrastructure/service.invoice-register"), import("@/services/utility/utility-charge.service"), import("@/controller/admin/financial/UtilityChargeController")]);
+    await Promise.all([invoices(), payments(), import("@/business/pm/invoices/presentation/invoices.controller"), import("@/business/pm/invoices/infrastructure/service.invoice-register"), import("@/services/utility/utility-charge.service"), import("@/business/pm/utility-charges/infrastructure/utility-charge-handlers")]);
   }, 120_000);
   /** After the case's own assertions, so that a case that fails says what was left behind as well. */
   afterEach(() => {
@@ -597,7 +597,7 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
     expect((await live()).filter((i) => i.isUtilityOnly)).toHaveLength(1);
   });
   const remove = (chargeId: string) => async () =>
-    call(((await import("@/controller/admin/financial/UtilityChargeController")) as unknown as Record<string, Handler>).deleteUtilityCharge, {}, { chargeId });
+    call(((await import("@/business/pm/utility-charges/infrastructure/utility-charge-handlers")) as unknown as Record<string, Handler>).deleteUtilityCharge, {}, { chargeId });
   const ON_INVOICE = { status: 400, body: { success: false, error: "This charge is already on an invoice; edit or cancel the invoice instead" } };
   const charge = (id: string) => db().utilityCharge.findUniqueOrThrow({ where: { id }, select: { isDeleted: true, invoiceId: true } });
   it("a waiting charge removed as an Invoice takes it: the removal is refused, the Invoice bills a live charge", async () => {

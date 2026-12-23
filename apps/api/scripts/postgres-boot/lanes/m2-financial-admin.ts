@@ -24,6 +24,10 @@ export const ported = [
   "GET /api/v1/admin/financial/owner-invoices",
   "GET /api/v1/admin/financial/owner-invoices/:ownerInvoiceId",
   "GET /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context",
+  // and the /utility-charges reads (src/business/pm/utility-charges)
+  "GET /api/v1/admin/financial/utility-charges/units",
+  "GET /api/v1/admin/financial/utility-charges/report",
+  "GET /api/v1/admin/financial/utility-charges",
 ] as const;
 
 export function mount(app: Express): void {

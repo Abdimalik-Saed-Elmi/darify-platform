@@ -189,7 +189,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     expect([...new Set(found)].sort()).toEqual(
       [
         'controller/admin/expense/ExpenseController.ts notCancelled("Expense")',
-        'controller/admin/financial/UtilityChargeController.ts nullOrUnset("invoiceId", "UtilityCharge")',
+        'business/pm/utility-charges/infrastructure/utility-charge-handlers.ts nullOrUnset("invoiceId", "UtilityCharge")',
         'controller/admin/user/CompanyUsers.Controller.ts nullOrUnsetArms("utilityCompanyId", "User")',
         // M2 ticket 79: utilityBillPeriodWhere, the utility dashboard's period filter. Before it was
         // ported here, this site was an INLINE isSet and GET /api/v1/utility/dashboard answered 500 on
