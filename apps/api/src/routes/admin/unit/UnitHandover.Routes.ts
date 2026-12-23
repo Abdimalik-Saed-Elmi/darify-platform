@@ -1,5 +1,3 @@
-import { Router } from "express";
-import { getUnitHistory } from "@/controller/admin/unit/UnitHandoverController";
 import type { HandoverPorts } from "@/business/core/unit-handover";
 import { salesHandoverSource } from "@/business/sales/unit-handover-source";
 import { makePmHandover } from "@/business/pm/unit-handover";
@@ -47,6 +45,4 @@ export const unitHandoverSwitch = () => requireModulesFrom((req) => handoverModu
 // #207 (P3 M05): POST /units/:unitId/handover is served by NestJS (src/business/core/ownership-writes, through
 // src/routes/nest/binders/ownership.ts, behind the same Module switch: requireModulesFrom(handoverModules)). The ports and
 // the Module rule stay here, read by the binder and the golden master.
-
-export const unitHistoryRoutes = Router({ mergeParams: true });
-unitHistoryRoutes.get("/", getUnitHistory);
+// ADR-060: GET /units/:unitId/history is served by NestJS too (the same module, through src/routes/nest/binders/property.ts).

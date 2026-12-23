@@ -181,16 +181,12 @@ async function main() {
    */
   if (process.env.HARNESS_PLANT_ROUTE === "1") {
     /*
-     * M2: the plant has to go on a router THIS LANE MOUNTS, or it registers on an unmounted Router
-     * instance and the enumeration never sees it - a coverage plant that cannot redden. `/buildings`
-     * is a mount of both lanes, under a different prefix and a different Router object each.
+     * ADR-060: the plant goes on the app itself, under the lane's /buildings prefix. It went on the lane's
+     * /buildings router while Express served one; NestJS serves every route of it now, and a plant on a
+     * router no lane mounts would register where the enumeration never looks - a plant that cannot redden.
      */
-    // #121: loaded here, for the plant only - this file imports no router at the top.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { buildingCoreRoutes, managerBuildingCoreRoutes } = require("@/routes/admin/building/Building.Routes") as Record<"buildingCoreRoutes" | "managerBuildingCoreRoutes", Router>;
-    const target = LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
     const prefix = LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
-    target.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
+    app.get(`${prefix}/:buildingId/planted-n-plus-one`, async (req: Request, res: Response) => {
       const count = await prisma.unit.count({ where: { buildingId: req.params.buildingId, isDeleted: false } });
       res.status(200).json({ success: true, data: { plantedRoute: true, units: count } });
     });

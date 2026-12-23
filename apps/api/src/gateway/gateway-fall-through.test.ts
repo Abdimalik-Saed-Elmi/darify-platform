@@ -558,7 +558,8 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   });
 
   it("an admin read through the real routers answers identically (and is a 200)", async () => {
-    const a = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { "x-test-user": JSON.stringify(ADMIN) } });
+    // Re-aimed by ADR-060: GET /admin/buildings is NestJS's now; /admin/leases is still on Express.
+    const a = await identical({ method: "GET", path: "/api/v1/admin/leases", headers: { "x-test-user": JSON.stringify(ADMIN) } });
     expect(a.status).toBe(200);
     const health = await identical({ method: "GET", path: "/health" });
     expect(json(health)).toEqual({ status: "OK", timestamp: "2026-12-06T09:00:00.000Z", uptime: 42 });

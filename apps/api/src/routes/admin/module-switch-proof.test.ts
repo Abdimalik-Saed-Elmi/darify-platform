@@ -112,7 +112,12 @@ beforeAll(async () => {
   handoverAsBound.post("/", handover.unitHandoverSwitch(), (req, res) => nestHandover.handover(req as never, res as never));
   (adminRoutes as unknown as express.Router).use("/units/:unitId/handover", handoverAsBound);
   handoverRouter = handoverAsBound;
-  historyRouter = handover.unitHistoryRoutes;
+  // ADR-060: so is GET /units/:unitId/history, behind the admin mount's guards alone, with no switch
+  // (src/routes/nest/binders/property.ts).
+  const historyAsBound = express.Router({ mergeParams: true });
+  historyAsBound.get("/", (req, res) => nestHandover.history(req as never, res as never));
+  (adminRoutes as unknown as express.Router).use("/units/:unitId/history", historyAsBound);
+  historyRouter = historyAsBound;
   moduleAccessRouter = await imp("@/routes/admin/module-access/ModuleAccess.Routes");
 
   allRoutes = listRoutes(adminRoutes as never);
@@ -243,7 +248,6 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/assoc/LevyPayment.Routes.ts",
       "src/routes/admin/association/Association.Routes.ts",
       "src/routes/admin/association/AssociationStatement.Routes.ts",
-      "src/routes/admin/building/BuildingBusinesses.Routes.ts",
       "src/routes/admin/sales/Deal.Routes.ts",
       "src/routes/admin/sales/Sales.Routes.ts",
       "src/routes/admin/sales/Title.Routes.ts",
@@ -256,6 +260,9 @@ describe("the enumeration: every route, report and export that touches an assoc 
       // the same requireModule switch the Express router held (asserted by src/gateway/business-doors-handover.test.ts).
       // Since F3 (#202) that root is split one binder per area, so the importers are the two binders that register
       // them: the doors, and #194's sales title chain (asserted by src/gateway/sales-title-handover.test.ts).
+      // ADR-060: the building page's "Businesses" read is handed the assoc and sales period readers there (it was
+      // BuildingBusinesses.Routes.ts); the read answers a business at use none with no periods and never calls its reader.
+      "src/routes/nest/binders/building-businesses.ts",
       "src/routes/nest/binders/business-doors.ts",
       "src/routes/nest/binders/sales-title.ts",
     ]);

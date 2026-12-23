@@ -14,7 +14,6 @@ import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import supplierAccountRoutes from "@/routes/admin/supplier/SupplierAccount.Routes";
 import reservationRoutes from "@/routes/admin/lease/Reservation.Routes";
-import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import { listTenantMaintenanceRequests } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerMaintenanceById, listPropertyOwnerMaintenanceRequests } from "@/controller/property-owner/PropertyOwnerController";
 
@@ -56,7 +55,7 @@ export function mount(app: Express): void {
   admin.use(authorize(UserRole.ADMIN));
   admin.use("/reservations", requirePmForWrites("/reservations"), reservationRoutes);
   // #163: /maintenance-requests is served by NestJS; see `ported`.
-  admin.use("/pm/buildings/:buildingId", requirePmForWrites("/pm/buildings/:buildingId"), pmBuildingAttachmentRoutes);
+  // ADR-060: /pm/buildings/:buildingId is served by NestJS, every route of it (its four writes were its last here).
   // #189: /suppliers is served by NestJS; see `ported`.
   admin.use("/supplier-accounts", supplierAccountRoutes);
   app.use("/api/v1/admin", admin);

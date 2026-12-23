@@ -9,7 +9,7 @@ import { assertBuilding } from "@/business/core/building-role.service";
  * Module and no platform code (core reads kernel only). Each business's periods come from that
  * Module's own read function, and the answer to "may this user use that Module right now?" comes
  * from platform; both are handed in as plain callbacks by the composition root
- * (src/routes/admin/building/BuildingBusinesses.Routes.ts), the one place the areas meet.
+ * (src/routes/nest/binders/building-businesses.ts), the one place the areas meet.
  *
  * The entitlement is checked HERE, in the service layer, not only at a route: for a switched Module
  * whose use is `none` (the Company is not entitled, or this user was not let in), the entry is

@@ -5,7 +5,14 @@ import type { BuildingPlanLimits } from "@/business/core/building/application/cr
 import { companyWritability } from "@/platform/access/company-writability";
 import { pmBuildingDependents } from "@/business/pm/building-dependents";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
+import { registerCompanyCountryReader } from "@/business/core/address/company-country-port";
+import { readCompanyCountry } from "@/platform/company-country";
+import { BUILDING_BUSINESSES_DEPS } from "./building-businesses";
 import type { BoundRoute } from "./chain";
+
+// Core cannot read the Company, so its country (the building pin's default, R10-C3) is handed in here, as
+// Building.Routes.ts handed it in while it served the pin's read.
+registerCompanyCountryReader(readCompanyCountry);
 
 /**
  * #109: the subscription's Building limit (and its Unit limit, which never refuses), for core's building module -
@@ -27,7 +34,7 @@ const buildingPlanLimits: BuildingPlanLimits = {
 };
 
 /** #107, #109: the Company's Buildings - BuildingModule, as the composition root registers it. */
-export const buildingModule = () => BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents, planLimits: buildingPlanLimits });
+export const buildingModule = () => BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents, planLimits: buildingPlanLimits, businesses: BUILDING_BUSINESSES_DEPS });
 
 /**
  * #107, #109: the Building routes behind a mount's own guards. On the admin mount the canonical /buildings router and its

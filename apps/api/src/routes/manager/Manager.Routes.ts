@@ -11,21 +11,12 @@ import {
 import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinancialsController";
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
-import { managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
-import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
-import unitAssignmentListRoutes from "@/routes/admin/owner/UnitAssignment.Routes";
-import {
-  assignmentRouter as unitAssignmentRoutes,
-  feeSettingsRouter as unitFeeSettingsRoutes,
-} from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 import expenseRoutes from "@/routes/admin/expense/Expense.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
-import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
-import leaseUnderTenantRoutes from "@/routes/admin/lease/LeaseUnderTenant.Routes";
 import leaseRoutes from "@/routes/admin/lease/Lease.Routes";
 import {
   leaseTenantsUnderLeaseRouter,
@@ -52,17 +43,14 @@ router.get("/financials", getManagerFinancialsOverview);
 
 router.use("/users", companyUsersRoutes);
 
-router.use("/units/:unitId/leases", leaseUnderUnitRoutes);
-router.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
+// ADR-060: /units/:unitId/leases, /ownerships, /assignment and /fee-settings and /unit-assignments are served by NestJS,
+// every route of them (src/routes/nest/binders/property.ts).
 // #207 (P3 M05): /units/:unitId/owners/bootstrap and /ownerships are served by NestJS, every route of them; so are POST
 // /units/:unitId/ownerships, PUT /units/:unitId/assignment, PUT /units/:unitId/fee-settings and POST
-// /owners/:ownerId/ownerships/bulk (src/routes/nest/binders/ownership.ts) - their reads stay here.
-router.use("/units/:unitId/assignment", unitAssignmentRoutes);
-router.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
-router.use("/unit-assignments", unitAssignmentListRoutes);
+// /owners/:ownerId/ownerships/bulk (src/routes/nest/binders/ownership.ts).
 router.use("/owners", ownerRoutes);
 
-router.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);
+// ADR-060: /tenants/:tenantId/leases is served by NestJS (src/business/pm/leases).
 // #203: /tenants/:tenantId/documents is served by NestJS (src/routes/nest/binders/tenants.ts).
 router.use("/leases/:leaseId/lease-tenants", leaseTenantsUnderLeaseRouter);
 router.use("/leases/:leaseId/schedules", rentScheduleUnderLeaseRouter);
@@ -78,7 +66,7 @@ router.use("/leases", leaseRoutes);
 router.use("/sms", smsManagerRoutes);
 // #108: /units is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 
-router.use("/buildings", managerBuildingCoreRoutes);
+// ADR-060: /buildings is served by NestJS, every route of it (src/business/core/building).
 // #108: /buildings/:buildingId/units is served by NestJS, every route of it.
 // #163: /buildings/:buildingId/maintenance-requests is served by NestJS, every route of it.
 

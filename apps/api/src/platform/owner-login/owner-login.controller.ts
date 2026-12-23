@@ -12,18 +12,12 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { giveOwnerLogin, OwnerLoginRuleError } from "./owner-login.service";
 import { recordIdPattern } from "@/utils/record-id";
-import { passwordSchema } from "@/lib/password-rules";
+import { giveOwnerLoginSchema } from "./owner-login.validation";
 
 type User = { id: string; role: string; companyId?: string; email?: string; name?: string };
 const userOf = (req: Request) => (req as Request & { user?: User }).user;
 
 const objectId = z.string().regex(recordIdPattern(/^[0-9a-f]{24}$/i), "must be an id");
-
-/** The same rules as an owner created on the owners screen (OwnerValidation.ownerCreateSchema). */
-const giveBody = z.object({
-  email: z.string().trim().email("Valid email is required"),
-  password: passwordSchema,
-});
 
 const TX = { maxWait: 10_000, timeout: 30_000 };
 
@@ -34,7 +28,7 @@ export async function giveOwnerLoginHandler(req: Request, res: Response) {
     if (!user?.companyId) return res.status(400).json({ success: false, error: "Company ID required" });
     const personId = objectId.safeParse(req.params.personId);
     if (!personId.success) return res.status(400).json({ success: false, error: "personId must be an id" });
-    const body = giveBody.safeParse(req.body);
+    const body = giveOwnerLoginSchema.safeParse(req.body);
     if (!body.success) return res.status(400).json({ success: false, error: body.error.flatten().fieldErrors });
 
     const passwordHash = await bcrypt.hash(body.data.password, 10);

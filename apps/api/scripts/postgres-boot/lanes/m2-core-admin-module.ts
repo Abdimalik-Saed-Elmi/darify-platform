@@ -8,10 +8,6 @@
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import type { Express } from "express";
-import { buildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
-import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
-import buildingBusinessesRoutes from "@/routes/admin/building/BuildingBusinesses.Routes";
-import { unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
 
 /**
  * #108: the unit reads of this lane are served by NestJS (src/business/core/unit, through src/routes/nest/ported-routes.ts);
@@ -22,19 +18,23 @@ export const ported = [
   "GET /api/v1/admin/units/:unitId",
   "GET /api/v1/admin/buildings/:buildingId/units",
   "GET /api/v1/admin/buildings/:buildingId/units/:unitId",
+  // ADR-060: the rest of the module's admin reads (src/routes/nest/binders/property.ts).
+  "GET /api/v1/admin/units/:unitId/ownerships",
+  "GET /api/v1/admin/units/:unitId/history",
+  "GET /api/v1/admin/buildings/:buildingId/businesses",
+  "GET /api/v1/admin/buildings",
+  "GET /api/v1/admin/buildings/:buildingId/report",
+  "GET /api/v1/admin/buildings/:buildingId/location",
+  "GET /api/v1/admin/buildings/:buildingId",
 ] as const;
 
-export function mount(app: Express): void {
+export function mount(_app: Express): void {
   /*
    * M2 lane `m2-core-admin`, PORTED BY TICKET 66 from origin/m2-core-admin-retake-0735 (6002c6a3): each
    * router mounted DIRECTLY on the app, with no portal-level middleware (only `authenticate` is
    * replaced, by the header middleware every lane uses). Paths: routes/admin/index.ts:148-219.
    */
-  app.use("/api/v1/admin/units/:unitId/ownerships", ownershipUnderUnitRoutes);
-  app.use("/api/v1/admin/units/:unitId/history", unitHistoryRoutes);
   // #108: /units is served by NestJS; see `ported`.
-
-  app.use("/api/v1/admin/buildings/:buildingId/businesses", buildingBusinessesRoutes);
-  app.use("/api/v1/admin/buildings", buildingCoreRoutes);
+  // ADR-060: so is every other route this lane mounted.
   // #108: /buildings/:buildingId/units is served by NestJS; see `ported`.
 }

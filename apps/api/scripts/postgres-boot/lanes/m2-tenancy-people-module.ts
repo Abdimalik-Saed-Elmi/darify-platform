@@ -13,7 +13,6 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
-import personRoutes from "@/routes/admin/person/Person.Routes";
 
 /*
  * #104: THE FOUR FACILITY READS THIS LANE COMPARES, NOW SERVED BY NESTJS. Their Express router
@@ -27,8 +26,8 @@ export const ported = [
   "GET /api/v1/admin/facilities/:facilityId",
   "GET /api/v1/manager/facilities",
   "GET /api/v1/manager/facilities/:facilityId",
-  // #106: the two Persons reads, served by NestJS (src/business/core/person); Person.Routes.ts keeps only the
-  // owner login (a POST, which this read lane does not compare).
+  // #106: the two Persons reads, served by NestJS (src/business/core/person); ADR-060 moved the owner login too
+  // (a POST, which this read lane does not compare).
   "GET /api/v1/admin/persons",
   "GET /api/v1/admin/persons/:personId",
   // #105: the four unit-type reads, served by NestJS (src/business/core/unit-type) on both mounts; their Express
@@ -51,7 +50,7 @@ export function mount(app: Express): void {
   admin.use(authorize(UserRole.ADMIN));
   // #104: /facilities is served by NestJS on both mounts (src/routes/nest/ported-routes.ts); see `ported`.
   // #105: /unit-types is served by NestJS on both mounts; see `ported`.
-  admin.use("/persons", personRoutes);
+  // ADR-060: /persons is served by NestJS, every route of it.
   app.use("/api/v1/admin", admin);
 
   const manager = Router();

@@ -20,12 +20,14 @@ import { booked, day, NOW, proveSaveRoutes, Upload, type Actor, type SaveRouteAp
 
 const C = hexId(0xc07); // Hamar Homes
 const D = hexId(0xd07); // another Company
+const P = hexId(0xe07); // a Company without Property Management
 const staff = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa000 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = staff(1, "Ahmed", "ADMIN", C);
 const MANAGER = staff(2, "Hassan", "MANAGER", C); // of HODAN
 const OTHER_MANAGER = staff(3, "Yusuf", "MANAGER", C); // of BAKARA
 const D_ADMIN = staff(4, "Farah", "ADMIN", D);
 const D_MANAGER = staff(5, "Liban", "MANAGER", D);
+const P_ADMIN = staff(9, "Idil", "ADMIN", P);
 const OWNER = staff(6, "Nimco", "PROPERTY_OWNER", C);
 
 const HODAN = hexId(0xb01);
@@ -63,13 +65,17 @@ async function seed(app: SaveRouteApp) {
   raw = app.raw;
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
+  // P does not hold Property Management: its Entitlement is suspended, so the admin mount's pm write gate refuses its saves.
+  await add("company", { id: P, name: "Kaaraan Homes", email: `${P}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+  await add("company_settings", { id: P, company_id: P, ...at });
+  await add("platform_entitlements", { id: P, company_id: P, capability: "pm", source: "plan", status: "suspended", starts_on: day("2026-01-01"), ...at });
   for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
     await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
   }
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, P_ADMIN, OWNER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
   for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
@@ -147,6 +153,9 @@ async function seed(app: SaveRouteApp) {
   reservation = (await createReservation({ companyId: C, byUserId: ADMIN.id, unitId: UNIT.held, personId: personOf(TENANT.hodo), holdFrom: "2027-01-01", holdUntil: "2027-01-15", depositMinor: 20_000, moneyAccountId: CASH.bank })).id;
 }
 
+const NO_PM = "the admin of a Company whose Property Management is suspended";
+/** The pm write gate's own answer (src/platform/access/pm-write-gate.ts), on the admin mount; the manager mount has no gate. */
+const NO_PM_ADMIN = { who: NO_PM, actor: P_ADMIN, status: 403, error: "This needs the Property Management module." };
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const cases: SaveRouteCase[] = [
@@ -441,7 +450,8 @@ const cases: SaveRouteCase[] = [
       expect(changes.core_persons.changed[0].after).toMatchObject({ id: personOf(TENANT.cali), user_id: user.id });
       expect(JSON.stringify([answer.body, changes.audit_log])).not.toMatch(/\$2[aby]\$|a-long-password/);
     },
-    strangers: { [FOREIGN_ADMIN]: [404, "No person with that id in this company."] },
+    // platform's route, behind no pm gate.
+    strangers: { [FOREIGN_ADMIN]: [404, "No person with that id in this company."], [NO_PM]: [404, "No person with that id in this company."] },
     refuses: [
       { why: "a short password", body: { email: "cali@example.test", password: "short" }, status: 400, error: '{"password":["Password must be at least 10 characters"]}' },
       { why: "another Company's person", params: { personId: personOf(TENANT.foreign) }, status: 404, error: "No person with that id in this company." },
@@ -701,7 +711,7 @@ proveSaveRoutes({
   name: "leases",
   group: /^\w+ \/api\/v1\/(admin|manager)\/((leases|lease-tenants|rent-schedules|reservations)(\/|$)|units\/:unitId\/(leases|reservations)(\/|$)|persons\/:personId\/owner-login$)/,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Lease not found" }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Lease not found" }, NO_PM_ADMIN] },
     manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Lease not found" }, { who: "a manager of another Building", actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }] },
   },
   seed,

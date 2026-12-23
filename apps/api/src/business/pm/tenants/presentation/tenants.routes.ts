@@ -10,7 +10,7 @@
  *
  * (src/routes/admin/tenant/Tenant.Routes.ts and TenantDocuments.Routes.ts, src/routes/admin/index.ts:156,165 and
  * src/routes/manager/Manager.Routes.ts:70,77 before #203.) Their neighbour stays on Express: /tenants/:tenantId/leases
- * on both mounts (LeaseUnderTenant.Routes.ts - money, Phase 3).
+ * on both mounts, which is NestJS's too since ADR-060 (src/business/pm/leases).
  */
 export const TENANTS_ROUTES = {
   admin: "api/v1/admin/tenants",

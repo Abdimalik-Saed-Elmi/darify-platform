@@ -12,13 +12,19 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
-import branchRoutes from "@/routes/admin/branch/Branch.Routes";
 
 /**
  * #108: the two unit reads of the /branches alias are served by NestJS (src/business/core/unit, through
  * src/routes/nest/ported-routes.ts); their Express router (Building.Routes.ts buildUnitsRoutes) is deleted.
  */
-export const ported = ["GET /api/v1/admin/branches/:branchId/units", "GET /api/v1/admin/branches/:branchId/units/:unitId"] as const;
+export const ported = [
+  "GET /api/v1/admin/branches/:branchId/units",
+  "GET /api/v1/admin/branches/:branchId/units/:unitId",
+  // ADR-060: the alias's Building reads (src/business/core/building).
+  "GET /api/v1/admin/branches",
+  "GET /api/v1/admin/branches/:branchId/report",
+  "GET /api/v1/admin/branches/:branchId",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -34,6 +40,6 @@ export function mount(app: Express): void {
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
   // #108: /branches/:branchId/units (admin/index.ts:206) is served by NestJS; see `ported`.
-  admin.use("/branches", branchRoutes); // admin/index.ts:210
+  // ADR-060: so is /branches (admin/index.ts:210).
   app.use("/api/v1/admin", admin);
 }

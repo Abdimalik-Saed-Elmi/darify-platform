@@ -12,8 +12,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
-import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
-import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { getPropertyOwnerUnitById, listPropertyOwnerUnits } from "@/controller/property-owner/PropertyOwnerController";
 import { getUnitBillingContext, getUnitPendingBills, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
@@ -29,6 +27,10 @@ export const ported = [
   "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
   // #189: the Units of Measure read (UnitsOfMeasure.Routes.ts is deleted).
   "GET /api/v1/manager/units-of-measure",
+  // ADR-060: pm's reads under a Unit (src/routes/nest/binders/property.ts).
+  "GET /api/v1/manager/units/:unitId/leases",
+  "GET /api/v1/manager/units/:unitId/assignment",
+  "GET /api/v1/manager/units/:unitId/fee-settings",
   // #233: the utility portal's providers (src/business/utility/portal-settings).
   "GET /api/v1/utility/my-companies",
 ] as const;
@@ -39,10 +41,7 @@ export function mount(app: Express): void {
   manager.use(requireWritableCompany);
   manager.use(checkRole([UserRole.MANAGER]));
   manager.use(requireManagerScope);
-  // Manager.Routes.ts:71-74 - the specific /units/:unitId/* mounts come BEFORE /units.
-  manager.use("/units/:unitId/leases", leaseUnderUnitRoutes);
-  manager.use("/units/:unitId/assignment", unitAssignmentRoutes);
-  manager.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
+  // ADR-060: /units/:unitId/leases, /assignment and /fee-settings are served by NestJS; see `ported`.
   manager.use("/owners", ownerRoutes);
   // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.
   // #189: /units-of-measure is served by NestJS; see `ported`.
