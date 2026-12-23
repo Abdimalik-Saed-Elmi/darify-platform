@@ -3,8 +3,8 @@
  * composition root (src/routes/nest/binders/invoices.ts) puts each mount's legacy guard chain, and the Property
  * Management write gate Financial.Routes.ts mounted on /invoices, in front of exactly these paths.
  *
- * Still on Express, on purpose: POST /invoices, PUT /invoices/:invoiceId, /invoices/bulk-generate and
- * /invoices/auto-generate (on Express until after go-live, issue #222), and the WaafiPay routes (M04).
+ * ADR-060 brought the rest: raise, edit, the two runs and the WaafiPay writes (invoice-writes.controller.ts). Still on
+ * Express: GET /invoices/:invoiceId/waafi-status/:referenceId.
  */
 const of = <T extends string>(path: T) => ({ admin: `api/v1/admin/financial/invoices${path}`, manager: `api/v1/manager/financial/invoices${path}` }) as const;
 
@@ -15,3 +15,8 @@ export const INVOICE_BY_ID_ROUTES = of("/:invoiceId");
 export const INVOICE_REMINDER_CONTEXT_ROUTES = of("/:invoiceId/reminder-context");
 export const INVOICE_SEND_REMINDER_ROUTES = of("/:invoiceId/send-reminder");
 export const INVOICE_CANCEL_ROUTES = of("/:invoiceId/cancel");
+export const INVOICE_BULK_GENERATE_ROUTES = of("/bulk-generate");
+export const INVOICE_AUTO_GENERATE_ROUTES = of("/auto-generate");
+export const INVOICE_PAY_WAAFI_ROUTES = of("/:invoiceId/pay-waafi");
+export const INVOICE_WAAFI_CANCEL_ROUTES = of("/:invoiceId/waafi-cancel/:referenceId");
+export const INVOICE_WAAFI_SETTLE_ROUTES = of("/:invoiceId/waafi-settle/:referenceId");

@@ -4,12 +4,17 @@ import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
 import { InvoicesModule } from "@/business/pm/invoices/invoices.module";
 import {
+  INVOICE_AUTO_GENERATE_ROUTES,
+  INVOICE_BULK_GENERATE_ROUTES,
   INVOICE_BULK_PREVIEW_ROUTES,
   INVOICE_BY_ID_ROUTES,
   INVOICE_CANCEL_ROUTES,
   INVOICE_KPIS_ROUTES,
+  INVOICE_PAY_WAAFI_ROUTES,
   INVOICE_REMINDER_CONTEXT_ROUTES,
   INVOICE_SEND_REMINDER_ROUTES,
+  INVOICE_WAAFI_CANCEL_ROUTES,
+  INVOICE_WAAFI_SETTLE_ROUTES,
   INVOICES_ROUTES,
 } from "@/business/pm/invoices/presentation/invoices.routes";
 import type { AreaBinder } from "./index";
@@ -27,6 +32,14 @@ export const invoiceRoutesOf = (mount: Mount): BoundRoute[] => [
   { path: INVOICE_CANCEL_ROUTES[mount], method: RequestMethod.POST },
   { path: INVOICE_BY_ID_ROUTES[mount], method: RequestMethod.GET },
   { path: INVOICE_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  // ADR-060: the writes, which ran behind the same chain.
+  { path: INVOICE_BULK_GENERATE_ROUTES[mount], method: RequestMethod.POST },
+  { path: INVOICE_AUTO_GENERATE_ROUTES[mount], method: RequestMethod.POST },
+  { path: INVOICES_ROUTES[mount], method: RequestMethod.POST },
+  { path: INVOICE_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+  { path: INVOICE_PAY_WAAFI_ROUTES[mount], method: RequestMethod.POST },
+  { path: INVOICE_WAAFI_CANCEL_ROUTES[mount], method: RequestMethod.POST },
+  { path: INVOICE_WAAFI_SETTLE_ROUTES[mount], method: RequestMethod.POST },
 ];
 
 /**
@@ -44,7 +57,7 @@ export const invoicesBinder: AreaBinder = {
       manager: ctx.legacyChain([...ctx.managerChain, pmInvoices]),
     };
     for (const mount of ["admin", "manager"] as const) {
-      ctx.gateway.use(undecodableParamOf(chains[mount], [INVOICE_REMINDER_CONTEXT_ROUTES[mount], INVOICE_SEND_REMINDER_ROUTES[mount], INVOICE_CANCEL_ROUTES[mount], INVOICE_BY_ID_ROUTES[mount]]));
+      ctx.gateway.use(undecodableParamOf(chains[mount], [INVOICE_REMINDER_CONTEXT_ROUTES[mount], INVOICE_SEND_REMINDER_ROUTES[mount], INVOICE_CANCEL_ROUTES[mount], INVOICE_PAY_WAAFI_ROUTES[mount], INVOICE_WAAFI_CANCEL_ROUTES[mount], INVOICE_WAAFI_SETTLE_ROUTES[mount], INVOICE_BY_ID_ROUTES[mount]]));
       ctx.consumer.apply(chains[mount]).forRoutes(...invoiceRoutesOf(mount));
     }
   },

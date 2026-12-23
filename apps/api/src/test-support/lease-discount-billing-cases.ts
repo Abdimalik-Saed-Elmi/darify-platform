@@ -34,7 +34,7 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     return out;
   };
   const leases = async () => (await import("@/controller/admin/lease/LeaseController")) as unknown as Record<string, Handler>;
-  const invoicing = async () => (await import("@/controller/admin/financial/InvoiceController")) as unknown as Record<string, Handler>;
+  const invoicing = async () => (await import("@/business/pm/invoices/infrastructure/invoice-write-handlers")) as unknown as Record<string, Handler>;
   const payments = async () => (await import("@/business/pm/payments/infrastructure/payment-handlers")) as unknown as Record<string, Handler>;
 
   beforeAll(async () => {

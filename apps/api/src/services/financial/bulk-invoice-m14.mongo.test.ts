@@ -223,7 +223,7 @@ describe.skipIf(!local)("M14 on a real mongod: a bulk rent run bills a utility o
   // ----- M14 ledger review F1 and F2: the single-invoice create and the invoice period change -----
   type Res = { status: number; json: { success: boolean; error?: string } };
   const call = async (handler: string, body: unknown, params: Record<string, string> = {}): Promise<Res> => {
-    const ctl = (await import("@/controller/admin/financial/InvoiceController")) as unknown as Record<string, (req: unknown, res: unknown) => Promise<unknown>>;
+    const ctl = (await import("@/business/pm/invoices/infrastructure/invoice-write-handlers")) as unknown as Record<string, (req: unknown, res: unknown) => Promise<unknown>>;
     const out: Res = { status: 200, json: { success: false } };
     const res = { status(c: number) { out.status = c; return res; }, json(b: Res["json"]) { out.json = b; return res; } };
     await ctl[handler]({ params, query: {}, body, user: { id: "000000000000000000000a01", companyId: ids.companyId, role: "ADMIN" }, headers: {}, get: () => undefined }, res);

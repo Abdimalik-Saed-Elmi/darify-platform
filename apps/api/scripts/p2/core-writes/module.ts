@@ -171,25 +171,17 @@ const HRM_CARVED: Record<string, string> = {
 /**
  * #205 (P3 M01): the /financial router's 26 Property Management writes, per mount, less the three #222 (P3 M02) moved: an Invoice's
  * send-reminder, cancel and DELETE, and less the six writes of /payments (ADR-060: NestJS's, src/business/pm/payments;
- * payment-save-routes.postgres.test.ts proves them). Every one bills somebody (the
+ * payment-save-routes.postgres.test.ts proves them) and the seven other writes of /invoices (ADR-060: src/business/pm/invoices;
+ * expense- and payment-save-routes.postgres.test.ts prove them). Every one bills somebody (the
  * owner's cut of 16 November 2026, Financial.Routes.ts) and each is a later money slice of plan phase-3/02 section 3.
  */
 const FIN_PM = "money, a later Phase 3 slice (#205: on the /financial router but not Cash & Bank";
 const FINANCIAL_PM_CARVED: Record<string, string> = Object.fromEntries(
   (["admin", "manager"] as const).flatMap((m) => {
     const F = `${MOUNTS[m]}/financial`;
-    const inv = `${FIN_PM}; M02 invoices, on Express until after go-live, issue #222)`;
-    const waafi = `${FIN_PM}; M04 WaafiPay)`;
     const util = `${FIN_PM}; M12 utility charges)`;
     const oinv = `${FIN_PM}; M07 owner invoices)`;
     return [
-      [`POST ${F}/invoices/bulk-generate`, inv],
-      [`POST ${F}/invoices/auto-generate`, inv],
-      [`POST ${F}/invoices`, inv],
-      [`PUT ${F}/invoices/:invoiceId`, inv],
-      [`POST ${F}/invoices/:invoiceId/pay-waafi`, waafi],
-      [`POST ${F}/invoices/:invoiceId/waafi-cancel/:referenceId`, waafi],
-      [`POST ${F}/invoices/:invoiceId/waafi-settle/:referenceId`, waafi],
       [`POST ${F}/utility-charges/bulk`, util],
       [`POST ${F}/utility-charges/invoice-pending`, util],
       [`POST ${F}/utility-charges`, util],

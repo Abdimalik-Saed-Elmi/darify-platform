@@ -26,7 +26,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined, recomputeScheduleStatus: async () => undefined }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { createInvoice, updateInvoice } from "./InvoiceController";
+import { createInvoice, updateInvoice } from "@/business/pm/invoices/infrastructure/invoice-write-handlers";
 
 const C = "000000000000000000000c01";
 const TEN = "000000000000000000000201";

@@ -1,18 +1,6 @@
 import { Router } from "express";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import {
-  createInvoice,
-  updateInvoice,
-  autoGenerateInvoices,
-  bulkInvoiceGenerate,
-} from "@/controller/admin/financial/InvoiceController";
-import {
-  adminGetWaafiPaymentStatus,
-  adminCancelWaafiPayment,
-  adminPayInvoiceWaafi,
-  adminSettleWaafiPayment,
-  getWaafiPayAvailability,
-} from "@/controller/admin/financial/WaafiPayInvoiceController";
+import { adminGetWaafiPaymentStatus, getWaafiPayAvailability } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 
 import {
@@ -101,25 +89,11 @@ financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/ow
 // #205 (P3 M01): /accounts, /payment-methods and /bank-deposits are NestJS's (src/business/books/cash-and-bank),
 // served by the gateway ahead of this router on both mounts; their Express registrations are deleted.
 
-// Invoices. #222 (P3 M02): the reads, cancel, send-reminder and DELETE are NestJS's (src/business/pm/invoices), served by
-// the gateway ahead of this router on both mounts. The four writes below stay here until the owner rules on #222.
-financialRoutes.post("/invoices/bulk-generate", bulkInvoiceGenerate);
-financialRoutes.post("/invoices/auto-generate", autoGenerateInvoices);
-financialRoutes.post("/invoices", createInvoice);
-financialRoutes.put("/invoices/:invoiceId", updateInvoice);
-financialRoutes.post("/invoices/:invoiceId/pay-waafi", adminPayInvoiceWaafi);
+// Invoices. #222 (P3 M02) and ADR-060: every /invoices route but the one below is NestJS's (src/business/pm/invoices), served
+// by the gateway ahead of this router on both mounts.
 financialRoutes.get(
   "/invoices/:invoiceId/waafi-status/:referenceId",
   adminGetWaafiPaymentStatus,
-);
-financialRoutes.post(
-  "/invoices/:invoiceId/waafi-cancel/:referenceId",
-  adminCancelWaafiPayment,
-);
-// Administrators only: the handler refuses a manager (this router serves the manager's mount too).
-financialRoutes.post(
-  "/invoices/:invoiceId/waafi-settle/:referenceId",
-  adminSettleWaafiPayment,
 );
 financialRoutes.get("/waafipay/availability", getWaafiPayAvailability);
 

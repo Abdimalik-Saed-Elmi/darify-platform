@@ -128,7 +128,7 @@ function answer(how: Reply, p: Asked["params"]) {
 // ------------------------------------------------------------------ the app's handlers
 type Handler = (req: never, res: never) => Promise<unknown>;
 const HANDLERS = {
-  createInvoice: async () => (await import("@/controller/admin/financial/InvoiceController")).createInvoice,
+  createInvoice: async () => (await import("@/business/pm/invoices/infrastructure/invoice-write-handlers")).createInvoice,
   pay: async () => (await import("@/controller/admin/financial/WaafiPayInvoiceController")).adminPayInvoiceWaafi,
   refund: async () => (await import("@/business/pm/payments/infrastructure/payment-handlers")).refundWaafiPayment,
   callback: async () => (await import("@/controller/public/WaafiPayWebhookController")).waafiPayCallbackWebhook,
