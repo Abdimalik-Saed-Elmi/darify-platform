@@ -262,7 +262,7 @@ const SCENARIOS: Scenario[] = [
   { name: "sales evidence, a public-read document", actor: "admin", method: "POST", path: `${SA}/title-chain/evidence`, json: { kind: "SALE_DEED", documentId: DOC_PUBLIC }, prelude: ["chains"] },
   { name: "sales evidence 400, no document", actor: "admin", method: "POST", path: `${SA}/title-chain/evidence`, json: { kind: "SALE_DEED" } },
   { name: "sales evidence 403 role TENANT, before the invalid body's 400", actor: "tenant", method: "POST", path: `${SA}/title-chain/evidence`, json: { kind: "x" } },
-  // ---- the edges and the neighbours that stay on Express
+  // ---- the edges and the neighbours (#319 moved the one named "still on Express"; its name is its recording's key)
   { name: "preflight OPTIONS on the pm owner change, allowed Origin", actor: null, method: "OPTIONS", path: `${PM}/attachment/owner`, headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "content-type,authorization" } },
   { name: "neighbour still on Express: POST /pm/.../attachment/end (money)", actor: "admin", method: "POST", path: `${PM}/attachment/end`, json: { effectiveTo: "2026-06-01" } },
   { name: "neighbour: PUT /associations/.../attachment answers the legacy 404 after the guards", actor: "admin", method: "PUT", path: `${AS}/attachment`, json: { votingRule: "BY_QUOTA" } },
@@ -510,14 +510,14 @@ describe("#110: every no-money business-door route through the gateway answers i
     expect(rowsAfter("sales evidence 201 a private deed on every chain, behind owner 1").titleEvidence).toHaveLength(2);
     expect(body("sales evidence 201, no chains yet: every unit skipped").data.skipped).toHaveLength(2);
     expect(status("sales evidence 400, no document")).toBe(400);
-    // the neighbours still on Express
+    // the neighbours
     expect(status("preflight OPTIONS on the pm owner change, allowed Origin")).toBe(204);
     expect(body("neighbour: PUT /associations/.../attachment answers the legacy 404 after the guards").error).toBe("Route not found");
   });
 });
 
 describe("#110: the routes left Express - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route; the gateway's router holds the Nest routes", () => {
+  it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route; the gateway's router holds the Nest routes", async () => {
     for (const name of [
       "pm GET periods 200, none yet, allowed Origin",
       "pm owner 200 changed to a named Person from a day",
@@ -551,13 +551,19 @@ describe("#110: the routes left Express - nothing is live twice", () => {
     );
     // The money routes beside them were NOT taken: Nest binds none of them.
     for (const money of [
-      "post /api/v1/admin/pm/buildings/:buildingId/attachment",
-      "post /api/v1/admin/pm/buildings/:buildingId/attachment/end",
       "post /api/v1/admin/associations/buildings/:buildingId/attachment",
       "post /api/v1/admin/sales/buildings/:buildingId/attachment",
       "patch /api/v1/admin/sales/buildings/:buildingId/attachment",
     ]) {
       expect(routes, money).not.toContain(money);
+    }
+    // Moved by #319 (ADR-060): pm's period added and ended were left on Express here, as money. Now Nest has them.
+    for (const path of ["attachment", "attachment/end"]) {
+      expect(routes, path).toContain(`post /api/v1/admin/pm/buildings/:buildingId/${path}`);
+      fresh();
+      const alone = await send(arms.before, request({ name: path, actor: "admin", method: "POST", path: `${PM}/${path}`, json: { effectiveTo: "2026-06-01" } }));
+      expect(alone.status, path).toBe(404);
+      expect(JSON.parse(alone.body.toString("utf8")).error, path).toBe("Route not found");
     }
   });
 });

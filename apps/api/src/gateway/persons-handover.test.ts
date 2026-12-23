@@ -20,7 +20,7 @@ import jwt from "jsonwebtoken";
  * real request and a preflight, the shared rate limiter's headers and its 429, authenticate's 401s, the
  * writable-company 403 on a write and its pass-through on a read, the role 403s, the zod 400s, the rule 400 and
  * 404s, the legacy body parser's and path decoder's errors, HEAD (which Express answers from the GET route,
- * behind the same guards), and the owner-login route that stays on Express beside them - and leave the same
+ * behind the same guards), and the owner-login route beside them (on Express when this was recorded; #319 moved it) - and leave the same
  * rows, audit rows included. Date is frozen; a real JWT is minted per actor, so the REAL authenticate runs.
  */
 const h = vi.hoisted(() => {
@@ -399,13 +399,14 @@ describe("#106: the routes left Express - nothing is live twice", () => {
       expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
       expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
     }
-    // The owner login is platform's, and stays on Express beside them.
+    // Moved by #319 (ADR-060): the owner login is platform's and was left on Express here. Now Nest has it.
     const ownerLogin = "neighbour still on Express: POST /persons/:personId/owner-login";
-    expect(legacyAnswers[at(ownerLogin)].answer.status).toBe(gatewayAnswers[at(ownerLogin)].answer.status);
-    expect(legacyAnswers[at(ownerLogin)].answer.status).not.toBe(404);
+    expect(gatewayAnswers[at(ownerLogin)].answer.status).toBe(400);
+    expect(legacyAnswers[at(ownerLogin)].answer.status).toBe(404);
+    expect(JSON.parse(legacyAnswers[at(ownerLogin)].answer.body.toString("utf8")).error).toBe("Route not found");
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
-    expect(routes).toEqual(expect.arrayContaining(["get /api/v1/admin/persons", "post /api/v1/admin/persons", "get /api/v1/admin/persons/:personId"]));
+    expect(routes).toEqual(expect.arrayContaining(["get /api/v1/admin/persons", "post /api/v1/admin/persons", "get /api/v1/admin/persons/:personId", "post /api/v1/admin/persons/:personId/owner-login"]));
   });
 });
 
