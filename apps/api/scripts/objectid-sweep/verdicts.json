@@ -198,6 +198,12 @@
       "match": "path.replace(/[0-9a-z]{24,}/g, \":id\")",
       "class": "log-normalisation",
       "reason": "Not a validator: it refuses nothing. It shortens the ids in the paths of the printed list of steps to :id. It takes any run of 24 or more small letters and digits, so it covers the new ids (cuid, 25 characters) as well as the old ones and does not depend on the old form; no request and no check reads its result."
+    },
+    {
+      "file": "apps/api/src/test-support/pg-read-routes.ts",
+      "match": "timed.replace(/\\b(?:[0-9a-f]{24}|c[a-z0-9]{24})\\b/g",
+      "class": "harness-mask",
+      "reason": "Not a validator: it refuses nothing. It masks the ids a test run made (old 24-hex form or the new cuid) as <id n> in a recorded read answer, so the recording made on Express replays on NestJS. Seeded ids stay as they are. No request and no check of the product reads its result."
     }
   ]
 }
