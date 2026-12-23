@@ -194,8 +194,9 @@ web_sign_in() {
 web_sign_in
 wait $caddy_installed || { cat /tmp/caddy.log; fail "the web server could not be installed"; }
 echo "127.0.0.1 app.example.test api.example.test" | sudo tee -a /etc/hosts >/dev/null
-# Only the certificate differs from a real server: this machine signs its own.
-{ echo '{ local_certs }' | tr ' ' '\n'; sed 's/example\.com/example.test/' deploy/Caddyfile.example; } | sudo tee /etc/caddy/Caddyfile >/dev/null
+# Two things differ from a real server: this machine signs its own certificate, and Caddy takes only 127.0.0.1. Some of
+# GitHub's machines run a program of their own on 127.0.0.2:443, and Caddy on every address then cannot start.
+{ printf '%s\n' '{' 'local_certs' 'default_bind 127.0.0.1' '}'; sed 's/example\.com/example.test/' deploy/Caddyfile.example; } | sudo tee /etc/caddy/Caddyfile >/dev/null
 sudo systemctl restart caddy || { sudo journalctl --unit caddy --no-pager --lines 40; sudo ss -ltnp '( sport = :80 or sport = :443 or sport = :2019 )'; fail "the web server did not start"; }
 for _ in $(seq 1 20); do curl -ksf -o /dev/null https://api.example.test/health && break; sleep 1; done
 web_sign_in https://app.example.test
