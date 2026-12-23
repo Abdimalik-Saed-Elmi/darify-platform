@@ -18,6 +18,13 @@ export const ported = [
   "GET /api/v1/manager/financial/payments",
   "GET /api/v1/manager/financial/payments/:paymentId",
   "GET /api/v1/manager/financial/payments/:paymentId/receipt-context",
+  // and the /owner-invoices reads (src/business/pm/owner-invoices)
+  "GET /api/v1/manager/financial/owner-invoices/kpis",
+  "GET /api/v1/manager/financial/owner-invoices/draft",
+  "GET /api/v1/manager/financial/owner-invoices/generate/preview",
+  "GET /api/v1/manager/financial/owner-invoices",
+  "GET /api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+  "GET /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
 ] as const;
 
 export function mount(app: Express): void {

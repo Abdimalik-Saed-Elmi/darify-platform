@@ -26,7 +26,7 @@ vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice
 import { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { autoGenerateInvoices } from "@/business/pm/invoices/infrastructure/invoice-write-handlers";
-import { getOwnerInvoiceDraft } from "@/controller/admin/financial/OwnerInvoiceController";
+import { getOwnerInvoiceDraft } from "@/business/pm/owner-invoices/infrastructure/owner-invoice-handlers";
 import { cancelPayment, createBulkPayments, getPaymentById } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { deleteOwner, getOwnerById, listOwners, updateOwner } from "@/controller/admin/owner/OwnerController";
 import { createOwnershipForUnit, updateOwnership } from "@/controller/admin/unit/OwnershipController";
