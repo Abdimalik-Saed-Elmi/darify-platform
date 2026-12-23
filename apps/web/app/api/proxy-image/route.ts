@@ -1,6 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
 
+// Where the pictures of a PDF are kept: these hosts and the names under them.
+const TRUSTED_HOSTS = ['digitaloceanspaces.com', 'skynova.dev'];
+
+/** The host itself or a name under it. "digitaloceanspaces.com.evil.test" only contains it. */
+function isTrusted(address: string): boolean {
+  if (!URL.canParse(address)) return false;
+  const { protocol, hostname, port } = new URL(address);
+  return protocol === 'https:' && !port && TRUSTED_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
+}
+
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
@@ -15,17 +25,7 @@ export async function GET(request: NextRequest) {
 
     const decodedUrl = decodeHtmlEntities(imageUrl).trim();
 
-    // Validate that the URL is from a trusted domain
-    const allowedDomains = [
-      'digitaloceanspaces.com',
-      'skylink.ams3.digitaloceanspaces.com',
-      'skynova.ams3.digitaloceanspaces.com',
-      'skynova-local.ams3.digitaloceanspaces.com',
-      'skynova.dev',
-    ];
-
-    const url = new URL(decodedUrl);
-    const isAllowed = allowedDomains.some(domain => url.hostname.includes(domain));
+    const isAllowed = isTrusted(decodedUrl);
 
     if (!isAllowed) {
       return NextResponse.json(
@@ -36,6 +36,7 @@ export async function GET(request: NextRequest) {
 
     // Fetch the image
     const response = await fetch(decodedUrl, {
+      redirect: 'error', // a trusted host must not send this server on to another
       headers: {
         'User-Agent': 'Mozilla/5.0',
       },
@@ -48,15 +49,23 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Anybody can rent space on the storage host: only a picture is passed on, never a page under this site's address.
+    const type = response.headers.get('content-type') || 'image/jpeg';
+    if (!/^(image\/|application\/octet-stream)/i.test(type)) {
+      return NextResponse.json({ error: 'Not an image' }, { status: 415 });
+    }
+
     // Get the image data
     const imageBuffer = await response.arrayBuffer();
-    const contentType = response.headers.get('content-type') || 'image/jpeg';
 
     // Return the image with proper headers
     return new NextResponse(imageBuffer, {
       status: 200,
       headers: {
-        'Content-Type': contentType,
+        'Content-Type': type,
+        'X-Content-Type-Options': 'nosniff',
+        // An SVG opened by itself is a document: it may run nothing.
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
         'Cache-Control': 'public, max-age=31536000, immutable',
       },
     });
