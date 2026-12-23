@@ -9,12 +9,15 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
+import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0c); // Hamar Homes
 const D = hexId(0xd0c); // another Company
+const S = hexId(0xe0c); // a Company whose Property Management is suspended
 const person = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa200 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = person(1, "Ahmed", "ADMIN", C);
 const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
@@ -27,10 +30,13 @@ const UTIL_OTHER = person(8, "Ubah", "UTILITY_ADMIN", C); // the power company's
 const UTIL_BOTH = person(9, "Bashir", "UTILITY_ADMIN", C); // both
 const UTIL_OLD = person(10, "Ilyas", "UTILITY_ADMIN", C); // the waste company's only login
 const UTIL_D = person(11, "Sagal", "UTILITY_ADMIN", D);
+const S_ADMIN = person(12, "Jama", "ADMIN", S);
+const S_MANAGER = person(13, "Idil", "MANAGER", S);
 
 const HODAN = hexId(0xb21);
 const BAKARA = hexId(0xb22);
 const D_BUILDING = hexId(0xb23);
+const S_BUILDING = hexId(0xb24);
 const KEYS = ["h1", "h2", "b1", "foreign"] as const;
 type Key = (typeof KEYS)[number];
 const ids = (from: number) => Object.fromEntries(KEYS.map((k, i) => [k, hexId(from + i)])) as Record<Key, string>;
@@ -69,18 +75,18 @@ async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
   const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
-  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), utility_supplier_version: 1, ...at });
-    await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+    await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: id === S ? "suspended" : "active", starts_on: day("2026-01-01"), ...at });
     for (const kind of ["INVOICE", "RECEIPT"]) await add("document_number_counter", { id: `${kind}-${id}`, company_id: id, kind, period: kind === "INVOICE" ? "26" : "2026", last_number: 0, ...at });
   }
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER, S_ADMIN, S_MANAGER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
   for (const [id, company_id, name] of [[BUILDING_OWNER, C, "Hodan Yusuf"], [D_BUILDING_OWNER, D, "Ilhan Warsame"]]) await add("core_persons", { id, company_id, kind: "INDIVIDUAL", origin: "RECORDED", name, ...at });
-  for (const [id, company_id, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
+  for (const [id, company_id, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [S_BUILDING, S, "Jazeera House", S_MANAGER]] as const) {
     await add("building", { id, company_id, name, ...at });
     await add("staff_assignment", { id, company_id, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
   }
@@ -195,6 +201,10 @@ async function seed(app: SaveRouteApp) {
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
+const NO_PM_ADMIN = "the admin of a Company whose Property Management is suspended";
+const NO_PM_MANAGER = "the manager of a Company whose Property Management is suspended";
+/** The module gate's own answer (403 MODULE_DISABLED), before any handler. */
+const MODULE_DISABLED = { status: 403, error: "This needs the Property Management module." };
 const FOREIGN_UTILITY = "another Company's service provider";
 const OTHER_PROVIDER = "another service provider of the Company";
 const foreignSays = (status: number, error: string | RegExp) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string | RegExp]>;
@@ -867,17 +877,105 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "admin/bulk-utility-bills(/:billId/cancel)?$",
   "utility/",
 ].join("|")})`);
+
+// ------------------------------------------------------------------ the reads of the meter readings (ADR-060)
+
+const WRONG_ROLE = { why: "a tenant is refused", actor: TENANT_USER };
+const NOBODY = { why: "nobody signed in", actor: null };
+const MANAGER_ON_ADMIN = { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin" as const] };
+const OF_D = [
+  { why: "another Company's admin sees its own only", actor: D_ADMIN, mounts: ["admin" as const] },
+  { why: "another Company's manager sees its own only", actor: D_MANAGER, mounts: ["manager" as const] },
+];
+/** The module gate stops saves only: a read passes it. */
+const OF_S = [
+  { why: "the admin of a Company whose Property Management is suspended", actor: S_ADMIN, mounts: ["admin" as const] },
+  { why: "the manager of a Company whose Property Management is suspended", actor: S_MANAGER, mounts: ["manager" as const] },
+];
+const REPORT = "type=WATER&month=2026-10";
+const reads: ReadRouteCase[] = [
+  {
+    route: "GET /financial/utility-charges/units",
+    asks: [
+      { why: "every occupied Unit, with its rates and last readings" },
+      { why: "of one Building", query: `buildingId=${HODAN}` },
+      { why: "of one Unit", query: `unitId=${UNIT.h2}` },
+      { why: "of a Building this manager has not", query: `buildingId=${BAKARA}` },
+      { why: "of a Unit of a Building this manager has not", query: `unitId=${UNIT.b1}` },
+      { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+      { why: "another Company's Unit", query: `unitId=${UNIT.foreign}` },
+      { why: "bad input: a Building that is none", query: "buildingId=nonsense" },
+      { why: "a manager of another Building sees its own only", actor: OTHER_MANAGER, mounts: ["manager"] },
+      ...OF_D, ...OF_S, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY,
+    ],
+  },
+  {
+    route: "GET /financial/utility-charges/report",
+    asks: [
+      { why: "water, of a month with readings", query: REPORT },
+      { why: "electricity, of a month with no billed reading", query: "type=ELECTRICITY&month=2026-10" },
+      { why: "water of the month that is already invoiced", query: "type=WATER&month=2026-11" },
+      { why: "of one Building", query: `${REPORT}&buildingId=${HODAN}` },
+      { why: "of a Building this manager has not", query: `${REPORT}&buildingId=${BAKARA}` },
+      { why: "another Company's Building", query: `${REPORT}&buildingId=${D_BUILDING}` },
+      { why: "bad input: no type and no month" },
+      { why: "bad input: a type that has no meter", query: "type=WASTE&month=2026-10" },
+      { why: "bad input: a month that is none", query: "type=WATER&month=2026-13" },
+      { why: "a manager of another Building sees its own only", actor: OTHER_MANAGER, mounts: ["manager"], query: REPORT },
+      ...[...OF_D, ...OF_S].map((a) => ({ ...a, query: REPORT })), { ...MANAGER_ON_ADMIN, query: REPORT }, { ...WRONG_ROLE, query: REPORT }, { ...NOBODY, query: REPORT },
+    ],
+  },
+  {
+    route: "GET /financial/utility-charges",
+    asks: [
+      { why: "the first page" },
+      { why: "waiting for an Invoice", query: "status=pending" },
+      { why: "invoiced", query: "status=invoiced" },
+      { why: "of one Unit", query: `unitId=${UNIT.h2}` },
+      { why: "of one Building", query: `buildingId=${HODAN}` },
+      { why: "of a Building this manager has not", query: `buildingId=${BAKARA}` },
+      { why: "of a Unit of a Building this manager has not", query: `unitId=${UNIT.b1}` },
+      { why: "of a Unit of a Building this manager has not, beside his own Building", query: `unitId=${UNIT.b1}&buildingId=${HODAN}` },
+      { why: "another Company's Unit", query: `unitId=${UNIT.foreign}` },
+      { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+      { why: "two a page, the second page", query: "page=2&limit=2" },
+      { why: "bad input: a status that is none", query: "status=nonsense" },
+      { why: "bad input: a page size over the most", query: "limit=201" },
+      { why: "bad input: a page that is not a number", query: "page=abc" },
+      { why: "a manager of another Building sees its own only", actor: OTHER_MANAGER, mounts: ["manager"] },
+      ...OF_D, ...OF_S, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY,
+    ],
+  },
+];
+/** Reads of the group that NestJS served before: the portal's own settings (#233). */
+const PORTAL_READS = Object.fromEntries(
+  ["my-companies", "settings", "settings/email", "settings/pdf", "settings/pdf/context", "settings/sms", "settings/whatsapp"].map((p) => [`GET /api/v1/utility/${p}`, "Moved by issue #233: src/gateway/company-settings-b-handover.test.ts proves it."]),
+);
+
+/**
+ * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
+ * every route of a PM mount. The Service Providers and their Bulk Bills have no such gate, so there that Company is
+ * answered as another Company is.
+ */
+const PM_GATED = /^\S+ \/financial\/utility-charges(\/|$)/;
+const asked = cases.map((c) => (PM_GATED.test(c.route) || !c.strangers || !(FOREIGN_ADMIN in c.strangers) ? c : { ...c, strangers: { [NO_PM_ADMIN]: c.strangers[FOREIGN_ADMIN], ...c.strangers } }));
+
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
 proveSaveRoutes({
   name: "utilities",
   group: GROUP,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Service bill not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
-    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Service bill not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Service bill not found" }, { who: NO_PM_ADMIN, actor: S_ADMIN, ...MODULE_DISABLED }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Service bill not found" }, { who: NO_PM_MANAGER, actor: S_MANAGER, ...MODULE_DISABLED }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." }] },
     utility: { actor: UTIL, strangers: [{ who: FOREIGN_UTILITY, actor: UTIL_D, status: 404, error: "Bill not found" }, { who: OTHER_PROVIDER, actor: UTIL_OTHER, status: 404, error: "Bill not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
   },
   seed,
-  cases,
+  cases: asked,
   also,
   named: {},
+  reads: {
+    recording: path.join(__dirname, "__recordings__", "utility-reads.json"),
+    cases: reads,
+    named: PORTAL_READS,
+  },
 });
