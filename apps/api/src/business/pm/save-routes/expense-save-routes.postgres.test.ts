@@ -12,7 +12,6 @@ import path from "path";
 import { expect } from "vitest";
 import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { hexId } from "@/test-support/pg-race";
-import type { ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, figures, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0a); // Hamar Homes
@@ -1153,7 +1152,7 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(admin|manager)/(${[
 ].join("|")})`);
 // ------------------------------------------------------------------ the reads of Owner Invoices (ADR-060)
 
-const WRONG_ROLE = { why: "a tenant is refused", actor: TENANT_USER };
+const WRONG_ROLE: ReadAsk = { why: "a tenant is refused", actor: TENANT_USER };
 const NOBODY_SIGNED_IN = { why: "nobody signed in", actor: null };
 const MANAGER_ON_ADMIN = { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin" as const] };
 const OF_BAKARA = { why: "a manager of another Building", actor: OTHER_MANAGER, mounts: ["manager" as const] };
@@ -1187,7 +1186,7 @@ const OWNER_INVOICE_FILTERS = [
   { why: "bad input: a month that is none", query: "month=2026-13" },
   { why: "bad input: an Owner id that is none", query: "ownerId=nonsense" },
 ];
-const reads: ReadRouteCase[] = [
+const OWNER_INVOICE_READS: ReadRouteCase[] = [
   {
     route: "GET /financial/owner-invoices",
     asks: [
@@ -1233,10 +1232,6 @@ const reads: ReadRouteCase[] = [
   { route: "GET /financial/owner-invoices/:ownerInvoiceId", asks: ONE_OWNER_INVOICE },
   { route: "GET /financial/owner-invoices/:ownerInvoiceId/message-context", asks: ONE_OWNER_INVOICE },
 ];
-/** Reads of the group that NestJS served before Owner Invoices moved. */
-const INVOICE_READS = Object.fromEntries(
-  ["admin", "manager"].flatMap((m) => ["", "/:invoiceId"].map((p) => [`GET /api/v1/${m}/financial/invoices${p}`, "Moved by issue #222: src/business/pm/invoices/invoices.postgres.test.ts proves it."])),
-);
 
 /**
  * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
@@ -1258,7 +1253,6 @@ const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error
 
 // ------------------------------------------------------------------ the reads of expenses, as Express answered them
 
-const WRONG_ROLE: ReadAsk = { why: "a tenant is refused", actor: TENANT_USER };
 const NO_LOGIN: ReadAsk = { why: "nobody signed in", actor: null };
 /** The asks every list shares: each sender sees their own Company's, and a manager their own Buildings'. */
 const aList = (more: ReadAsk[] = []): ReadAsk[] => [
@@ -1286,7 +1280,7 @@ const oneRecord = (param: string, own: string, foreign: string, more: ReadAsk[] 
   { ...NO_LOGIN, params: { [param]: own } },
   ...more,
 ];
-const reads: ReadRouteCase[] = [
+const EXPENSE_READS: ReadRouteCase[] = [
   {
     route: "GET /expenses",
     asks: aList([
@@ -1334,11 +1328,7 @@ proveSaveRoutes({
   seed,
   cases: asked,
   also,
-  reads: { recording: path.join(__dirname, "__recordings__", "expense-reads.json"), cases: reads, named: INVOICE_READS },
+  // One recording for the group: the reads of expenses (lane 2) and of Owner Invoices (lane 1), each recorded on Express.
+  reads: { recording: path.join(__dirname, "__recordings__", "expense-reads.json"), cases: [...EXPENSE_READS, ...OWNER_INVOICE_READS], named: INVOICE_READS },
   named: { "DELETE /api/v1/manager/expenses/:expenseId/permanent": "Always refused to a manager; the refusal is proved in `also`." },
-  reads: {
-    recording: path.join(__dirname, "__recordings__", "owner-invoice-reads.json"),
-    cases: reads,
-    named: INVOICE_READS,
-  },
 });
