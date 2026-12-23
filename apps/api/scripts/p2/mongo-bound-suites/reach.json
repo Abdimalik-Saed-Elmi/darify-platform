@@ -154,10 +154,8 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 1,
-      "otherRouters": [
-        "inventoryRoutes"
-      ],
+      "otherMounts": 0,
+      "otherRouters": [],
       "kind": "none"
     },
     "m2-leases": {

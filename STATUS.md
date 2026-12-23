@@ -10,7 +10,8 @@ Four working days, 24 to 27 December 2026, and one spare day. Go-live comes afte
 ## Done
 
 - Day 1: `src/areas/` became `src/platform/` and `src/business/<area>/` (ADR-060).
-- Before day 1: 306 routes on NestJS, 686 on Express. `apps/api/scripts/m2/route-inventory.json` lists them.
+- Day 1: inventory items moved as the example: 30 routes (14 reads, 16 saves), in `src/business/stock/inventory`.
+- Now: 336 routes on NestJS, 656 on Express (337 reads, 319 saves). `apps/api/scripts/m2/route-inventory.json` lists them.
 
 ## Routes merged by lane
 
@@ -18,14 +19,16 @@ Four working days, 24 to 27 December 2026, and one spare day. Go-live comes afte
 | --- | --- | --- |
 | 1 Money | 119 | 0 |
 | 2 Property | 132 | 0 |
-| 3 Shop and staff | 121 | 0 |
+| 3 Shop and staff | 121 | 30 |
 | 4 Platform and sign-in | 134 | 0 |
 | 5 Reports and portals | 91 | 0 |
 | 6 Utility, associations, sales | 89 | 0 |
 
 ## Next
 
-- Day 1: one binder list per lane, Swagger at `/docs`, inventory moved as the example. Then two workers start, on lanes 1 and 2.
+- Day 1: Swagger at `/docs`. Then two workers start, on lanes 1 and 2.
+- How a module moves: copy `src/business/stock/inventory`, its binder `src/routes/nest/binders/inventory.ts`, and the `reads` of
+  `shop-save-routes.postgres.test.ts`. A lane writes only in its own `binders/lane-<n>-*.ts` and `gateway/moved-routes/lane-<n>.ts`.
 
 ## Blocked
 
