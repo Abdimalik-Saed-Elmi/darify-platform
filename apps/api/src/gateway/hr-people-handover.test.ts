@@ -30,7 +30,7 @@ import jwt from "jsonwebtoken";
  *   - deleting a staff member who has payroll: Express does NOT refuse it - the login is retired, the Employee marked
  *     deleted, and no Payroll or PayrollLine row is touched;
  *   - the one owner-ruled answer (RULED): a staff edit that asks for another login address;
- *   - the four reads, an undecodable :param, the neighbour that stays on Express (allowances: money), the preflight and
+ *   - the four reads, an undecodable :param, a neighbour (allowances, on NestJS since ADR-060), the preflight and
  *     the rate limiter's window.
  */
 const h = vi.hoisted(() => {
@@ -212,7 +212,7 @@ const SCENARIOS: Scenario[] = [
   { name: "staff delete 200, one with a login and payroll lines", actor: "admin", method: "DELETE", path: `${S}/${E_LOGIN}` },
   { name: "staff delete 200, one without a login", actor: "admin", method: "DELETE", path: `${S}/${E_PLAIN}` },
   { name: "staff delete 404, another company's", actor: "admin", method: "DELETE", path: `${S}/${E_OFF}` },
-  // ---- the edges and the neighbour that stays on Express (allowances: money)
+  // ---- the edges, and a neighbour. It was on Express when this was recorded, and its name is the recording's key; NestJS answers it now (ADR-060).
   { name: "preflight OPTIONS on the staff list, allowed Origin", actor: null, method: "OPTIONS", path: S, headers: { origin: ORIGIN, "access-control-request-method": "POST" } },
   { name: "staff create 401, no token", actor: null, method: "POST", path: S, json: { fullName: "x" } },
   { name: "designation create 403, a manager", actor: "manager", method: "POST", path: D, json: { name: "x" } },
@@ -524,7 +524,7 @@ describe("#214: every designation and staff route through the gateway answers it
     expect(plain(rowsAfter("staff delete 200, one with a login and payroll lines").payrollLine)).toEqual(untouched.payrollLine);
     expect(status("staff delete 200, one without a login")).toBe(200);
     expect(status("staff delete 404, another company's")).toBe(404);
-    // the edges and the neighbour still on Express
+    // the edges and the neighbour
     expect(status("preflight OPTIONS on the staff list, allowed Origin")).toBe(204);
     expect(status("staff create 401, no token")).toBe(401);
     expect(status("designation create 403, a manager")).toBe(403);
@@ -552,11 +552,30 @@ describe("#214: the routes left Express - nothing is live twice", () => {
         `get ${S}/:employeeId`,
         `put ${S}/:employeeId`,
         `delete ${S}/:employeeId`,
+        // ADR-060: allowances, deductions, salary structures and advances (src/business/hr/salary-setup).
+        `get ${H}/allowances`,
+        `post ${H}/allowances`,
+        `get ${H}/allowances/:allowanceId`,
+        `put ${H}/allowances/:allowanceId`,
+        `delete ${H}/allowances/:allowanceId`,
+        `get ${H}/deductions`,
+        `post ${H}/deductions`,
+        `get ${H}/deductions/:deductionId`,
+        `put ${H}/deductions/:deductionId`,
+        `delete ${H}/deductions/:deductionId`,
+        `get ${H}/salary-structures`,
+        `post ${H}/salary-structures`,
+        `get ${H}/salary-structures/:structureId`,
+        `put ${H}/salary-structures/:structureId`,
+        `delete ${H}/salary-structures/:structureId`,
+        `get ${H}/advances`,
+        `post ${H}/advances`,
+        `get ${H}/advances/:advanceId`,
+        `delete ${H}/advances/:advanceId`,
       ]),
     );
-    // HRM's money (allowances, payrolls, ...) was NOT taken: Nest binds none of it.
-    expect(routes).not.toContain(`get ${H}/allowances`);
-    expect(routes).not.toContain(`post ${H}/payrolls`);
+    // HRM's payrolls and payslips are still on Express: Nest binds none of them.
+    expect(routes.filter((r) => /\/hrm\/(payrolls|payslips)/.test(r))).toEqual([]);
   });
 });
 
