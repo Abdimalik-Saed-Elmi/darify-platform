@@ -9,17 +9,17 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 
 ## Done (end of 24 December)
 
-- 565 of the 686 routes are moved and merged (`apps/api/scripts/m2/route-inventory.json`). The 121 left are in lanes 4 and 6;
-  lanes 1 (money), 2 (property), 3 (shop and staff), 5 (reports and portals) and lane 6's utility part are done.
+- 634 of the 686 routes are moved and merged (`apps/api/scripts/m2/route-inventory.json`). The 52 left are in lanes 4 and 6;
+  lanes 1 (money), 2 (property), 3 (shop and staff) and 5 (reports and portals), utility and associations are done.
 
 | Lane | Left | State |
 | --- | --- | --- |
-| 4 Platform and sign-in | 66 | 23 `global/*` reviewed, in CI (#383); billing and payments (14) and integrations (15) in work; sign-in (14) last, own brief |
-| 6 Associations, sales | 55 | associations (31) and sales (24) in work, each with a worker; the sale close and levies get a review |
+| 4 Platform and sign-in | 44 | billing and payments (14) and integrations (15) in work; sign-in (15) in work, own brief, each part reviewed |
+| 6 Sales | 8 | payments and the close of a sale, in work; reviewed before merge |
 
 ## Next
 
-- Three workers, never more here: lane 4 (`C:/dev/dl1`, `darify_lane_4`), associations (`dl2`, `_5`), sales (`dfix`, `_6`).
+- Three workers, never more here: lane 4 (`C:/dev/dl1`, `darify_lane_4`), sign-in (`dl2`, `_5`), sales (`dfix`, `_6`).
 - A recorded list needs one order: seed rows distinct on the sort key; a list with no ORDER BY is named `unordered` in its case.
 
 ## Decided by the owner on 24 December
@@ -56,5 +56,5 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 ## Known, not yet done
 
 - Most money columns are still `Float`. They become `Decimal(18,2)` after the move (ADR-060).
-- Old one-off scripts name deleted routers. Pictures for PDFs come only from DigitalOcean storage (`proxy-image/route.ts`).
-  Five end-date columns of Associations and title links were not measured on MongoDB.
+- Old one-off scripts name deleted routers; PDF pictures come only from DigitalOcean storage. Five end-date columns of
+  Associations and title links were not measured on MongoDB. One-time codes live in the server process's memory.
