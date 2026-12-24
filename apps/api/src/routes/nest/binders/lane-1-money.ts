@@ -1,5 +1,6 @@
 import type { AreaBinder } from "./index";
 import { ownerInvoicesBinder } from "./owner-invoices";
+import { ownerPaymentsBinder } from "./owner-payments";
 import { paymentsBinder } from "./payments";
 import { utilityChargesBinder } from "./utility-charges";
 
@@ -9,6 +10,7 @@ import { utilityChargesBinder } from "./utility-charges";
  */
 export const LANE_1_BINDERS: readonly AreaBinder[] = [
   paymentsBinder, // tenant Payments: every /financial/payments route
-  ownerInvoicesBinder, // Owner Invoices: every /financial/owner-invoices route
+  ownerInvoicesBinder, // Owner Invoices: every /financial/owner-invoices and /financial/owner-invoice-payments route
   utilityChargesBinder, // Utility Charges: every /financial/utility-charges route
+  ownerPaymentsBinder, // the Owners with their balances: GET /financial/owner-payments
 ];

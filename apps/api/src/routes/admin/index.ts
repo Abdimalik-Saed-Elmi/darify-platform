@@ -10,7 +10,6 @@ import companyUsersRoutes from "./user/CompanyUsers.Routes";
 import dashboardRoutes from "./dashboard/DashboardRoutes";
 import branchUserRoutes from "./branch/BranchUsers.Routes";
 import ownerRoutes from "./owner/Owner.Routes";
-import { ownerPaymentsRouter } from "./owner/UnitAssignment.Routes";
 import supplierAccountRoutes from "./supplier/SupplierAccount.Routes";
 import posRoutes from "./pos/Pos.Routes";
 import settingsRoutes from "./setting";
@@ -165,7 +164,7 @@ adminRoutes.use("/chat", chatRoutes);
 // POS / Sales Terminal
 adminRoutes.use("/pos", posRoutes);
 // Financial module (accounts, invoices, payments, deposits)
-adminRoutes.use("/financial/owner-payments", ownerPaymentsRouter);
+// ADR-060: GET /financial/owner-payments is served by NestJS (src/business/pm/owner-payments).
 adminRoutes.use("/financial", financialRoutes);
 adminRoutes.use("/hrm", hrmRoutes);
 // The books (Chart of Accounts, Manual Journals, Books Start Date) — admins only

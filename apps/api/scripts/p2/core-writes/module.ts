@@ -83,8 +83,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // writes (/accounts 4, /payment-methods 3, /bank-deposits 2) were walked here at the pin, and observations.json keeps
   // what each was observed to change (CB1-CB9); all eighteen registrations are served by NestJS now
   // (src/business/books/cash-and-bank). The router stays walked: of its 26 Property Management writes, #222 (P3 M02) walked three
-  // (an Invoice's send-reminder, cancel and DELETE, IV1-IV3) at its pin, and NestJS serves them now (src/business/pm/invoices); the other 23 are carved out below
-  // (FINANCIAL_PM_CARVED), each a later money slice, and a Cash & Bank write that comes back on Express reddens the gate.
+  // (an Invoice's send-reminder, cancel and DELETE, IV1-IV3) at its pin, and NestJS serves them now (src/business/pm/invoices); the other 23 were carved out below while they were walked,
+  // and NestJS serves them now (ADR-060: src/business/pm - payments, invoices, owner-invoices, utility-charges; the expense-, payment- and
+  // utility-save-routes.postgres.test.ts files prove them). A write that comes back on this router on Express reddens the gate.
   ["routes/admin/financial/Financial.Routes.ts#default", financialRoutes],
   // #204 (P3 M25, platform billing A - the catalogue): the plans and promo-codes routers of the GLOBAL mount
   // (src/routes/global/plansRoutes.ts, promoCodesRoutes.ts) were walked here at the pin, and observations.json keeps
@@ -169,26 +170,6 @@ const HRM_CARVED: Record<string, string> = {
   [`DELETE ${HRM}/payrolls/:payrollId/lines/:lineId`]: `${HRM_MONEY}; Hrm.Routes.ts: delete a payroll line)`,
 };
 /**
- * #205 (P3 M01): the /financial router's 26 Property Management writes, per mount, less the three #222 (P3 M02) moved: an Invoice's
- * send-reminder, cancel and DELETE, and less the six writes of /payments (ADR-060: NestJS's, src/business/pm/payments;
- * payment-save-routes.postgres.test.ts proves them), the seven other writes of /invoices (ADR-060: src/business/pm/invoices), the
- * five of /owner-invoices (ADR-060: src/business/pm/owner-invoices; expense- and payment-save-routes.postgres.test.ts prove
- * them) and the four of /utility-charges (ADR-060: src/business/pm/utility-charges;
- * utility-save-routes.postgres.test.ts proves them). Every one bills somebody (the
- * owner's cut of 16 November 2026, Financial.Routes.ts) and each is a later money slice of plan phase-3/02 section 3.
- */
-const FIN_PM = "money, a later Phase 3 slice (#205: on the /financial router but not Cash & Bank";
-const FINANCIAL_PM_CARVED: Record<string, string> = Object.fromEntries(
-  (["admin", "manager"] as const).flatMap((m) => {
-    const F = `${MOUNTS[m]}/financial`;
-    const oinv = `${FIN_PM}; M07 owner invoices)`;
-    return [
-      [`POST ${F}/owner-invoice-payments/:paymentId/cancel`, oinv],
-      [`POST ${F}/owner-invoice-payments/:paymentId/send`, oinv],
-    ];
-  }),
-);
-/**
  * #207 (P3 M05): the /owners router's writes other than POST /:ownerId/ownerships/bulk, per mount - the Owner's own
  * record and money (M06, "Owner record, payouts, top-ups"; plan phase-3/02 section 3).
  */
@@ -225,7 +206,6 @@ const SETTINGS_B_CARVED: Record<string, string> = {
 export const CARVED_OUT: Record<string, string> = {
   ...SETTINGS_B_CARVED,
   ...REF_CARVED,
-  ...FINANCIAL_PM_CARVED,
   ...HRM_CARVED,
   ...OWNER_M06_CARVED,
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out

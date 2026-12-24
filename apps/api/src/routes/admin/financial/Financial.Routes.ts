@@ -3,14 +3,6 @@ import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { getWaafiPayAvailability } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 
-import {
-  cancelOwnerInvoicePaymentHandler,
-  getOwnerInvoicePaymentById,
-  getOwnerReceiptMessageContextHandler,
-  listOwnerInvoicePayments,
-  sendOwnerReceiptHandler,
-} from "@/business/pm/owner-invoices/infrastructure/owner-invoice-handlers";
-
 const financialRoutes = Router();
 
 /* ==========================================================================================
@@ -82,18 +74,7 @@ financialRoutes.get("/tenants/:tenantId/payment-context", getTenantPaymentContex
 // router on both mounts.
 
 // Owner Invoices (owner service charge, ADR 0004) — separate from tenant Invoices
-// ADR-060: every /owner-invoices route is NestJS's (src/business/pm/owner-invoices), served by the gateway ahead of this
-// router on both mounts. The payments of Owner Invoices stay here.
-financialRoutes.get("/owner-invoice-payments", listOwnerInvoicePayments);
-financialRoutes.get("/owner-invoice-payments/:paymentId", getOwnerInvoicePaymentById);
-financialRoutes.post(
-  "/owner-invoice-payments/:paymentId/cancel",
-  cancelOwnerInvoicePaymentHandler,
-);
-financialRoutes.get(
-  "/owner-invoice-payments/:paymentId/message-context",
-  getOwnerReceiptMessageContextHandler,
-);
-financialRoutes.post("/owner-invoice-payments/:paymentId/send", sendOwnerReceiptHandler);
+// ADR-060: every /owner-invoices and /owner-invoice-payments route is NestJS's (src/business/pm/owner-invoices), served by
+// the gateway ahead of this router on both mounts. Their write gates above stay while this router is mounted.
 
 export default financialRoutes;

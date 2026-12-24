@@ -10,7 +10,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
-import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 
 // ADR-060: the /payments reads left Financial.Routes.ts; NestJS serves them (src/business/pm/payments).
 export const ported = [
@@ -30,6 +29,11 @@ export const ported = [
   "GET /api/v1/admin/financial/utility-charges",
   // and the status of a WaafiPay payment (src/business/pm/invoices)
   "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
+  // and the /owner-invoice-payments reads (src/business/pm/owner-invoices) and /owner-payments (src/business/pm/owner-payments)
+  "GET /api/v1/admin/financial/owner-invoice-payments",
+  "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId",
+  "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context",
+  "GET /api/v1/admin/financial/owner-payments",
 ] as const;
 
 export function mount(app: Express): void {
@@ -42,7 +46,6 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  admin.use("/financial/owner-payments", ownerPaymentsRouter); // admin/index.ts:224
   admin.use("/financial", financialRoutes); // admin/index.ts:225
   app.use("/api/v1/admin", admin);
   return;
