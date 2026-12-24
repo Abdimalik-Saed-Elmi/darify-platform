@@ -28,6 +28,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import { createRequire } from "node:module";
+import axios from "axios";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { expect, vi } from "vitest";
@@ -37,6 +38,11 @@ import { SIGN_IN_REFUSED } from "@/lib/sign-in-lock";
 import { changesOf, day, JWT_SECRET, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 import { base32Decode, base32Encode, codeAt, stepAt } from "@/platform/authenticator-app/app-code";
 import { recoveryCodeHash, sealAppSecret } from "@/platform/authenticator-app/app-secret-crypto";
+
+// src/lib/config.ts reads it once, as it loads. The provider is never called: the one test that asks it gives its answers.
+vi.hoisted(() => {
+  process.env.GEMINI_API_KEY = "an-invented-key-for-tests";
+});
 
 // The WhatsApp session is the providers' stand-in: no browser starts, and what it sends is in `app.sent`.
 const fake = createRequire(__filename)(path.resolve(__dirname, "../../../../scripts/p2/fake-providers/fake-providers.cjs")) as {
@@ -1886,6 +1892,36 @@ const also = [
     },
   },
   {
+    title: "the admin chat query answers what the AI provider planned and wrote, in the provider's words or, when they fail, in its own; nothing changes",
+    async run(app: SaveRouteApp) {
+      const plan = { intent: "sales_summary", timeRange: { type: "yesterday" }, filters: {}, limit: 5 };
+      const says = (text: string) => ({ data: { candidates: [{ content: { parts: [{ text }] } }] } });
+      const provider = vi.spyOn(axios, "post");
+      const query = (status: number) => ok(app.request(ADMIN, "POST", "/admin/chat/query", { message: "What did we sell yesterday?", context: { timezone: "Africa/Mogadishu", buildingId: HODAN } }), status);
+      try {
+        const changes = await changesOfRun(app, async () => {
+          provider.mockResolvedValueOnce(says(JSON.stringify(plan))).mockResolvedValueOnce(says("Nothing was sold yesterday."));
+          const answered = await query(200);
+          expect(answered.body).toMatchObject({ success: true, answer: "Nothing was sold yesterday.", intent: "sales_summary", dataPreview: { salesCount: 0, totalSales: 0 }, meta: { model: expect.any(String) } });
+          expect(provider).toHaveBeenCalledTimes(2);
+          expect(JSON.stringify(provider.mock.calls[0][1])).toContain("What did we sell yesterday?");
+          expect(answered.text).not.toContain(process.env.GEMINI_API_KEY);
+
+          provider.mockResolvedValueOnce(says(JSON.stringify(plan))).mockRejectedValue(new Error("the provider is away"));
+          expect(((await query(200)).body as { answer?: string }).answer).toMatch(/^Intent: sales_summary\nData: \{/);
+
+          expect((await query(500)).body).toMatchObject({ success: false, error: "Failed to process chat request" });
+
+          provider.mockReset().mockResolvedValueOnce(says(JSON.stringify({ ...plan, intent: "delete_everything" })));
+          expect(said(await query(400))).toBe("Invalid chat request or AI query plan");
+        });
+        nothingChanged(changes);
+      } finally {
+        provider.mockRestore();
+      }
+    },
+  },
+  {
     title: "a message by e-mail when the Company has none set up is kept as FAILED, and nothing is sent",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -2412,6 +2448,6 @@ proveSaveRoutes({
   },
   named: {
     "PATCH /api/v1/manager/users/:userId/reset-app": "a manager resets nobody's authenticator app: refused 403 before anything is read, for every login. Proved by its refusals in also",
-    "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long. The Building in the request's context is used only after the provider answers, so it is not proved here",
+    "POST /api/v1/admin/chat/query": "asks an outside AI provider, and writes no row. Proved in also, with the provider's answers given by the test: what it answers, and its refusals (nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long)",
   },
 });
