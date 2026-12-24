@@ -167,7 +167,7 @@ export class GetCompanyUnit {
     // denyIfManagerUnitDenied: the Unit's Building, read with no Company filter, BEFORE the Company's Unit is read.
     if (isScoped(actor)) assertBuildingInScope(actor, (await this.units.buildingOfLiveUnit(unitId))?.buildingId);
 
-    const unit = await this.units.findCompanyUnitDetail(companyId, unitId);
+    const unit = await this.units.findCompanyUnitDetail(companyId, unitId, isScoped(actor) ? (actor.managerBuildingIds ?? []) : undefined);
     if (!unit) throw unitNotFound();
     assertBuildingInScope(actor, unit.buildingId);
 

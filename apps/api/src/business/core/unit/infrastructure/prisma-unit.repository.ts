@@ -220,14 +220,15 @@ export class UnitRows implements UnitRepository {
     return this.db.unit.findFirst({ where: { id: unitId, isDeleted: false }, select: { buildingId: true } });
   }
 
-  async findCompanyUnitDetail(companyId: string, unitId: string): Promise<UnitRow | null> {
+  async findCompanyUnitDetail(companyId: string, unitId: string, managerBuildingIds?: string[]): Promise<UnitRow | null> {
+    const managed = managerBuildingIds && (await this.pm.unitDocumentIdsInBuildings(companyId, unitId, managerBuildingIds));
     const unit = (await this.db.unit.findFirst({
       where: { id: unitId, companyId, isDeleted: false },
       include: {
         building: { select: { id: true, name: true, address: true, city: true, country: true, floors: true, ...BUILDING_ADDRESS_ID_SELECT } },
         ...facilityAndType,
         documents: {
-          where: { isDeleted: false },
+          where: { isDeleted: false, ...(managed && { id: { in: managed } }) },
           orderBy: { uploadedAt: "desc" as const },
           select: { id: true, name: true, fileName: true, type: true, url: true, fileSize: true, fileType: true, uploadedAt: true, visibility: true },
         },
