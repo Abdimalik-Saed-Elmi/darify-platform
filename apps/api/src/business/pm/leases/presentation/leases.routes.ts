@@ -9,11 +9,11 @@
  * and (src/routes/nest/binders/reservations.ts) the same guards in front of /lease-tenants/:leaseTenantId, whose admin gate is
  * requirePmForWrites("/lease-tenants").
  *
- * and (src/routes/nest/binders/leases.ts) the same guards in front of the reads of /leases and of /rent-schedules/:scheduleId,
- * each behind the gate of the admin mount it came through.
+ * and (src/routes/nest/binders/leases.ts) the same guards in front of /leases and /rent-schedules/:scheduleId, each behind the
+ * gate of the admin mount it came through.
  *
  * (LeaseUnderUnit.Routes.ts, LeaseUnderTenant.Routes.ts, LeaseTenant.Routes.ts, Lease.Routes.ts, LeaseDocuments.Routes.ts and
- * RentSchedule.Routes.ts.) The saves of /leases are still on Express.
+ * RentSchedule.Routes.ts.)
  */
 const on = <P extends string>(rest: P) => ({ admin: `api/v1/admin${rest}`, manager: `api/v1/manager${rest}` }) as const;
 
@@ -22,7 +22,13 @@ export const TENANT_LEASES_ROUTES = on("/tenants/:tenantId/leases");
 export const LEASE_TENANT_BY_ID_ROUTES = on("/lease-tenants/:leaseTenantId");
 export const LEASES_ROUTES = on("/leases");
 export const LEASE_BY_ID_ROUTES = on("/leases/:leaseId");
+export const LEASES_SWAP_UNITS_ROUTES = on("/leases/swap-units");
+export const LEASE_UNIT_ROUTES = on("/leases/:leaseId/unit");
+export const LEASE_TERMINATE_ROUTES = on("/leases/:leaseId/terminate");
+export const LEASE_ARCHIVE_ROUTES = on("/leases/:leaseId/archive");
+export const LEASE_UNARCHIVE_ROUTES = on("/leases/:leaseId/unarchive");
 export const LEASE_TENANTS_ROUTES = on("/leases/:leaseId/lease-tenants");
 export const LEASE_SCHEDULES_ROUTES = on("/leases/:leaseId/schedules");
+export const LEASE_SCHEDULES_REGENERATE_ROUTES = on("/leases/:leaseId/schedules/regenerate");
 export const LEASE_DOCUMENTS_ROUTES = on("/leases/:leaseId/documents");
 export const RENT_SCHEDULE_BY_ID_ROUTES = on("/rent-schedules/:scheduleId");

@@ -1,7 +1,7 @@
-import { Controller, Delete, Get, Inject, Put, Req, Res } from "@nestjs/common";
+import { Controller, Delete, Get, Inject, Post, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Input } from "@/gateway/api-docs/input";
-import { leaseTenantUpdateSchema } from "@/validation/admin/lease/LeaseTenantValidation";
+import { leaseTenantCreateSchema, leaseTenantUpdateSchema } from "@/validation/admin/lease/LeaseTenantValidation";
 import { LEASE_HANDLERS, type LeaseHandlers } from "../application/leases";
 import { LEASE_TENANT_BY_ID_ROUTES, LEASE_TENANTS_ROUTES } from "./leases.routes";
 
@@ -30,5 +30,12 @@ export class LeaseTenantsController {
   @Delete([LEASE_TENANT_BY_ID_ROUTES.admin, LEASE_TENANT_BY_ID_ROUTES.manager])
   remove(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.deleteLeaseTenant(req as never, res as never);
+  }
+
+  /** POST /leases/:leaseId/lease-tenants (addLeaseTenant). */
+  @Input({ body: leaseTenantCreateSchema })
+  @Post([LEASE_TENANTS_ROUTES.admin, LEASE_TENANTS_ROUTES.manager])
+  add(@Req() req: Request, @Res() res: Response): Promise<unknown> {
+    return this.handlers.addLeaseTenant(req as never, res as never);
   }
 }
