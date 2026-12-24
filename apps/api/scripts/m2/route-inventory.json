@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T16:19:11.536Z",
+  "takenAt": "2026-12-24T16:43:38.062Z",
   "totals": {
-    "registrations": 555,
+    "registrations": 547,
     "byMethod": {
       "GET": 453,
-      "POST": 80,
+      "POST": 74,
       "PUT": 12,
-      "DELETE": 7,
+      "DELETE": 5,
       "PATCH": 3
     },
     "reads": 453,
-    "writes": 102,
+    "writes": 94,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1078,12 +1078,10 @@
     }
   ],
   "writesExcluded": [
-    "DELETE /api/v1/admin/pos/sales/:saleId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
-    "DELETE /api/v1/manager/pos/sales/:saleId",
     "DELETE /api/v1/utility/bills/:billId",
     "PATCH /api/v1/admin/associations/:associationId",
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
@@ -1106,9 +1104,6 @@
     "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
     "POST /api/v1/admin/bulk-utility-bills/payments/:paymentId/cancel",
-    "POST /api/v1/admin/pos/ledger/:tenantId/payments",
-    "POST /api/v1/admin/pos/sales",
-    "POST /api/v1/admin/pos/sales/:saleId/void",
     "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
     "POST /api/v1/admin/sales/deals",
     "POST /api/v1/admin/sales/deals/:dealId/close",
@@ -1156,9 +1151,6 @@
     "POST /api/v1/global/user/reset-app/:id",
     "POST /api/v1/global/user/setup",
     "POST /api/v1/global/user/unlock/:id",
-    "POST /api/v1/manager/pos/ledger/:tenantId/payments",
-    "POST /api/v1/manager/pos/sales",
-    "POST /api/v1/manager/pos/sales/:saleId/void",
     "POST /api/v1/settings/password/confirm",
     "POST /api/v1/settings/password/request-otp",
     "POST /api/v1/settings/reset-password",
@@ -2638,6 +2630,26 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/pos/catalog",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/ledger",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/ledger/:tenantId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/pos/ledger/:tenantId/payments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/pos/products",
       "servedBy": "nest",
       "counted": "reads"
@@ -2706,6 +2718,36 @@
       "route": "PUT /api/v1/admin/pos/products/categories/:categoryId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/sales",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/pos/sales",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/pos/sales/:saleId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/sales/:saleId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/pos/sales/:saleId/void",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/tenant-units/:tenantId",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "DELETE /api/v1/admin/rent-schedules/:scheduleId",
@@ -4558,6 +4600,26 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/manager/pos/catalog",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/ledger",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/ledger/:tenantId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/pos/ledger/:tenantId/payments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/manager/pos/products",
       "servedBy": "nest",
       "counted": "reads"
@@ -4626,6 +4688,36 @@
       "route": "PUT /api/v1/manager/pos/products/categories/:categoryId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/sales",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/pos/sales",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/pos/sales/:saleId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/sales/:saleId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/pos/sales/:saleId/void",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/tenant-units/:tenantId",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "DELETE /api/v1/manager/rent-schedules/:scheduleId",
