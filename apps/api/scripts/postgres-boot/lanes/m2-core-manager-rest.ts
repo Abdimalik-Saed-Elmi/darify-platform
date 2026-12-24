@@ -12,7 +12,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
-import { getPropertyOwnerUnitById, listPropertyOwnerUnits } from "@/controller/property-owner/PropertyOwnerController";
 import { getUnitBillingContext, getUnitPendingBills, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
 
@@ -38,6 +37,9 @@ export const ported = [
   "GET /api/v1/manager/owners/:ownerId",
   // #233: the utility portal's providers (src/business/utility/portal-settings).
   "GET /api/v1/utility/my-companies",
+  // ADR-060: the Owner's portal (src/routes/nest/binders/owner-portal.ts).
+  "GET /api/v1/property-owner/units",
+  "GET /api/v1/property-owner/units/:unitId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -52,13 +54,7 @@ export function mount(app: Express): void {
   // #189: /units-of-measure is served by NestJS; see `ported`.
   app.use("/api/v1/manager", manager);
 
-  // ---- the property-owner portal: the two unit reads, at PropertyOwner.Routes.ts's paths ----
-  const propertyOwner = Router();
-  propertyOwner.use(requireWritableCompany);
-  propertyOwner.use(checkRole([UserRole.PROPERTY_OWNER]));
-  propertyOwner.get("/units", listPropertyOwnerUnits);
-  propertyOwner.get("/units/:unitId", getPropertyOwnerUnitById);
-  app.use("/api/v1/property-owner", propertyOwner);
+  // ADR-060: the Owner's portal is served by NestJS; see `ported`.
 
   // ---- the utility portal: the five reads of these groups, at utility/index.ts's paths ------
   const utility = Router();

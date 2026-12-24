@@ -9,8 +9,6 @@ import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
-import { getPropertyOwnerFinancialsOverview } from "@/controller/property-owner/PropertyOwnerFinancialsController";
-import { getMyOwnerInvoice, getMyOwnerInvoicePayment, getOwnerPortalPdfContext, listMyOwnerInvoicePayments, listMyOwnerInvoices } from "@/controller/property-owner/PropertyOwnerInvoiceController";
 
 // ADR-060: GET /manager/financials is served by NestJS (src/business/pm/manager-financials).
 export const ported = [
@@ -20,6 +18,13 @@ export const ported = [
   "GET /api/v1/tenant/payments",
   "GET /api/v1/tenant/invoices/:invoiceId",
   "GET /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
+  // ADR-060: the Owner's portal (src/routes/nest/binders/owner-portal.ts).
+  "GET /api/v1/property-owner/financials",
+  "GET /api/v1/property-owner/owner-invoices",
+  "GET /api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+  "GET /api/v1/property-owner/owner-invoice-payments",
+  "GET /api/v1/property-owner/owner-invoice-payments/:paymentId",
+  "GET /api/v1/property-owner/pdf-context",
 ] as const;
 
 export function mount(app: Express): void {
@@ -35,16 +40,6 @@ export function mount(app: Express): void {
    */
   // ADR-060: the Tenant's portal is served by NestJS; see `ported`.
 
-  // property-owner: PropertyOwner.Routes.ts:24-26 then :29 and :37-41, in that file's order.
-  const propertyOwner = Router();
-  propertyOwner.use(requireWritableCompany);
-  propertyOwner.use(checkRole([UserRole.PROPERTY_OWNER]));
-  propertyOwner.get("/financials", getPropertyOwnerFinancialsOverview);
-  propertyOwner.get("/owner-invoices", listMyOwnerInvoices);
-  propertyOwner.get("/owner-invoices/:ownerInvoiceId", getMyOwnerInvoice);
-  propertyOwner.get("/owner-invoice-payments", listMyOwnerInvoicePayments);
-  propertyOwner.get("/owner-invoice-payments/:paymentId", getMyOwnerInvoicePayment);
-  propertyOwner.get("/pdf-context", getOwnerPortalPdfContext);
-  app.use("/api/v1/property-owner", propertyOwner);
+  // ADR-060: the Owner's portal is served by NestJS; see `ported`.
   return;
 }

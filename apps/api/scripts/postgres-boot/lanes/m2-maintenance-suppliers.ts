@@ -12,7 +12,6 @@ import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import { getPropertyOwnerMaintenanceById, listPropertyOwnerMaintenanceRequests } from "@/controller/property-owner/PropertyOwnerController";
 
 /*
  * #163: THE SIX MAINTENANCE-REQUEST READS OF THE ADMIN AND MANAGER MOUNTS THIS LANE COMPARES, NOW SERVED BY NESTJS
@@ -40,6 +39,9 @@ export const ported = [
   "GET /api/v1/admin/supplier-accounts/:supplierId",
   // ADR-060: the Tenant's portal (src/routes/nest/binders/tenant-portal.ts).
   "GET /api/v1/tenant/maintenance-requests",
+  // ADR-060: the Owner's portal (src/routes/nest/binders/owner-portal.ts).
+  "GET /api/v1/property-owner/maintenance-requests",
+  "GET /api/v1/property-owner/maintenance-requests/:maintenanceId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -76,12 +78,6 @@ export function mount(app: Express): void {
 
   // ADR-060: the Tenant's portal is served by NestJS; see `ported`.
 
-  // property-owner: PropertyOwner.Routes.ts:24-26 then :32-33, in that file's order.
-  const propertyOwner = Router();
-  propertyOwner.use(requireWritableCompany);
-  propertyOwner.use(checkRole([UserRole.PROPERTY_OWNER]));
-  propertyOwner.get("/maintenance-requests", listPropertyOwnerMaintenanceRequests);
-  propertyOwner.get("/maintenance-requests/:maintenanceId", getPropertyOwnerMaintenanceById);
-  app.use("/api/v1/property-owner", propertyOwner);
+  // ADR-060: the Owner's portal is served by NestJS; see `ported`.
   return;
 }
