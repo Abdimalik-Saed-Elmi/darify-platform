@@ -4,7 +4,7 @@
  * Company.
  *
  * The rows are src/test-support/reports-and-portals-seed.ts, a login for the Tenant of Bakara, and three batches of SMS: one to
- * Bakara, which reached two people who are Tenants of Hodan too; one to every Tenant, with a message in each Building; and one to
+ * Bakara, which reached two Tenants of Hodan; one to every Tenant, with a message in each Building; and one to
  * a Tenant of Hodan alone. The last two name no Building.
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
@@ -13,7 +13,7 @@
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import { day, proveSaveRoutes, type Actor, type SaveRouteApp } from "@/test-support/pg-save-routes";
-import { ADMIN, AMINA, BAKARA, BATCH, C, CALI, MANAGER, OTHER_MANAGER, seed, TENANT } from "@/test-support/reports-and-portals-seed";
+import { ADMIN, AMINA, BAKARA, BATCH, C, CALI, HODAN, MANAGER, OTHER_MANAGER, seed, TENANT } from "@/test-support/reports-and-portals-seed";
 
 const TO_BAKARA = hexId(0x8903);
 const TO_EVERYONE = hexId(0x8904);
@@ -85,6 +85,21 @@ proveSaveRoutes({
         const total = async (actor: Actor) => (await read(app, actor, "/manager/sms/analytics?days=40")).body?.data.total;
         expect([await total(MANAGER), await total(OTHER_MANAGER)]).toEqual([5, 4]);
         expect((await read(app, MANAGER, "/manager/sms/batches")).text).not.toContain("Bakara Plaza");
+      },
+    },
+    {
+      title: "SMS as a manager: the Building named by a message alone, and by a batch alone, is enough to keep it to that Building",
+      async run(app) {
+        const [named, inHodan] = [hexId(0x9426), hexId(0x9427)];
+        const to = { company_id: C, created_by_id: ADMIN.id, user_id: AMINA.id, to_phone: "252615550100", body: "Water is off", sender_id: "HAMAR", status: "DELIVERED", source: "BULK", created_at: day("2026-12-08") };
+        // A message to a Tenant of Hodan that names Bakara and has no batch; and one that names Hodan, in the batch of Bakara.
+        await app.insert("sms_message", { ...to, id: named, building_id: BAKARA });
+        await app.insert("sms_message", { ...to, id: inHodan, building_id: HODAN, batch_id: TO_BAKARA });
+        const messages = async (actor: Actor) => idsOf((await read(app, actor, "/manager/sms/messages")).body?.data);
+        expect(await messages(MANAGER)).not.toContain(named);
+        expect(await messages(OTHER_MANAGER)).toContain(named);
+        expect(await messages(MANAGER)).toContain(inHodan);
+        expect(await batches(app, MANAGER, "/manager/sms/batches")).not.toContain(TO_BAKARA);
       },
     },
   ],
