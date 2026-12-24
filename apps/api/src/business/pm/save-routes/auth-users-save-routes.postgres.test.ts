@@ -2378,6 +2378,25 @@ const reads: ReadRouteCase[] = [
     mounts: ["admin"],
     asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...REFUSED_ASKS],
   },
+  // Platform staff's own list of logins, and one login of any Company.
+  {
+    route: "GET /user/get",
+    mounts: ["global"],
+    asks: [{ why: "platform staff's logins only" }, { why: "bad input: another role named in the query changes nothing", query: "role=ADMIN" }, ...PLATFORM_REFUSED],
+  },
+  {
+    route: "GET /user/get-by-id/:id",
+    mounts: ["global"],
+    asks: [
+      { why: "a platform login", params: { id: PLATFORM_OTHER.id } },
+      { why: "a Company's login, with its Company", params: { id: ADMIN.id } },
+      { why: "a login nobody has", params: { id: hexId(0xa3ff) } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((ask) => ({ ...ask, params: { id: PLATFORM_OTHER.id } })),
+    ],
+  },
   // The Company's users. An admin sees every login of the Company; a manager those of its own Buildings.
   {
     route: "GET /users",
