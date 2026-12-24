@@ -15,13 +15,13 @@ import type { Request, Response } from "express";
  * reads read the scope `requireManagerScope` left on the request (as stock does); the ledger list is
  * narrowed by the ids a ROUTE GUARD on the manager mount works out (requireManagerVisibleTenantIds), and
  * a manager request that arrives without them is refused rather than answered the whole Company.
- * The ledger list is therefore driven through the guard Manager.Routes.ts really registers (viaManagerMount,
+ * The ledger list is therefore driven through the guard src/routes/nest/binders/till.ts really binds (viaManagerMount,
  * as in manager-tenant-scope.i26.test.ts). Written to FAIL on darify-platform origin/main 3a87d69c (and on sukaan-api main 0821ee0) and PASS after.
  * Every name and number is invented.
  */
 
 const h = vi.hoisted(() => {
-  // Manager.Routes.ts imports the auth middleware, whose config refuses to load without a secret.
+  // The auth middleware's config refuses to load without a secret.
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "x".repeat(48);
   return { db: null as unknown as import("@/test-support/fake-prisma").FakePrisma };
 });
@@ -33,17 +33,12 @@ vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog:
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { getPosSaleById, listPosLedgers, listPosSales } from "@/controller/admin/pos/PosController";
-import managerRouter from "@/routes/manager/Manager.Routes";
+import { TILL_MANAGER_GUARDS } from "@/routes/nest/binders/till";
 
 function viaManagerMount(method: "get" | "post", path: string, handler: unknown) {
-  type Layer = { route?: { path: string; methods: Record<string, boolean>; stack: Array<{ handle: (req: unknown, res: unknown, next: () => void) => unknown }> } };
-  const stack = (managerRouter as unknown as { stack: Array<Layer & { regexp?: RegExp }> }).stack;
-  const layers = stack.filter((l) => l.route?.path === path && l.route.methods[method]);
-  if (layers.length !== 1) throw new Error(`Manager.Routes.ts registers ${layers.length} ${method.toUpperCase()} ${path} guard route(s), expected 1`);
-  const posMount = stack.findIndex((l) => !l.route && !!l.regexp?.test("/pos/x") && !l.regexp.test("/not-pos/x"));
-  if (posMount < 0) throw new Error("Manager.Routes.ts mounts no /pos router");
-  if (stack.indexOf(layers[0]) > posMount) throw new Error(`${method.toUpperCase()} ${path} guard is registered after the /pos router, so it never runs`);
-  const guards = layers[0].route!.stack.map((s) => s.handle);
+  const bound = TILL_MANAGER_GUARDS.filter((g) => g.on === `${method.toUpperCase()} ${path}`);
+  if (bound.length !== 1) throw new Error(`binders/till.ts binds ${bound.length} ${method.toUpperCase()} ${path} guard(s), expected 1`);
+  const guards = [bound[0].guard as unknown as (req: unknown, res: unknown, next: () => void) => unknown];
   return async (req: Request, res: Response) => {
     for (const g of guards) {
       let passed = false;
