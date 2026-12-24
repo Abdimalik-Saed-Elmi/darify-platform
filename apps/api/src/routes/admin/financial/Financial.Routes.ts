@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import { getWaafiPayAvailability } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 
 const financialRoutes = Router();
@@ -61,8 +60,7 @@ financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/ow
 // served by the gateway ahead of this router on both mounts; their Express registrations are deleted.
 
 // Invoices. #222 (P3 M02) and ADR-060: every /invoices route is NestJS's (src/business/pm/invoices), served by the gateway
-// ahead of this router on both mounts.
-financialRoutes.get("/waafipay/availability", getWaafiPayAvailability);
+// ahead of this router on both mounts; so is GET /waafipay/availability.
 
 // Payments. ADR-060: every /payments route is NestJS's (src/business/pm/payments), served by the gateway ahead of this
 // router on both mounts. The write gate on /payments above stays while this router is mounted, so a write to a path that

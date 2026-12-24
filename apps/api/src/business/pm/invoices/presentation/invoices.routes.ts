@@ -20,3 +20,6 @@ export const INVOICE_PAY_WAAFI_ROUTES = of("/:invoiceId/pay-waafi");
 export const INVOICE_WAAFI_STATUS_ROUTES = of("/:invoiceId/waafi-status/:referenceId");
 export const INVOICE_WAAFI_CANCEL_ROUTES = of("/:invoiceId/waafi-cancel/:referenceId");
 export const INVOICE_WAAFI_SETTLE_ROUTES = of("/:invoiceId/waafi-settle/:referenceId");
+
+/** Whether the Company can be paid by WaafiPay. Beside /invoices, not below it, so the write gate of /invoices is not in front of it. */
+export const WAAFIPAY_AVAILABILITY_ROUTES = { admin: "api/v1/admin/financial/waafipay/availability", manager: "api/v1/manager/financial/waafipay/availability" } as const;

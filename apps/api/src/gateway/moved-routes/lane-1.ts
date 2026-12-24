@@ -88,4 +88,8 @@ export const LANE_1_MOVED: readonly string[] = [
   "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
   "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/send",
   "GET /api/v1/manager/financial/owner-payments",
+  // Whether WaafiPay is set up, and the manager's financials.
+  "GET /api/v1/admin/financial/waafipay/availability",
+  "GET /api/v1/manager/financial/waafipay/availability",
+  "GET /api/v1/manager/financials",
 ];

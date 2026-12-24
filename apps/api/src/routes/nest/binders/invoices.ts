@@ -17,6 +17,7 @@ import {
   INVOICE_WAAFI_SETTLE_ROUTES,
   INVOICE_WAAFI_STATUS_ROUTES,
   INVOICES_ROUTES,
+  WAAFIPAY_AVAILABILITY_ROUTES,
 } from "@/business/pm/invoices/presentation/invoices.routes";
 import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
@@ -62,5 +63,8 @@ export const invoicesBinder: AreaBinder = {
       ctx.gateway.use(undecodableParamOf(chains[mount], [INVOICE_REMINDER_CONTEXT_ROUTES[mount], INVOICE_SEND_REMINDER_ROUTES[mount], INVOICE_CANCEL_ROUTES[mount], INVOICE_PAY_WAAFI_ROUTES[mount], INVOICE_WAAFI_STATUS_ROUTES[mount], INVOICE_WAAFI_CANCEL_ROUTES[mount], INVOICE_WAAFI_SETTLE_ROUTES[mount], INVOICE_BY_ID_ROUTES[mount]]));
       ctx.consumer.apply(chains[mount]).forRoutes(...invoiceRoutesOf(mount));
     }
+    // GET /financial/waafipay/availability stood on the same router outside /invoices: the mount's guards and no gate.
+    ctx.consumer.apply(ctx.legacyChain(ctx.adminChain)).forRoutes({ path: WAAFIPAY_AVAILABILITY_ROUTES.admin, method: RequestMethod.GET });
+    ctx.consumer.apply(ctx.legacyChain(ctx.managerChain)).forRoutes({ path: WAAFIPAY_AVAILABILITY_ROUTES.manager, method: RequestMethod.GET });
   },
 };

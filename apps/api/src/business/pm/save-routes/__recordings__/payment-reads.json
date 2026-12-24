@@ -5673,6 +5673,74 @@
       "code": "NO_TOKEN"
     }
   },
+  "admin | GET /financial/waafipay/availability | a Company with WaafiPay set up": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": true
+      }
+    }
+  },
+  "admin | GET /financial/waafipay/availability | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/waafipay/availability | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/waafipay/availability | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": true
+      }
+    }
+  },
+  "admin | GET /financial/waafipay/availability | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": true
+      }
+    }
+  },
+  "admin | GET /financial/waafipay/availability | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/waafipay/availability | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": false
+      }
+    }
+  },
   "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a manager of another Building": {
     "status": 403,
     "body": {
@@ -10012,6 +10080,835 @@
       "success": false,
       "error": "Access denied. No token provided.",
       "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/waafipay/availability | a Company with WaafiPay set up": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": true
+      }
+    }
+  },
+  "manager | GET /financial/waafipay/availability | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": true
+      }
+    }
+  },
+  "manager | GET /financial/waafipay/availability | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/waafipay/availability | another Company's manager": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": true
+      }
+    }
+  },
+  "manager | GET /financial/waafipay/availability | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": true
+      }
+    }
+  },
+  "manager | GET /financial/waafipay/availability | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/waafipay/availability | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "available": false
+      }
+    }
+  },
+  "manager | GET /financials | a manager of another Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 70,
+        "rentPortionCollected": 70,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 270,
+        "collectionRateMTD": 0.2593,
+        "outstanding": 200,
+        "overdueCount": 1,
+        "overdueAmount": 200,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 0
+          },
+          {
+            "month": "2026-11",
+            "total": 0
+          },
+          {
+            "month": "2026-12",
+            "total": 70
+          }
+        ],
+        "incomeLast12Total": 70
+      }
+    }
+  },
+  "manager | GET /financials | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financials | an admin is refused the manager mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "manager | GET /financials | another Company's Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 790,
+        "rentPortionCollected": 790,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 2721.1,
+        "collectionRateMTD": 0.2903,
+        "outstanding": 1931.1,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          },
+          {
+            "month": "2026-12",
+            "total": 0
+          }
+        ],
+        "incomeLast12Total": 790
+      }
+    }
+  },
+  "manager | GET /financials | another Company's manager": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 60,
+        "rentPortionCollected": 60,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 260,
+        "collectionRateMTD": 0.2308,
+        "outstanding": 200,
+        "overdueCount": 1,
+        "overdueAmount": 200,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 0
+          },
+          {
+            "month": "2026-11",
+            "total": 0
+          },
+          {
+            "month": "2026-12",
+            "total": 60
+          }
+        ],
+        "incomeLast12Total": 60
+      }
+    }
+  },
+  "manager | GET /financials | bad input: a month that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 790,
+        "rentPortionCollected": 790,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 2721.1,
+        "collectionRateMTD": 0.2903,
+        "outstanding": 1931.1,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          },
+          {
+            "month": "2026-12",
+            "total": 0
+          }
+        ],
+        "incomeLast12Total": 790
+      }
+    }
+  },
+  "manager | GET /financials | between two days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 790,
+        "rentPortionCollected": 790,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 1130,
+        "collectionRateMTD": 0.6991,
+        "outstanding": 340,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          }
+        ],
+        "incomeLast12Total": 790
+      }
+    }
+  },
+  "manager | GET /financials | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financials | of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 790,
+        "rentPortionCollected": 790,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 2721.1,
+        "collectionRateMTD": 0.2903,
+        "outstanding": 1931.1,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          },
+          {
+            "month": "2026-12",
+            "total": 0
+          }
+        ],
+        "incomeLast12Total": 790
+      }
+    }
+  },
+  "manager | GET /financials | of all time": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 790,
+        "rentPortionCollected": 790,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 2721.1,
+        "collectionRateMTD": 0.2903,
+        "outstanding": 1931.1,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          },
+          {
+            "month": "2026-12",
+            "total": 0
+          }
+        ],
+        "incomeLast12Total": 790
+      }
+    }
+  },
+  "manager | GET /financials | of one month": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 410,
+        "rentPortionCollected": 410,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 750,
+        "collectionRateMTD": 0.5467,
+        "outstanding": 340,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          }
+        ],
+        "incomeLast12Total": 790
+      }
+    }
+  },
+  "manager | GET /financials | of one year": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 790,
+        "rentPortionCollected": 790,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 2721.1,
+        "collectionRateMTD": 0.2903,
+        "outstanding": 1931.1,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2025-12",
+            "total": 0
+          },
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          },
+          {
+            "month": "2026-12",
+            "total": 0
+          }
+        ],
+        "incomeLast12Total": 790
+      }
+    }
+  },
+  "manager | GET /financials | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 0,
+        "rentPortionCollected": 0,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 0,
+        "collectionRateMTD": 0,
+        "outstanding": 0,
+        "overdueCount": 0,
+        "overdueAmount": 0,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 0
+          },
+          {
+            "month": "2026-11",
+            "total": 0
+          },
+          {
+            "month": "2026-12",
+            "total": 0
+          }
+        ],
+        "incomeLast12Total": 0
+      }
+    }
+  },
+  "manager | GET /financials | this month": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rentCollectedMTD": 790,
+        "rentPortionCollected": 790,
+        "depositPortionCollected": 0,
+        "waterPortionCollected": 0,
+        "electricityPortionCollected": 0,
+        "wastePortionCollected": 0,
+        "utilityUsage": [],
+        "expensesInPeriod": 0,
+        "rentExpectedMTD": 2721.1,
+        "collectionRateMTD": 0.2903,
+        "outstanding": 1931.1,
+        "overdueCount": 6,
+        "overdueAmount": 1931.1,
+        "incomeLast12Months": [
+          {
+            "month": "2026-01",
+            "total": 0
+          },
+          {
+            "month": "2026-02",
+            "total": 0
+          },
+          {
+            "month": "2026-03",
+            "total": 0
+          },
+          {
+            "month": "2026-04",
+            "total": 0
+          },
+          {
+            "month": "2026-05",
+            "total": 0
+          },
+          {
+            "month": "2026-06",
+            "total": 0
+          },
+          {
+            "month": "2026-07",
+            "total": 0
+          },
+          {
+            "month": "2026-08",
+            "total": 0
+          },
+          {
+            "month": "2026-09",
+            "total": 0
+          },
+          {
+            "month": "2026-10",
+            "total": 380
+          },
+          {
+            "month": "2026-11",
+            "total": 410
+          },
+          {
+            "month": "2026-12",
+            "total": 0
+          }
+        ],
+        "incomeLast12Total": 790
+      }
     }
   }
 }

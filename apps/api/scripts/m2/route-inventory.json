@@ -1,7 +1,7 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T01:02:46.634Z",
+  "takenAt": "2026-12-24T01:23:26.065Z",
   "totals": {
     "registrations": 649,
     "byMethod": {
@@ -1917,6 +1917,11 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/financial/waafipay/availability",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/admin/hrm/designations",
       "servedBy": "nest",
       "counted": "reads"
@@ -3438,6 +3443,16 @@
     },
     {
       "route": "GET /api/v1/manager/financial/utility-charges/units",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/waafipay/availability",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financials",
       "servedBy": "nest",
       "counted": "reads"
     },
