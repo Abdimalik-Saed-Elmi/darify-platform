@@ -178,7 +178,7 @@ export async function getSmsAnalyticsPayload(
 
 export async function getDashboardCommunicationSnapshot(
   companyId: string,
-  opts?: { managerBuildingIds?: string[]; everyModule?: boolean },
+  opts?: { managerBuildingIds?: string[] },
 ): Promise<{
   today: SmsCounts & { deliveryRatePct: number | null };
   monthToDate: SmsCounts & { deliveryRatePct: number | null };
@@ -199,7 +199,7 @@ export async function getDashboardCommunicationSnapshot(
   }>;
 }> {
   const mgrRaw = opts?.managerBuildingIds?.filter(Boolean) ?? [];
-  const visible = opts?.everyModule ? { messages: { companyId }, batches: { companyId } } : await visibleSmsWhere(companyId);
+  const visible = await visibleSmsWhere(companyId);
   const messageWhere: Prisma.SmsMessageWhereInput = {
     AND: [mgrRaw.length > 0 ? managerScopedSmsWhere(mgrRaw) : {}, visible.messages],
   };

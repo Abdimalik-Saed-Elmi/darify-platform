@@ -277,8 +277,8 @@ const POSTGRES_SUITES = {
   "src/business/pm/save-routes/messaging-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // What a manager reads is of the Buildings he manages: asked as two managers of one Company and as its administrator.
   "src/business/pm/save-routes/manager-buildings-reads.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
-  // The messages of a Module that is switched off are left out of the communication monitor, the alerts, a manager's communication
-  // summary, the SMS messages, batches and analytics, and four SMS reports.
+  // The messages of a Module that is switched off are left out of the communication monitor, the alerts, the admin dashboard's SMS
+  // block, a manager's communication summary, the SMS messages, batches and analytics, and four SMS reports.
   "src/business/pm/save-routes/hidden-module-messages.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
