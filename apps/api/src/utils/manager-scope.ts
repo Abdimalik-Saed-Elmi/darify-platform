@@ -570,7 +570,7 @@ export async function denyIfManagerTenantDenied(
  * SECURITY #26 (the owner's ruling of 6 December 2026): `denyIfManagerTenantDenied` as a ROUTE GUARD,
  * for handlers whose area may not import this module - the shop's POS handlers
  * (src/controller/admin/pos/**; "shop may not read pm", src/architecture/code-area-map.ts). Mounted on
- * the manager mount only (routes/manager/Manager.Routes.ts, a composition root), so an administrator
+ * the manager mount only (routes/nest/binders/till.ts, a composition root), so an administrator
  * never meets it. The placement is the in-handler one: a tenant that is not a live Tenant of the
  * Company is left to the handler, which answers its own 404 / 400 exactly as before; a tenant that is
  * one, but not in the manager's buildings, gets the siblings' 403.

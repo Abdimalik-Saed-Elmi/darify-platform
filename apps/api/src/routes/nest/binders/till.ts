@@ -28,6 +28,7 @@ const plainRoutesOf = (mount: Mount): BoundRoute[] => [
   { path: POS_SALE_BY_ID_ROUTES[mount], method: DELETE },
 ];
 
+type RouteGuard<On extends string> = { on: On; guard: express.RequestHandler };
 const tenantInPath = requireManagerTenantVisible((req) => req.params.tenantId) as express.RequestHandler;
 
 /**
@@ -36,7 +37,7 @@ const tenantInPath = requireManagerTenantVisible((req) => req.params.tenantId) a
  * handler, because shop code may not import pm. They run after the manager mount's guards, on the manager mount only: an
  * administrator never meets them. (The reads of sales are narrowed in the handler, by the Building of the sale's Unit.)
  */
-export const TILL_MANAGER_GUARDS: ReadonlyArray<{ on: keyof ReturnType<typeof tenantRoutesOf>; guard: express.RequestHandler }> = [
+const TILL_MANAGER_GUARDS: ReadonlyArray<RouteGuard<keyof ReturnType<typeof tenantRoutesOf>>> = [
   { on: "GET /pos/tenant-units/:tenantId", guard: tenantInPath },
   { on: "GET /pos/ledger/:tenantId", guard: tenantInPath },
   { on: "POST /pos/ledger/:tenantId/payments", guard: tenantInPath },
@@ -51,6 +52,18 @@ function tenantRoutesOf(mount: Mount) {
     "POST /pos/sales": { path: POS_SALES_ROUTES[mount], method: POST },
     "GET /pos/ledger": { path: POS_LEDGERS_ROUTES[mount], method: GET },
   } satisfies Record<string, BoundRoute>;
+}
+
+/**
+ * Each of the routes with its one guard, which stands on the route as in Manager.Routes.ts: a chain is built with `use`, which
+ * gives a bare guard no req.params. A route with no guard would be served with no chain at all, so it stops the start-up.
+ */
+export function guardedRoutesOf<On extends string>(routes: Record<On, BoundRoute>, guards: ReadonlyArray<RouteGuard<On>>) {
+  return (Object.keys(routes) as On[]).map((on) => {
+    const own = guards.filter((g) => g.on === on);
+    if (own.length !== 1) throw new Error(`binders/till.ts: ${on} has ${own.length} guards, expected 1`);
+    return { route: routes[on], guard: express.Router().all(`/${routes[on].path}`, own[0].guard) };
+  });
 }
 const paramTemplatesOf = (mount: Mount): string[] =>
   [...new Set([...plainRoutesOf(mount), ...Object.values(tenantRoutesOf(mount))].map((r) => r.path))].filter((path) => path.includes(":"));
@@ -69,12 +82,8 @@ export const tillBinder: AreaBinder = {
       ctx.consumer.apply(ctx.chains[mount]).forRoutes(...plainRoutesOf(mount));
     }
     ctx.consumer.apply(ctx.chains.admin).forRoutes(...Object.values(tenantRoutesOf("admin")));
-    const onManager = tenantRoutesOf("manager");
-    for (const { on, guard } of TILL_MANAGER_GUARDS) {
-      const route = onManager[on];
-      // A chain is built with `use`, which gives a guard no req.params: the guard stands on its route, as in Manager.Routes.ts.
-      const onRoute = express.Router().all(`/${route.path}`, guard);
-      ctx.consumer.apply(ctx.legacyChain([...ctx.managerChain, onRoute])).forRoutes(route);
+    for (const { route, guard } of guardedRoutesOf(tenantRoutesOf("manager"), TILL_MANAGER_GUARDS)) {
+      ctx.consumer.apply(ctx.legacyChain([...ctx.managerChain, guard])).forRoutes(route);
     }
   },
 };
