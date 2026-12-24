@@ -2378,10 +2378,12 @@ const reads: ReadRouteCase[] = [
     mounts: ["admin"],
     asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...REFUSED_ASKS],
   },
-  // Platform staff's own list of logins, and one login of any Company.
+  // Platform staff's own list of logins, and one login of any Company. The handler reads the logins with no ORDER BY, so
+  // their order is PostgreSQL's own and is not compared.
   {
     route: "GET /user/get",
     mounts: ["global"],
+    unordered: ["data"],
     asks: [{ why: "platform staff's logins only" }, { why: "bad input: another role named in the query changes nothing", query: "role=ADMIN" }, ...PLATFORM_REFUSED],
   },
   {
