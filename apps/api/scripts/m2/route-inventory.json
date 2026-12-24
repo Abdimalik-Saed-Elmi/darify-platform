@@ -1,16 +1,15 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T21:30:02.646Z",
+  "takenAt": "2026-12-24T21:46:46.114Z",
   "totals": {
-    "registrations": 475,
+    "registrations": 464,
     "byMethod": {
       "GET": 453,
-      "POST": 18,
-      "PUT": 4
+      "POST": 11
     },
     "reads": 453,
-    "writes": 22,
+    "writes": 11,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1084,20 +1083,9 @@
     "POST /api/v1/auth/logout",
     "POST /api/v1/auth/refresh",
     "POST /api/v1/auth/verify-otp",
-    "POST /api/v1/global/settings/integrations/email/test",
-    "POST /api/v1/global/settings/integrations/sms/send-test",
-    "POST /api/v1/global/settings/integrations/sms/test",
-    "POST /api/v1/global/settings/integrations/waafipay/test",
-    "POST /api/v1/global/settings/integrations/whatsapp/send-test",
-    "POST /api/v1/global/settings/integrations/whatsapp/web/connect",
-    "POST /api/v1/global/settings/integrations/whatsapp/web/disconnect",
     "POST /api/v1/settings/password/confirm",
     "POST /api/v1/settings/password/request-otp",
-    "POST /api/v1/settings/reset-password",
-    "PUT /api/v1/global/settings/integrations/email",
-    "PUT /api/v1/global/settings/integrations/sms",
-    "PUT /api/v1/global/settings/integrations/waafipay",
-    "PUT /api/v1/global/settings/integrations/whatsapp"
+    "POST /api/v1/settings/reset-password"
   ],
   "nestServed": [
     {
@@ -4189,6 +4177,81 @@
       "route": "GET /api/v1/global/settings/health",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/settings/integrations/email",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/settings/integrations/email",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/settings/integrations/email/test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/settings/integrations/sms",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/settings/integrations/sms",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/settings/integrations/sms/send-test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/settings/integrations/sms/test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/settings/integrations/waafipay",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/settings/integrations/waafipay",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/settings/integrations/waafipay/test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/settings/integrations/whatsapp",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/settings/integrations/whatsapp",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/settings/integrations/whatsapp/send-test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/settings/integrations/whatsapp/web/connect",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/settings/integrations/whatsapp/web/disconnect",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/global/settings/system",

@@ -7371,6 +7371,62 @@
     "status": 200,
     "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009102,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_waiting_1,,2026-12-08T00:00:00.000Z,\n000000000000000000009101,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,MANUAL,,,2026-12-06T00:00:00.000Z,\n000000000000000000009103,Banadir Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_checking_1,,2026-11-28T00:00:00.000Z,\n000000000000000000009105,Jazeera Homes,ONE_TIME,15.25,0,PAID,OTHER,,,2026-11-25T00:00:00.000Z,2026-11-25T00:00:00.000Z\n000000000000000000009104,Hamar Homes,SETUP,90,9,PAID,MANUAL,\"slip 12, \"\"Salaam\"\"\",TENOFF,2026-11-20T00:00:00.000Z,2026-11-21T00:00:00.000Z"
   },
+  "global | GET /settings/integrations/waafipay | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/integrations/waafipay | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/integrations/waafipay | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/integrations/waafipay | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/integrations/waafipay | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a manager of another Building": {
     "status": 403,
     "body": {

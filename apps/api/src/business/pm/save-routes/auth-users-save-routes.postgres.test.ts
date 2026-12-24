@@ -2399,6 +2399,14 @@ const reads: ReadRouteCase[] = [
       ...PLATFORM_REFUSED.map((ask) => ({ ...ask, params: { id: PLATFORM_OTHER.id } })),
     ],
   },
+  // The platform's own e-mail, SMS and WhatsApp.
+  ...["email", "sms", "whatsapp"].map(
+    (provider): ReadRouteCase => ({
+      route: `GET /settings/integrations/${provider}`,
+      mounts: ["global"],
+      asks: [{ why: "as they are saved" }, { why: "bad input: a query it does not read", query: `companyId=${C}` }, ...PLATFORM_REFUSED],
+    }),
+  ),
   // The Company's users. An admin sees every login of the Company; a manager those of its own Buildings.
   {
     route: "GET /users",
