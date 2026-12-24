@@ -1392,7 +1392,8 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/accounting/payments/",
-  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments(/|$)|owner-payments$|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
+  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments(/|$)|owner-payments$|waafipay/availability$|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
+  "manager/financials$",
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
   "(admin|manager)/settings/waafipay(/|$)",
@@ -1520,6 +1521,24 @@ const reads: ReadRouteCase[] = [
       { why: "one a page, the second page", query: "page=2&limit=1" },
       { why: "bad input: a page that is none", query: "page=0" },
       ...ANYONE_ELSE,
+    ],
+  },
+  { route: "GET /financial/waafipay/availability", asks: [{ why: "a Company with WaafiPay set up" }, { why: "bad input: a query it does not read", query: `companyId=${S}` }, ...ANYONE_ELSE] },
+  {
+    // The money of the manager's own Buildings. It names no Building: one named in the query changes nothing.
+    route: "GET /financials",
+    mounts: ["manager"],
+    asks: [
+      { why: "this month" },
+      { why: "of one month", query: "periodMode=month&month=2026-11" },
+      { why: "of one year", query: "periodMode=year&year=2026" },
+      { why: "of all time", query: "periodMode=all" },
+      { why: "between two days", query: "from=2026-10-01&to=2026-11-30" },
+      { why: "of a Building this manager has not", query: `buildingId=${BAKARA}` },
+      { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+      { why: "bad input: a month that is none", query: "periodMode=month&month=nonsense" },
+      ...ANYONE_ELSE.filter((a) => !("mounts" in a) || a.mounts[0] === "manager"),
+      { why: "an admin is refused the manager mount", actor: ADMIN },
     ],
   },
 ];
