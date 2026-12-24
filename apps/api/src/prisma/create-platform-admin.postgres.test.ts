@@ -46,7 +46,7 @@ describe.skipIf(!PG_URL)("the first platform administrator", { timeout: 120_000 
   it("two at once make one; it is stored as sign-in looks it up, hashed, with one audit row; a second is refused", async () => {
     const both = await Promise.allSettled([create(GOOD), create({ ...GOOD, email: "other@example.test" })]);
     expect(both.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
-    const users = await prisma.user.findMany();
+    const users = await prisma.user.findMany({ omit: { password: false } });
     expect(users).toHaveLength(1);
     expect(users[0]).toMatchObject({ role: "GLOBAL_ADMIN", isActive: true, isDeleted: false });
     expect(["first.admin@example.test", "other@example.test"]).toContain(users[0].email);
