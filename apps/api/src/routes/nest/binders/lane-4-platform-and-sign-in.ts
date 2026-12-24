@@ -10,6 +10,7 @@ import { platformSettingsBinder } from "./platform-settings";
 import { platformUsersBinder } from "./platform-users";
 import { companyUsersBinder } from "./company-users";
 import { moduleAccessBinder } from "./module-access";
+import { signInBinder } from "./sign-in";
 
 /**
  * LANE 4 OF THE STACK CHANGE (ADR-060). The lane's worker appends each module's binder here, in merge order, and never
@@ -27,4 +28,5 @@ export const LANE_4_BINDERS: readonly AreaBinder[] = [
   platformSettingsBinder, // Module switches, system settings and e-mail templates, global mount only
   companyBillingBinder, // what the platform bills a Company, global mount only
   platformIntegrationsBinder, // the platform's own e-mail, SMS, WhatsApp and WaafiPay, global mount only
+  signInBinder, // sign-in and a login's own password, on /auth and /settings
 ];

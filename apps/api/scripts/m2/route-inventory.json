@@ -1,15 +1,15 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T21:46:46.114Z",
+  "takenAt": "2026-12-24T21:57:07.617Z",
   "totals": {
-    "registrations": 464,
+    "registrations": 462,
     "byMethod": {
       "GET": 453,
-      "POST": 11
+      "POST": 9
     },
     "reads": 453,
-    "writes": 11,
+    "writes": 9,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1083,9 +1083,7 @@
     "POST /api/v1/auth/logout",
     "POST /api/v1/auth/refresh",
     "POST /api/v1/auth/verify-otp",
-    "POST /api/v1/settings/password/confirm",
-    "POST /api/v1/settings/password/request-otp",
-    "POST /api/v1/settings/reset-password"
+    "POST /api/v1/settings/password/confirm"
   ],
   "nestServed": [
     {
@@ -3764,6 +3762,26 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/auth/app",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/auth/check",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/auth/invitation/:token",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/auth/profile",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/auth/reservation-link/:token",
       "servedBy": "nest",
       "counted": "reads"
@@ -5687,6 +5705,16 @@
       "route": "GET /api/v1/property-owner/units/:unitId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/settings/password/request-otp",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/settings/reset-password",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/tenant/dashboard",

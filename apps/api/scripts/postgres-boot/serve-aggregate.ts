@@ -147,16 +147,32 @@ async function main() {
    * SAME module against this harness's app, so a route that moved to NestJS is served here by the same
    * controller, service and guard chain as in production - on both sides, as a read moves with its writes.
    * Two inputs differ, each the substitution this harness already makes for the Express routers:
-   *   - `front` is this harness's front (the JSON body parser and the served-from line), not the legacy
-   *     app's (helmet, CORS, the rate limiter ...), which this harness has never mounted;
+   *   - `front` is this harness's front (the JSON body parser, the header authentication, an address for
+   *     each read and the served-from line), not the legacy app's (helmet, CORS, the rate limiter ...),
+   *     which this harness has never mounted. The header authentication is in it because it stands before
+   *     every route of the Express app above: a read that asks nobody to sign in but says who is
+   *     (GET /auth/check) has the same req.user here;
    *   - `authenticate` is the header authentication above, not the JWT check.
    * Every other guard (requireWritableCompany, authorize / checkRole, requireManagerScope) is the module's
    * own. #104 (the #135 review): an error a Nest route lets escape is answered by THE LEGACY GLOBAL ERROR
    * HANDLER (src/legacy-global-error-handler.ts), the one production hands the gateway - not by Express's
    * default HTML handler - now that reads have moved. Its CORS whitelist is empty: this harness mounts no CORS.
    */
+  /*
+   * A route's own limiter (sign-in, the profile, the reservation link) comes with it from the composition root, and counts by
+   * address. Every read here comes from this machine, so each is given an address of its own: how many reads a run makes, and
+   * how soon after the run before it, decides no answer. A write keeps its address: an audit row holds it.
+   */
+  let reads = 0;
+  const anAddressForEachRead = (req: Request, _res: Response, next: NextFunction) => {
+    if (req.method === "GET") {
+      reads = (reads + 1) % 0xffffff;
+      req.headers["x-forwarded-for"] = `10.${reads >> 16}.${(reads >> 8) & 255}.${reads & 255}`;
+    }
+    next();
+  };
   registerHandover(app, {
-    modules: [PortedRoutesModule.register({ front: [jsonBody, servedFromLine], authenticate: harnessAuthenticate })],
+    modules: [PortedRoutesModule.register({ front: [jsonBody, harnessAuthenticate, anAddressForEachRead, servedFromLine], authenticate: harnessAuthenticate })],
     errorHandler: createLegacyGlobalErrorHandler([]) as unknown as LegacyErrorHandler,
   });
 

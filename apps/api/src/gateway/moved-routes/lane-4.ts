@@ -124,4 +124,11 @@ export const LANE_4_MOVED: readonly string[] = [
   "GET /api/v1/global/settings/integrations/waafipay",
   "PUT /api/v1/global/settings/integrations/waafipay",
   "POST /api/v1/global/settings/integrations/waafipay/test",
+  // Sign-in and a login's own password.
+  "GET /api/v1/auth/profile",
+  "GET /api/v1/auth/check",
+  "GET /api/v1/auth/app",
+  "GET /api/v1/auth/invitation/:token",
+  "POST /api/v1/settings/reset-password",
+  "POST /api/v1/settings/password/request-otp",
 ];
