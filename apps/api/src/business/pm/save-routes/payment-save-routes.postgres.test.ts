@@ -1110,6 +1110,42 @@ const also = [
     },
   },
   {
+    title: "a tenant who leases in two Buildings, the tenant's documents: a manager is given the tenant's own and those of his own Building, an admin all",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const [inHodan, inBakara] = [hexId(0x1a01), hexId(0x1a02)];
+      const photo = (name: string) => `https://files.example.test/${name}.png`;
+      const tied: [string, Record<string, string>][] = [
+        ["own", {}],
+        ["HODAN lease", { lease_id: inHodan }], ["HODAN unit", { unit_id: inHodan }], ["HODAN building", { building_id: HODAN }],
+        ["BAKARA lease", { lease_id: inBakara }], ["BAKARA unit", { unit_id: inBakara }], ["BAKARA building", { building_id: BAKARA }],
+        ["HODAN building, BAKARA lease", { building_id: HODAN, lease_id: inBakara }],
+      ];
+      // The newest is BAKARA's photograph, then HODAN's: the picture a list shows is the newest one the reader is given.
+      const photos: [string, Record<string, string>][] = [["HODAN photo", { lease_id: inHodan }], ["BAKARA photo", { lease_id: inBakara }]];
+      for (const [i, [name, to]] of [...tied, ...photos].entries()) {
+        const type = name.endsWith("photo") ? "PASSPORT_PHOTO" : "OTHER";
+        await app.insert("document", { id: hexId(0x6a00 + i), company_id: C, tenant_id: BOTH, name, file_name: `${i}.png`, type, url: photo(name.replace(/\W+/g, "-")), file_size: 1, file_type: "image/png", uploaded_by_id: ADMIN.id, uploaded_at: day(`2026-11-${10 + i}`), updated_at: NOW, ...to });
+      }
+      const seen: unknown[] = [];
+      for (const [actor, mount] of READERS) {
+        const names = (documents: unknown) => (documents as { name: string }[]).map((d) => d.name).sort();
+        const page = (await ok(app.request(actor, "GET", `/${mount}/tenants/${BOTH}`))).body!.data as { documents: unknown; photoUrl: string };
+        const list = (await ok(app.request(actor, "GET", `/${mount}/tenants/${BOTH}/documents`))).body!.data;
+        const [listed] = (await ok(app.request(actor, "GET", `/${mount}/tenants?search=Both`))).body!.data as { photoUrl: string }[];
+        expect(names(page.documents), "the page and the list of documents").toEqual(names(list));
+        seen.push([names(list), page.photoUrl, listed.photoUrl]);
+      }
+      const every = [...tied, ...photos].map(([name]) => name);
+      const of = (building: string) => every.filter((n) => n === "own" || (n.startsWith(building) && !n.includes(","))).sort();
+      expect(seen).toEqual([
+        [of("HODAN"), photo("HODAN-photo"), photo("HODAN-photo")],
+        [of("BAKARA"), photo("BAKARA-photo"), photo("BAKARA-photo")],
+        [[...every].sort(), photo("BAKARA-photo"), photo("BAKARA-photo")],
+      ]);
+    },
+  },
+  {
     title: "the WaafiPay status of a payment, asked by someone it is not for: 404, and no table changes",
     async run(app: SaveRouteApp) {
       // Reading a status settles the attempt: an approval WaafiPay has given and nobody has read yet is recorded as a

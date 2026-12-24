@@ -6,7 +6,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerTenantVisibleWhere, tenantMoneyInBuildings } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerTenantVisibleWhere, tenantDocumentIdsInBuildings, tenantMoneyInBuildings } from "@/utils/manager-scope";
 import { assertTenantInCompany } from "@/utils/tenant-access";
 import { syncTenantPerson } from "@/business/pm/person-links";
 import {
@@ -201,12 +201,16 @@ export const listTenants = async (req: Request, res: Response) => {
       loadCompanyFileUrlIndex(companyId),
     ]);
 
+    // A picture a manager is shown comes from the documents he is given.
+    const managedDocumentIds =
+      managedBuildingIds && new Set(await tenantDocumentIdsInBuildings(companyId, tenants.map((t) => t.id), managedBuildingIds));
+
     const data = tenants.map((tenant) => ({
       ...tenant,
       photoUrl: pickSafePhotoUrl(
         tenant.id,
         tenant.photoUrl,
-        fileIndex.documentsByTenantId.get(tenant.id) ?? [],
+        (fileIndex.documentsByTenantId.get(tenant.id) ?? []).filter((d) => !managedDocumentIds || managedDocumentIds.has(d.id)),
         fileIndex.owners,
       ),
     }));
@@ -237,9 +241,10 @@ export const getTenant = async (req: Request, res: Response) => {
     }
     if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
-    // A manager is given the leases, payments and totals of his own Buildings only; an administrator, all of them.
+    // A manager is given the leases, payments, totals and documents of his own Buildings only; an administrator, all of them.
     const managedBuildingIds = req.managerScope?.buildingIds;
     const managed = managedBuildingIds && (await tenantMoneyInBuildings(companyId, tenantId, managedBuildingIds));
+    const managedDocumentIds = managedBuildingIds && (await tenantDocumentIdsInBuildings(companyId, [tenantId], managedBuildingIds));
     const paymentWhere = { companyId, tenantId, isDeleted: false, ...(managed && { id: { in: managed.paymentIds } }) };
 
     const [leaseTenants, recentPayments, documents, company, fileIndex] = await Promise.all([
@@ -291,7 +296,7 @@ export const getTenant = async (req: Request, res: Response) => {
           })),
         ),
       prisma.document.findMany({
-        where: { companyId, tenantId, isDeleted: false },
+        where: { companyId, tenantId, isDeleted: false, ...(managedDocumentIds && { id: { in: managedDocumentIds } }) },
         orderBy: { uploadedAt: "desc" },
         take: 20,
         select: {
