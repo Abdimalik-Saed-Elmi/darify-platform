@@ -1,7 +1,7 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T12:40:24.646Z",
+  "takenAt": "2026-12-24T13:51:43.843Z",
   "totals": {
     "registrations": 562,
     "byMethod": {
@@ -4573,6 +4573,26 @@
       "route": "PUT /api/v1/manager/rent-schedules/:scheduleId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/sms/analytics",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/sms/batches",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/sms/messages",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/sms/recipients",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/manager/suppliers",
