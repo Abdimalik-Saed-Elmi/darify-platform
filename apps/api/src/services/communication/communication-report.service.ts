@@ -12,7 +12,8 @@ import {
 import { visibleSmsWhere } from "@/services/sms/sms-visible-messages";
 
 export type CommunicationSmsFilters = {
-  buildingId?: string;
+  /** The one Building asked for, or a manager's Buildings; not given, the whole Company. */
+  buildingIds?: string[];
   status?: SmsOutboundStatus;
   batchId?: string;
 };
@@ -32,11 +33,11 @@ export async function smsCommunicationWhere(
     (await visibleSmsWhere(companyId)).messages,
     { createdAt: { gte: from, lte: to } },
   ];
-  if (filters.buildingId) {
+  if (filters.buildingIds) {
     parts.push({
       OR: [
-        { buildingId: filters.buildingId },
-        { batch: { buildingId: filters.buildingId } },
+        { buildingId: { in: filters.buildingIds } },
+        { batch: { buildingId: { in: filters.buildingIds } } },
       ],
     });
   }
@@ -247,7 +248,7 @@ export async function getRentReminderSmsEffectivenessReport(input: {
   companyId: string;
   range: { from: Date; to: Date };
   windowDays: number;
-  buildingId?: string;
+  buildingIds?: string[];
 }) {
   const windowMs = input.windowDays * 86400000;
 
@@ -277,11 +278,11 @@ export async function getRentReminderSmsEffectivenessReport(input: {
           select: { invoiceId: true, paidAt: true },
         })
       : [];
-  const inScopeInvoices = input.buildingId
+  const inScopeInvoices = input.buildingIds
     ? new Set(
         (
           await prisma.invoice.findMany({
-            where: { id: { in: invoiceIds }, buildingId: input.buildingId },
+            where: { id: { in: invoiceIds }, buildingId: { in: input.buildingIds } },
             select: { id: true },
           })
         ).map((i) => i.id),
