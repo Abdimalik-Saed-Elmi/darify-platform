@@ -15,10 +15,14 @@ import bulkUtilityBillRoutes from "@/routes/admin/utility/BulkUtilityBill.Routes
 import { listPropertyBuildings } from "@/controller/utility/UtilityPortalController";
 import { getUtilityBill, listUtilityBills } from "@/controller/utility/UtilityBillController";
 import { getUtilityBillReminderContextHandler, getUtilityBillSendContextHandler } from "@/controller/utility/UtilityBillReminderController";
-import { getTenantUtilityBill, listTenantUtilityBills } from "@/controller/tenant/TenantPortalController";
 
 /** ADR-060: served by NestJS (src/routes/nest/binders/reports.ts). */
-export const ported = ["GET /api/v1/utility/dashboard"] as const;
+export const ported = [
+  "GET /api/v1/utility/dashboard",
+  // ADR-060: the Tenant's portal (src/routes/nest/binders/tenant-portal.ts).
+  "GET /api/v1/tenant/utility-bills",
+  "GET /api/v1/tenant/utility-bills/:billId",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -56,12 +60,6 @@ export function mount(app: Express): void {
   utility.get("/bills/:billId/reminder-context", getUtilityBillReminderContextHandler);
   app.use("/api/v1/utility", utility);
 
-  // tenant: TenantPortal.Routes.ts:27-29 then :37-38 - the two utility-bill reads, built as m2-leases built its four.
-  const tenant = Router();
-  tenant.use(requireWritableCompany);
-  tenant.use(checkRole([UserRole.TENANT]));
-  tenant.get("/utility-bills", listTenantUtilityBills);
-  tenant.get("/utility-bills/:billId", getTenantUtilityBill);
-  app.use("/api/v1/tenant", tenant);
+  // ADR-060: the Tenant's portal is served by NestJS; see `ported`.
   return;
 }

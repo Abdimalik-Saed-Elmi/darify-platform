@@ -12,7 +12,6 @@ import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import { listTenantMaintenanceRequests } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerMaintenanceById, listPropertyOwnerMaintenanceRequests } from "@/controller/property-owner/PropertyOwnerController";
 
 /*
@@ -39,6 +38,8 @@ export const ported = [
   // ADR-060: the Supplier accounts reads (SupplierAccount.Routes.ts is deleted).
   "GET /api/v1/admin/supplier-accounts",
   "GET /api/v1/admin/supplier-accounts/:supplierId",
+  // ADR-060: the Tenant's portal (src/routes/nest/binders/tenant-portal.ts).
+  "GET /api/v1/tenant/maintenance-requests",
 ] as const;
 
 export function mount(app: Express): void {
@@ -73,12 +74,7 @@ export function mount(app: Express): void {
   // #189: /suppliers is served by NestJS; see `ported`.
   app.use("/api/v1/manager", manager);
 
-  // tenant: TenantPortal.Routes.ts:27-29 then :36 - the application's own handler at its own path.
-  const tenant = Router();
-  tenant.use(requireWritableCompany);
-  tenant.use(checkRole([UserRole.TENANT]));
-  tenant.get("/maintenance-requests", listTenantMaintenanceRequests);
-  app.use("/api/v1/tenant", tenant);
+  // ADR-060: the Tenant's portal is served by NestJS; see `ported`.
 
   // property-owner: PropertyOwner.Routes.ts:24-26 then :32-33, in that file's order.
   const propertyOwner = Router();
