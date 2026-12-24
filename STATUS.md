@@ -7,28 +7,25 @@ One page, at most 60 lines. Replace old text; do not add history. The plan is AD
 Move every route to NestJS and PostgreSQL and delete the old Express app. Four working days, 24 to 27 December 2026, and one
 spare day. Go-live comes after and has no date yet. Docker and deployment files are prepared in another session, not here.
 
-## Done (by 16:25 on 24 December)
+## Done (end of 24 December)
 
-- 468 of the 686 routes are moved and merged; 218 are left on Express. `apps/api/scripts/m2/route-inventory.json` lists them.
+- 565 of the 686 routes are moved and merged (`apps/api/scripts/m2/route-inventory.json`). The 121 left are in lanes 4 and 6;
+  lanes 1 (money), 2 (property), 3 (shop and staff), 5 (reports and portals) and lane 6's utility part are done.
 
-| Lane | Left on 21 Dec | Merged | State |
-| --- | --- | --- | --- |
-| 1 Money | 119 | 117 | `payment-context` (both mounts) is free to move; lane 5's worker has it |
-| 2 Property | 132 | 132 | done |
-| 3 Shop and staff | 121 | 101 | the 20 `/pos` routes move after #347, by the fixes worker |
-| 4 Platform and sign-in | 134 | 44 | `global/company` (14) after #361, then the other `global/*`; sign-in last, own brief |
-| 5 Reports and portals | 91 | 74 | the manager mount's `/sms` (4) and `/reports` (23) in work, then utility |
-| 6 Utility, associations, sales | 89 | 0 | utility by lane 5's worker; associations and sales have no worker yet |
+| Lane | Left | State |
+| --- | --- | --- |
+| 4 Platform and sign-in | 66 | 23 `global/*` reviewed, in CI (#383); billing and payments (14) and integrations (15) in work; sign-in (14) last, own brief |
+| 6 Associations, sales | 55 | associations (31) and sales (24) in work, each with a worker; the sale close and levies get a review |
 
 ## Next
 
-- Three workers, never more here: lane 4 (`C:/dev/dl1`, `darify_lane_4`), lane 5 (`dl2`, `_5`), fixes and `/pos` (`dfix`, `_6`).
-- Open pull requests of all lanes are stacked, "Generated lists" redone on each, and merged in order after one CI round.
+- Three workers, never more here: lane 4 (`C:/dev/dl1`, `darify_lane_4`), associations (`dl2`, `_5`), sales (`dfix`, `_6`).
+- A recorded list needs one order: seed rows distinct on the sort key; a list with no ORDER BY is named `unordered` in its case.
 
 ## Decided by the owner on 24 December
 
-- Shop: a manager sees and sells only in his own Buildings. A tenant's Shop Account is one account and is shown whole.
-- The manager mount's 23 reports show only his own Buildings; one whose data carries no Building stays on Express for now.
+- A manager sees only his own Buildings: the Shop (and sells only there), the 23 reports, Owner Invoices. A tenant's Shop Account is shown whole.
+- SMS reads leave out a switched-off Module's messages. On a user, `isActive` and `twoFactorEnabled` must be true or false.
 
 ## Bugs found during moves (in today's code, not fixed, the move keeps them)
 
@@ -41,16 +38,18 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
   refused; `isActive` that is not true or false deactivates a ledger account; the same payment split sent twice posts twice.
 - Payroll: lines unordered; an advance above the pay is written off silently; a delete can race a line being paid; 500 though
   paid if the status sync fails. Pay setup: no transaction; stale `grossSalary`; an inactive allowance is left out of gross.
+- No fixed order: sales, Companies and utility charges of the same time; platform logins; the payment form's open Invoices.
 - 500 instead of 400: `GET /expenses?skip=-1`; bulk payments all refused; manual journal `lines` not a list; malformed JSON,
-  a body over 50 MB or a refused `Origin` on a webhook (the provider retries); an undecodable id in some URLs; `employeeId`
-  twice on `GET /hrm/payslips`; bad audit-log parameters. Audit log: `limit` has no cap; `/:id` also gives a deleted row.
-- Audit rows of Owner Invoice saves have no Company. The reservation-link limiter counts per process, never in Redis.
-- The utility charges list has no fixed order for rows of the same period end and time (its paging test fails now and then).
+  a body over 50 MB or a refused `Origin` on a webhook; an undecodable id in some URLs; bad audit-log parameters; an upload
+  of a refused type or size on a Company. `GET /global/entitlements/companies/:id` answers 200 for a Company nobody has.
+- "Sales of one day" ends by the server's clock, not UTC. `POST /utility/bills/bulk` has no transaction. Hormuud's status
+  "Undelivered" is read as delivered. Tenant statement: `?buildingId=` does not narrow. Audit log: `limit` has no cap.
+- Audit rows of Owner Invoice and Association saves have no Company. The reservation-link limiter counts per process.
 - Flaky: `scripts/import/load.postgres.test.ts` in CI; locally under load `layer-rule.test.ts` and `hand-back.test.ts` (5 s limit).
 
 ## Open questions for the owner
 
-- The manager gate; the new go-live cut-off; reports whose data carries no Building, once they are named.
+- The manager gate; the new go-live cut-off; what else a manager may see of the whole Company (asked in the session).
 - May a tenant pay online an Invoice marked as not payable online? On a Lease with two Tenants, each sees the Lease's payments.
 - Non-English sorting (closed #61, branch `fix/64-text-collation` kept). #296 to #304 wait for the move; #228, #225 for go-live.
 
@@ -58,3 +57,4 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 
 - Most money columns are still `Float`. They become `Decimal(18,2)` after the move (ADR-060).
 - Old one-off scripts name deleted routers. Pictures for PDFs come only from DigitalOcean storage (`proxy-image/route.ts`).
+  Five end-date columns of Associations and title links were not measured on MongoDB.
