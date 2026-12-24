@@ -36,6 +36,7 @@ import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { codeAt } from "@/platform/authenticator-app/app-code";
+import { SIGN_IN_REFUSED } from "@/lib/sign-in-lock";
 import { sealAppSecret } from "@/platform/authenticator-app/app-secret-crypto";
 import { changesOf, day, NOW, proveSaveRoutes, said, Upload, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
@@ -662,8 +663,6 @@ const cases: SaveRouteCase[] = [
       { why: "a code of five digits", body: { otp: "12345", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }, status: 400, error: "OTP must be 6 digits" },
       { why: "a password the rules refuse", get body() { return { otp: otp.code, newPassword: "no-capitals-1!", confirmPassword: "no-capitals-1!" }; }, status: 400, error: "Password must contain at least one uppercase letter" },
       { why: "two passwords that differ", get body() { return { otp: otp.code, newPassword: NEW_PASSWORD, confirmPassword: "Another-pass-3!" }; }, status: 400, error: "New passwords do not match" },
-      { why: "a wrong code", get body() { return { otp: otp.code === "111111" ? "222222" : "111111", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }; }, status: 401, error: /^Invalid OTP/ },
-      { why: "the password it has", get body() { return { otp: otp.code, newPassword: PASSWORD, confirmPassword: PASSWORD }; }, status: 400, error: "New password must be different from current password" },
     ],
   },
   {
@@ -704,6 +703,13 @@ const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Pr
 const nothingChanged = (changes: Changes) =>
   expect(Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table]) => table)).toEqual([]);
 const RUNS = 10;
+/** The login's count of wrong tries, and the lock they set. */
+const lockOf = async (app: SaveRouteApp, id: string) =>
+  (await app.raw.$queryRawUnsafe<Array<{ n: number; until: Date | null }>>(`SELECT failed_sign_ins AS n, sign_in_locked_until AS until FROM "user" WHERE id = $1`, id))[0];
+const MINUTE = 60_000;
+/** SELF asks for a new password with a code. */
+const confirmWith = (app: SaveRouteApp, code: string, newPassword = NEW_PASSWORD) => app.request(SELF, "POST", "/settings/password/confirm", { otp: code, newPassword, confirmPassword: newPassword });
+const wrongCode = () => (otp.code === "111111" ? "222222" : "111111");
 /** Exactly one of two answers is the winner's status; the other is refused with a 4xx, never a 5xx, and says why. */
 const oneWins = (answers: Answer[], status: number, refused?: [number, string | RegExp]) => {
   expect(answers.filter((a) => a.status === status), "one winner").toHaveLength(1);
@@ -855,6 +861,81 @@ const also = [
     },
   },
   {
+    title: "a new password by code: a wrong code, a code that is not waiting and the password it has are each refused, and each adds one to the login's count of wrong tries",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        expect((await ok(confirmWith(app, wrongCode()), 401)).body).toEqual({ success: false, error: "Invalid OTP. 4 attempts remaining.", code: "INVALID_OTP" });
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 1, until: null });
+        expect((await ok(confirmWith(app, otp.code, PASSWORD), 400)).body).toEqual({ success: false, error: "New password must be different from current password", code: "SAME_PASSWORD" });
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 2, until: null });
+        // The code has run out.
+        vi.setSystemTime(new Date(NOW.getTime() + 11 * MINUTE));
+        expect((await ok(confirmWith(app, otp.code), 401)).body).toEqual({ success: false, error: "OTP not found or already used", code: "INVALID_OTP" });
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 3, until: null });
+        // What the body's own rules refuse is no try.
+        await ok(app.request(SELF, "POST", "/settings/password/confirm", { otp: "12345", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }), 400);
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 3, until: null });
+      });
+      // The count, and nothing else of the login.
+      expect(Object.keys(changes)).toEqual(["user"]);
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toEqual({ ...before, failed_sign_ins: 3 });
+    },
+  },
+  {
+    title: "a new password by code: five refused tries lock the login for fifteen minutes; while it is locked nothing is compared and no code is used; then a right code sets the password",
+    async run(app: SaveRouteApp) {
+      const until = new Date(NOW.getTime() + 15 * MINUTE);
+      for (const [say, tries] of [
+        ["wrong codes", Array.from({ length: 5 }, () => () => [wrongCode(), NEW_PASSWORD, 401] as const)],
+        ["the password it has", Array.from({ length: 5 }, () => () => [otp.code, PASSWORD, 400] as const)],
+        ["both, in turn", Array.from({ length: 5 }, (_, i) => () => (i % 2 ? ([otp.code, PASSWORD, 400] as const) : ([wrongCode(), NEW_PASSWORD, 401] as const)))],
+      ] as const) {
+        await app.restore();
+        for (const [i, made] of tries.entries()) {
+          const [code, password, status] = made();
+          await ok(confirmWith(app, code, password), status);
+          expect(await lockOf(app, SELF.id), `${say}, try ${i + 1}`).toEqual({ n: i + 1, until: i === 4 ? until : null });
+        }
+        const changes = await changesOfRun(app, async () => {
+          // The same answer to the password it has, to another, to a wrong code and to the right one.
+          for (const [code, password] of [[otp.code, PASSWORD], [wrongCode(), PASSWORD], [wrongCode(), NEW_PASSWORD], [otp.code, NEW_PASSWORD]]) {
+            expect((await ok(confirmWith(app, code, password), 423)).body, say).toEqual({ success: false, error: SIGN_IN_REFUSED, code: "LOGIN_LOCKED" });
+          }
+          // It is the lock of the sign-in.
+          expect(said(await ok(app.request(null, "POST", "/auth/login", { email: SELF.email, password: PASSWORD, appCode: codeAt(SELF_APP_KEY, Date.now()) }), 401))).toBe(SIGN_IN_REFUSED);
+          expect(said(await ok(app.request(SELF, "POST", "/settings/reset-password", { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }), 423))).toBe(SIGN_IN_REFUSED);
+        });
+        expect(changes.user?.changed ?? []).toEqual([]);
+      }
+      vi.setSystemTime(new Date(until.getTime() - 1000));
+      const code = (await (await import("@/services/otpService")).createOTP(SELF.email, SELF.id, "password_reset")).otp;
+      await ok(confirmWith(app, code), 423);
+      vi.setSystemTime(until);
+      await ok(confirmWith(app, code));
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 0, until: null });
+    },
+  },
+  {
+    title: "a new password by code: a right code after four refused tries sets the password and clears the count",
+    async run(app: SaveRouteApp) {
+      for (let i = 0; i < 4; i++) await ok(confirmWith(app, wrongCode()), 401);
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 4, until: null });
+      await ok(confirmWith(app, otp.code));
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 0, until: null });
+      const [row] = await app.raw.$queryRawUnsafe<Array<{ password: string }>>(`SELECT password FROM "user" WHERE id = $1`, SELF.id);
+      expect(await bcrypt.compare(NEW_PASSWORD, row.password)).toBe(true);
+    },
+  },
+  {
+    title: "a new password by code: of twenty refused tries at once, five are compared and the rest are answered that the login is locked",
+    async run(app: SaveRouteApp) {
+      const answers = await Promise.all(Array.from({ length: 20 }, () => confirmWith(app, otp.code, PASSWORD)));
+      expect(answers.map((a) => a.status).sort()).toEqual([...Array(5).fill(400), ...Array(15).fill(423)]);
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 5, until: new Date(NOW.getTime() + 15 * MINUTE) });
+    },
+  },
+  {
     title: "a code for a new password, asked by a login whose Company has no e-mail: 503, nothing is sent, and no row is made",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -876,7 +957,10 @@ const also = [
         const again = await ok(app.request(null, "POST", "/settings/password/confirm", body, () => ({ authorization: `Bearer ${token}` })), 401);
         expect(again.body).toMatchObject({ code: "INVALID_OTP" });
       });
-      nothingChanged(changes);
+      // The refused try is counted, and nothing else changes.
+      expect(Object.keys(changes)).toEqual(["user"]);
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toEqual({ ...before, failed_sign_ins: 1 });
     },
   },
   {
