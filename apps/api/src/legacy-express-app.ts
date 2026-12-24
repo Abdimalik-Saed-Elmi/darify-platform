@@ -15,7 +15,7 @@ import settingsRoutes from "./routes/settings/settings.Routes";
 import globalRoutes from "./routes/global";
 import fileUploadErrorHandler from "./middlewares/fileUploadErrorHandler";
 import { sanitizeAll } from "./middlewares/sanitize";
-import { apiLogger } from "./middlewares/api-logger";
+import { apiLogger, redactUrl } from "./middlewares/api-logger";
 import adminRoutes from "./routes/admin";
 import managerRoutes from "./routes/manager/Manager.Routes";
 import tenantPortalRoutes from "./routes/tenant/TenantPortal.Routes";
@@ -205,7 +205,7 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
   useFront(
     morgan((tokens, req, res) => {
       const method = tokens["method-colored"](req, res);
-      const url = chalk.cyan(tokens.url(req, res));
+      const url = chalk.cyan(redactUrl(tokens.url(req, res) ?? ""));
       const status = tokens["status-colored"](req, res);
       const responseTime = chalk.gray(`${tokens["response-time"](req, res)}ms`);
       return `${chalk.gray(`[${new Date().toLocaleTimeString()}]`)} ${method} ${url} ${status} ${responseTime}`;
