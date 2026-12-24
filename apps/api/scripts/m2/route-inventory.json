@@ -1,7 +1,7 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T05:40:47.000Z",
+  "takenAt": "2026-12-24T09:36:47.271Z",
   "totals": {
     "registrations": 585,
     "byMethod": {
@@ -1643,6 +1643,11 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/dashboard",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/admin/expenses",
       "servedBy": "nest",
       "counted": "reads"
@@ -2713,6 +2718,121 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/reports/account-statement",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/building-performance",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/communication/sms-by-building",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/communication/sms-delivery",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/communication/sms-export",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/communication/sms-failed",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/dashboard-financials",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/expense-analysis",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/expenses",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/lease-analytics",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/maintenance-costs",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/maintenance-summary",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/monthly-income",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/occupancy",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/occupancy-vacancy",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/outstanding",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/overdue",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/rent-collection",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/stock-valuation",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/tenant-history",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/tenant-statement",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/reports/utility-profit",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/admin/reservations",
       "servedBy": "nest",
       "counted": "reads"
@@ -3303,6 +3423,16 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/global/dashboard/overview",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/dashboard/platform",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/global/plans",
       "servedBy": "nest",
       "counted": "reads"
@@ -3399,6 +3529,16 @@
     },
     {
       "route": "GET /api/v1/global/promo-codes/:id/usages",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/reports/companies-financials",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/reports/platform-summary",
       "servedBy": "nest",
       "counted": "reads"
     },
@@ -3526,6 +3666,11 @@
       "route": "POST /api/v1/manager/buildings/upload/:buildingId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/dashboard",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/manager/expenses",
@@ -4511,6 +4656,11 @@
       "route": "PUT /api/v1/utility/active-company",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/utility/dashboard",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/utility/my-companies",

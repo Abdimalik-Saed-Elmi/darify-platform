@@ -976,6 +976,10 @@ proveSaveRoutes({
   reads: {
     recording: path.join(__dirname, "__recordings__", "utility-reads.json"),
     cases: reads,
-    named: PORTAL_READS,
+    named: {
+      ...PORTAL_READS,
+      // ADR-060, lane 5: the Service Provider's dashboard moved with the reports and is asked in their test file.
+      "GET /api/v1/utility/dashboard": "Asked in report-read-routes.postgres.test.ts, with the other dashboards.",
+    },
   },
 });

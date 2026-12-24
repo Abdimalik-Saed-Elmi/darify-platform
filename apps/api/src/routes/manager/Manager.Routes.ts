@@ -6,7 +6,6 @@ import { UserRole } from "@prisma/client";
 import { requireManagerScope, requireManagerTenantVisible, requireManagerVisibleTenantIds } from "@/utils/manager-scope";
 import {
   getManagerCommunication,
-  getManagerDashboard,
 } from "@/controller/manager/ManagerController";
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
@@ -23,7 +22,7 @@ router.use(requireWritableCompany);
 router.use(checkRole([UserRole.MANAGER]));
 router.use(requireManagerScope);
 
-router.get("/dashboard", getManagerDashboard);
+// ADR-060: GET /dashboard is served by NestJS (src/routes/nest/binders/reports.ts).
 router.get("/communication", getManagerCommunication);
 // ADR-060: GET /financials is served by NestJS (src/business/pm/manager-financials).
 

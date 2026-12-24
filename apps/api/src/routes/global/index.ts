@@ -25,12 +25,10 @@ import { createUser, deleteUser, getAllUsers, getUserById, resetUserApp, unlockU
 // Phase 6: invite a login to set its own password (and re-invite when one has gone stale).
 import { inviteUserToSetPassword } from "@/controller/global/user/UserInvitationController";
 // Import the route modules
-import dashboardRoutes from "./dashboardRoutes";
 import settingsRoutes from "./settingsRoutes";
 import integrationSettingsRoutes from "./integrationSettingsRoutes";
 import emailTemplatesRoutes from "./email-templates.Routes";
 import notificationRoutes from "./notificationRoutes";
-import globalReportRoutes from "./report/Report.Routes";
 import billingRoutes from "./billingRoutes";
 import paymentsRoutes from "./paymentsRoutes";
 // ----- brief 9 SW -----
@@ -73,14 +71,13 @@ globalRoutes.post("/user/invite/:id", inviteUserToSetPassword); // Phase 6: invi
 
 
 // Mount sub-routes
-globalRoutes.use("/dashboard", dashboardRoutes);
+// ADR-060: /dashboard and /reports are served by NestJS (src/routes/nest/binders/reports.ts).
 globalRoutes.use("/settings", settingsRoutes);
 globalRoutes.use("/settings/integrations", integrationSettingsRoutes);
 globalRoutes.use("/settings/email-templates", emailTemplatesRoutes);
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of
 // them, behind this same chain.
 globalRoutes.use("/notifications", notificationRoutes);
-globalRoutes.use("/reports", globalReportRoutes);
 // #204: /plans and /promo-codes - the plan catalogue and the promo codes - are served by NestJS
 // (src/platform/billing/catalogue), behind this same chain.
 // Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan. #153: /selling - the
