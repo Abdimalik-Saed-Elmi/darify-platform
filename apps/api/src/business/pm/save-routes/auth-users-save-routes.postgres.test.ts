@@ -128,7 +128,7 @@ const UNIT = { h1: hexId(0x1301), b1: hexId(0x1302), foreign: hexId(0x1303) };
 const TENANT = { h1: hexId(0x2301), h2: hexId(0x2302), b1: hexId(0x2303), foreign: hexId(0x2304) };
 const LEASE = { h1: hexId(0x4301), b1: hexId(0x4302), foreign: hexId(0x4303) };
 /** A Company's books alarm, and the platform's process faults (an audit row of action PROCESS_FAULT). */
-const ALARM = { own: hexId(0x6301), foreign: hexId(0x6302), platform: hexId(0x6303), companyFault: hexId(0x6304) };
+const ALARM = { own: hexId(0x6301), foreign: hexId(0x6302), platform: hexId(0x6303), companyFault: hexId(0x6304), ownOlder: hexId(0x6305), platformOlder: hexId(0x6306) };
 /** Invitations: open, used and expired, each for STAFF. The token is what the e-mail carries; the row holds its hash. */
 const TOKEN = { open: "a1".repeat(32), used: "b2".repeat(32), expired: "c3".repeat(32), unknown: "d4".repeat(32) };
 const INVITATION = { open: hexId(0x6311), used: hexId(0x6312), expired: hexId(0x6313) };
@@ -184,6 +184,10 @@ async function seed(app: SaveRouteApp) {
   await add("posting_failure", { id: ALARM.foreign, company_id: D, operation: "postInvoice", source_type: "INVOICE", error_name: "LedgerError", error_message: "Unbalanced" });
   await add("audit_log", { id: ALARM.platform, action: "PROCESS_FAULT", entity_type: "PROCESS", description: "A job stopped", is_deleted: false });
   await add("audit_log", { id: ALARM.companyFault, action: "PROCESS_FAULT", entity_type: "PROCESS", description: "A Company's job stopped", company_id: C, is_deleted: false });
+
+  // Older alarms, for the lists: each message holds a key, which a screen may not show.
+  await add("posting_failure", { id: ALARM.ownOlder, company_id: C, operation: "RENT_PERIOD_PART_BILLED", source_type: "LEASE", source_id: LEASE.h1, error_name: "Notice", error_message: `apiKey=${fake.FAKE.resendKey} was refused`, created_at: day("2026-12-01") });
+  await add("audit_log", { id: ALARM.platformOlder, action: "PROCESS_FAULT", entity_type: "PROCESS", entity_id: "UNHANDLED_REJECTION", description: `password=${fake.FAKE.smsPassword} was refused`, is_deleted: false, timestamp: day("2026-12-01") });
 
   for (const [id, token, expires, accepted] of [[INVITATION.open, TOKEN.open, "2026-12-12", null], [INVITATION.used, TOKEN.used, "2026-12-12", day("2026-12-09")], [INVITATION.expired, TOKEN.expired, "2026-12-08", null]] as const) {
     await add("platform_user_invitations", { id, user_id: STAFF.id, company_id: C, email: STAFF.email, token_hash: tokenHash(token), expires_at: day(expires), accepted_at: accepted, created_by_id: PLATFORM.id });
@@ -2173,6 +2177,20 @@ const also = [
     },
   },
   {
+    title: "GET /admin/automation/jobs: a Company sees its own last run, and another Company does not",
+    async run(app: SaveRouteApp) {
+      const lastRun = async (who: Actor) => {
+        const answer = await app.request(who, "GET", "/admin/automation/jobs");
+        expect(answer.status).toBe(200);
+        return answer.body?.data.jobs.find((j: { name: string }) => j.name === "lease-auto-expire").lastRun;
+      };
+      const ran = await app.request(ADMIN, "POST", "/admin/automation/run/lease-auto-expire");
+      expect(ran.status).toBe(200);
+      expect(await lastRun(ADMIN)).toEqual(ran.body?.data);
+      expect(await lastRun(D_ADMIN)).toBeNull();
+    },
+  },
+  {
     title: `an alarm marked seen twice at once, ${RUNS} runs: one mark; both answer 200 with it`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
@@ -2189,7 +2207,7 @@ const also = [
   },
 ];
 
-// ------------------------------------------------------------------ the reads of a Building's logins (ADR-060; pg-read-routes.ts)
+// ------------------------------------------------------------------ the reads (ADR-060; pg-read-routes.ts)
 
 const REFUSED_ASKS: ReadAsk[] = [
   { why: "a manager is refused", actor: MANAGER },
@@ -2197,7 +2215,41 @@ const REFUSED_ASKS: ReadAsk[] = [
   { why: "an Owner is refused", actor: OWNER_USER },
   { why: "nobody signed in", actor: null },
 ];
+const PLATFORM_REFUSED: ReadAsk[] = [{ why: "a Company's admin is refused", actor: ADMIN }, ...REFUSED_ASKS];
 const reads: ReadRouteCase[] = [
+  // Module access, the alarms and the automation (admin), and the platform's alarms.
+  {
+    route: "GET /module-access",
+    mounts: ["admin"],
+    asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...REFUSED_ASKS],
+  },
+  ...([["admin", REFUSED_ASKS], ["global", PLATFORM_REFUSED]] as const).map(
+    ([mount, refused]): ReadRouteCase => ({
+      route: "GET /alarms",
+      mounts: [mount],
+      asks: [
+        { why: "the first page" },
+        { why: "one a page", query: "limit=1" },
+        { why: "before a day", query: "before=2026-12-05" },
+        { why: "another Company named in the query changes nothing", query: `companyId=${D}` },
+        { why: "bad input: a page size over the most", query: "limit=201" },
+        { why: "bad input: a page size that is none", query: "limit=none" },
+        { why: "bad input: a day that is none", query: "before=none" },
+        ...(mount === "admin" ? [{ why: "another Company's admin sees its own", actor: D_ADMIN }] : []),
+        ...refused,
+      ],
+    }),
+  ),
+  {
+    route: "GET /automation/jobs",
+    mounts: ["admin"],
+    asks: [{ why: "bad input: another Company named in the query changes nothing", actor: D_ADMIN, query: `companyId=${C}` }, { why: "a Company that ran none", actor: D_ADMIN }, ...REFUSED_ASKS],
+  },
+  {
+    route: "GET /settings/automation",
+    mounts: ["admin"],
+    asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...REFUSED_ASKS],
+  },
   {
     route: "GET /branches/:branchId/users",
     mounts: ["admin"],
@@ -2234,7 +2286,7 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "auth/",
   "(admin|manager)/users(/|$)",
   "admin/(alarms|automation|branches/:branchId/users|chat|messages|module-access|settings/automation|sms/bulk)(/|$)",
-  "global/(alarms/|company/branches/|notifications/messages(/|$)|user/)",
+  "global/(alarms(/|$)|company/branches/|notifications/messages(/|$)|user/)",
   "global/settings/integrations/(email|sms|whatsapp)(/|$)",
 ].join("|")})`);
 const NOT_SIGNED_IN = { who: NOBODY, actor: null, status: 401, error: "Access denied. No token provided." };

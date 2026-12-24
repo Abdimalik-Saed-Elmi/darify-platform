@@ -1,4 +1,391 @@
 {
+  "admin | GET /alarms | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /alarms | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /alarms | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /alarms | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006301",
+            "source": "POSTING_FAILURE",
+            "what": "Postinvoice failed: LedgerError",
+            "detail": "Unbalanced",
+            "raisedBy": "postInvoice",
+            "about": "INVOICE",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          },
+          {
+            "id": "000000000000000000006305",
+            "source": "POSTING_FAILURE",
+            "what": "Rent period billed in part by hand",
+            "detail": "apiKey=<redacted> was refused",
+            "raisedBy": "RENT_PERIOD_PART_BILLED",
+            "about": "LEASE 000000000000000000004301",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
+      }
+    }
+  },
+  "admin | GET /alarms | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006302",
+            "source": "POSTING_FAILURE",
+            "what": "Postinvoice failed: LedgerError",
+            "detail": "Unbalanced",
+            "raisedBy": "postInvoice",
+            "about": "INVOICE",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 1
+      }
+    }
+  },
+  "admin | GET /alarms | bad input: a day that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006301",
+            "source": "POSTING_FAILURE",
+            "what": "Postinvoice failed: LedgerError",
+            "detail": "Unbalanced",
+            "raisedBy": "postInvoice",
+            "about": "INVOICE",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          },
+          {
+            "id": "000000000000000000006305",
+            "source": "POSTING_FAILURE",
+            "what": "Rent period billed in part by hand",
+            "detail": "apiKey=<redacted> was refused",
+            "raisedBy": "RENT_PERIOD_PART_BILLED",
+            "about": "LEASE 000000000000000000004301",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
+      }
+    }
+  },
+  "admin | GET /alarms | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "Invalid query"
+    }
+  },
+  "admin | GET /alarms | bad input: a page size that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "Invalid query"
+    }
+  },
+  "admin | GET /alarms | before a day": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006305",
+            "source": "POSTING_FAILURE",
+            "what": "Rent period billed in part by hand",
+            "detail": "apiKey=<redacted> was refused",
+            "raisedBy": "RENT_PERIOD_PART_BILLED",
+            "about": "LEASE 000000000000000000004301",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
+      }
+    }
+  },
+  "admin | GET /alarms | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /alarms | one a page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006301",
+            "source": "POSTING_FAILURE",
+            "what": "Postinvoice failed: LedgerError",
+            "detail": "Unbalanced",
+            "raisedBy": "postInvoice",
+            "about": "INVOICE",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": "<the real clock>",
+        "unseen": 2
+      }
+    }
+  },
+  "admin | GET /alarms | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006301",
+            "source": "POSTING_FAILURE",
+            "what": "Postinvoice failed: LedgerError",
+            "detail": "Unbalanced",
+            "raisedBy": "postInvoice",
+            "about": "INVOICE",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          },
+          {
+            "id": "000000000000000000006305",
+            "source": "POSTING_FAILURE",
+            "what": "Rent period billed in part by hand",
+            "detail": "apiKey=<redacted> was refused",
+            "raisedBy": "RENT_PERIOD_PART_BILLED",
+            "about": "LEASE 000000000000000000004301",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
+      }
+    }
+  },
+  "admin | GET /automation/jobs | a Company that ran none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "jobs": [
+          {
+            "name": "rent-due-reminders",
+            "lastRun": null
+          },
+          {
+            "name": "rent-overdue",
+            "lastRun": null
+          },
+          {
+            "name": "owner-invoice-overdue",
+            "lastRun": null
+          },
+          {
+            "name": "lease-expiry-reminders",
+            "lastRun": null
+          },
+          {
+            "name": "lease-auto-expire",
+            "lastRun": null
+          },
+          {
+            "name": "maintenance-idle",
+            "lastRun": null
+          },
+          {
+            "name": "auto-generate-invoices",
+            "lastRun": null
+          },
+          {
+            "name": "membership-expiry",
+            "lastRun": null
+          },
+          {
+            "name": "scheduled-demo-messages",
+            "lastRun": null
+          }
+        ],
+        "available": [
+          "rent-due-reminders",
+          "rent-overdue",
+          "owner-invoice-overdue",
+          "lease-expiry-reminders",
+          "lease-auto-expire",
+          "maintenance-idle",
+          "auto-generate-invoices",
+          "membership-expiry",
+          "scheduled-demo-messages"
+        ]
+      }
+    }
+  },
+  "admin | GET /automation/jobs | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /automation/jobs | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /automation/jobs | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /automation/jobs | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "jobs": [
+          {
+            "name": "rent-due-reminders",
+            "lastRun": null
+          },
+          {
+            "name": "rent-overdue",
+            "lastRun": null
+          },
+          {
+            "name": "owner-invoice-overdue",
+            "lastRun": null
+          },
+          {
+            "name": "lease-expiry-reminders",
+            "lastRun": null
+          },
+          {
+            "name": "lease-auto-expire",
+            "lastRun": null
+          },
+          {
+            "name": "maintenance-idle",
+            "lastRun": null
+          },
+          {
+            "name": "auto-generate-invoices",
+            "lastRun": null
+          },
+          {
+            "name": "membership-expiry",
+            "lastRun": null
+          },
+          {
+            "name": "scheduled-demo-messages",
+            "lastRun": null
+          }
+        ],
+        "available": [
+          "rent-due-reminders",
+          "rent-overdue",
+          "owner-invoice-overdue",
+          "lease-expiry-reminders",
+          "lease-auto-expire",
+          "maintenance-idle",
+          "auto-generate-invoices",
+          "membership-expiry",
+          "scheduled-demo-messages"
+        ]
+      }
+    }
+  },
+  "admin | GET /automation/jobs | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "admin | GET /branches/:branchId/users | a manager is refused": {
     "status": 403,
     "body": {
@@ -329,6 +716,914 @@
         "lastLogin": null,
         "createdAt": "2026-10-07T00:00:00.000Z",
         "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /module-access | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /module-access | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /module-access | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /module-access | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "modules": [
+          {
+            "capability": "assoc",
+            "name": "Association Management",
+            "entitlement": null,
+            "currentUse": {
+              "use": "none",
+              "reason": "NO_ENTITLEMENT",
+              "warning": null
+            }
+          },
+          {
+            "capability": "sales",
+            "name": "Real Estate",
+            "entitlement": null,
+            "currentUse": {
+              "use": "none",
+              "reason": "NO_ENTITLEMENT",
+              "warning": null
+            }
+          }
+        ],
+        "users": [
+          {
+            "id": "00000000000000000000a304",
+            "name": "Farah",
+            "email": "farah@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a305",
+            "name": "Liban",
+            "email": "liban@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a30a",
+            "name": "Ubah",
+            "email": "ubah@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /module-access | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "modules": [
+          {
+            "capability": "assoc",
+            "name": "Association Management",
+            "entitlement": {
+              "id": "000000000000000000006321",
+              "companyId": "000000000000000000000c0c",
+              "capability": "assoc",
+              "source": "plan",
+              "status": "active",
+              "startsOn": "2026-01-01T00:00:00.000Z",
+              "endsOn": null,
+              "trialEndsOn": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z"
+            },
+            "currentUse": {
+              "use": "full",
+              "reason": "ACTIVE",
+              "warning": null
+            }
+          },
+          {
+            "capability": "sales",
+            "name": "Real Estate",
+            "entitlement": null,
+            "currentUse": {
+              "use": "none",
+              "reason": "NO_ENTITLEMENT",
+              "warning": null
+            }
+          }
+        ],
+        "users": [
+          {
+            "id": "00000000000000000000a301",
+            "name": "Ahmed",
+            "email": "ahmed@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a310",
+            "name": "Anab",
+            "email": "anab@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a312",
+            "name": "Ayaan",
+            "email": "ayaan@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a311",
+            "name": "Deqa",
+            "email": "deqa@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a302",
+            "name": "Hassan",
+            "email": "hassan@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a30f",
+            "name": "Hibo",
+            "email": "hibo@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a30e",
+            "name": "Khadar",
+            "email": "khadar@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a307",
+            "name": "Mahad",
+            "email": "mahad@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a309",
+            "name": "Sagal",
+            "email": "sagal@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a30d",
+            "name": "Warsame",
+            "email": "warsame@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a303",
+            "name": "Yusuf",
+            "email": "yusuf@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /module-access | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /module-access | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "modules": [
+          {
+            "capability": "assoc",
+            "name": "Association Management",
+            "entitlement": {
+              "id": "000000000000000000006321",
+              "companyId": "000000000000000000000c0c",
+              "capability": "assoc",
+              "source": "plan",
+              "status": "active",
+              "startsOn": "2026-01-01T00:00:00.000Z",
+              "endsOn": null,
+              "trialEndsOn": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z"
+            },
+            "currentUse": {
+              "use": "full",
+              "reason": "ACTIVE",
+              "warning": null
+            }
+          },
+          {
+            "capability": "sales",
+            "name": "Real Estate",
+            "entitlement": null,
+            "currentUse": {
+              "use": "none",
+              "reason": "NO_ENTITLEMENT",
+              "warning": null
+            }
+          }
+        ],
+        "users": [
+          {
+            "id": "00000000000000000000a301",
+            "name": "Ahmed",
+            "email": "ahmed@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a310",
+            "name": "Anab",
+            "email": "anab@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a312",
+            "name": "Ayaan",
+            "email": "ayaan@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a311",
+            "name": "Deqa",
+            "email": "deqa@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a302",
+            "name": "Hassan",
+            "email": "hassan@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a30f",
+            "name": "Hibo",
+            "email": "hibo@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a30e",
+            "name": "Khadar",
+            "email": "khadar@example.test",
+            "role": "ADMIN",
+            "access": {
+              "assoc": {
+                "granted": true,
+                "explicit": false
+              },
+              "sales": {
+                "granted": true,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a307",
+            "name": "Mahad",
+            "email": "mahad@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a309",
+            "name": "Sagal",
+            "email": "sagal@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a30d",
+            "name": "Warsame",
+            "email": "warsame@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          },
+          {
+            "id": "00000000000000000000a303",
+            "name": "Yusuf",
+            "email": "yusuf@example.test",
+            "role": "MANAGER",
+            "access": {
+              "assoc": {
+                "granted": false,
+                "explicit": false
+              },
+              "sales": {
+                "granted": false,
+                "explicit": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /settings/automation | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /settings/automation | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /settings/automation | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /settings/automation | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "automationEnabled": true,
+        "rentReminderDays": [
+          7,
+          3,
+          1
+        ],
+        "leaseExpiryReminderDays": [
+          60,
+          30,
+          7
+        ],
+        "maintenanceIdleHours": 48,
+        "emailChannelEnabled": false,
+        "smsChannelEnabled": false,
+        "autoInvoiceEnabled": false,
+        "autoInvoiceDayOfMonth": 1,
+        "autoInvoiceHour": 2,
+        "billingPeriodStandard": "LEASE_MONTHS",
+        "invoiceDueDay": 5,
+        "timezone": "Africa/Mogadishu"
+      }
+    }
+  },
+  "admin | GET /settings/automation | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "automationEnabled": true,
+        "rentReminderDays": [
+          7,
+          3,
+          1
+        ],
+        "leaseExpiryReminderDays": [
+          60,
+          30,
+          7
+        ],
+        "maintenanceIdleHours": 48,
+        "emailChannelEnabled": false,
+        "smsChannelEnabled": false,
+        "autoInvoiceEnabled": false,
+        "autoInvoiceDayOfMonth": 1,
+        "autoInvoiceHour": 2,
+        "billingPeriodStandard": "LEASE_MONTHS",
+        "invoiceDueDay": 5,
+        "timezone": "Africa/Mogadishu"
+      }
+    }
+  },
+  "admin | GET /settings/automation | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /settings/automation | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "automationEnabled": true,
+        "rentReminderDays": [
+          7,
+          3,
+          1
+        ],
+        "leaseExpiryReminderDays": [
+          60,
+          30,
+          7
+        ],
+        "maintenanceIdleHours": 48,
+        "emailChannelEnabled": false,
+        "smsChannelEnabled": false,
+        "autoInvoiceEnabled": false,
+        "autoInvoiceDayOfMonth": 1,
+        "autoInvoiceHour": 2,
+        "billingPeriodStandard": "LEASE_MONTHS",
+        "invoiceDueDay": 5,
+        "timezone": "Africa/Mogadishu"
+      }
+    }
+  },
+  "global | GET /alarms | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /alarms | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /alarms | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /alarms | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /alarms | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006303",
+            "source": "PROCESS_FAULT",
+            "what": "Process fault",
+            "detail": "A job stopped",
+            "raisedBy": "PROCESS_FAULT",
+            "about": "",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          },
+          {
+            "id": "000000000000000000006306",
+            "source": "PROCESS_FAULT",
+            "what": "Unhandled rejection",
+            "detail": "password=<redacted> was refused",
+            "raisedBy": "UNHANDLED_REJECTION",
+            "about": "",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
+      }
+    }
+  },
+  "global | GET /alarms | bad input: a day that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006303",
+            "source": "PROCESS_FAULT",
+            "what": "Process fault",
+            "detail": "A job stopped",
+            "raisedBy": "PROCESS_FAULT",
+            "about": "",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          },
+          {
+            "id": "000000000000000000006306",
+            "source": "PROCESS_FAULT",
+            "what": "Unhandled rejection",
+            "detail": "password=<redacted> was refused",
+            "raisedBy": "UNHANDLED_REJECTION",
+            "about": "",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
+      }
+    }
+  },
+  "global | GET /alarms | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "Invalid query"
+    }
+  },
+  "global | GET /alarms | bad input: a page size that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "Invalid query"
+    }
+  },
+  "global | GET /alarms | before a day": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006306",
+            "source": "PROCESS_FAULT",
+            "what": "Unhandled rejection",
+            "detail": "password=<redacted> was refused",
+            "raisedBy": "UNHANDLED_REJECTION",
+            "about": "",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
+      }
+    }
+  },
+  "global | GET /alarms | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /alarms | one a page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006303",
+            "source": "PROCESS_FAULT",
+            "what": "Process fault",
+            "detail": "A job stopped",
+            "raisedBy": "PROCESS_FAULT",
+            "about": "",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": "<the real clock>",
+        "unseen": 2
+      }
+    }
+  },
+  "global | GET /alarms | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000006303",
+            "source": "PROCESS_FAULT",
+            "what": "Process fault",
+            "detail": "A job stopped",
+            "raisedBy": "PROCESS_FAULT",
+            "about": "",
+            "at": "<the real clock>",
+            "seenAt": null,
+            "seenById": null
+          },
+          {
+            "id": "000000000000000000006306",
+            "source": "PROCESS_FAULT",
+            "what": "Unhandled rejection",
+            "detail": "password=<redacted> was refused",
+            "raisedBy": "UNHANDLED_REJECTION",
+            "about": "",
+            "at": "2026-12-01T00:00:00.000Z",
+            "seenAt": null,
+            "seenById": null
+          }
+        ],
+        "nextBefore": null,
+        "unseen": 2
       }
     }
   }

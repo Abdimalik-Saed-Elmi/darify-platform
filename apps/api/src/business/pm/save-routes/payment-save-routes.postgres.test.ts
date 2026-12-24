@@ -1453,6 +1453,28 @@ const also = [
     },
   },
   {
+    // Not a recorded read: the answer holds the stand-in's address, whose port changes on every run.
+    title: "GET /admin/settings/waafipay: each Company's admin reads its own settings, and no key",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      for (const [who, merchantUid, apiUserId, account, token] of [[ADMIN, "M-C", "user-c", CASH.mobile, CALLBACK.token], [D_ADMIN, "M-D", "user-d", CASH.foreign, "callback-token-of-d"]] as const) {
+        const answer = await app.request(who, "GET", "/admin/settings/waafipay");
+        expect({ status: answer.status, body: answer.body }).toEqual({
+          status: 200,
+          body: {
+            success: true,
+            data: {
+              configured: true, cryptoConfigured: true, merchantUid, apiUserId, environment: "SANDBOX", apiUrl: app.waafi.url, defaultCurrency: "USD", defaultAccountId: account, apiKeyConfigured: true, lastVerifiedAt: null,
+              webhookUrlHint: expect.stringMatching(new RegExp(`/api/v1/webhooks/waafipay/callback\\?token=${token}$`)), webhookSecretConfigured: true, webhookSigningSecretConfigured: true,
+            },
+          },
+        });
+        for (const key of [API_KEY, CALLBACK.signing]) expect(answer.text).not.toContain(key);
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
     title: "saving and testing the WaafiPay settings writes no key to a log",
     async run(app: SaveRouteApp) {
       const lines: string[] = [];
@@ -1623,6 +1645,15 @@ const reads: ReadRouteCase[] = [
       { why: "bad input: a month that is none", query: "periodMode=month&month=nonsense" },
       ...ANYONE_ELSE.filter((a) => !("mounts" in a) || a.mounts[0] === "manager"),
       { why: "an admin is refused the manager mount", actor: ADMIN },
+    ],
+  },
+  {
+    route: "GET /settings/waafipay",
+    mounts: ["admin"],
+    asks: [
+      { why: "a Company with nothing set up", actor: S_ADMIN },
+      { why: "bad input: another Company named in the query changes nothing", actor: S_ADMIN, query: `companyId=${C}` },
+      MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN,
     ],
   },
   // The providers' addresses, opened with GET: nobody is signed in, and no message without a signature is believed.

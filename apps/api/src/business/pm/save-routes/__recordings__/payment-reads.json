@@ -5741,6 +5741,80 @@
       }
     }
   },
+  "admin | GET /settings/waafipay | a Company with nothing set up": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "configured": false,
+        "cryptoConfigured": true,
+        "merchantUid": "",
+        "apiUserId": "",
+        "environment": "SANDBOX",
+        "apiUrl": "",
+        "defaultCurrency": "USD",
+        "defaultAccountId": "",
+        "apiKeyConfigured": false,
+        "lastVerifiedAt": null,
+        "webhookUrlHint": "http://localhost:3000/api/v1/webhooks/waafipay/callback?token=<webhook_secret>",
+        "webhookSecretConfigured": false,
+        "webhookSigningSecretConfigured": false
+      }
+    }
+  },
+  "admin | GET /settings/waafipay | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /settings/waafipay | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /settings/waafipay | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "configured": false,
+        "cryptoConfigured": true,
+        "merchantUid": "",
+        "apiUserId": "",
+        "environment": "SANDBOX",
+        "apiUrl": "",
+        "defaultCurrency": "USD",
+        "defaultAccountId": "",
+        "apiKeyConfigured": false,
+        "lastVerifiedAt": null,
+        "webhookUrlHint": "http://localhost:3000/api/v1/webhooks/waafipay/callback?token=<webhook_secret>",
+        "webhookSecretConfigured": false,
+        "webhookSigningSecretConfigured": false
+      }
+    }
+  },
+  "admin | GET /settings/waafipay | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a manager of another Building": {
     "status": 403,
     "body": {
