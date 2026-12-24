@@ -13,7 +13,7 @@
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import { day, proveSaveRoutes, type Actor, type SaveRouteApp } from "@/test-support/pg-save-routes";
-import { ADMIN, AMINA, BAKARA, BATCH, C, CALI, HODAN, MANAGER, OTHER_MANAGER, seed, TENANT } from "@/test-support/reports-and-portals-seed";
+import { ADMIN, AMINA, BAKARA, BATCH, C, CALI, CASH, D_BUILDING, HODAN, MANAGER, OTHER_MANAGER, seed, TENANT } from "@/test-support/reports-and-portals-seed";
 
 const TO_BAKARA = hexId(0x8903);
 const TO_EVERYONE = hexId(0x8904);
@@ -51,6 +51,17 @@ const idsOf = (rows: Array<{ id: string }>) => rows.map((r) => r.id);
 const batches = async (app: SaveRouteApp, actor: Actor, path: string) => {
   const { body } = await read(app, actor, path);
   return idsOf(body?.data.recentBatches ?? body?.data);
+};
+
+/** The reports whose rows belong to a Building, over the last quarter where the report takes days. */
+const QUARTER = "from=2026-10-01&to=2026-12-31";
+const REPORTS: Record<string, string> = {
+  "utility-profit": "fromMonth=2026-10&toMonth=2026-12",
+  ...Object.fromEntries([
+    "communication/sms-delivery", "communication/sms-failed", "communication/sms-by-building", "communication/rent-reminder-effectiveness", "communication/sms-export",
+    "dashboard-financials", "maintenance-summary", "rent-collection", "expenses", "occupancy-vacancy", "maintenance-costs", "monthly-income", "overdue", "outstanding",
+    "occupancy", "lease-analytics", "expense-analysis", "building-performance",
+  ].map((report) => [report, QUARTER])),
 };
 
 proveSaveRoutes({
@@ -100,6 +111,46 @@ proveSaveRoutes({
         expect(await messages(OTHER_MANAGER)).toContain(named);
         expect(await messages(MANAGER)).toContain(inHodan);
         expect(await batches(app, MANAGER, "/manager/sms/batches")).not.toContain(TO_BAKARA);
+      },
+    },
+    // Each of the two manages one Building, so his whole report is the administrator's report of that Building.
+    ...Object.entries(REPORTS).map(([report, dates]) => ({
+      title: `the report ${report}: a manager's holds his Buildings only, and a Building he does not manage is refused`,
+      async run(app: SaveRouteApp) {
+        const ofOne = async (buildingId: string) => (await read(app, ADMIN, `/admin/reports/${report}?${dates}&buildingId=${buildingId}`)).text;
+        const [whole, hodan, bakara] = [(await read(app, ADMIN, `/admin/reports/${report}?${dates}`)).text, await ofOne(HODAN), await ofOne(BAKARA)];
+        expect(new Set([whole, hodan, bakara]).size).toBe(3);
+        for (const [manager, his, own, other] of [[MANAGER, HODAN, hodan, BAKARA], [OTHER_MANAGER, BAKARA, bakara, HODAN]] as const) {
+          expect((await read(app, manager, `/manager/reports/${report}?${dates}`)).text).toBe(own);
+          expect((await read(app, manager, `/manager/reports/${report}?${dates}&buildingId=${his}`)).text).toBe(own);
+          const refused = await app.request(manager, "GET", `/manager/reports/${report}?${dates}&buildingId=${other}`);
+          expect([refused.status, refused.body?.code]).toEqual([403, "BUILDING_ACCESS_DENIED"]);
+          const foreign = await app.request(manager, "GET", `/manager/reports/${report}?${dates}&buildingId=${D_BUILDING}`);
+          expect(foreign.status).toBe(404);
+        }
+      },
+    })),
+    ...["tenant-history", "tenant-statement"].map((report) => ({
+      title: `the report ${report}: a manager's is of a Tenant of his Buildings, and a Building he does not manage is refused`,
+      async run(app: SaveRouteApp) {
+        for (const [manager, his, tenant, other, stranger] of [[MANAGER, HODAN, TENANT.h1, BAKARA, TENANT.b1], [OTHER_MANAGER, BAKARA, TENANT.b1, HODAN, TENANT.h1]] as const) {
+          const ask = (query: string) => app.request(manager, "GET", `/manager/reports/${report}?${QUARTER}&${query}`);
+          expect((await ask(`tenantId=${tenant}`)).status).toBe(200);
+          expect((await ask(`tenantId=${tenant}&buildingId=${his}`)).status).toBe(200);
+          for (const query of [`tenantId=${stranger}`, `tenantId=${tenant}&buildingId=${other}`]) {
+            const refused = await ask(query);
+            expect([refused.status, refused.body?.code], query).toEqual([403, "BUILDING_ACCESS_DENIED"]);
+          }
+        }
+      },
+    })),
+    {
+      title: "the Account Statement and the stock valuation carry no Building: a manager gets the whole Company's, as the administrator does",
+      async run(app) {
+        for (const report of [`account-statement?accountId=${CASH.bank}&${QUARTER}`, "stock-valuation?asOf=2026-12-10"]) {
+          const whole = (await read(app, ADMIN, `/admin/reports/${report}`)).text;
+          for (const manager of [MANAGER, OTHER_MANAGER]) expect((await read(app, manager, `/manager/reports/${report}`)).text).toBe(whole);
+        }
       },
     },
   ],

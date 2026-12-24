@@ -8,7 +8,8 @@ export async function getUtilityProfitReport(input: {
   companyId: string;
   from: Date;
   to: Date;
-  buildingId?: string;
+  /** The one Building asked for, or a manager's Buildings; not given, the whole Company. */
+  buildingIds?: string[];
   utilityType?: "ELECTRICITY" | "WATER" | "WASTE";
 }) {
   const { companyId } = input;
@@ -30,7 +31,7 @@ export async function getUtilityProfitReport(input: {
         companyId,
         status: { not: "CANCELLED" },
         periodStart: { gte: wideFrom, lte: wideTo },
-        ...(input.buildingId ? { buildingId: input.buildingId } : {}),
+        ...(input.buildingIds ? { buildingId: { in: input.buildingIds } } : {}),
         ...(input.utilityType ? { utilityType: input.utilityType } : {}),
       },
       select: { buildingId: true, utilityType: true, periodStart: true, periodEnd: true, usage: true, totalAmount: true },
@@ -87,7 +88,7 @@ export async function getUtilityProfitReport(input: {
     if (!c.invoiceId || !live.has(c.invoiceId)) continue;
     const buildingId = buildingOfUnit.get(c.unitId);
     if (!buildingId) continue;
-    if (input.buildingId && buildingId !== input.buildingId) continue;
+    if (input.buildingIds && !input.buildingIds.includes(buildingId)) continue;
     const month = periodMonth(c.periodStart, c.periodEnd, tz);
     if (!inRange(month)) continue;
     profitCharges.push({ buildingId, month, utilityType: c.type, unitsUsed: c.unitsUsed, amount: c.amount });

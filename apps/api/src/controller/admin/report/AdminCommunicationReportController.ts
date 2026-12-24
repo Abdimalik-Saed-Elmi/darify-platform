@@ -4,6 +4,7 @@ import { companyTimeZone } from "@/platform/company-time-zone";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import logger from "@/utils/logger";
+import { managerReportScope } from "@/utils/manager-scope";
 import {
   communicationReminderEffectivenessQuerySchema,
   communicationSmsFailedQuerySchema,
@@ -35,9 +36,10 @@ async function assertBuildingInCompany(
 
 function filtersFromParsed(
   parsed: CommunicationSmsReportQuery,
+  buildingIds: string[] | undefined,
 ): CommunicationSmsFilters {
   return {
-    ...(parsed.buildingId ? { buildingId: parsed.buildingId } : {}),
+    ...(buildingIds ? { buildingIds } : {}),
     ...(parsed.status ? { status: parsed.status } : {}),
     ...(parsed.batchId ? { batchId: parsed.batchId } : {}),
   };
@@ -69,9 +71,11 @@ export const adminReportCommunicationSmsDelivery = async (
         code: "BUILDING_NOT_FOUND",
       });
     }
+    const scope = managerReportScope(req, res, companyId, buildingId);
+    if (!scope) return;
 
     const range = resolveReportDateRange(parsed.data, 2, await companyTimeZone(prisma, companyId));
-    const filters = filtersFromParsed(parsed.data);
+    const filters = filtersFromParsed(parsed.data, scope.buildingIds);
     const data = await getSmsDeliveryOverviewReport(companyId, range, filters);
 
     return res.status(200).json({
@@ -114,10 +118,12 @@ export const adminReportCommunicationSmsFailed = async (
         code: "BUILDING_NOT_FOUND",
       });
     }
+    const scope = managerReportScope(req, res, companyId, buildingId);
+    if (!scope) return;
 
     const range = resolveReportDateRange(parsed.data, 2, await companyTimeZone(prisma, companyId));
     const filters: CommunicationSmsFilters = {
-      ...(buildingId ? { buildingId } : {}),
+      ...(scope.buildingIds ? { buildingIds: scope.buildingIds } : {}),
       ...(batchId ? { batchId } : {}),
     };
 
@@ -165,12 +171,14 @@ export const adminReportCommunicationSmsByBuilding = async (
         code: "BUILDING_NOT_FOUND",
       });
     }
+    const scope = managerReportScope(req, res, companyId, buildingId);
+    if (!scope) return;
 
     const range = resolveReportDateRange(parsed.data, 2, await companyTimeZone(prisma, companyId));
     const data = await getSmsByBuildingReport(
       companyId,
       range,
-      filtersFromParsed(parsed.data),
+      filtersFromParsed(parsed.data, scope.buildingIds),
     );
 
     return res.status(200).json({ success: true, data, meta: { range } });
@@ -211,6 +219,8 @@ export const adminReportCommunicationRentReminderEffectiveness = async (
         code: "BUILDING_NOT_FOUND",
       });
     }
+    const scope = managerReportScope(req, res, companyId, buildingId);
+    if (!scope) return;
 
     const range = resolveReportDateRange(rangeParts, 11, await companyTimeZone(prisma, companyId));
 
@@ -218,7 +228,7 @@ export const adminReportCommunicationRentReminderEffectiveness = async (
       companyId,
       range,
       windowDays,
-      ...(buildingId ? { buildingId } : {}),
+      ...(scope.buildingIds ? { buildingIds: scope.buildingIds } : {}),
     });
 
     return res.status(200).json({
@@ -261,9 +271,11 @@ export const adminReportCommunicationSmsExport = async (
         code: "BUILDING_NOT_FOUND",
       });
     }
+    const scope = managerReportScope(req, res, companyId, buildingId);
+    if (!scope) return;
 
     const range = resolveReportDateRange(parsed.data, 5, await companyTimeZone(prisma, companyId));
-    const filters = filtersFromParsed(parsed.data);
+    const filters = filtersFromParsed(parsed.data, scope.buildingIds);
 
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(

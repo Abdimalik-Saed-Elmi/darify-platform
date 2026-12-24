@@ -619,7 +619,7 @@ export const adminReportTenantStatement = async (
       });
     }
 
-    const { tenantId, ...rest } = parsed.data;
+    const { buildingId, tenantId, ...rest } = parsed.data;
     if (!tenantId) {
       return res.status(400).json({
         success: false,
@@ -637,6 +637,7 @@ export const adminReportTenantStatement = async (
     if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const range = resolveReportDateRange(rest, 5, await companyTimeZone(prisma, companyId));
+    if (buildingId && denyIfManagerBuildingDenied(req, res, buildingId)) return;
     const data = await getTenantStatementReport(companyId, tenantId, range, req.managerScope?.buildingIds);
     if (!data) {
       return res.status(404).json({ success: false, error: "Tenant not found" });
@@ -783,13 +784,14 @@ export const adminReportUtilityProfit = async (req: AuthRequest, res: Response) 
     if (buildingId && !(await assertBuildingInCompany(buildingId, companyId))) {
       return res.status(404).json({ success: false, error: "Building not found" });
     }
+    const scope = managerReportScope(req, res, companyId, buildingId);
+    if (!scope) return;
     const type = q("utilityType").toUpperCase();
     const utilityType = type === "ELECTRICITY" || type === "WATER" || type === "WASTE" ? type : undefined;
     const data = await getUtilityProfitReport({
-      companyId,
+      ...scope,
       from: businessMonthDateRange(fy, fm, tz).from,
       to: businessMonthDateRange(ty, tm, tz).to,
-      buildingId,
       utilityType,
     });
     return res.status(200).json({ success: true, data });
