@@ -4,16 +4,6 @@ import { adminGetWaafiPaymentStatus, getWaafiPayAvailability } from "@/controlle
 import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 
 import {
-  createUtilityCharge,
-  createUtilityChargesBulk,
-  deleteUtilityCharge,
-  getMeterReport,
-  invoicePendingCharges,
-  listUtilityChargeUnits,
-  listUtilityCharges,
-} from "@/controller/admin/financial/UtilityChargeController";
-
-import {
   cancelOwnerInvoicePaymentHandler,
   getOwnerInvoicePaymentById,
   getOwnerReceiptMessageContextHandler,
@@ -92,13 +82,8 @@ financialRoutes.get("/waafipay/availability", getWaafiPayAvailability);
 financialRoutes.get("/tenants/:tenantId/payment-context", getTenantPaymentContext);
 
 // In-house Utility Charges (Meter Readings billed on Invoices)
-financialRoutes.get("/utility-charges/units", listUtilityChargeUnits);
-financialRoutes.get("/utility-charges/report", getMeterReport);
-financialRoutes.get("/utility-charges", listUtilityCharges);
-financialRoutes.post("/utility-charges/bulk", createUtilityChargesBulk);
-financialRoutes.post("/utility-charges/invoice-pending", invoicePendingCharges);
-financialRoutes.post("/utility-charges", createUtilityCharge);
-financialRoutes.delete("/utility-charges/:chargeId", deleteUtilityCharge);
+// ADR-060: every /utility-charges route is NestJS's (src/business/pm/utility-charges), served by the gateway ahead of this
+// router on both mounts.
 
 // Owner Invoices (owner service charge, ADR 0004) — separate from tenant Invoices
 // ADR-060: every /owner-invoices route is NestJS's (src/business/pm/owner-invoices), served by the gateway ahead of this

@@ -5,7 +5,6 @@ import { buildMeterReport, unitCategory } from "@/services/utility/meter-report"
 const TYPE_ORDER = ["ELECTRICITY", "WATER", "WASTE"];
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import { LeaseStatus, type Prisma } from "@prisma/client";
-import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { unitBuildingId, unitPlaceNamer } from "@/utils/unit-place";
 import logger from "@/utils/logger";
@@ -24,45 +23,14 @@ import {
   recordUtilityCharge,
   UtilityChargeError,
 } from "@/services/utility/utility-charge.service";
+import {
+  meterReportQuerySchema,
+  utilityChargeBulkCreateSchema as bulkRecordSchema,
+  utilityChargeCreateSchema as recordSchema,
+  utilityChargeInvoicePendingSchema as invoicePendingSchema,
+  utilityChargeListQuerySchema as listQuerySchema,
+} from "@/validation/admin/financial/FinancialValidation";
 import type { UtilityChargeType } from "@/services/utility/utility-charge-rules";
-
-const chargeTypeSchema = z.enum(["WATER", "ELECTRICITY", "WASTE"]);
-
-const recordSchema = z.object({
-  unitId: z.string().min(1),
-  type: chargeTypeSchema,
-  periodStart: z.coerce.date(),
-  periodEnd: z.coerce.date(),
-  currentReading: z.coerce.number().min(0).optional().nullable(),
-  readingDate: z.coerce.date().optional().nullable(),
-  meterSerial: z.string().trim().max(60).optional().nullable(),
-  notes: z.string().optional(),
-});
-
-const bulkRecordSchema = z.object({
-  periodStart: z.coerce.date(),
-  periodEnd: z.coerce.date(),
-  charges: z
-    .array(
-      z.object({
-        unitId: z.string().min(1),
-        type: chargeTypeSchema,
-        currentReading: z.coerce.number().min(0).optional().nullable(),
-        readingDate: z.coerce.date().optional().nullable(),
-        meterSerial: z.string().trim().max(60).optional().nullable(),
-      }),
-    )
-    .min(1)
-    .max(500),
-});
-
-const listQuerySchema = z.object({
-  buildingId: z.string().optional(),
-  unitId: z.string().optional(),
-  status: z.enum(["pending", "invoiced"]).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
-});
 
 function userId(req: Request): string | undefined {
   return (req as { user?: { id: string } }).user?.id;
@@ -357,7 +325,7 @@ export const invoicePendingCharges = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
-    const parsed = z.object({ leaseId: z.string().min(1) }).safeParse(req.body);
+    const parsed = invoicePendingSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     }
@@ -397,13 +365,6 @@ export const deleteUtilityCharge = async (req: Request, res: Response) => {
     return sendError(res, error, "Failed to remove service bill");
   }
 };
-
-const meterReportQuerySchema = z.object({
-  type: z.enum(["ELECTRICITY", "WATER"]),
-  /** Billing month, YYYY-MM. */
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
-  buildingId: z.string().optional(),
-});
 
 /**
  * GET /financial/utility-charges/report?type=ELECTRICITY&month=2026-09&buildingId=

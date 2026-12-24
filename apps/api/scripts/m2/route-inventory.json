@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-23T22:59:07.861Z",
+  "takenAt": "2026-12-23T23:11:42.454Z",
   "totals": {
-    "registrations": 703,
+    "registrations": 695,
     "byMethod": {
       "GET": 453,
-      "POST": 161,
+      "POST": 155,
       "PUT": 41,
-      "DELETE": 28,
+      "DELETE": 26,
       "PATCH": 20
     },
     "reads": 453,
-    "writes": 250,
+    "writes": 242,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1079,7 +1079,6 @@
   ],
   "writesExcluded": [
     "DELETE /api/v1/admin/branches/:branchId/users/:userId",
-    "DELETE /api/v1/admin/financial/utility-charges/:chargeId",
     "DELETE /api/v1/admin/hrm/advances/:advanceId",
     "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
     "DELETE /api/v1/admin/hrm/deductions/:deductionId",
@@ -1098,7 +1097,6 @@
     "DELETE /api/v1/global/company/delete/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
-    "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
     "DELETE /api/v1/manager/leases/:leaseId",
     "DELETE /api/v1/manager/owners/:ownerId",
     "DELETE /api/v1/manager/pos/products/:productId",
@@ -1158,9 +1156,6 @@
     "POST /api/v1/admin/chat/query",
     "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel",
     "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/send",
-    "POST /api/v1/admin/financial/utility-charges",
-    "POST /api/v1/admin/financial/utility-charges/bulk",
-    "POST /api/v1/admin/financial/utility-charges/invoice-pending",
     "POST /api/v1/admin/hrm/advances",
     "POST /api/v1/admin/hrm/allowances",
     "POST /api/v1/admin/hrm/deductions",
@@ -1252,9 +1247,6 @@
     "POST /api/v1/global/user/unlock/:id",
     "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel",
     "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/send",
-    "POST /api/v1/manager/financial/utility-charges",
-    "POST /api/v1/manager/financial/utility-charges/bulk",
-    "POST /api/v1/manager/financial/utility-charges/invoice-pending",
     "POST /api/v1/manager/leases/:leaseId/documents",
     "POST /api/v1/manager/leases/:leaseId/lease-tenants",
     "POST /api/v1/manager/leases/:leaseId/schedules",
@@ -1899,6 +1891,41 @@
       "route": "POST /api/v1/admin/financial/payments/bulk",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/utility-charges",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/utility-charges",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/utility-charges/:chargeId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/utility-charges/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/utility-charges/invoice-pending",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/utility-charges/report",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/utility-charges/units",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/admin/hrm/designations",
@@ -3199,6 +3226,41 @@
       "route": "POST /api/v1/manager/financial/payments/bulk",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/utility-charges",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/utility-charges",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/utility-charges/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/utility-charges/invoice-pending",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/utility-charges/report",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/utility-charges/units",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/manager/inventory/categories",

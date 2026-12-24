@@ -1,0 +1,3615 @@
+{
+  "admin | GET /financial/utility-charges | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/utility-charges | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/utility-charges | another Company's Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | another Company's Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005206",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 4,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d0c",
+          "unitId": "000000000000000000001204",
+          "leaseId": "000000000000000000004204",
+          "tenantId": "000000000000000000002204",
+          "utilityCompanyId": null,
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001204",
+            "unitNumber": "FOREIGN",
+            "building": {
+              "name": "Lido House"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002204",
+            "displayName": "Tenant of foreign"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=200"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | bad input: a page that is not a number": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Invalid input: expected number, received NaN"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"pending\"|\"invoiced\""
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | invoiced": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005202",
+          "type": "WATER",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 6,
+          "unitsUsed": 6,
+          "ratePerUnit": 1.5,
+          "amount": 9,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": "000000000000000000007201",
+          "invoice": {
+            "id": "000000000000000000007201",
+            "invoiceNumber": "T-7201",
+            "status": "PENDING"
+          },
+          "billing": "INVOICED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/utility-charges | of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005205",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001203",
+          "leaseId": "000000000000000000004203",
+          "tenantId": "000000000000000000002203",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001203",
+            "unitNumber": "B1",
+            "building": {
+              "name": "Bakara Plaza"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | of a Unit of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005205",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001203",
+          "leaseId": "000000000000000000004203",
+          "tenantId": "000000000000000000002203",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001203",
+            "unitNumber": "B1",
+            "building": {
+              "name": "Bakara Plaza"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | of a Unit of a Building this manager has not, beside his own Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005205",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001203",
+          "leaseId": "000000000000000000004203",
+          "tenantId": "000000000000000000002203",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001203",
+            "unitNumber": "B1",
+            "building": {
+              "name": "Bakara Plaza"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005202",
+          "type": "WATER",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 6,
+          "unitsUsed": 6,
+          "ratePerUnit": 1.5,
+          "amount": 9,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": "000000000000000000007201",
+          "invoice": {
+            "id": "000000000000000000007201",
+            "invoiceNumber": "T-7201",
+            "status": "PENDING"
+          },
+          "billing": "INVOICED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005201",
+          "type": "ELECTRICITY",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 1000,
+          "currentReading": 1000,
+          "unitsUsed": 0,
+          "ratePerUnit": 0.4,
+          "amount": 0,
+          "readingDate": "2026-10-28T00:00:00.000Z",
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008512",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "NOT_BILLED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005202",
+          "type": "WATER",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 6,
+          "unitsUsed": 6,
+          "ratePerUnit": 1.5,
+          "amount": 9,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": "000000000000000000007201",
+          "invoice": {
+            "id": "000000000000000000007201",
+            "invoiceNumber": "T-7201",
+            "status": "PENDING"
+          },
+          "billing": "INVOICED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005205",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001203",
+          "leaseId": "000000000000000000004203",
+          "tenantId": "000000000000000000002203",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001203",
+            "unitNumber": "B1",
+            "building": {
+              "name": "Bakara Plaza"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          }
+        },
+        {
+          "id": "000000000000000000005201",
+          "type": "ELECTRICITY",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 1000,
+          "currentReading": 1000,
+          "unitsUsed": 0,
+          "ratePerUnit": 0.4,
+          "amount": 0,
+          "readingDate": "2026-10-28T00:00:00.000Z",
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008512",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "NOT_BILLED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | two a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 2,
+        "totalItems": 5,
+        "totalPages": 3
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges | waiting for an Invoice": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005205",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001203",
+          "leaseId": "000000000000000000004203",
+          "tenantId": "000000000000000000002203",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001203",
+            "unitNumber": "B1",
+            "building": {
+              "name": "Bakara Plaza"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          }
+        },
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/utility-charges/report | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/utility-charges/report | another Company's Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 0
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": null,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Lido House",
+            "unitNumber": "FOREIGN",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 1
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Invalid string: must match pattern /^\\d{4}-(0[1-9]|1[0-2])$/"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | bad input: a type that has no meter": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "type": [
+          "Invalid option: expected one of \"ELECTRICITY\"|\"WATER\""
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | bad input: no type and no month": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "type": [
+          "Invalid option: expected one of \"ELECTRICITY\"|\"WATER\""
+        ],
+        "month": [
+          "Invalid input: expected string, received undefined"
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | electricity, of a month with no billed reading": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "ELECTRICITY",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "KW",
+        "currentTariff": 0.4,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Bakara Plaza",
+            "unitNumber": "B1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 3
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/utility-charges/report | of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Bakara Plaza",
+            "unitNumber": "B1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 1
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": "Tenant of h2",
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": 0,
+            "currentReading": 8.33,
+            "consumption": 8.33,
+            "tariff": 1.5,
+            "charge": 12.5
+          }
+        ],
+        "totals": {
+          "consumption": 8.33,
+          "charge": 12.5,
+          "readUnits": 1,
+          "totalUnits": 2
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": null,
+        "rows": [],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 0
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | water of the month that is already invoiced": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-11",
+        "monthLabel": "Nov-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Nov-2026",
+            "category": "Apartment",
+            "buildingName": "Bakara Plaza",
+            "unitNumber": "B1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Nov-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": "Tenant of h1",
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": 0,
+            "currentReading": 6,
+            "consumption": 6,
+            "tariff": 1.5,
+            "charge": 9
+          },
+          {
+            "month": "Nov-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 6,
+          "charge": 9,
+          "readUnits": 1,
+          "totalUnits": 3
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/report | water, of a month with readings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Bakara Plaza",
+            "unitNumber": "B1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": "Tenant of h2",
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": 0,
+            "currentReading": 8.33,
+            "consumption": 8.33,
+            "tariff": 1.5,
+            "charge": 12.5
+          }
+        ],
+        "totals": {
+          "consumption": 8.33,
+          "charge": 12.5,
+          "readUnits": 1,
+          "totalUnits": 3
+        }
+      }
+    }
+  },
+  "admin | GET /financial/utility-charges/units | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/utility-charges/units | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/utility-charges/units | another Company's Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /financial/utility-charges/units | another Company's Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /financial/utility-charges/units | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001204",
+          "unitNumber": "FOREIGN",
+          "building": {
+            "id": "000000000000000000000b23",
+            "name": "Lido House"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004204",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002204",
+            "displayName": "Tenant of foreign"
+          },
+          "rates": {
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008518",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0
+          },
+          "pendingCount": 1,
+          "pendingAmount": 4
+        }
+      ]
+    }
+  },
+  "admin | GET /financial/utility-charges/units | bad input: a Building that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /financial/utility-charges/units | every occupied Unit, with its rates and last readings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001203",
+          "unitNumber": "B1",
+          "building": {
+            "id": "000000000000000000000b22",
+            "name": "Bakara Plaza"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004203",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 0
+          },
+          "pendingCount": 1,
+          "pendingAmount": 5.25
+        },
+        {
+          "unitId": "000000000000000000001201",
+          "unitNumber": "H1",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004201",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 1000,
+            "WATER": 6
+          },
+          "pendingCount": 0,
+          "pendingAmount": 0
+        },
+        {
+          "unitId": "000000000000000000001202",
+          "unitNumber": "H2",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004202",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 8.33
+          },
+          "pendingCount": 2,
+          "pendingAmount": 17.75
+        }
+      ]
+    }
+  },
+  "admin | GET /financial/utility-charges/units | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/utility-charges/units | of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001203",
+          "unitNumber": "B1",
+          "building": {
+            "id": "000000000000000000000b22",
+            "name": "Bakara Plaza"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004203",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 0
+          },
+          "pendingCount": 1,
+          "pendingAmount": 5.25
+        }
+      ]
+    }
+  },
+  "admin | GET /financial/utility-charges/units | of a Unit of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001203",
+          "unitNumber": "B1",
+          "building": {
+            "id": "000000000000000000000b22",
+            "name": "Bakara Plaza"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004203",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 0
+          },
+          "pendingCount": 1,
+          "pendingAmount": 5.25
+        }
+      ]
+    }
+  },
+  "admin | GET /financial/utility-charges/units | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001201",
+          "unitNumber": "H1",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004201",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 1000,
+            "WATER": 6
+          },
+          "pendingCount": 0,
+          "pendingAmount": 0
+        },
+        {
+          "unitId": "000000000000000000001202",
+          "unitNumber": "H2",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004202",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 8.33
+          },
+          "pendingCount": 2,
+          "pendingAmount": 17.75
+        }
+      ]
+    }
+  },
+  "admin | GET /financial/utility-charges/units | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001202",
+          "unitNumber": "H2",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004202",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 8.33
+          },
+          "pendingCount": 2,
+          "pendingAmount": 17.75
+        }
+      ]
+    }
+  },
+  "admin | GET /financial/utility-charges/units | the admin of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "manager | GET /financial/utility-charges | a manager of another Building sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005205",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001203",
+          "leaseId": "000000000000000000004203",
+          "tenantId": "000000000000000000002203",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001203",
+            "unitNumber": "B1",
+            "building": {
+              "name": "Bakara Plaza"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/utility-charges | another Company's Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments"
+    }
+  },
+  "manager | GET /financial/utility-charges | another Company's Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005206",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 4,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d0c",
+          "unitId": "000000000000000000001204",
+          "leaseId": "000000000000000000004204",
+          "tenantId": "000000000000000000002204",
+          "utilityCompanyId": null,
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001204",
+            "unitNumber": "FOREIGN",
+            "building": {
+              "name": "Lido House"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002204",
+            "displayName": "Tenant of foreign"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=200"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | bad input: a page that is not a number": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Invalid input: expected number, received NaN"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"pending\"|\"invoiced\""
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | invoiced": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005202",
+          "type": "WATER",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 6,
+          "unitsUsed": 6,
+          "ratePerUnit": 1.5,
+          "amount": 9,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": "000000000000000000007201",
+          "invoice": {
+            "id": "000000000000000000007201",
+            "invoiceNumber": "T-7201",
+            "status": "PENDING"
+          },
+          "billing": "INVOICED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/utility-charges | of a Building this manager has not": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments"
+    }
+  },
+  "manager | GET /financial/utility-charges | of a Unit of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | of a Unit of a Building this manager has not, beside his own Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005202",
+          "type": "WATER",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 6,
+          "unitsUsed": 6,
+          "ratePerUnit": 1.5,
+          "amount": 9,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": "000000000000000000007201",
+          "invoice": {
+            "id": "000000000000000000007201",
+            "invoiceNumber": "T-7201",
+            "status": "PENDING"
+          },
+          "billing": "INVOICED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005201",
+          "type": "ELECTRICITY",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 1000,
+          "currentReading": 1000,
+          "unitsUsed": 0,
+          "ratePerUnit": 0.4,
+          "amount": 0,
+          "readingDate": "2026-10-28T00:00:00.000Z",
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008512",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "NOT_BILLED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005202",
+          "type": "WATER",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 6,
+          "unitsUsed": 6,
+          "ratePerUnit": 1.5,
+          "amount": 9,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": "000000000000000000007201",
+          "invoice": {
+            "id": "000000000000000000007201",
+            "invoiceNumber": "T-7201",
+            "status": "PENDING"
+          },
+          "billing": "INVOICED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005201",
+          "type": "ELECTRICITY",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 1000,
+          "currentReading": 1000,
+          "unitsUsed": 0,
+          "ratePerUnit": 0.4,
+          "amount": 0,
+          "readingDate": "2026-10-28T00:00:00.000Z",
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008512",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "NOT_BILLED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | two a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005201",
+          "type": "ELECTRICITY",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 1000,
+          "currentReading": 1000,
+          "unitsUsed": 0,
+          "ratePerUnit": 0.4,
+          "amount": 0,
+          "readingDate": "2026-10-28T00:00:00.000Z",
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008512",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "NOT_BILLED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 2,
+        "totalItems": 4,
+        "totalPages": 2
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges | waiting for an Invoice": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005203",
+          "type": "WATER",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 0,
+          "currentReading": 8.33,
+          "unitsUsed": 8.33,
+          "ratePerUnit": 1.5,
+          "amount": 12.5,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | a manager of another Building sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Bakara Plaza",
+            "unitNumber": "B1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 1
+        }
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/utility-charges/report | another Company's Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments"
+    }
+  },
+  "manager | GET /financial/utility-charges/report | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": null,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Lido House",
+            "unitNumber": "FOREIGN",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 1
+        }
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | bad input: a month that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "month": [
+          "Invalid string: must match pattern /^\\d{4}-(0[1-9]|1[0-2])$/"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | bad input: a type that has no meter": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "type": [
+          "Invalid option: expected one of \"ELECTRICITY\"|\"WATER\""
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | bad input: no type and no month": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "type": [
+          "Invalid option: expected one of \"ELECTRICITY\"|\"WATER\""
+        ],
+        "month": [
+          "Invalid input: expected string, received undefined"
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | electricity, of a month with no billed reading": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "ELECTRICITY",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "KW",
+        "currentTariff": 0.4,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 2
+        }
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/utility-charges/report | of a Building this manager has not": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments"
+    }
+  },
+  "manager | GET /financial/utility-charges/report | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": "Tenant of h2",
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": 0,
+            "currentReading": 8.33,
+            "consumption": 8.33,
+            "tariff": 1.5,
+            "charge": 12.5
+          }
+        ],
+        "totals": {
+          "consumption": 8.33,
+          "charge": 12.5,
+          "readUnits": 1,
+          "totalUnits": 2
+        }
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": null,
+        "rows": [],
+        "totals": {
+          "consumption": 0,
+          "charge": 0,
+          "readUnits": 0,
+          "totalUnits": 0
+        }
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | water of the month that is already invoiced": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-11",
+        "monthLabel": "Nov-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Nov-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": "Tenant of h1",
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": 0,
+            "currentReading": 6,
+            "consumption": 6,
+            "tariff": 1.5,
+            "charge": 9
+          },
+          {
+            "month": "Nov-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          }
+        ],
+        "totals": {
+          "consumption": 6,
+          "charge": 9,
+          "readUnits": 1,
+          "totalUnits": 2
+        }
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/report | water, of a month with readings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "type": "WATER",
+        "month": "2026-10",
+        "monthLabel": "Oct-2026",
+        "unitLabel": "m³",
+        "currentTariff": 1.5,
+        "rows": [
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H1",
+            "tenantName": null,
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": null,
+            "currentReading": null,
+            "consumption": null,
+            "tariff": null,
+            "charge": null
+          },
+          {
+            "month": "Oct-2026",
+            "category": "Apartment",
+            "buildingName": "Hodan Towers",
+            "unitNumber": "H2",
+            "tenantName": "Tenant of h2",
+            "meterSerial": null,
+            "readingDate": null,
+            "previousReading": 0,
+            "currentReading": 8.33,
+            "consumption": 8.33,
+            "tariff": 1.5,
+            "charge": 12.5
+          }
+        ],
+        "totals": {
+          "consumption": 8.33,
+          "charge": 12.5,
+          "readUnits": 1,
+          "totalUnits": 2
+        }
+      }
+    }
+  },
+  "manager | GET /financial/utility-charges/units | a manager of another Building sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001203",
+          "unitNumber": "B1",
+          "building": {
+            "id": "000000000000000000000b22",
+            "name": "Bakara Plaza"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004203",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002203",
+            "displayName": "Tenant of b1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 0
+          },
+          "pendingCount": 1,
+          "pendingAmount": 5.25
+        }
+      ]
+    }
+  },
+  "manager | GET /financial/utility-charges/units | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/utility-charges/units | another Company's Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments"
+    }
+  },
+  "manager | GET /financial/utility-charges/units | another Company's Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "manager | GET /financial/utility-charges/units | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001204",
+          "unitNumber": "FOREIGN",
+          "building": {
+            "id": "000000000000000000000b23",
+            "name": "Lido House"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004204",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002204",
+            "displayName": "Tenant of foreign"
+          },
+          "rates": {
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008518",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0
+          },
+          "pendingCount": 1,
+          "pendingAmount": 4
+        }
+      ]
+    }
+  },
+  "manager | GET /financial/utility-charges/units | bad input: a Building that is none": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments"
+    }
+  },
+  "manager | GET /financial/utility-charges/units | every occupied Unit, with its rates and last readings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001201",
+          "unitNumber": "H1",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004201",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 1000,
+            "WATER": 6
+          },
+          "pendingCount": 0,
+          "pendingAmount": 0
+        },
+        {
+          "unitId": "000000000000000000001202",
+          "unitNumber": "H2",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004202",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 8.33
+          },
+          "pendingCount": 2,
+          "pendingAmount": 17.75
+        }
+      ]
+    }
+  },
+  "manager | GET /financial/utility-charges/units | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/utility-charges/units | of a Building this manager has not": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments"
+    }
+  },
+  "manager | GET /financial/utility-charges/units | of a Unit of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "manager | GET /financial/utility-charges/units | of one Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001201",
+          "unitNumber": "H1",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004201",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 1000,
+            "WATER": 6
+          },
+          "pendingCount": 0,
+          "pendingAmount": 0
+        },
+        {
+          "unitId": "000000000000000000001202",
+          "unitNumber": "H2",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004202",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 8.33
+          },
+          "pendingCount": 2,
+          "pendingAmount": 17.75
+        }
+      ]
+    }
+  },
+  "manager | GET /financial/utility-charges/units | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001202",
+          "unitNumber": "H2",
+          "building": {
+            "id": "000000000000000000000b21",
+            "name": "Hodan Towers"
+          },
+          "meterSerials": {
+            "ELECTRICITY": null,
+            "WATER": null
+          },
+          "lease": {
+            "id": "000000000000000000004202",
+            "rentAmount": 300,
+            "occupantType": "TENANT"
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          },
+          "rates": {
+            "WATER": {
+              "utilityCompanyId": "000000000000000000008511",
+              "ratePerUnit": 1.5,
+              "fixedAmount": null,
+              "unitLabel": "m³"
+            },
+            "ELECTRICITY": {
+              "utilityCompanyId": "000000000000000000008512",
+              "ratePerUnit": 0.4,
+              "fixedAmount": null,
+              "unitLabel": "KW"
+            },
+            "WASTE": {
+              "utilityCompanyId": "000000000000000000008513",
+              "ratePerUnit": null,
+              "fixedAmount": 5.25,
+              "unitLabel": "fee"
+            }
+          },
+          "previousReadings": {
+            "ELECTRICITY": 0,
+            "WATER": 8.33
+          },
+          "pendingCount": 2,
+          "pendingAmount": 17.75
+        }
+      ]
+    }
+  },
+  "manager | GET /financial/utility-charges/units | the manager of a Company whose Property Management is suspended": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  }
+}
