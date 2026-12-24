@@ -11,11 +11,10 @@ import {
   voidPosSale,
   removePosSale,
 } from "@/controller/admin/pos/PosController";
-import productRoutes from "./Product.Routes";
 
 const PosRoute = Router({ mergeParams: true });
 
-PosRoute.use("/products", productRoutes);
+// ADR-060: /products is served by NestJS (src/business/shop/products; its /categories, src/business/shop/product-category), every route of it.
 
 PosRoute.get("/catalog", getPosCatalog);
 PosRoute.get("/tenant-units/:tenantId", getTenantUnitsForPos);

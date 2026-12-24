@@ -20,7 +20,19 @@ import posRoutes from "@/routes/admin/pos/Pos.Routes";
  * mounts' own guards, and adds these claims to the route table (ported-claims.ts). So the lane's table, and its
  * comparator's request plan, are what they were.
  */
-export const ported = ["GET /api/v1/admin/pos/products/categories", "GET /api/v1/manager/pos/products/categories"] as const;
+export const ported = [
+  "GET /api/v1/admin/pos/products/categories",
+  "GET /api/v1/manager/pos/products/categories",
+  // ADR-060: the Shop Products (Product.Routes.ts is deleted).
+  "GET /api/v1/admin/pos/products",
+  "GET /api/v1/admin/pos/products/:productId/batches",
+  "GET /api/v1/admin/pos/products/:productId/history",
+  "GET /api/v1/admin/pos/products/:productId",
+  "GET /api/v1/manager/pos/products",
+  "GET /api/v1/manager/pos/products/:productId/batches",
+  "GET /api/v1/manager/pos/products/:productId/history",
+  "GET /api/v1/manager/pos/products/:productId",
+] as const;
 
 export function mount(app: Express): void {
   /*
