@@ -4,7 +4,7 @@
  *
  * How it works is in src/test-support/pg-read-routes.ts; the rows are src/test-support/reports-and-portals-seed.ts, and one
  * more batch, to the other Building. The admin's routes are asked as the admin, another Company's admin, a manager, a Tenant
- * and nobody; the manager's own snapshot as each of three managers. The saves of the same routers are proved in auth-users-save-routes.postgres.test.ts.
+ * and nobody; the manager's own snapshot and SMS section as each of three managers. The saves of the same routers are proved in auth-users-save-routes.postgres.test.ts.
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
@@ -29,6 +29,17 @@ const PAGES: ReadAsk[] = [
 ];
 const admin = (route: string, more: ReadAsk[] = []): ReadRouteCase => ({ route: `GET ${route}`, mounts: ["admin"], asks: [{ why: "the Company's own" }, ofAnother, ...more, FOREIGN, ...REFUSED] });
 
+/** The manager's SMS section: read-only, of the Buildings he manages. Asked as the manager of each Building and of another Company. */
+const manager = (route: string, more: ReadAsk[] = []): ReadRouteCase => ({
+  route: `GET ${route}`,
+  mounts: ["manager"],
+  asks: [
+    { why: "of the manager's Buildings" }, ofAnother, ...more,
+    { why: "a manager of another Building sees its own only", actor: OTHER_MANAGER }, { why: "another Company's manager sees its own only", actor: D_MANAGER },
+    { why: "an admin is refused", actor: ADMIN }, { why: "a Tenant is refused", actor: AMINA }, NOBODY,
+  ],
+});
+
 const cases: ReadRouteCase[] = [
   // ------------------------------------------------------------------ the SMS section
   admin("/sms/messages", [
@@ -50,6 +61,22 @@ const cases: ReadRouteCase[] = [
     { why: "searched by e-mail", query: "search=cali%40example" },
     { why: "another Company's person searched", query: "search=Deeqa" },
     { why: "the first two", query: "limit=2" },
+    { why: "bad input: a page size over the most", query: "limit=201" },
+  ]),
+  manager("/sms/messages", [
+    ...PAGES,
+    { why: "one status", query: "status=FAILED" },
+    { why: "one batch", query: `batchId=${BATCH.rent}` },
+    { why: "the batch of a Building he does not have", query: `batchId=${BAKARA_BATCH}` },
+    { why: "another Company's batch", query: `batchId=${BATCH.foreign}` },
+    { why: "bad input: a status that is none", query: "status=NONSENSE" },
+  ]),
+  manager("/sms/batches", PAGES),
+  manager("/sms/analytics", [{ why: "forty days", query: "days=40" }, { why: "forty days, a manager of another Building", actor: OTHER_MANAGER, query: "days=40" }, { why: "bad input: no day", query: "days=0" }]),
+  manager("/sms/recipients", [
+    { why: "searched by name", query: "search=AMI" },
+    { why: "a Tenant of another Building searched", query: "search=b1" },
+    { why: "another Company's person searched", query: "search=Deeqa" },
     { why: "bad input: a page size over the most", query: "limit=201" },
   ]),
   // ------------------------------------------------------------------ the message log
@@ -126,7 +153,7 @@ async function withBakara(app: SaveRouteApp): Promise<void> {
 
 proveReadRoutes({
   name: "messaging",
-  group: /^GET \/api\/v1\/(admin\/(sms|messages|communication)|manager\/communication|global\/notifications\/messages)(\/|$)/,
+  group: /^GET \/api\/v1\/(admin\/(sms|messages|communication)|manager\/(sms|communication)|global\/notifications\/messages)(\/|$)/,
   mounts: { admin: { actor: ADMIN }, manager: { actor: MANAGER }, global: { actor: PLATFORM } },
   seed: withBakara,
   reads: { recording: path.join(__dirname, "__recordings__", "messaging-reads.json"), cases },
