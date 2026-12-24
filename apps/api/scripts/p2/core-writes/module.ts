@@ -132,17 +132,7 @@ const NOT_A_DOOR = "on a door's router but not a building door: the business's o
 const HRM_MONEY = "money, stays on Express until Phase 3 (plan 03 section 2, 'HRM': 21 money registrations; #214 ports only designations and staff";
 const HRM = `${MOUNTS.admin}/hrm`;
 const HRM_CARVED: Record<string, string> = {
-  [`POST ${HRM}/allowances`]: `${HRM_MONEY}; Hrm.Routes.ts: an Allowance, an amount a payroll line adds)`,
-  [`PUT ${HRM}/allowances/:allowanceId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend an Allowance's amount)`,
-  [`DELETE ${HRM}/allowances/:allowanceId`]: `${HRM_MONEY}; Hrm.Routes.ts: retire an Allowance)`,
-  [`POST ${HRM}/deductions`]: `${HRM_MONEY}; Hrm.Routes.ts: a Deduction, an amount a payroll line subtracts)`,
-  [`PUT ${HRM}/deductions/:deductionId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a Deduction's amount)`,
-  [`DELETE ${HRM}/deductions/:deductionId`]: `${HRM_MONEY}; Hrm.Routes.ts: retire a Deduction)`,
-  [`POST ${HRM}/salary-structures`]: `${HRM_MONEY}; Hrm.Routes.ts: a Salary Structure, a staff member's basic salary)`,
-  [`PUT ${HRM}/salary-structures/:structureId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a basic salary)`,
-  [`DELETE ${HRM}/salary-structures/:structureId`]: `${HRM_MONEY}; Hrm.Routes.ts: retire a Salary Structure)`,
-  [`POST ${HRM}/advances`]: `${HRM_MONEY}; Hrm.Routes.ts: a salary advance, paid out and recovered from payroll)`,
-  [`DELETE ${HRM}/advances/:advanceId`]: `${HRM_MONEY}; Hrm.Routes.ts: cancel a salary advance, reversed in the books)`,
+  // ADR-060: the 11 of allowances, deductions, salary structures and advances are served by NestJS (src/business/hr/salary-setup).
   [`POST ${HRM}/payrolls`]: `${HRM_MONEY}; Hrm.Routes.ts: a Payroll and its lines)`,
   [`PUT ${HRM}/payrolls/:payrollId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a Payroll)`,
   [`DELETE ${HRM}/payrolls/:payrollId`]: `${HRM_MONEY}; Hrm.Routes.ts: delete a Payroll)`,

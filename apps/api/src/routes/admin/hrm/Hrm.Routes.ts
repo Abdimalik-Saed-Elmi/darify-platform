@@ -1,32 +1,5 @@
 import { Router } from "express";
 import {
-  listAllowances,
-  getAllowanceById,
-  createAllowance,
-  updateAllowance,
-  deleteAllowance,
-} from "@/controller/admin/hrm/AllowanceController";
-import {
-  listDeductions,
-  getDeductionById,
-  createDeduction,
-  updateDeduction,
-  deleteDeduction,
-} from "@/controller/admin/hrm/DeductionController";
-import {
-  listSalaryStructures,
-  getSalaryStructureById,
-  createSalaryStructure,
-  updateSalaryStructure,
-  deleteSalaryStructure,
-} from "@/controller/admin/hrm/SalaryStructureController";
-import {
-  listAdvances,
-  getAdvanceById,
-  createAdvance,
-  deleteAdvance,
-} from "@/controller/admin/hrm/AdvanceController";
-import {
   listPayrolls,
   getPayrollById,
   createPayroll,
@@ -48,34 +21,9 @@ const hrmRoutes = Router();
 
 // Designations: #214 (P2-17) - on NestJS (src/business/hr/people, bound by src/routes/nest/binders/hr-people.ts).
 
-// Allowances
-hrmRoutes.get("/allowances", listAllowances);
-hrmRoutes.post("/allowances", createAllowance);
-hrmRoutes.get("/allowances/:allowanceId", getAllowanceById);
-hrmRoutes.put("/allowances/:allowanceId", updateAllowance);
-hrmRoutes.delete("/allowances/:allowanceId", deleteAllowance);
-
-// Deductions
-hrmRoutes.get("/deductions", listDeductions);
-hrmRoutes.post("/deductions", createDeduction);
-hrmRoutes.get("/deductions/:deductionId", getDeductionById);
-hrmRoutes.put("/deductions/:deductionId", updateDeduction);
-hrmRoutes.delete("/deductions/:deductionId", deleteDeduction);
-
-// Salary structures
-hrmRoutes.get("/salary-structures", listSalaryStructures);
-hrmRoutes.post("/salary-structures", createSalaryStructure);
-hrmRoutes.get("/salary-structures/:structureId", getSalaryStructureById);
-hrmRoutes.put("/salary-structures/:structureId", updateSalaryStructure);
-hrmRoutes.delete("/salary-structures/:structureId", deleteSalaryStructure);
+// Allowances, deductions, salary structures and advances: ADR-060 - on NestJS (src/business/hr/salary-setup).
 
 // Staff (employees): #214 (P2-17) - on NestJS (src/business/hr/people, bound by src/routes/nest/binders/hr-people.ts).
-
-// Advances
-hrmRoutes.get("/advances", listAdvances);
-hrmRoutes.post("/advances", createAdvance);
-hrmRoutes.get("/advances/:advanceId", getAdvanceById);
-hrmRoutes.delete("/advances/:advanceId", deleteAdvance);
 
 // Payrolls
 hrmRoutes.get("/payrolls", listPayrolls);

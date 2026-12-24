@@ -7,8 +7,8 @@
  *   /admin/hrm/staff, /admin/hrm/staff/:employeeId                     the admin mount's guards
  *
  * (src/routes/admin/hrm/Hrm.Routes.ts, mounted by src/routes/admin/index.ts as adminRoutes.use("/hrm", hrmRoutes) -
- * no pm write gate, admin mount only.) Their neighbours stay on Express: allowances, deductions, salary structures,
- * advances, payrolls and payslips (money, Phase 3).
+ * no pm write gate, admin mount only.) Allowances, deductions, salary structures and
+ * advances are src/business/hr/salary-setup's (ADR-060); payrolls and payslips stay on Express.
  */
 export const DESIGNATIONS_ROUTE = "api/v1/admin/hrm/designations";
 export const DESIGNATION_BY_ID_ROUTE = "api/v1/admin/hrm/designations/:designationId";
