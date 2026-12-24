@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T09:36:47.271Z",
+  "takenAt": "2026-12-24T09:54:10.223Z",
   "totals": {
-    "registrations": 585,
+    "registrations": 583,
     "byMethod": {
       "GET": 453,
-      "POST": 93,
+      "POST": 91,
       "PUT": 16,
       "PATCH": 13,
       "DELETE": 10
     },
     "reads": 453,
-    "writes": 132,
+    "writes": 130,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1185,8 +1185,6 @@
     "POST /api/v1/settings/password/confirm",
     "POST /api/v1/settings/password/request-otp",
     "POST /api/v1/settings/reset-password",
-    "POST /api/v1/tenant/invoices/:invoiceId/pay-waafi",
-    "POST /api/v1/tenant/invoices/:invoiceId/waafi-cancel/:referenceId",
     "POST /api/v1/utility/bills",
     "POST /api/v1/utility/bills/:billId/mark-paid",
     "POST /api/v1/utility/bills/:billId/send",
@@ -4651,6 +4649,76 @@
       "route": "POST /api/v1/manager/units/upload/:unitId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/tenant/dashboard",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/invoices",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/invoices/:invoiceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/tenant/invoices/:invoiceId/pay-waafi",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/tenant/invoices/:invoiceId/waafi-cancel/:referenceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/leases",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/leases/:leaseId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/leases/:leaseId/payments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/leases/:leaseId/schedules",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/payments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/utility-bills",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/tenant/utility-bills/:billId",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "PUT /api/v1/utility/active-company",
