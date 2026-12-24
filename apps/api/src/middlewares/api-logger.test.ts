@@ -110,6 +110,35 @@ describe("query values that are secrets", () => {
     expect(JSON.stringify(logged)).toContain('"path":"/x?[redacted]"');
   });
 
+  it("the work for one logged body is bounded, whatever the number of addresses in it", () => {
+    // Each address is short, and each of its parts has an escape that is no text. 20 addresses of a body are looked at part by part.
+    const address = `/x?${"%E0=%E0&".repeat(98)}token=tok-1`;
+    const body = Array.from({ length: 1_000 }, () => ({ path: address }));
+    const req = { method: "POST", path: "/x", query: {}, ip: "127.0.0.1", headers: {}, body } as unknown as Request;
+    const started = Date.now();
+    apiLogger(req, { json: vi.fn(), send: vi.fn() } as unknown as Response, (() => undefined) as NextFunction);
+    expect(Date.now() - started).toBeLessThan(2_000);
+    const written = (logged[0] as { body: { path: string }[] }).body.map((item) => item.path);
+    expect(JSON.stringify(written)).not.toContain("tok-1");
+    expect(written.slice(0, 20)).toEqual(Array(20).fill(`/x?${"%E0=%E0&".repeat(98)}token=[redacted]`));
+    expect(written.slice(20)).toEqual(Array(980).fill("/x?[redacted]"));
+  });
+
+  it("a name behind a quote or a bracket that sanitizeAll rewrote is still read, and a code behind many spaces", () => {
+    expect(redactUrl("/p?a=1&lt;token=S-1")).toBe("/p?a=1&lt;token=[redacted]");
+    expect(redactUrl("/p?a=1&quot;token=S-2&b=2")).toBe("/p?a=1&quot;token=[redacted]&b=2");
+    expect(redactUrl("/p?quot;token=S-3")).toBe("/p?quot;token=[redacted]");
+    expect(redactUrl("/p?a=1&#39;key=S-4")).toBe("/p?a=1&#39;key=[redacted]");
+    expect(redactUrl(`/p?code=${"%20".repeat(30)}573914&page=2`)).toBe("/p?code=[redacted]&page=2");
+    expect(redactUrl("/p?code=NOT_FOUND&%zz=1&bad=%E0%A4%A")).toBe("/p?code=NOT_FOUND&%zz=1&bad=%E0%A4%A");
+  });
+
+  it("a list under code is hidden when its text is a code, as before, and written when it is not", () => {
+    const req = { method: "POST", path: "/x", query: {}, ip: "127.0.0.1", headers: {}, body: { a: { code: ["E1", 404] }, b: { code: [1, 2] }, c: { code: ["573 914"] } } } as unknown as Request;
+    apiLogger(req, { json: vi.fn(), send: vi.fn() } as unknown as Response, (() => undefined) as NextFunction);
+    expect((logged[0] as { body: unknown }).body).toEqual({ a: { code: ["E1", 404] }, b: { code: [1, 2] }, c: { code: "[REDACTED]" } });
+  });
+
   it("with logging off, nothing of the request is read for the log", () => {
     vi.stubEnv("ENABLE_API_LOGGING", "false");
     let reads = 0;

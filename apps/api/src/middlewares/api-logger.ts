@@ -29,19 +29,35 @@ const SENSITIVE_FIELDS = [
 
 const SENSITIVE_FIELDS_LOWER = SENSITIVE_FIELDS.map(field => field.toLowerCase());
 
-const isDigits = (value: unknown): boolean =>
-  (typeof value === 'string' || typeof value === 'number') && /^\s*\d[\d\s-]*$/.test(String(value));
+/**
+ * The text String() gives, for text, numbers and lists of them. Anything else has no text here: an object may have no
+ * text form at all (`?code[toString]=1`), and String() of it throws.
+ */
+const textOf = (value: unknown, depth: number = 0): string | undefined => {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number') return String(value);
+  if (depth > 0 && (value === null || value === undefined)) return '';
+  if (!Array.isArray(value) || depth > 5) return undefined;
+  const items: string[] = [];
+  for (const item of value) {
+    const text = textOf(item, depth + 1);
+    if (text === undefined) return undefined;
+    items.push(text);
+  }
+  return items.join(',');
+};
 
-// Only text and numbers are turned into text: an object may have no text form (`?code[toString]=1`), and String() of it throws.
-const holdsDigits = (value: unknown, depth: number = 0): boolean =>
-  Array.isArray(value) ? depth < 5 && value.some(item => holdsDigits(item, depth + 1)) : isDigits(value);
+const isDigits = (value: unknown): boolean => {
+  const text = textOf(value);
+  return text !== undefined && /^\s*\d[\d\s-]*$/.test(text);
+};
 
 /**
  * A one-time code sent under a short name: `otp` always, `code` only when it is digits, so the word codes that
  * answers carry (EMAIL_IS_LOGIN_IDENTITY) stay readable.
  */
 const isOneTimeCode = (lowerKey: string, value: unknown): boolean =>
-  lowerKey === 'otp' || (lowerKey === 'code' && holdsDigits(value));
+  lowerKey === 'otp' || (lowerKey === 'code' && isDigits(value));
 
 const isSensitiveField = (lowerKey: string, value: unknown): boolean =>
   SENSITIVE_FIELDS_LOWER.some(field => lowerKey.includes(field)) || isOneTimeCode(lowerKey, value);
@@ -70,23 +86,24 @@ function redactQuery(query: unknown, depth: number = 0): unknown {
   );
 }
 
-const decoded = (text: string): string => {
-  if (!/[%+]/.test(text)) return text;
-  try {
-    return decodeURIComponent(text.replace(/\+/g, ' '));
-  } catch {
-    return text;
-  }
-};
+/**
+ * Percent-escapes and `+` as plain text: enough to read a name or a code written in them. It never throws, and costs the
+ * same for an escape that is no text, which stays a character.
+ */
+const decoded = (text: string): string =>
+  /[%+]/.test(text) ? text.replace(/\+/g, ' ').replace(/%([0-9a-f]{2})/gi, (_all, hex: string) => String.fromCharCode(parseInt(hex, 16))) : text;
 
 /** The most query parts of one address that are looked at one by one; what follows them is hidden whole. */
 const MAX_QUERY_PARTS = 100;
-/** What follows an `&` that sanitizeAll wrote for a quote or a bracket inside a value: it continues the value, it begins no part. */
-const ENTITY_TAIL = /^(?:#x?[0-9a-f]+|quot|lt|gt|apos);/i;
+/**
+ * What sanitizeAll writes at the head of a part of an address in a body: `amp;` for the `&` between two parts, and
+ * `quot;`, `lt;`, `#x27;` and the like for a quote or a bracket.
+ */
+const ENTITY_LEAD = /^(?:amp|quot|lt|gt|apos|#x?[0-9a-f]+);/i;
 
 /**
  * A request's address as it may be logged: `?token=abc&page=2` is written `?token=[redacted]&page=2`. The work is
- * bounded whatever the length: MAX_QUERY_PARTS parts are looked at, and only a short value is decoded.
+ * bounded whatever the length: MAX_QUERY_PARTS parts are looked at, each in one pass.
  */
 export function redactUrl(url: string): string {
   const start = url.indexOf('?');
@@ -95,12 +112,9 @@ export function redactUrl(url: string): string {
   const written: string[] = [];
   let hiding = false;
   for (const part of parts.slice(0, MAX_QUERY_PARTS)) {
-    if (ENTITY_TAIL.test(part)) {
-      if (!hiding) written.push(part);
-      continue;
-    }
-    // sanitizeAll writes the `&` between two parts of an address in a body as `&amp;`.
-    const lead = part.startsWith('amp;') ? 'amp;' : '';
+    const lead = ENTITY_LEAD.exec(part)?.[0] ?? '';
+    // After a hidden value, a quote or a bracket continues that value: it is hidden with it.
+    if (hiding && lead && lead.toLowerCase() !== 'amp;') continue;
     const equals = part.indexOf('=', lead.length);
     if (equals === -1) {
       hiding = false;
@@ -108,8 +122,7 @@ export function redactUrl(url: string): string {
       continue;
     }
     const name = part.slice(lead.length, equals);
-    const value = part.length - equals <= 64 ? decoded(part.slice(equals + 1)) : '';
-    hiding = isSecretQueryName(decoded(name), value);
+    hiding = isSecretQueryName(decoded(name), decoded(part.slice(equals + 1)));
     written.push(hiding ? `${lead}${name}=${HIDDEN_QUERY_VALUE}` : part);
   }
   if (parts.length > MAX_QUERY_PARTS) written.push(HIDDEN_QUERY_VALUE);
@@ -119,18 +132,26 @@ export function redactUrl(url: string): string {
 /** A field of a logged body that holds an address by its name: `path`, `callbackUrl`, `redirect_uri`, `href`, `link`. */
 const isAddressField = (lowerKey: string): boolean => /(?:path|url|uri|href|link)$/.test(lowerKey);
 const MAX_ADDRESS_LENGTH = 2048;
+/** The most addresses of one logged body that are looked at part by part; of each further one the whole query is hidden. */
+const MAX_ADDRESSES_PER_BODY = 20;
+type AddressBudget = { left: number };
 
-/** An address inside a logged body, such as the `path` of the "Route not found" answer. Past the length, its whole query is hidden. */
-function redactAddress(text: string): string {
-  if (text.length <= MAX_ADDRESS_LENGTH) return redactUrl(text);
+/**
+ * An address inside a logged body, such as the `path` of the "Route not found" answer. Past the length, or past the
+ * body's budget of addresses, its whole query is hidden: the work for one body does not grow with what a caller sends.
+ */
+function redactAddress(text: string, budget: AddressBudget): string {
   const start = text.indexOf('?');
-  return start === -1 ? text : `${text.slice(0, start)}?${HIDDEN_QUERY_VALUE}`;
+  if (start === -1) return text;
+  if (text.length > MAX_ADDRESS_LENGTH || budget.left <= 0) return `${text.slice(0, start)}?${HIDDEN_QUERY_VALUE}`;
+  budget.left -= 1;
+  return redactUrl(text);
 }
 
 /**
  * Redact sensitive data from object
  */
-function redactSensitiveData(obj: any, depth: number = 0): any {
+function redactSensitiveData(obj: any, depth: number = 0, budget: AddressBudget = { left: MAX_ADDRESSES_PER_BODY }): any {
   if (depth > 5) return '[Max Depth Reached]'; // Prevent infinite recursion
   
   if (obj === null || obj === undefined) {
@@ -142,7 +163,7 @@ function redactSensitiveData(obj: any, depth: number = 0): any {
   }
 
   if (Array.isArray(obj)) {
-    return obj.map(item => redactSensitiveData(item, depth + 1));
+    return obj.map(item => redactSensitiveData(item, depth + 1, budget));
   }
 
   const redacted: Record<string, any> = {};
@@ -154,9 +175,9 @@ function redactSensitiveData(obj: any, depth: number = 0): any {
     if (isSensitiveField(lowerKey, value)) {
       redacted[key] = '[REDACTED]';
     } else if (typeof value === 'object' && value !== null) {
-      redacted[key] = redactSensitiveData(value, depth + 1);
+      redacted[key] = redactSensitiveData(value, depth + 1, budget);
     } else {
-      redacted[key] = typeof value === 'string' && isAddressField(lowerKey) ? redactAddress(value) : value;
+      redacted[key] = typeof value === 'string' && isAddressField(lowerKey) ? redactAddress(value, budget) : value;
     }
   }
 
