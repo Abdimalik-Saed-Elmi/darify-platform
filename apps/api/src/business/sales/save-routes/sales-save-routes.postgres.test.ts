@@ -25,6 +25,7 @@ afterAll(() => {
 const C = hexId(0xc1c); // Hamar Homes
 const D = hexId(0xd1c); // another Company
 const S = hexId(0xe1c); // a Company whose Real Estate is suspended
+const R = hexId(0xf1c); // a Company switched off, which may read and not write
 const login = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa300 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = login(1, "Ahmed", "ADMIN", C); // opened every deal
 const SECOND_ADMIN = login(2, "Sahra", "ADMIN", C); // worked on none of them
@@ -33,6 +34,8 @@ const MANAGER = login(4, "Hassan", "MANAGER", C); // of HODAN
 const TENANT_USER = login(5, "Amina", "TENANT", C);
 const D_ADMIN = login(6, "Farah", "ADMIN", D);
 const S_ADMIN = login(7, "Jama", "ADMIN", S);
+const OWNER_USER = login(8, "Yusuf", "PROPERTY_OWNER", C);
+const R_ADMIN = login(9, "Hibo", "ADMIN", R);
 
 const HODAN = hexId(0xb31); // in sales
 const BAKARA = hexId(0xb32); // not in sales yet
@@ -65,13 +68,13 @@ const madeHold = (of: keyof typeof made) => ({ get holdId() { return made[of]; }
 async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
-  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"]]) {
-    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"], [R, "Warta Homes"]]) {
+    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: id !== R, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
     await add("platform_entitlements", { id, company_id: id, capability: "sales", source: "plan", status: id === S ? "suspended" : "active", starts_on: day("2026-01-01"), ...at });
   }
-  for (const u of [ADMIN, SECOND_ADMIN, THIRD_ADMIN, MANAGER, TENANT_USER, D_ADMIN, S_ADMIN]) {
+  for (const u of [ADMIN, SECOND_ADMIN, THIRD_ADMIN, MANAGER, TENANT_USER, OWNER_USER, D_ADMIN, S_ADMIN, R_ADMIN]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
   for (const [id, company_id, name, extra] of [
@@ -159,6 +162,7 @@ const FOREIGN_ADMIN = "another Company's admin";
 const NO_SALES_ADMIN = "the admin of a Company whose Real Estate is suspended";
 const foreignSays = (status: number, error: string | RegExp) => ({ [FOREIGN_ADMIN]: [status, error] }) as Record<string, [number, string | RegExp]>;
 const NONE = hexId(0xffff);
+const READ_ONLY = "Your company account is in read-only mode. Contact your administrator to renew or reactivate.";
 const NOTE = "The parties showed the deed: Omar sold it to Hodan in May";
 const CLEARED = { outcome: "CLEARED", note: NOTE, resolvedOn: "2026-12-05" };
 const NEW_PERIOD = { effectiveFrom: "2026-12-01", ownerPersonId: PERSON.seller, sellMode: "UNIT_BY_UNIT", capacity: "AGENT", costMinor: 40_000_000, askingPriceMinor: 60_000_000, description: "Two flats" };
@@ -533,6 +537,27 @@ const CHECK = (key: Key) => `/admin/sales/title/deals/${DEAL[key]}/double-sale`;
 const RESOLVE = () => `/admin/sales/title/holds/${made.hold}/resolve`;
 const also = [
   {
+    title: "an id that cannot be decoded: every save answers as Express did, after its guards and before its file is read, and saves nothing",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const paths = adminCases.map((c) => c.route).filter((route) => route.includes(":")).concat("POST /sales/deals/:dealId/close");
+      expect(paths).toHaveLength(14);
+      for (const route of paths) {
+        const [method, to] = [route.split(" ")[0], `/admin${route.split(" ")[1].replace(/:\w+/, "%E0%A4%A")}`];
+        const body = route.endsWith("/documents") ? new Upload({ kind: "OTHER" }, SIGNED) : {};
+        const asked = async (actor: Actor | null) => {
+          const answer = await app.request(actor, method, to, body);
+          return [answer.status, said(answer)];
+        };
+        expect(await asked(ADMIN), route).toEqual([500, "Something went wrong!"]);
+        expect(await asked(S_ADMIN), route).toEqual([403, "This needs the Real Estate module."]);
+        expect(await asked(null), route).toEqual([401, "Access denied. No token provided."]);
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+      expect(app.stored).toEqual([]);
+    },
+  },
+  {
     title: "a Building the Company sells for itself: the Company's own Person is recorded once, whoever asks again",
     async run(app: SaveRouteApp) {
       const before = await app.rows();
@@ -551,6 +576,7 @@ const also = [
   {
     title: "a listing taken off the market and put back: the day it was first listed stays, and a second open listing of the Unit is refused",
     async run(app: SaveRouteApp) {
+      const before = await app.rows();
       const move = (key: Key, to: string) => app.request(ADMIN, "POST", `/admin/sales/listings/${LISTING[key]}/state`, { to });
       expect((await move("listed", "WITHDRAWN")).status).toBe(200);
       const next = await app.request(ADMIN, "POST", "/admin/sales/listings", { unitId: UNIT.listed, askingPriceMinor: 100 });
@@ -558,9 +584,14 @@ const also = [
       const refused = await move("listed", "LISTED");
       expect([refused.status, said(refused)]).toEqual([409, "This unit already has another open listing."]);
       expect((await move("back", "LISTED")).status).toBe(200);
-      const back = (await app.rows()).sales_listings.find((l) => l.id === LISTING.back)!;
-      expect(back.state).toBe("LISTED");
-      expect(back.listed_at).not.toBe(back.state_changed_at);
+      const changes = changesOf(before, await app.rows());
+      expect(Object.keys(changes).sort()).toEqual(["audit_log", "sales_listings"]);
+      expect(changes.audit_log.added).toHaveLength(3); // withdrawn, the new one, put back: the refused one left none
+      expect(changes.sales_listings.added.map((l) => l.id)).toEqual([next.body?.data.id]);
+      expect(changes.sales_listings.changed.map((l) => [l.after.id, l.after.state]).sort()).toEqual([[LISTING.listed, "WITHDRAWN"], [LISTING.back, "LISTED"]].sort());
+      const back = changes.sales_listings.changed.find((l) => l.after.id === LISTING.back)!;
+      expect(back.after.listed_at).toBe(back.before.listed_at);
+      expect(back.after.listed_at).not.toBe(back.after.state_changed_at);
     },
   },
   {
@@ -575,9 +606,11 @@ const also = [
       expect(changesOf(before, await app.rows())).toEqual({});
       const cleared = await app.request(SECOND_ADMIN, "POST", RESOLVE(), CLEARED);
       expect(cleared.status, cleared.text).toBe(200);
+      const then = await app.rows();
       const passed = await app.request(ADMIN, "POST", CHECK("held"));
       expect(passed.status, passed.text).toBe(200);
       expect(passed.body?.data.clearedBy.map((h: { id: string }) => h.id)).toEqual([made.hold]);
+      expect(changesOf(then, await app.rows())).toEqual({});
     },
   },
   {
@@ -591,8 +624,10 @@ const also = [
       expect(changesOf(before, await app.rows())).toEqual({});
       const upheld = await app.request(ADMIN, "POST", RESOLVE(), { ...CLEARED, outcome: "UPHELD" });
       expect([upheld.status, upheld.body?.data.resolution]).toEqual([200, "UPHELD"]);
+      const then = await app.rows();
       expect((await app.request(SECOND_ADMIN, "POST", RESOLVE(), CLEARED)).status).toBe(409);
       expect((await app.request(ADMIN, "POST", CHECK("held"))).status).toBe(409);
+      expect(changesOf(then, await app.rows())).toEqual({});
     },
   },
   {
@@ -770,6 +805,8 @@ proveSaveRoutes({
         { who: NO_SALES_ADMIN, actor: S_ADMIN, status: 403, error: "This needs the Real Estate module." },
         { who: "the Building's manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." },
         { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." },
+        { who: "a property owner", actor: OWNER_USER, status: 403, error: "Access denied. Insufficient permissions." },
+        { who: "the admin of a Company that may read and not write", actor: R_ADMIN, status: 403, error: READ_ONLY },
         { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." },
       ],
     },
