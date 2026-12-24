@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { Router } from "express";
+import { Router, type Express } from "express";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -14,7 +14,8 @@ import { describe, expect, it, vi } from "vitest";
  *
  * A grep of `router.post(` gave 92, and a grep cannot see a route mounted through a factory, a
  * `.all()`, or a sub-router mounted twice. This counts them the way the characterisation test does -
- * by walking the REAL admin router - so the estimate rests on the router itself rather than on text.
+ * by walking the REAL router - so the estimate rests on the router itself rather than on text. (ADR-060: the admin router is
+ * gone; what is walked is the whole Express app, for anything it still answers under /api/v1/admin.)
  *
  * It is a measurement, and it is also a pin: if the count moves, this test says so, and the cut that
  * was costed against 92 has changed underneath.
@@ -30,8 +31,11 @@ vi.mock("@/middleware/authenticate", () => ({
 }));
 
 import { movedAdminRoutes } from "@/gateway/moved-routes";
-import { listRoutes } from "@/test-support/express-routes";
+import { listRoutesUnder } from "@/test-support/express-routes";
 import { judgePmGating, NEVER_GATED_MOUNTS, PM_GATED_MOUNTS, under } from "@/platform/access/pm-write-gate";
+
+const ADMIN_MOUNT = "/api/v1/admin";
+const expressApp = async (): Promise<Express> => (await import("@/legacy-express-app")).createLegacyExpressApp().app;
 
 /** His ruling: maintenance is PM ("a maintenance request lives on a unit that is let to a tenant"). */
 /**
@@ -59,9 +63,8 @@ const NOT_PM = ["/assoc", "/association", "/sales", "/pos", "/inventory", "/supp
 
 describe("the size of the PM write-route cut", () => {
   it("counts PM's write routes by walking the real router, not by grepping text", async () => {
-    const mod = await import("./index");
-    const router = (mod.default ?? mod) as never;
-    const all = listRoutes(router);
+    const app = await expressApp();
+    const all = listRoutesUnder(app, ADMIN_MOUNT);
 
     // First, what the router actually mounts, because my prefix list was guesswork.
     const seg = new Map<string, { w: number; r: number }>();
@@ -96,9 +99,9 @@ describe("the size of the PM write-route cut", () => {
 
     // ADR-060 moved the last of them to NestJS (/utility-companies, /bulk-utility-bills and the payment form's read), so none may
     // stand on Express: one that comes back fails here. The deals of a sale were the last routes of the admin mount, so the walk
-    // finds none at all there now. That it would find one is shown with a route planted beside the real router.
+    // finds none at all there now. That it would find one is shown with a route planted on the same app.
     const planted = Router().use("/leases", Router().post("/:leaseId", (_req, res) => void res.end()));
-    const beside = listRoutes(Router().use(router).use(planted) as never);
+    const beside = listRoutesUnder(app.use(ADMIN_MOUNT, planted), ADMIN_MOUNT);
     expect(beside.map((r) => `${r.method.toUpperCase()} ${r.path}`)).toEqual([...all.map((r) => `${r.method.toUpperCase()} ${r.path}`), "POST /leases/:leaseId"]);
     expect(all.map((r) => `${r.method} ${r.path}`)).toEqual([]);
     expect(pm.map((r) => `${r.method} ${r.path}`)).toEqual([]);
@@ -125,8 +128,7 @@ describe("the size of the PM write-route cut", () => {
  */
 describe("the PM write gate, on the router that ships", () => {
   it("every PM write route is gated, and NO core route is - both directions, from the real router", async () => {
-    const mod = await import("./index");
-    const all = listRoutes((mod.default ?? mod) as never);
+    const all = listRoutesUnder(await expressApp(), ADMIN_MOUNT);
     const listed = all.map((r) => ({
       method: r.method,
       path: r.path ?? "",

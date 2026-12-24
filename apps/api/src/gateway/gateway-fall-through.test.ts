@@ -32,6 +32,10 @@ import jwt from "jsonwebtoken";
  *     legacy app of both arms just before its 404 handler, behind the real authenticate, requireWritableCompany and
  *     authorize. NestJS has never heard of them, so they reach Express only if the gateway hands them over, and no route
  *     of the product has to stay on Express for this file to prove it (ADR-060);
+ *   - the guards of the admin mount (adminGuards, below) stand on the legacy app of both arms, in front of /api/v1/admin and
+ *     just before its 404 handler. The product's own are in front of the routes NestJS serves (src/routes/nest), and the
+ *     Express router that held them is gone: with them here, BEFORE still says what those guards answer, and what NestJS
+ *     answers on /api/v1/admin/buildings is held to it, byte for byte;
  *   - Date is frozen and process.uptime() is constant, so /health answers the same twice.
  */
 const h = vi.hoisted(() => {
@@ -152,9 +156,16 @@ async function harnessRoutes(): Promise<express.Router> {
   return router;
 }
 
-/** The legacy app as it ships, with this file's routes behind its whole middleware and just before its 404 handler. */
-function withHarnessRoutes(app: express.Express, routes: express.Router): express.Express {
-  app.use(HARNESS, routes);
+/** The admin mount's guards, the real ones in the product's order (src/routes/nest/ported-routes.ts, adminChain), and no route. */
+async function adminGuards(): Promise<express.RequestHandler[]> {
+  const { authenticate, authorize } = await import("@/middlewares/auth");
+  const { requireWritableCompany } = await import("@/middlewares/company-access");
+  return [authenticate, requireWritableCompany, authorize("ADMIN")] as express.RequestHandler[];
+}
+
+/** The legacy app as it ships, with this file's guards and routes behind its whole middleware and just before its 404 handler. */
+function withHarnessRoutes(app: express.Express, harness: express.Router): express.Express {
+  app.use(harness);
   const { stack } = (app as unknown as { _router: { stack: Array<{ regexp: { fast_star?: boolean } }> } })._router;
   const [mounted] = stack.splice(-1);
   const notFound = stack.findIndex((layer) => layer.regexp.fast_star); // app.use("*")
@@ -183,8 +194,10 @@ beforeAll(async () => {
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
   const { createLegacyExpressApp } = await import("@/legacy-express-app");
   const { createGateway } = await import("@/gateway/create-gateway");
-  const routes = await harnessRoutes();
-  arms = await startArms(() => withHarnessRoutes(createLegacyExpressApp().app, routes) as never, (legacy) => createGateway(legacy, { logger: false }));
+  const harness = (await import("express")).Router();
+  harness.use("/api/v1/admin", ...(await adminGuards()));
+  harness.use(HARNESS, await harnessRoutes());
+  arms = await startArms(() => withHarnessRoutes(createLegacyExpressApp().app, harness) as never, (legacy) => createGateway(legacy, { logger: false }));
 }, 180_000);
 
 afterAll(async () => {
@@ -601,7 +614,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(json(blocked)).toEqual({ success: false, error: "Not allowed by CORS" }); // fileUploadErrorHandler answers it first
   });
 
-  it("role and scope: an authenticated non-admin is refused by the admin router's own authorize", async () => {
+  it("role and scope: an authenticated non-admin is refused by the admin mount's own authorize", async () => {
     const a = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "TENANT" }) } });
     expect(a.status).toBe(403);
   });

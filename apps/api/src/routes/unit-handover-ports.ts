@@ -38,11 +38,8 @@ export function handoverModules(body: unknown): SwitchedModule[] {
 }
 // ----- end brief 9 SW -----
 
-/** #207: the handover's Module switch, as this file's router ran it in front of the handler; the NestJS binder
- * (src/routes/nest/binders/ownership.ts) puts it in front of the controller. */
+/** #207: the handover's Module switch, which the NestJS binder (src/routes/nest/binders/ownership.ts) puts in front of the controller. */
 export const unitHandoverSwitch = () => requireModulesFrom((req) => handoverModules(req.body));
 
-// #207 (P3 M05): POST /units/:unitId/handover is served by NestJS (src/business/core/ownership-writes, through
-// src/routes/nest/binders/ownership.ts, behind the same Module switch: requireModulesFrom(handoverModules)). The ports and
-// the Module rule stay here, read by the binder and the golden master.
-// ADR-060: GET /units/:unitId/history is served by NestJS too (the same module, through src/routes/nest/binders/property.ts).
+// NestJS serves POST /units/:unitId/handover (src/business/core/ownership-writes) behind that switch, bound by
+// src/routes/nest/binders/ownership.ts. The ports and the Module rule stay here, read by the binder and the golden master.

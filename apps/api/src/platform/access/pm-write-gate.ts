@@ -133,7 +133,40 @@ export const requirePmForWrites = (mount: string): PmWriteGate =>
  * The classification is not a prefix list somebody typed. It is read off
  * `src/architecture/area-register.ts`, the architecture's own ADR-backed record of which area owns
  * which model, and it corrected the hand-written list the 22 hours were costed against in eight
- * places (see the note in src/routes/admin/index.ts).
+ * places. That list called EIGHT mounts Property Management's that the register does not:
+ *
+ *   /buildings /units /unit-types /facilities /ownerships   Building, Unit, UnitType, Facility and
+ *                                                           Ownership are all CORE models;
+ *   /owners                                                 writes User, which is platform's;
+ *   /utility-companies /bulk-utility-bills                  the utility area, not pm.
+ *
+ * The owner's own ruling 1 of 16 November 2026, 20:30 is the reasoning, applied to more than the mount
+ * he was asked about: "a branch groups buildings, and buildings belong to all three businesses... if a
+ * module cannot be used without it, it is not that module's." An association-only company has
+ * buildings, units, unit types, facilities and ownerships. Gating their writes on pm would have taken
+ * five screens from a company that paid for them. /branches is ungated by the same ruling, in words:
+ * "Leave all 16 writes ungated."
+ *
+ * /FINANCIAL IS CUT IN TWO, on the line he gave at 23:25 the same day: "Anything the books need to exist
+ * is core. Anything that bills a tenant is Property Management. A bank deposit, a payment method, an
+ * account - core; an invoice or a tenant payment - PM." Of its 35 writes 9 are core and ungated
+ * (/accounts 4, /payment-methods 3, /bank-deposits 2) and 26 are Property Management's and gated
+ * (/invoices 9, /payments 6, /utility-charges 4, /owner-invoices 5, /owner-invoice-payments 2).
+ *
+ * TWO JUDGEMENTS HIS THREE EXAMPLES DID NOT SETTLE, recorded here rather than left implicit:
+ *
+ *   OWNER INVOICES bill an OWNER, not a tenant, so his sentence does not reach them by its letter.
+ *   They are Property Management's by its spirit and by the architecture: `OwnerInvoice`,
+ *   `OwnerInvoiceLine` and `OwnerInvoicePayment` are all pm models in the area register, and an
+ *   owner invoice is how a managing agent charges for managing - which is the business, not the
+ *   books. An association-only company has no owner invoices to raise.
+ *
+ *   THE WAAFIPAY ROUTES (`/invoices/:id/pay-waafi`, the waafi cancel, the payment refund) are not a
+ *   separate group: each hangs off an invoice or a payment and is gated with it. Paying an invoice is
+ *   the invoice's business. `GET /waafipay/availability` is a read and is untouched.
+ *
+ * WHERE THE GATE IS PUT ON (ADR-060): the binders of the routes, src/routes/nest/binders/, on the admin
+ * mount only; each names its mount here. The Express routers that mounted it are gone.
  * ============================================================================================ */
 
 /** Property Management's mounts: every write below them needs the Company to hold pm. */

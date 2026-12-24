@@ -10,17 +10,10 @@ import logger from "./lib/logger";
 import { getRedisClient, isRedisConnected } from "./lib/redis";
 import { REQUEST_WINDOW_MS, notCounted, requestLimit } from "./lib/request-limit";
 import RedisStore from "rate-limit-redis";
-import authRouter from "./routes/authRoutes";
 import settingsRoutes from "./routes/settings/settings.Routes";
-import globalRoutes from "./routes/global";
 import fileUploadErrorHandler from "./middlewares/fileUploadErrorHandler";
 import { sanitizeAll } from "./middlewares/sanitize";
 import { apiLogger, redactUrl } from "./middlewares/api-logger";
-import adminRoutes from "./routes/admin";
-import managerRoutes from "./routes/manager/Manager.Routes";
-import tenantPortalRoutes from "./routes/tenant/TenantPortal.Routes";
-import propertyOwnerRoutes from "./routes/property-owner/PropertyOwner.Routes";
-import utilityRoutes from "./routes/utility/index";
 import { registerHandover, type LegacyErrorHandler } from "./gateway/handover";
 import { PortedRoutesModule } from "./routes/nest/ported-routes";
 import { createLegacyGlobalErrorHandler } from "./legacy-global-error-handler";
@@ -248,18 +241,9 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
   // Public webhooks (no auth)
   // ADR-060: Hormuud's and both WaafiPay webhooks are served by NestJS (src/routes/nest/binders/hormuud-webhook.ts, waafipay-webhooks.ts), behind the middleware above.
 
-  // Global Routes
-  app.use("/api/v1/auth", authRouter);
+  // ADR-060: every other mount (/auth, /global, /admin, /manager, /tenant, /property-owner, /utility) is served by NestJS, each route
+  // behind its mount's guards (src/routes/nest). An address under them that no route serves falls to the 404 below.
   app.use("/api/v1/settings", settingsRoutes);
-  app.use("/api/v1/global", globalRoutes);
-  app.use("/api/v1/admin", adminRoutes);
-  app.use("/api/v1/manager", managerRoutes);
-  app.use("/api/v1/tenant", tenantPortalRoutes);
-  app.use("/api/v1/property-owner", propertyOwnerRoutes);
-  app.use("/api/v1/utility", utilityRoutes);
-
-
-
 
   // 404 handler - ensure CORS headers are set
   app.use("*", (req, res) => {

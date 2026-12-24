@@ -57,14 +57,14 @@ function die(why: string, detail: unknown = null): never {
  * routes NestJS serves are still placed under its path. A file that is named and does not load is still a failure.
  */
 const MOUNTS: Array<[string, string | null]> = [
-  ["/api/v1/auth", "@/routes/authRoutes"],
+  ["/api/v1/auth", null],
   ["/api/v1/settings", "@/routes/settings/settings.Routes"],
-  ["/api/v1/global", "@/routes/global"],
-  ["/api/v1/admin", "@/routes/admin"],
-  ["/api/v1/manager", "@/routes/manager/Manager.Routes"],
-  ["/api/v1/tenant", "@/routes/tenant/TenantPortal.Routes"],
-  ["/api/v1/property-owner", "@/routes/property-owner/PropertyOwner.Routes"],
-  ["/api/v1/utility", "@/routes/utility/index"],
+  ["/api/v1/global", null],
+  ["/api/v1/admin", null],
+  ["/api/v1/manager", null],
+  ["/api/v1/tenant", null],
+  ["/api/v1/property-owner", null],
+  ["/api/v1/utility", null],
   ["/api/v1/webhooks/hormuud", null],
   ["/api/v1/webhooks/waafipay", null],
   ["/api/v1/webhooks/waafipay/platform", null],

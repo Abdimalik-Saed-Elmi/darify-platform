@@ -8,7 +8,7 @@ import type { UnitRoleKind } from "@/business/core/unit-roles";
  * The unit handover (brief 8 section I): a sale closes, and the Unit moves from sales to
  * Property Management or to an association. Core, because it is the one place two Modules may meet
  * without reading each other (ADR-041(c)): this file imports no Module. Each Module implements a
- * port below in its own area; the composition root (src/routes/admin/unit/UnitHandover.Routes.ts)
+ * port below in its own area; the composition root (src/routes/unit-handover-ports.ts)
  * hands the implementations in.
  *
  * What a handover is, in order, inside ONE transaction (all or nothing):
@@ -63,7 +63,7 @@ export type HandoverDisclosure = {
   /** The core Persons it was disclosed to: the Owners ending on the transfer date, and the buyers. */
   disclosedTo: { sellers: string[]; buyers: string[] };
 };
-/** pm's reader, injected (src/routes/admin/unit/UnitHandover.Routes.ts); core imports no Module. */
+/** pm's reader, injected (src/routes/unit-handover-ports.ts); core imports no Module. */
 export type TenancyDisclosureReader = (db: Db, unit: { companyId: string; unitId: string }) => Promise<TenancyDisclosureFacts>;
 
 /** Why a handover was refused. Nothing has been written when this is thrown (the transaction rolls back). */
@@ -150,7 +150,7 @@ export type HandoverPorts = {
   companyTimeZone?: CompanyTimeZoneReader;
 };
 
-/** Platform's reader of the Company's zone, injected (src/routes/admin/unit/UnitHandover.Routes.ts); core imports no Module. */
+/** Platform's reader of the Company's zone, injected (src/routes/unit-handover-ports.ts); core imports no Module. */
 export type CompanyTimeZoneReader = (db: Db, companyId: string) => Promise<string | null | undefined>;
 
 export type HandoverInput = {

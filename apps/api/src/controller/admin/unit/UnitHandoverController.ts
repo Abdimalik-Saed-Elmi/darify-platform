@@ -14,7 +14,7 @@ import { unitHandoverSchema } from "@/validation/admin/unit/UnitHandoverValidati
 /**
  * The unit handover and the Unit's role history over HTTP (brief 8 section I). Core: this file
  * imports no Module. The handover's Module ports are handed in by the composition root
- * (src/routes/admin/unit/UnitHandover.Routes.ts), the only place pm, assoc and sales meet.
+ * (src/routes/unit-handover-ports.ts), the only place pm, assoc and sales meet.
  */
 
 interface Request extends ExpressRequest {

@@ -100,7 +100,7 @@ export const BINDINGS: Record<string, Binding> = {
   "POST /api/v1/admin/facilities": {
     route: "POST /api/v1/admin/facilities",
     scenarios: "scripts/p2/write-comparator/scenarios-admin-facilities.json",
-    admits: { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" },
+    admits: { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" },
     zod: facilityCompanyCreateSchema,
     handlerBranches: {
       "handler:2xx": "createCompanyFacility answers 201 (FacilityCompanyController.ts)",
@@ -159,7 +159,7 @@ export const BINDINGS: Record<string, Binding> = {
  *     and the unlink of nothing run here.
  */
 function settingsABindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const handover = (what: string): Exclusion => ({ reason: `${what}; held by src/gateway/company-settings-a-handover.test.ts` });
   const noDelta = (pinnedBy: string): Exclusion => ({ reason: "run.ts tagMet's 2xx kind needs a row delta, and this route writes NOTHING (observed, core-writes set settings-a)", pinnedBy });
@@ -311,8 +311,8 @@ function settingsABindings(): Record<string, Binding> {
  *   - a request that names a provider by id in its body, query or header: the frozen runner fills ids into paths only.
  */
 function settingsBBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const PORTAL = { roles: ["UTILITY_ADMIN"], file: "src/routes/utility/index.ts", text: "router.use(checkRole([UserRole.UTILITY_ADMIN]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const PORTAL = { roles: ["UTILITY_ADMIN"], file: "src/routes/nest/binders/portal-settings.ts", text: "const portal = ctx.legacyChain([ctx.authn, requireWritableCompany, checkRole([UserRole.UTILITY_ADMIN])]" };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const handover = (what: string): Exclusion => ({ reason: `${what}; held by src/gateway/company-settings-b-handover.test.ts` });
   const noDelta = (pinnedBy: string): Exclusion => ({ reason: "run.ts tagMet's 2xx kind needs a row delta, and this route writes NOTHING (observed, core-writes set settings-b)", pinnedBy });
@@ -492,10 +492,10 @@ function settingsBBindings(): Record<string, Binding> {
  * an earlier scenario's row carries that row's real createdAt).
  */
 function platformCatalogueBindings(): Record<string, Binding> {
-  const GLOBAL = { roles: ["GLOBAL_ADMIN"], file: "src/routes/global/index.ts", text: "globalRoutes.use(authorize(UserRole.GLOBAL_ADMIN));" };
+  const GLOBAL = { roles: ["GLOBAL_ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const global = legacyChain(input.front, [authn, authorize(UserRole.GLOBAL_ADMIN)]);" };
   const reasons = [...new Set([...fs.readFileSync(path.join(API_ROOT, "src/utils/company-access.ts"), "utf8").matchAll(/readOnly:\s*true,\s*reason:\s*"([A-Z_]+)"/g)].map((m) => m[1]))].sort();
   const writable = Object.fromEntries(
-    reasons.map((r) => [`guard:writable-company:${r}`, { reason: `the global mount runs no requireWritableCompany (src/routes/global/index.ts: authenticate, authorize(GLOBAL_ADMIN)); ${r} is a reason only that guard gives, on the admin and manager mounts` }]),
+    reasons.map((r) => [`guard:writable-company:${r}`, { reason: `the global mount runs no requireWritableCompany (src/routes/nest/ported-routes.ts: authenticate, authorize(GLOBAL_ADMIN)); ${r} is a reason only that guard gives, on the admin and manager mounts` }]),
   );
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const AUDIT_FAULT = (what: string): Exclusion => ({ reason: `run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write ${what}`, pinnedBy: "partial-failure-audit-write" });
@@ -648,7 +648,7 @@ function platformCatalogueBindings(): Record<string, Binding> {
  * generatePrivateFileKey's nanoid), a Unit with an open Listing (a money route writes it), and the five reads.
  */
 function salesTitleBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
   const AUTH = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
@@ -822,8 +822,8 @@ function salesTitleBindings(): Record<string, Binding> {
  * untouched fixture request, so no row is judged after two scenarios wrote it.
  */
 function maintenanceBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -1030,8 +1030,8 @@ function maintenanceBindings(): Record<string, Binding> {
 function facilityBindingsOnBothMounts(): Record<string, Binding> {
   const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -1076,8 +1076,8 @@ function facilityBindingsOnBothMounts(): Record<string, Binding> {
 function buildingToggleStatusBindings(): Record<string, Binding> {
   const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const branches = {
     "handler:2xx": "toggleBuildingStatus answers 200 with the toggled row (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
     "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"<Building|Branch> not found\"",
@@ -1125,8 +1125,8 @@ function buildingToggleStatusBindings(): Record<string, Binding> {
 function buildingDeleteBindings(): Record<string, Binding> {
   const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const branches = {
     "handler:2xx": "deleteBuilding answers 200 after setting isDeleted and flagging its Property and Address (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
     "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"<Building|Branch> not found\"",
@@ -1176,8 +1176,8 @@ function buildingDeleteBindings(): Record<string, Binding> {
 function buildingPutBindings(): Record<string, Binding> {
   const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const branches = {
     "handler:2xx": "updateBuilding answers 200 with the edited row after writing the patch, syncing the Address and applying the pin (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
     "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"<Building|Branch> not found\"",
@@ -1225,8 +1225,8 @@ function buildingPutBindings(): Record<string, Binding> {
  * scenario that pins it; so are the manager mount's two scope refusals.
  */
 function facilityByIdBindingsOnBothMounts(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -1296,7 +1296,7 @@ function personBindings(): Record<string, Binding> {
     [route]: {
       route,
       scenarios: "scripts/p2/write-comparator/scenarios-admin-persons.json",
-      admits: { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" },
+      admits: { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" },
       zod: personRecordSchema,
       handlerBranches: {
         "handler:2xx": "recordPersonHandler answers 201 { success, data: <the Person row>, warnings: { possibleDuplicates } } (person-directory.controller.ts at the pinned ref; NestJS PersonController at HEAD)",
@@ -1341,8 +1341,8 @@ function personBindings(): Record<string, Binding> {
 function buildingPictureUploadBindings(): Record<string, Binding> {
   const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const HELD_BY_HANDOVER = "src/gateway/building-pictures-handover.test.ts (raw bytes against the Express recording at the pin)";
   const branchesOf = (kind: "image" | "gallery"): Record<string, string> =>
     kind === "image"
@@ -1415,8 +1415,8 @@ function buildingPictureUploadBindings(): Record<string, Binding> {
  * Every branch the frozen tag vocabulary (run.ts tagMet) cannot judge is excluded WITH THE SCENARIO THAT PINS IT.
  */
 function unitTypeBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -1519,8 +1519,8 @@ function unitTypeBindings(): Record<string, Binding> {
  * Every branch the frozen tag vocabulary (run.ts tagMet) cannot judge is excluded WITH THE SCENARIO THAT PINS IT.
  */
 function unitBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -1755,8 +1755,8 @@ const read = (rel: string) => fs.readFileSync(path.join(API_ROOT, rel), "utf8");
 function buildingRegistrationBindings(): Record<string, Binding> {
   const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const H = "BuildingController.ts createBuilding at the pinned ref; NestJS BuildingController at HEAD";
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const admin: Binding = {
@@ -1818,9 +1818,9 @@ function buildingRegistrationBindings(): Record<string, Binding> {
  * is seen to reach what the Company is charged on both arms, not only the row.
  */
 function companyOverrideBindings(): Record<string, Binding> {
-  const GLOBAL = { roles: ["GLOBAL_ADMIN"], file: "src/routes/global/index.ts", text: "globalRoutes.use(authorize(UserRole.GLOBAL_ADMIN));" };
+  const GLOBAL = { roles: ["GLOBAL_ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const global = legacyChain(input.front, [authn, authorize(UserRole.GLOBAL_ADMIN)]);" };
   const NO_WRITABLE_COMPANY = (reason: string): Exclusion => ({
-    reason: `the global mount runs no requireWritableCompany (src/routes/global/index.ts: authenticate, authorize(GLOBAL_ADMIN)); ${reason} is a reason only that guard gives, on the admin and manager mounts`,
+    reason: `the global mount runs no requireWritableCompany (src/routes/nest/ported-routes.ts: authenticate, authorize(GLOBAL_ADMIN)); ${reason} is a reason only that guard gives, on the admin and manager mounts`,
   });
   // Read here and not through readOnlyReasons(): BINDINGS is built when this module loads, before `read` is defined.
   // The same file and the same expression, so the excluded set is exactly the derived one (requiredCovers refuses a
@@ -1907,7 +1907,7 @@ function companyOverrideBindings(): Record<string, Binding> {
  * pin and replays them at HEAD byte for byte, as it does the branches reached only through ids in the body.
  */
 function businessDoorBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
   const AUTH = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
@@ -2060,11 +2060,11 @@ function businessDoorBindings(): Record<string, Binding> {
  * (MongoDB's unique index covers deleted rows, PostgreSQL's partial index does not: 400 vs 201, a finding).
  */
 function referenceListBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   // The Units of Measure writes on the manager mount: the mount admits MANAGER, the route's own authorize(ADMIN) then
   // refuses him - so NO role reaches the handler (guard:role:MANAGER is the route's refusal, current MANAGER).
-  const NOBODY = { roles: [] as string[], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const NOBODY = { roles: [] as string[], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -2220,8 +2220,8 @@ function referenceListBindings(): Record<string, Binding> {
  *     and the answer is the 404 compared here. Held by the real-PostgreSQL test.
  */
 function cashAndBankBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -2387,8 +2387,8 @@ function cashAndBankBindings(): Record<string, Binding> {
  *     whatever the other arm says (R1), so it is recorded instead.
  */
 function tenantBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const handover = (what: string): Exclusion => ({ reason: `${what}; held byte for byte by src/gateway/tenants-handover.test.ts` });
   const auditAfter = (row: string, pinnedBy: string): Exclusion => ({ reason: `run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write ${row}`, pinnedBy });
@@ -2555,7 +2555,7 @@ function tenantBindings(): Record<string, Binding> {
  *   - a body that names a row by id (a designationId): the ids differ by design across the arms (ADR-055).
  */
 function staffBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const handover = (what: string): Exclusion => ({ reason: `${what}; held byte for byte by src/gateway/hr-people-handover.test.ts` });
   // dry3 (docs/docs/findings/P2-17-staff): the judge compares a modified User row column by column, and
@@ -2702,8 +2702,8 @@ function staffBindings(): Record<string, Binding> {
  *   - A percentage Service Fee above 100 (owner ruling 6): 200 on MongoDB, 400 on the new stack. The -ruled.json file.
  */
 function ownershipBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const managerScope = {
     "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
     "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
@@ -2896,8 +2896,8 @@ function ownershipBindings(): Record<string, Binding> {
  * PROOF DEPTH ON THE MANAGER TWIN: owner ruling 10 (batch 2, 17 Dec), as cashAndBankBindings states it.
  */
 function invoiceBindings(): Record<string, Binding> {
-  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/nest/ported-routes.ts", text: "const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)]" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/nest/ported-routes.ts", text: "const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]" };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
   const IC = "InvoiceController.ts at the pinned ref; the NestJS InvoicesController at HEAD";
