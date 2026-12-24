@@ -75,4 +75,17 @@ export const LANE_1_MOVED: readonly string[] = [
   // The status of a WaafiPay payment, the last /invoices route.
   "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
   "GET /api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
+  // The payments of Owner Invoices, and the Owners with their balances.
+  "GET /api/v1/admin/financial/owner-invoice-payments",
+  "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId",
+  "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel",
+  "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context",
+  "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/send",
+  "GET /api/v1/admin/financial/owner-payments",
+  "GET /api/v1/manager/financial/owner-invoice-payments",
+  "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId",
+  "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel",
+  "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+  "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/send",
+  "GET /api/v1/manager/financial/owner-payments",
 ];

@@ -11,7 +11,6 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
-import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 
 // ADR-060: the /payments reads left Financial.Routes.ts; NestJS serves them (src/business/pm/payments).
 export const ported = [
@@ -31,6 +30,11 @@ export const ported = [
   "GET /api/v1/manager/financial/utility-charges",
   // and the status of a WaafiPay payment (src/business/pm/invoices)
   "GET /api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
+  // and the /owner-invoice-payments reads (src/business/pm/owner-invoices) and /owner-payments (src/business/pm/owner-payments)
+  "GET /api/v1/manager/financial/owner-invoice-payments",
+  "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId",
+  "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+  "GET /api/v1/manager/financial/owner-payments",
 ] as const;
 
 export function mount(app: Express): void {
@@ -43,7 +47,6 @@ export function mount(app: Express): void {
   manager.use(requireWritableCompany);
   manager.use(checkRole([UserRole.MANAGER]));
   manager.use(requireManagerScope);
-  manager.use("/financial/owner-payments", ownerPaymentsRouter);
   manager.use("/financial", financialRoutes);
   app.use("/api/v1/manager", manager);
   return;

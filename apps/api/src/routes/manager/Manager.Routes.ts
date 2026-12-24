@@ -12,7 +12,6 @@ import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinanc
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
-import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
@@ -81,7 +80,7 @@ router.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantI
 // reads (GET /pos/sales, /pos/sales/:saleId) are scoped in the handler by the sale's Unit's Building.
 router.get("/pos/ledger", requireManagerVisibleTenantIds);
 router.use("/pos", posRoutes);
-router.use("/financial/owner-payments", ownerPaymentsRouter);
+// ADR-060: GET /financial/owner-payments is served by NestJS (src/business/pm/owner-payments).
 router.use("/financial", financialRoutes);
 router.use("/reports", reportRoutes);
 

@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-23T23:27:23.663Z",
+  "takenAt": "2026-12-23T23:59:12.964Z",
   "totals": {
-    "registrations": 695,
+    "registrations": 691,
     "byMethod": {
       "GET": 453,
-      "POST": 155,
+      "POST": 151,
       "PUT": 41,
       "DELETE": 26,
       "PATCH": 20
     },
     "reads": 453,
-    "writes": 242,
+    "writes": 238,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1154,8 +1154,6 @@
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
     "POST /api/v1/admin/bulk-utility-bills/payments/:paymentId/cancel",
     "POST /api/v1/admin/chat/query",
-    "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel",
-    "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/send",
     "POST /api/v1/admin/hrm/advances",
     "POST /api/v1/admin/hrm/allowances",
     "POST /api/v1/admin/hrm/deductions",
@@ -1245,8 +1243,6 @@
     "POST /api/v1/global/user/reset-app/:id",
     "POST /api/v1/global/user/setup",
     "POST /api/v1/global/user/unlock/:id",
-    "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel",
-    "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/send",
     "POST /api/v1/manager/leases/:leaseId/documents",
     "POST /api/v1/manager/leases/:leaseId/lease-tenants",
     "POST /api/v1/manager/leases/:leaseId/schedules",
@@ -1778,6 +1774,31 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/financial/owner-invoice-payments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/send",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/financial/owner-invoices",
       "servedBy": "nest",
       "counted": "reads"
@@ -1829,6 +1850,11 @@
     },
     {
       "route": "GET /api/v1/admin/financial/owner-invoices/kpis",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/owner-payments",
       "servedBy": "nest",
       "counted": "reads"
     },
@@ -3118,6 +3144,31 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/manager/financial/owner-invoice-payments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/send",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/manager/financial/owner-invoices",
       "servedBy": "nest",
       "counted": "reads"
@@ -3169,6 +3220,11 @@
     },
     {
       "route": "GET /api/v1/manager/financial/owner-invoices/kpis",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/owner-payments",
       "servedBy": "nest",
       "counted": "reads"
     },

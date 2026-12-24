@@ -25,4 +25,9 @@ export interface OwnerInvoiceHandlers {
   recordOwnerInvoicePaymentHandler: OwnerInvoiceHandler;
   getOwnerInvoiceMessageContextHandler: OwnerInvoiceHandler;
   sendOwnerInvoiceHandler: OwnerInvoiceHandler;
+  listOwnerInvoicePayments: OwnerInvoiceHandler;
+  getOwnerInvoicePaymentById: OwnerInvoiceHandler;
+  cancelOwnerInvoicePaymentHandler: OwnerInvoiceHandler;
+  getOwnerReceiptMessageContextHandler: OwnerInvoiceHandler;
+  sendOwnerReceiptHandler: OwnerInvoiceHandler;
 }
