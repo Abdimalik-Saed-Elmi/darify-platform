@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { NextFunction, Request, Response } from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 
 /**
  * THE REQUEST LOGGER WRITES NO SECRET OF THE AUTHENTICATOR APP. With API logging on, it logs each request's body and
@@ -224,5 +224,38 @@ describe("an address whose path carries a token: an invitation, a reservation li
     expect(logged.map((line) => (line as { path: string }).path)).toEqual(Array(3).fill("/api/v1/auth/invitation/[redacted]/accept"));
     expect((logged[1] as { response: unknown }).response).toEqual({ error: "Route not found", path: "/api/v1/auth/invitation/[redacted]/accept" });
     expect(req.path).toBe(path); // the handler still reads the real one
+  });
+
+  it("on a real Express mount, the answer's lines write the whole path too, with no token", async () => {
+    // Inside a mounted router Express shortens req.path to what follows the mount: the logger keeps the path it met first.
+    const auth = express.Router();
+    auth.post("/invitation/:token/accept", (_req, res) => void res.status(400).json({ success: false }));
+    auth.get("/invitation/:token", (_req, res) => void res.status(404).send("no such invitation"));
+    const server = express().use(apiLogger).use("/api/v1/auth", auth).listen(0, "127.0.0.1");
+    try {
+      await new Promise((done) => server.once("listening", done));
+      const at = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/v1/auth/invitation`;
+      await (await fetch(`${at}/inv-tok-1/accept`, { method: "POST" })).text();
+      await (await fetch(`${at}/inv-tok-2`)).text();
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
+    expect(JSON.stringify([lines, logged])).not.toContain("inv-tok-");
+    expect([...new Set(lines)]).toEqual([
+      "[API Request] POST /api/v1/auth/invitation/[redacted]/accept",
+      "[API Response] POST /api/v1/auth/invitation/[redacted]/accept 400",
+      "[API Request] GET /api/v1/auth/invitation/[redacted]",
+      "[API Response] GET /api/v1/auth/invitation/[redacted] 404",
+    ]);
+    expect([...new Set(logged.map((line) => (line as { path: string }).path))]).toEqual(["/api/v1/auth/invitation/[redacted]/accept", "/api/v1/auth/invitation/[redacted]"]);
+  });
+
+  it("redactUrl reads a doubled slash as Express does, a code written in escapes of more than one byte, and a one-time code under a list name", () => {
+    expect(redactUrl("/api/v1/auth//invitation/inv-tok-1")).toBe("/api/v1/auth//invitation/[redacted]");
+    expect(redactUrl("/api/v1/auth/reservation-link//res-tok-2?page=2")).toBe("/api/v1/auth/reservation-link//[redacted]?page=2");
+    expect(redactUrl("/p?code=%C2%A0573914&page=2")).toBe("/p?code=[redacted]&page=2");
+    expect(redactUrl("/p?code=573%E2%80%AF914")).toBe("/p?code=[redacted]");
+    expect(redactUrl("/p?otp[0]=1234&code[0]=573914&otp[]a=77&code[0]=NOT_FOUND")).toBe("/p?otp[0]=[redacted]&code[0]=[redacted]&otp[]a=[redacted]&code[0]=NOT_FOUND");
+    for (const plain of ["/p?bad=%E0%A4%A&%zz=1&name=%C3%A9", "/p?codes=573914&encode=1"]) expect(redactUrl(plain)).toBe(plain);
   });
 });

@@ -36,15 +36,10 @@ const SENSITIVE_FIELDS_LOWER = SENSITIVE_FIELDS.map(field => field.toLowerCase()
 const textOf = (value: unknown, depth: number = 0): string | undefined => {
   if (typeof value === 'string') return value;
   if (typeof value === 'number') return String(value);
-  if (depth > 0 && (value === null || value === undefined)) return '';
-  if (!Array.isArray(value) || depth > 5) return undefined;
-  const items: string[] = [];
-  for (const item of value) {
-    const text = textOf(item, depth + 1);
-    if (text === undefined) return undefined;
-    items.push(text);
-  }
-  return items.join(',');
+  // String() of a list joins its items with commas, and no code has a comma: only a list of one item can be a code.
+  if (!Array.isArray(value) || value.length !== 1 || depth > 5) return undefined;
+  const item = value[0];
+  return item === null || item === undefined ? '' : textOf(item, depth + 1);
 };
 
 const isDigits = (value: unknown): boolean => {
@@ -73,7 +68,7 @@ const isSecretQueryName = (name: string, value: unknown): boolean => {
   const lower = name.toLowerCase();
   if (isSensitiveField(lower, value) || lower.includes('signature')) return true;
   const names = lower.split(/[[\]]+/).filter(Boolean);
-  return names.includes('key') || isOneTimeCode(names[names.length - 1] ?? '', value);
+  return names.includes('key') || names.some(part => isOneTimeCode(part, value));
 };
 
 /** `req.query` as it may be logged: the secrets hidden, all else as it is. */
@@ -87,14 +82,16 @@ function redactQuery(query: unknown, depth: number = 0): unknown {
 }
 
 /**
- * Percent-escapes and `+` as plain text: enough to read a name or a code written in them. It never throws, and costs the
- * same for an escape that is no text, which stays a character.
+ * Percent-escapes and `+` as the text they stand for: enough to read a name or a code written in them. It never
+ * throws: escapes that are no text are read as the replacement character, at the same cost.
  */
 const decoded = (text: string): string =>
-  /[%+]/.test(text) ? text.replace(/\+/g, ' ').replace(/%([0-9a-f]{2})/gi, (_all, hex: string) => String.fromCharCode(parseInt(hex, 16))) : text;
+  /[%+]/.test(text)
+    ? text.replace(/\+/g, ' ').replace(/(?:%[0-9a-f]{2})+/gi, escapes => Buffer.from(escapes.replace(/%/g, ''), 'hex').toString('utf8'))
+    : text;
 
 /** The addresses whose path carries a token: what follows each of these, up to the next `/`, is the token. Express reads a path in any case. */
-const TOKEN_IN_PATH = /(\/auth\/(?:invitation|reservation-link)\/)[^/?#]+/i;
+const TOKEN_IN_PATH = /(\/auth\/+(?:invitation|reservation-link)\/+)[^/?#]+/i;
 
 /** A path as it may be logged: `/auth/invitation/<token>/accept` is written `/auth/invitation/[redacted]/accept`. */
 export const redactPath = (path: string): string => path.replace(TOKEN_IN_PATH, `$1${HIDDEN_QUERY_VALUE}`);
@@ -230,8 +227,10 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
     return next();
   }
 
-  // The path as the log lines write it. Read only when a line is written.
-  const loggedPath = (): string => redactPath(req.path);
+  // The path as the log lines write it: the one the logger met. Inside a mounted router Express shortens req.path to
+  // what follows the mount, so it is not read again when the answer is logged.
+  const metPath = req.path;
+  const loggedPath = (): string => redactPath(metPath);
 
   // Log request (only in development or if explicitly enabled). Nothing of the request is read for the log otherwise:
   // a body may be 50 MB, and walking it for a log that is not written is work a caller could make the server do.
