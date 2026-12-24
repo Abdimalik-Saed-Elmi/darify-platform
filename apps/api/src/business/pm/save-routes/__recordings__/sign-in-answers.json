@@ -7872,6 +7872,653 @@
         "code": "VALIDATION_ERROR"
       }
     },
+    "POST /settings/password/confirm | a body that is not JSON": {
+      "status": "500 Internal Server Error",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 100;w=900",
+        "RateLimit-Limit: 100",
+        "RateLimit-Remaining: 99",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 97",
+        "ETag: W/\"61-kLM2WsCgs+XRDjCR5Ln6Q9hgVeY\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+      }
+    },
+    "POST /settings/password/confirm | a code of five digits": {
+      "status": "400 Bad Request",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 142",
+        "ETag: W/\"8e-cQoaGTtX3YwW/oNs7TmpMLIyL3s\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "OTP must be 6 digits",
+        "details": {
+          "_errors": [],
+          "otp": {
+            "_errors": [
+              "OTP must be 6 digits"
+            ]
+          }
+        },
+        "code": "VALIDATION_ERROR"
+      }
+    },
+    "POST /settings/password/confirm | a password the rules refuse": {
+      "status": "400 Bad Request",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 341",
+        "ETag: W/\"155-j1RD4JOqiV8lEVhZnHB9mj4+DKw\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Password must be at least 10 characters",
+        "details": {
+          "_errors": [],
+          "newPassword": {
+            "_errors": [
+              "Password must be at least 10 characters",
+              "Password must contain at least one uppercase letter",
+              "Password must contain at least one number",
+              "Password must contain at least one special character"
+            ]
+          }
+        },
+        "code": "VALIDATION_ERROR"
+      }
+    },
+    "POST /settings/password/confirm | two passwords that differ": {
+      "status": "400 Bad Request",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 166",
+        "ETag: W/\"a6-XM3ZrkA5wdL+4atl9ww+Z6UbQCU\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "New passwords do not match",
+        "details": {
+          "_errors": [],
+          "confirmPassword": {
+            "_errors": [
+              "New passwords do not match"
+            ]
+          }
+        },
+        "code": "VALIDATION_ERROR"
+      }
+    },
+    "POST /settings/password/confirm | no code waiting": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 78",
+        "ETag: W/\"4e-pGZqtxF8tueMSfUdka66fvbjsrg\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "OTP not found or already used",
+        "code": "INVALID_OTP"
+      }
+    },
+    "POST /settings/password/confirm | a wrong code": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 83",
+        "ETag: W/\"53-yknY2oJtP64+RM7gd/1p3xSwSi0\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Invalid OTP. 4 attempts remaining.",
+        "code": "INVALID_OTP"
+      }
+    },
+    "POST /settings/password/confirm | a code that has run out": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 78",
+        "ETag: W/\"4e-pGZqtxF8tueMSfUdka66fvbjsrg\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "OTP not found or already used",
+        "code": "INVALID_OTP"
+      }
+    },
+    "POST /settings/password/confirm | a code used already, signed in again": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 78",
+        "ETag: W/\"4e-pGZqtxF8tueMSfUdka66fvbjsrg\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "OTP not found or already used",
+        "code": "INVALID_OTP"
+      }
+    },
+    "POST /settings/password/confirm | a code sent to sign in": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 78",
+        "ETag: W/\"4e-pGZqtxF8tueMSfUdka66fvbjsrg\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "OTP not found or already used",
+        "code": "INVALID_OTP"
+      }
+    },
+    "POST /settings/password/confirm | another login's code": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 78",
+        "ETag: W/\"4e-pGZqtxF8tueMSfUdka66fvbjsrg\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "OTP not found or already used",
+        "code": "INVALID_OTP"
+      }
+    },
+    "POST /settings/password/confirm | the password it has": {
+      "status": "400 Bad Request",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 103",
+        "ETag: W/\"67-ovrbEjGRsvGczb4bGMUu4hfloD0\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "New password must be different from current password",
+        "code": "SAME_PASSWORD"
+      }
+    },
+    "POST /settings/password/confirm | the fifth wrong code": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 87",
+        "ETag: W/\"57-Jv+UZDdk+ak2JY+/6oiP2GGeqPY\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Invalid OTP. Please request a new OTP.",
+        "code": "INVALID_OTP"
+      }
+    },
+    "POST /settings/password/confirm | the right code after four wrong ones": {
+      "status": "200 OK",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 106",
+        "ETag: W/\"6a-/yeaz2EE5NjCXvn16oPYZK3IQE4\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": true,
+        "message": "Password updated successfully",
+        "data": {
+          "updatedAt": "2026-12-10T09:00:00.000Z"
+        }
+      }
+    },
+    "POST /settings/password/confirm | the right code after five wrong ones": {
+      "status": "423 Locked",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 130",
+        "ETag: W/\"82-gmr7JosPp1UGw6BjFcT/zsW7MeA\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Invalid email or password. After 5 wrong tries a login is locked for 15 minutes.",
+        "code": "LOGIN_LOCKED"
+      }
+    },
+    "POST /settings/password/confirm | a locked login, the right code": {
+      "status": "423 Locked",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 130",
+        "ETag: W/\"82-gmr7JosPp1UGw6BjFcT/zsW7MeA\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Invalid email or password. After 5 wrong tries a login is locked for 15 minutes.",
+        "code": "LOGIN_LOCKED"
+      }
+    },
+    "POST /settings/password/confirm | a locked login, the password it has": {
+      "status": "423 Locked",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 130",
+        "ETag: W/\"82-gmr7JosPp1UGw6BjFcT/zsW7MeA\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Invalid email or password. After 5 wrong tries a login is locked for 15 minutes.",
+        "code": "LOGIN_LOCKED"
+      }
+    },
+    "POST /settings/password/confirm | the right code, by the header, over https, from the web app's own address": {
+      "status": "200 OK",
+      "headers": [
+        "...",
+        "Access-Control-Allow-Origin: http://localhost:3000",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 106",
+        "ETag: W/\"6a-/yeaz2EE5NjCXvn16oPYZK3IQE4\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": true,
+        "message": "Password updated successfully",
+        "data": {
+          "updatedAt": "2026-12-10T09:00:00.000Z"
+        }
+      }
+    },
+    "POST /settings/password/confirm | platform staff, the right code": {
+      "status": "200 OK",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 106",
+        "ETag: W/\"6a-/yeaz2EE5NjCXvn16oPYZK3IQE4\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": true,
+        "message": "Password updated successfully",
+        "data": {
+          "updatedAt": "2026-12-10T09:00:00.000Z"
+        }
+      }
+    },
+    "POST /settings/password/confirm | a login of a suspended Company, the right code": {
+      "status": "200 OK",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 106",
+        "ETag: W/\"6a-/yeaz2EE5NjCXvn16oPYZK3IQE4\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": true,
+        "message": "Password updated successfully",
+        "data": {
+          "updatedAt": "2026-12-10T09:00:00.000Z"
+        }
+      }
+    },
+    "POST /settings/password/confirm | a login of a read-only Company, the right code": {
+      "status": "200 OK",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 106",
+        "ETag: W/\"6a-/yeaz2EE5NjCXvn16oPYZK3IQE4\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": true,
+        "message": "Password updated successfully",
+        "data": {
+          "updatedAt": "2026-12-10T09:00:00.000Z"
+        }
+      }
+    },
+    "POST /settings/password/confirm | asked with GET": {
+      "status": "404 Not Found",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 100;w=900",
+        "RateLimit-Limit: 100",
+        "RateLimit-Remaining: 99",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 70",
+        "ETag: W/\"46-odl/8YXNlQy6zHktau8ejjS1ixc\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "error": "Route not found",
+        "path": "/api/v1/settings/password/confirm"
+      }
+    },
+    "POST /settings/password/confirm | asked with GET, nobody signed in": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 100;w=900",
+        "RateLimit-Limit: 100",
+        "RateLimit-Remaining: 99",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 79",
+        "ETag: W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Access denied. No token provided.",
+        "code": "NO_TOKEN"
+      }
+    },
+    "POST /settings/password/confirm | a trailing slash": {
+      "status": "400 Bad Request",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 368",
+        "ETag: W/\"170-ik0mpQCUIvMEplyTjZPfS4LQpJk\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Invalid input: expected string, received undefined",
+        "details": {
+          "_errors": [],
+          "otp": {
+            "_errors": [
+              "Invalid input: expected string, received undefined"
+            ]
+          },
+          "newPassword": {
+            "_errors": [
+              "Invalid input: expected string, received undefined"
+            ]
+          },
+          "confirmPassword": {
+            "_errors": [
+              "Invalid input: expected string, received undefined"
+            ]
+          }
+        },
+        "code": "VALIDATION_ERROR"
+      }
+    },
+    "POST /settings/password/confirm | a trailing slash, nobody signed in": {
+      "status": "401 Unauthorized",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 100;w=900",
+        "RateLimit-Limit: 100",
+        "RateLimit-Remaining: 99",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 79",
+        "ETag: W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Access denied. No token provided.",
+        "code": "NO_TOKEN"
+      }
+    },
+    "POST /settings/password/confirm | the path in capitals": {
+      "status": "400 Bad Request",
+      "headers": [
+        "...",
+        "Vary: Origin",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Expose-Headers: Content-Range,X-Content-Range",
+        "RateLimit-Policy: 20;w=900",
+        "RateLimit-Limit: 20",
+        "RateLimit-Remaining: 19",
+        "RateLimit-Reset: 900",
+        "Content-Type: application/json; charset=utf-8",
+        "Content-Length: 368",
+        "ETag: W/\"170-ik0mpQCUIvMEplyTjZPfS4LQpJk\"",
+        "Date: <masked>",
+        "Connection: close"
+      ],
+      "body": {
+        "success": false,
+        "error": "Invalid input: expected string, received undefined",
+        "details": {
+          "_errors": [],
+          "otp": {
+            "_errors": [
+              "Invalid input: expected string, received undefined"
+            ]
+          },
+          "newPassword": {
+            "_errors": [
+              "Invalid input: expected string, received undefined"
+            ]
+          },
+          "confirmPassword": {
+            "_errors": [
+              "Invalid input: expected string, received undefined"
+            ]
+          }
+        },
+        "code": "VALIDATION_ERROR"
+      }
+    },
     "GET /settings/no-such-page | nobody signed in": {
       "status": "401 Unauthorized",
       "headers": [
