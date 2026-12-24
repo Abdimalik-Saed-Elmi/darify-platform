@@ -14,4 +14,12 @@ export interface DealsHandlers {
   listSalesDeals: DealsHandler;
   createSalesOffer: DealsHandler;
   getSalesDeal: DealsHandler;
+  reserveSalesDeal: DealsHandler;
+  withdrawSalesDeal: DealsHandler;
+  fallThroughSalesDeal: DealsHandler;
+  forfeitSalesDeal: DealsHandler;
+  startClosingSalesDeal: DealsHandler;
+  closeSalesDeal: DealsHandler;
+  correctSalesDealDeposit: DealsHandler;
+  attachSalesDealPaper: DealsHandler;
 }

@@ -11,7 +11,6 @@ import { UserRole } from "@prisma/client";
 import financialRoutes from "./financial/Financial.Routes";
 // ----- brief 8 section E -----
 // ----- brief 8 section D -----
-import salesDealRoutes from "./sales/Deal.Routes";
 
 
 const adminRoutes = Router();
@@ -122,11 +121,9 @@ adminRoutes.use("/financial", financialRoutes);
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of them.
 // ADR-060: /reports is served by NestJS, every route of it (src/routes/nest/binders/reports.ts).
 // ADR-060: /automation is served by NestJS (src/platform/automation), every route of it.
-// ADR-060: Real Estate sales is served by NestJS (src/routes/nest/binders/sales.ts) but for what a Deal does with its deposit and
-// its end, below. The sales module switch stays in front of every /sales path, so an unknown one answers 403 before the 404, as before.
+// ADR-060: Real Estate sales is served by NestJS, every route of it (src/routes/nest/binders/sales.ts). The sales module switch stays
+// in front of every /sales path, so an unknown one answers 403 before the 404, as before.
 adminRoutes.use("/sales", requireModule("sales"));
-// Real Estate: sale Deals (brief 8 G), behind the sales module switch
-adminRoutes.use("/sales/deals", salesDealRoutes);
 // ----- brief 9 SW -----
 // Layer 2: the Company administrator grants Modules to its own users, within its Entitlement.
 // ADR-060: /module-access is served by NestJS (src/platform/entitlements), every route of it.

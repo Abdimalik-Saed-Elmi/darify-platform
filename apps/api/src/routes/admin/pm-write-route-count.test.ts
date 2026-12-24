@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { Router } from "express";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -94,8 +95,12 @@ describe("the size of the PM write-route cut", () => {
     for (const [k, n] of [...byPrefix.entries()].sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(12)} ${n} write`);
 
     // ADR-060 moved the last of them to NestJS (/utility-companies, /bulk-utility-bills and the payment form's read), so none may
-    // stand on Express: one that comes back fails here. The walk itself still finds the routes of the other businesses.
-    expect(all.length).toBeGreaterThan(0);
+    // stand on Express: one that comes back fails here. The deals of a sale were the last routes of the admin mount, so the walk
+    // finds none at all there now. That it would find one is shown with a route planted beside the real router.
+    const planted = Router().use("/leases", Router().post("/:leaseId", (_req, res) => void res.end()));
+    const beside = listRoutes(Router().use(router).use(planted) as never);
+    expect(beside.map((r) => `${r.method.toUpperCase()} ${r.path}`)).toEqual([...all.map((r) => `${r.method.toUpperCase()} ${r.path}`), "POST /leases/:leaseId"]);
+    expect(all.map((r) => `${r.method} ${r.path}`)).toEqual([]);
     expect(pm.map((r) => `${r.method} ${r.path}`)).toEqual([]);
     // The pin, where they are now: the route inventory (kept current by CI) names PM's reads and writes on NestJS.
     const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../scripts/m2/route-inventory.json"), "utf8")) as { nestServed: Array<{ route: string }> };
