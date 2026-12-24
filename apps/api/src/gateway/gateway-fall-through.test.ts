@@ -31,6 +31,7 @@ import type express from "express";
  */
 const h = vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "gateway-fall-through-test-secret-at-least-32-chars";
+  process.env.ENABLED_MODULES = "sales"; // the fall-through upload is a signed paper of a sale
   return {
     db: null as unknown as import("@/test-support/fake-prisma").FakePrisma,
     stored: [] as Array<{ sha256: string; size: number; originalname: string; mimetype: string }>,
@@ -104,6 +105,8 @@ import { movedAsStackRoutes } from "./moved-routes";
 
 const C = "665f0000000000000000c001";
 const BUILDING = "665f0000000000000000b001";
+const UNIT = "665f0000000000000000b002";
+const DEAL = "665f0000000000000000d001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
 
@@ -112,6 +115,10 @@ function fresh() {
   h.db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   h.db.seed("user", { ...ADMIN, isDeleted: false, isActive: true });
   h.db.seed("building", { id: BUILDING, companyId: C, name: "Waberi Heights", isDeleted: false, isActive: true });
+  // A sale, and the Module that opens it: the fall-through upload is its signed paper.
+  h.db.seed("entitlement", { companyId: C, capability: "sales", status: "active", source: "manual_override", startsOn: new Date("2026-01-01T00:00:00Z"), endsOn: null, trialEndsOn: null });
+  h.db.seed("unit", { id: UNIT, companyId: C, buildingId: BUILDING, unitNumber: "12A", floorNumber: 1, isDeleted: false });
+  h.db.seed("deal", { id: DEAL, companyId: C, unitId: UNIT, listingId: "665f0000000000000000d002", buyerPersonId: "665f0000000000000000d003", state: "RESERVED", depositMinor: 500_000, offerPriceMinor: 12_000_000 });
 }
 
 let arms: Arms;
@@ -599,25 +606,30 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
 
   // Re-aimed by #107 (B2/B3): the building cover upload is NestJS's now (building-pictures-handover.test.ts); again by
   // #108 (C2/C3): the unit cover upload is NestJS's too (units-handover.test.ts); again by #233: the Company's own logo is
-  // NestJS's (company-settings-b-handover.test.ts); again by ADR-060: the logo platform staff upload is NestJS's, and no route left
-  // on Express takes a file. So the gateway alone is asked; what Express answered is recorded in platform-save-routes.postgres.test.ts.
-  it("multipart: an uploaded image reaches storage byte-identical through the gateway", async () => {
+  // NestJS's (company-settings-b-handover.test.ts); again by ADR-060: the logo platform staff upload is NestJS's too
+  // (platform-save-routes.postgres.test.ts). The fall-through multipart write is the signed paper of a sale, POST
+  // /admin/sales/deals/:dealId/documents, still Express's, behind the same multer (singleFileUpload).
+  it("multipart: an uploaded image reaches storage byte-identical on both arms", async () => {
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.createHash("sha512").update("gateway").digest(), Buffer.alloc(300 * 1024, 7)]);
     const boundary = "----gateway-fall-through-boundary";
     const multipart = Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="logo"; filename="logo.png"\r\nContent-Type: image/png\r\n\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="kind"\r\n\r\nTRANSFER_DEED\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="deed.png"\r\nContent-Type: image/png\r\n\r\n`),
       png,
       Buffer.from(`\r\n--${boundary}--\r\n`),
     ]);
     h.stored = [];
-    const { after: a } = await both({
+    const a = await identical({
       method: "POST",
-      path: `/api/v1/global/company/upload/${C}/logo`,
-      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) },
+      path: `/api/v1/admin/sales/deals/${DEAL}/documents`,
+      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
       body: multipart,
     });
-    expect(a.status).toBe(200);
-    expect(h.stored).toEqual([{ sha256: sha256(png), size: png.length, originalname: "logo.png", mimetype: "image/png" }]);
+    expect(a.status).toBe(201);
+    expect(h.stored).toEqual([
+      { sha256: sha256(png), size: png.length, originalname: "deed.png", mimetype: "image/png" },
+      { sha256: sha256(png), size: png.length, originalname: "deed.png", mimetype: "image/png" },
+    ]);
   });
 
   // Re-aimed by #103 (P2-04 decisions.json): POST /admin/facilities is NestJS's now (post-facilities-handover.test.ts);
