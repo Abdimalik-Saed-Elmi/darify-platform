@@ -81,6 +81,29 @@ describe("query values that are secrets", () => {
     expect(req.query).toMatchObject(SECRET_QUERY); // the handler still reads the real ones
   });
 
+  it("apiLogger hides them in an address that an answer carries, such as the one of a route that is not found", () => {
+    const req = { method: "PUT", path: "/api/v1/webhooks/waafipay/platform", query: { token: "tok-1" }, ip: "127.0.0.1", headers: {}, body: { back: "https://example.test/done?page=2&secret=sec-2" } } as unknown as Request;
+    const res = { statusCode: 404, json: (b: unknown) => b, send: (b: unknown) => b } as unknown as Response;
+    apiLogger(req, res, (() => undefined) as NextFunction);
+    res.json({ error: "Route not found", path: "/api/v1/webhooks/waafipay/platform?token=tok-1&page=2", tried: ["/x?TOKEN=tok-8"] });
+    const text = JSON.stringify(logged);
+    for (const hidden of ["tok-1", "sec-2", "tok-8"]) expect(text).not.toContain(hidden);
+    expect(text).toContain("/api/v1/webhooks/waafipay/platform?token=[redacted]&page=2");
+    expect(text).toContain("https://example.test/done?page=2&secret=[redacted]");
+    expect(text).toContain("Route not found");
+  });
+
+  it("a value the logger cannot turn into text does not stop the request", () => {
+    // Express reads ?code[toString]=1 as { code: { toString: "1" } }, which has no text form.
+    for (const [method, query, body] of [["GET", { code: { toString: "1" } }, undefined], ["POST", {}, { code: { toString: 1 }, otp: { toString: 1 } }]] as const) {
+      const next = vi.fn();
+      const req = { method, path: "/api/v1/webhooks/waafipay/platform", query, ip: "127.0.0.1", headers: {}, body } as unknown as Request;
+      expect(() => apiLogger(req, { json: vi.fn(), send: vi.fn() } as unknown as Response, next as unknown as NextFunction)).not.toThrow();
+      expect(next).toHaveBeenCalledTimes(1);
+    }
+    expect(JSON.stringify(logged)).toContain('"code":{"toString":"1"}');
+  });
+
   it("the request line of the whole app (morgan) writes [redacted] in their place, and the rest of the address as it is", async () => {
     const lines: string[] = [];
     const out = vi.spyOn(process.stdout, "write").mockImplementation((text) => (lines.push(String(text)), true));

@@ -31,8 +31,12 @@ const SENSITIVE_FIELDS = [
  * A one-time code sent under a short name: `otp` always, `code` only when it is digits, so the word codes that
  * answers carry (EMAIL_IS_LOGIN_IDENTITY) stay readable.
  */
+const isDigits = (value: unknown): boolean =>
+  (typeof value === 'string' || typeof value === 'number') && /^\s*\d[\d\s-]*$/.test(String(value));
+
+// Only text and numbers are turned into text: an object may have no text form (`?code[toString]=1`), and String() of it throws.
 const isOneTimeCode = (lowerKey: string, value: unknown): boolean =>
-  lowerKey === 'otp' || (lowerKey === 'code' && /^\s*\d[\d\s-]*$/.test(String(value)));
+  lowerKey === 'otp' || (lowerKey === 'code' && (Array.isArray(value) ? value.some(isDigits) : isDigits(value)));
 
 const isSensitiveField = (lowerKey: string, value: unknown): boolean =>
   SENSITIVE_FIELDS.some(field => lowerKey.includes(field.toLowerCase())) || isOneTimeCode(lowerKey, value);
@@ -88,7 +92,8 @@ function redactSensitiveData(obj: any, depth: number = 0): any {
   }
 
   if (typeof obj !== 'object') {
-    return obj;
+    // An address inside a body, such as the `path` of the "Route not found" answer: its secret query values are hidden.
+    return typeof obj === 'string' ? redactUrl(obj) : obj;
   }
 
   if (Array.isArray(obj)) {
@@ -106,12 +111,21 @@ function redactSensitiveData(obj: any, depth: number = 0): any {
     } else if (typeof value === 'object' && value !== null) {
       redacted[key] = redactSensitiveData(value, depth + 1);
     } else {
-      redacted[key] = value;
+      redacted[key] = typeof value === 'string' ? redactUrl(value) : value;
     }
   }
 
   return redacted;
 }
+
+/** What is logged in place of a part of a request that could not be read. The logger never stops a request. */
+const orUnreadable = (read: () => unknown): unknown => {
+  try {
+    return read();
+  } catch {
+    return '[unreadable]';
+  }
+};
 
 /**
  * Redact sensitive headers
@@ -149,7 +163,7 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
     requestId,
     method: req.method,
     path: req.path,
-    query: redactQuery(req.query),
+    query: orUnreadable(() => redactQuery(req.query)),
     ip: req.ip || req.connection.remoteAddress,
     userAgent: req.headers['user-agent'],
     timestamp: new Date().toISOString(),
@@ -162,7 +176,7 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
 
   // Add body (redacted) for POST, PUT, PATCH
   if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body) {
-    requestLog.body = redactSensitiveData(req.body);
+    requestLog.body = orUnreadable(() => redactSensitiveData(req.body));
   }
 
   // Log request (only in development or if explicitly enabled)
@@ -191,7 +205,7 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
 
       // Add response body (redacted) for errors or in development
       if (res.statusCode >= 400 || process.env.NODE_ENV === 'development') {
-        responseLog.response = redactSensitiveData(body);
+        responseLog.response = orUnreadable(() => redactSensitiveData(body));
       }
 
       // Log based on status code
