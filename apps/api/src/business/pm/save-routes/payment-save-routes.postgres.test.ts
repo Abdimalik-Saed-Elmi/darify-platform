@@ -1810,8 +1810,10 @@ const reads: ReadRouteCase[] = [
   },
   { route: "GET /financial/payments/:paymentId", asks: ONE_PAYMENT },
   {
-    // What the payment form opens with. A tenant who leases in two Buildings: `also`.
+    // What the payment form opens with. A tenant who leases in two Buildings: `also`. The handler reads the open Invoices
+    // with no ORDER BY, so their order is PostgreSQL's own and is not compared.
     route: "GET /financial/tenants/:tenantId/payment-context",
+    unordered: ["data.openInvoices"],
     asks: [
       { why: "a tenant with a lease and open Invoices", ...ofTenant(TENANT.owned) },
       { why: "from a day, for three months", ...ofTenant(TENANT.owned), query: "periodStart=2027-01-01&rentMonths=3" },

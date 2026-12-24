@@ -40,6 +40,12 @@ export type ReadRouteCase = {
   asks: ReadAsk[];
   /** Every table the asks change, as "+added ~changed -gone". Not given: a read changes nothing. */
   writes?: Record<string, string>;
+  /**
+   * Lists of the body that the route gives in no order of its own (its query has no ORDER BY), as dotted paths below the
+   * body: "data.openInvoices". PostgreSQL may give such rows in any order, so they are recorded and compared in the order
+   * of their text. Which rows they are, and every value of each, is still compared.
+   */
+  unordered?: string[];
 };
 
 export type ReadRoutes = {
@@ -74,6 +80,19 @@ export function recordable(answer: Answer, since: number): Recorded {
     return seen.get(id)!;
   });
   return { status: answer.status, body: /^\s*[[{]/.test(text) ? JSON.parse(text) : text };
+}
+
+/** The answer with each list named in `paths` put in the order of its rows' text; a path that names no list is left alone. */
+export function withListsInTextOrder(answer: Recorded, paths: string[] = []): Recorded {
+  for (const path of paths) {
+    const keys = path.split(".");
+    let at = answer.body as Record<string, unknown> | undefined;
+    for (const key of keys.slice(0, -1)) at = at?.[key] as Record<string, unknown> | undefined;
+    const last = keys[keys.length - 1];
+    const list = at?.[last];
+    if (at && Array.isArray(list)) at[last] = list.map((row) => [JSON.stringify(row), row] as const).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, row]) => row);
+  }
+  return answer;
 }
 
 export const readKey = (mount: Mount, route: string, why: string) => `${mount} | ${route} | ${why}`;
