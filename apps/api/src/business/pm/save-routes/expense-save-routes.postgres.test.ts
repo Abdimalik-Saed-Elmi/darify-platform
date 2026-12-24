@@ -168,6 +168,8 @@ async function seed(app: SaveRouteApp) {
   await put(C, "2026-01-02", "Put in by the partners", LEDGER.bank, LEDGER.capital, 1000);
   made.foreignJournal = (await put(D, "2026-01-02", "Put in by the partners", LEDGER.foreignBank, LEDGER.foreignCapital, 500)).id;
   made.journal = (await put(C, "2026-11-15", "Office chairs", LEDGER.office, LEDGER.bank, 60)).id;
+  // Its posting key ends in a random uuid, which a recorded answer cannot hold.
+  await app.raw.$executeRawUnsafe(`UPDATE journal_entry SET posting_key = '${C}:MANUAL:office-chairs' WHERE id = '${made.journal}'`);
 
   await prisma.$transaction(async (tx) => {
     for (const id of [INVOICE.due, INVOICE.part, INVOICE.paid, INVOICE.bakara, hexId(0x700a)]) await syncInvoiceBooks(tx, { companyId: C, invoiceId: id });
@@ -1314,6 +1316,91 @@ const EXPENSE_READS: ReadRouteCase[] = [
   },
 ];
 
+// ------------------------------------------------------------------ the reads of the books (ADR-060). The admin mount only.
+
+const BOOKS_ANYONE_ELSE: ReadAsk[] = [
+  { why: "another Company's admin", actor: D_ADMIN },
+  { why: "the admin of a Company whose books hold nothing yet", actor: E_ADMIN },
+  { why: "the admin of a Company whose Property Management is suspended", actor: S_ADMIN },
+  { why: "a manager is refused the admin mount", actor: MANAGER },
+  WRONG_ROLE,
+  NO_LOGIN,
+];
+const PERIOD_ASKS: ReadAsk[] = [
+  { why: "this month" },
+  { why: "between two days", query: "from=2026-11-01&to=2026-11-30" },
+  { why: "bad input: a period that starts after it ends", query: "from=2026-12-31&to=2026-01-01" },
+  { why: "bad input: days that are none", query: "from=first&to=last" },
+];
+const AS_OF_ASKS: ReadAsk[] = [
+  { why: "today" },
+  { why: "at the end of a day", query: "asOf=2026-11-15" },
+  { why: "before the books started", query: "asOf=2025-06-30" },
+  { why: "bad input: a day that is none", query: "asOf=nonsense" },
+];
+const DATE_ASKS: ReadAsk[] = [
+  { why: "an earlier start", query: "date=2025-12-01" },
+  { why: "a later start", query: "date=2026-11-01" },
+  { why: "bad input: no date" },
+  { why: "bad input: a date that is none", query: "date=2026-13-45" },
+  { why: "bad input: a day still to come", query: "date=2027-06-01" },
+];
+const ofEntry = (of: keyof typeof made) => ({ params: madeId("entryId", of) });
+const ofLedger = (ledgerAccountId: string) => ({ params: { ledgerAccountId } });
+const books = (route: string, asks: ReadAsk[], own: Partial<ReadAsk> = {}, others = BOOKS_ANYONE_ELSE): ReadRouteCase => ({
+  route: `GET /accounting${route}`,
+  mounts: ["admin"],
+  asks: [...asks, ...others.map((a) => ({ ...a, ...own }))],
+});
+/**
+ * /settings, /chart and /ledger-accounts post the records a Company still has waiting in a BACKGROUND job, which ends after
+ * the answer. So the one Company with a record waiting (E) is not asked there: what the job had written by the time the
+ * tables are compared would be chance. POST /accounting/catch-up, above, proves what that posting writes.
+ */
+const NONE_WAITING = BOOKS_ANYONE_ELSE.filter((a) => a.actor !== E_ADMIN);
+/** A Company that never opened its books (here S) is given its Chart of Accounts by the read itself. */
+const MAKES_THE_CHART = { books_settings: "~1", expense_category: "+3", ledger_account: "+29" };
+const BOOKS_READS: ReadRouteCase[] = [
+  books("/settings", [{ why: "the usual sender" }], {}, NONE_WAITING),
+  books("/system-start/preview", DATE_ASKS, { query: "date=2026-02-01" }),
+  books("/system-start/change-preview", DATE_ASKS, { query: "date=2026-02-01" }),
+  { ...books("/chart", [{ why: "the usual sender" }], {}, NONE_WAITING), writes: MAKES_THE_CHART },
+  books("/tenant-balances", [{ why: "the usual sender" }]),
+  books("/tenant-receivable", [{ why: "the usual sender" }]),
+  books("/split-problems", [{ why: "the usual sender" }]),
+  { ...books("/ledger-accounts", [{ why: "the usual sender" }], {}, NONE_WAITING), writes: MAKES_THE_CHART },
+  books("/ledger-accounts/:ledgerAccountId/history", [
+    { why: "the bank's", ...ofLedger(LEDGER.bank) },
+    { why: "between two days", ...ofLedger(LEDGER.bank), query: "from=2026-11-01&to=2026-11-20" },
+    { why: "an account with nothing in it", ...ofLedger(LEDGER.custom) },
+    { why: "another Company's account", ...ofLedger(LEDGER.foreignBank) },
+    { why: "bad input: an id that is none", ...ofLedger("nonsense") },
+    { why: "bad input: days that are none", ...ofLedger(LEDGER.bank), query: "from=first&to=last" },
+  ], ofLedger(LEDGER.bank)),
+  books("/journal-entries/:entryId", [
+    { why: "a Manual Journal", ...ofEntry("journal") },
+    { why: "the entry of an expense", ...ofEntry("expenseEntry") },
+    { why: "another Company's entry", ...ofEntry("foreignJournal") },
+    { why: "bad input: an id that is none", params: { entryId: "nonsense" } },
+  ], ofEntry("journal")),
+  books("/manual-journals", [
+    { why: "the first page" },
+    { why: "one a page, the second page", query: "skip=1&take=1" },
+    { why: "bad input: words for the page", query: "skip=first&take=many" },
+  ]),
+  { ...books("/opening-balances", [{ why: "the usual sender" }]), writes: MAKES_THE_CHART },
+  books("/reports/balance-sheet", AS_OF_ASKS),
+  books("/reports/profit-and-loss", [...PERIOD_ASKS, { why: "beside the period before", query: "from=2026-11-01&to=2026-11-30&compare=1" }]),
+  books("/reports/expenses", [
+    ...PERIOD_ASKS,
+    { why: "of one Building", query: `from=2026-11-01&to=2026-11-30&buildingId=${HODAN}` },
+    { why: "another Company's Building", query: `from=2026-11-01&to=2026-11-30&buildingId=${D_BUILDING}` },
+    { why: "bad input: a Building id that is none", query: "from=2026-11-01&to=2026-11-30&buildingId=nonsense" },
+  ]),
+  books("/reports/trial-balance", AS_OF_ASKS),
+  books("/reports/health-check", [{ why: "the usual sender" }]),
+];
+
 /** The group's reads that left Express before ADR-060 (#222): their Express answers are recorded already. */
 const PROVED = "Proved against its own Express recording in src/gateway/invoices-handover.test.ts.";
 const INVOICE_READS = Object.fromEntries(["admin", "manager"].flatMap((m) => ["", "/:invoiceId"].map((p) => [`GET /api/v1/${m}/financial/invoices${p}`, PROVED])));
@@ -1329,6 +1416,6 @@ proveSaveRoutes({
   cases: asked,
   also,
   // One recording for the group: the reads of expenses (lane 2) and of Owner Invoices (lane 1), each recorded on Express.
-  reads: { recording: path.join(__dirname, "__recordings__", "expense-reads.json"), cases: [...EXPENSE_READS, ...OWNER_INVOICE_READS], named: INVOICE_READS },
+  reads: { recording: path.join(__dirname, "__recordings__", "expense-reads.json"), cases: [...EXPENSE_READS, ...OWNER_INVOICE_READS, ...BOOKS_READS], named: INVOICE_READS },
   named: { "DELETE /api/v1/manager/expenses/:expenseId/permanent": "Always refused to a manager; the refusal is proved in `also`." },
 });
