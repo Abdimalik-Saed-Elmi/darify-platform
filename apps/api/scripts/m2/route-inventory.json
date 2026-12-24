@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T13:51:43.843Z",
+  "takenAt": "2026-12-24T16:19:11.536Z",
   "totals": {
-    "registrations": 562,
+    "registrations": 555,
     "byMethod": {
       "GET": 453,
-      "POST": 83,
-      "PUT": 14,
-      "DELETE": 8,
-      "PATCH": 4
+      "POST": 80,
+      "PUT": 12,
+      "DELETE": 7,
+      "PATCH": 3
     },
     "reads": 453,
-    "writes": 109,
+    "writes": 102,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1081,7 +1081,6 @@
     "DELETE /api/v1/admin/pos/sales/:saleId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
-    "DELETE /api/v1/global/company/delete/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
     "DELETE /api/v1/manager/pos/sales/:saleId",
@@ -1089,7 +1088,6 @@
     "PATCH /api/v1/admin/associations/:associationId",
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
     "PATCH /api/v1/admin/sales/listings/:listingId",
-    "PATCH /api/v1/global/company/toggle-status/:id",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
     "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
@@ -1142,9 +1140,6 @@
     "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
     "POST /api/v1/global/companies/:id/subscription-payment",
     "POST /api/v1/global/companies/:id/waafi-settle/:referenceId",
-    "POST /api/v1/global/company/setup",
-    "POST /api/v1/global/company/upload/:id/document",
-    "POST /api/v1/global/company/upload/:id/logo",
     "POST /api/v1/global/settings/email-templates",
     "POST /api/v1/global/settings/email-templates/:id/activate",
     "POST /api/v1/global/settings/email-templates/:id/restore-default",
@@ -1176,8 +1171,6 @@
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
     "PUT /api/v1/global/companies/billing/settings",
-    "PUT /api/v1/global/company/branches/:id",
-    "PUT /api/v1/global/company/update/:id",
     "PUT /api/v1/global/entitlements/companies/:companyId/:capability",
     "PUT /api/v1/global/settings/email-templates/:id",
     "PUT /api/v1/global/settings/integrations/email",
@@ -3498,6 +3491,76 @@
       "route": "GET /api/v1/global/audit-logs/user/:userId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/company/analytics",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/company/analytics/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/company/branches/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/company/branches/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/global/company/delete/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/company/get",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/company/get-by-id/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/company/report/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/company/setup",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/company/timezones",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PATCH /api/v1/global/company/toggle-status/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/company/update/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/company/upload/:id/document",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/company/upload/:id/logo",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/global/dashboard/overview",
