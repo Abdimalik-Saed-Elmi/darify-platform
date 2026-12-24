@@ -1,5 +1,6 @@
 import { reportsBinder } from "./reports";
 import { tenantPortalBinder } from "./tenant-portal";
+import { ownerPortalBinder } from "./owner-portal";
 import type { AreaBinder } from "./index";
 
 /**
@@ -9,4 +10,5 @@ import type { AreaBinder } from "./index";
 export const LANE_5_BINDERS: readonly AreaBinder[] = [
   reportsBinder,
   tenantPortalBinder,
+  ownerPortalBinder,
 ];

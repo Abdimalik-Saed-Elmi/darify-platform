@@ -271,6 +271,8 @@ const POSTGRES_SUITES = {
   "src/business/pm/save-routes/report-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The Tenant's portal: its reads, each Tenant's own and nobody else's. Likewise.
   "src/business/pm/save-routes/tenant-portal-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The Owner's portal: its reads, each Owner's own and nobody else's. Likewise.
+  "src/business/pm/save-routes/owner-portal-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

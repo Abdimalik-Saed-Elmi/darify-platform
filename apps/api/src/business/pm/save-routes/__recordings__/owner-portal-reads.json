@@ -1,0 +1,2653 @@
+{
+  "property-owner | GET /dashboard | an Owner of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "ownerships": [
+          {
+            "id": "000000000000000000001104",
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "isActive": true,
+            "unit": {
+              "id": "000000000000000000001104",
+              "unitNumber": "FOREIGN",
+              "floorNumber": 1,
+              "unitType": "2+1",
+              "sizeSqm": null,
+              "sizeSqft": null,
+              "rooms": null,
+              "bathrooms": null,
+              "laundryRooms": null,
+              "kitchens": null,
+              "imageUrl": null,
+              "monthlyRent": null,
+              "dailyRent": null,
+              "weeklyRent": null,
+              "biAnnualRent": null,
+              "annualRent": null,
+              "status": "OCCUPIED",
+              "usagePurpose": null,
+              "electricityMeterSerial": null,
+              "waterMeterSerial": null,
+              "serviceChargeOverride": null,
+              "isDeleted": false,
+              "createdAt": "2026-01-04T00:32:00.000Z",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000d1a",
+              "buildingId": "000000000000000000000b13",
+              "facilityId": null,
+              "unitTypeId": null,
+              "building": {
+                "id": "000000000000000000000b13",
+                "name": "Lido House",
+                "address": null,
+                "city": null,
+                "country": null
+              }
+            }
+          }
+        ],
+        "counts": {
+          "units": 1,
+          "maintenanceRequests": 1,
+          "maintenanceAttention": 1
+        },
+        "maintenanceByStatus": {
+          "OPEN": 1,
+          "IN_PROGRESS": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 0
+        },
+        "maintenanceTrend": [
+          {
+            "date": "2026-12-04",
+            "timestamp": "2026-12-04T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-05",
+            "timestamp": "2026-12-05T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-06",
+            "timestamp": "2026-12-06T00:00:00.000Z",
+            "total": 1,
+            "open": 1,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-07",
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-08",
+            "timestamp": "2026-12-08T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-09",
+            "timestamp": "2026-12-09T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-10",
+            "timestamp": "2026-12-10T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          }
+        ],
+        "unitsByStatus": {
+          "AVAILABLE": 0,
+          "OCCUPIED": 1
+        },
+        "recentMaintenance": [
+          {
+            "id": "000000000000000000008504",
+            "title": "Window broken",
+            "status": "OPEN",
+            "priority": "LOW",
+            "createdAt": "2026-12-06T00:58:00.000Z",
+            "unit": {
+              "unitNumber": "FOREIGN"
+            },
+            "building": {
+              "name": "Lido House"
+            }
+          }
+        ],
+        "hasAssignedUnits": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "property-owner | GET /dashboard | an Owner who owns nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "ownerships": [],
+        "counts": {
+          "units": 0,
+          "maintenanceRequests": 0,
+          "maintenanceAttention": 0
+        },
+        "maintenanceByStatus": {
+          "OPEN": 0,
+          "IN_PROGRESS": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 0
+        },
+        "maintenanceTrend": [
+          {
+            "date": "2026-12-04",
+            "timestamp": "2026-12-04T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-05",
+            "timestamp": "2026-12-05T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-06",
+            "timestamp": "2026-12-06T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-07",
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-08",
+            "timestamp": "2026-12-08T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-09",
+            "timestamp": "2026-12-09T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-10",
+            "timestamp": "2026-12-10T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          }
+        ],
+        "unitsByStatus": {
+          "AVAILABLE": 0,
+          "OCCUPIED": 0
+        },
+        "recentMaintenance": [],
+        "hasAssignedUnits": false,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "property-owner | GET /dashboard | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /dashboard | another Owner of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "ownerships": [
+          {
+            "id": "000000000000000000001103",
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "isActive": true,
+            "unit": {
+              "id": "000000000000000000001103",
+              "unitNumber": "B1",
+              "floorNumber": 1,
+              "unitType": "2+1",
+              "sizeSqm": null,
+              "sizeSqft": null,
+              "rooms": null,
+              "bathrooms": null,
+              "laundryRooms": null,
+              "kitchens": null,
+              "imageUrl": null,
+              "monthlyRent": null,
+              "dailyRent": null,
+              "weeklyRent": null,
+              "biAnnualRent": null,
+              "annualRent": null,
+              "status": "OCCUPIED",
+              "usagePurpose": null,
+              "electricityMeterSerial": null,
+              "waterMeterSerial": null,
+              "serviceChargeOverride": null,
+              "isDeleted": false,
+              "createdAt": "2026-01-04T00:28:00.000Z",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c1a",
+              "buildingId": "000000000000000000000b12",
+              "facilityId": null,
+              "unitTypeId": null,
+              "building": {
+                "id": "000000000000000000000b12",
+                "name": "Bakara Plaza",
+                "address": null,
+                "city": null,
+                "country": null
+              }
+            }
+          }
+        ],
+        "counts": {
+          "units": 1,
+          "maintenanceRequests": 1,
+          "maintenanceAttention": 1
+        },
+        "maintenanceByStatus": {
+          "OPEN": 1,
+          "IN_PROGRESS": 0,
+          "COMPLETED": 0,
+          "CANCELLED": 0
+        },
+        "maintenanceTrend": [
+          {
+            "date": "2026-12-04",
+            "timestamp": "2026-12-04T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-05",
+            "timestamp": "2026-12-05T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-06",
+            "timestamp": "2026-12-06T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-07",
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "total": 1,
+            "open": 1,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-08",
+            "timestamp": "2026-12-08T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-09",
+            "timestamp": "2026-12-09T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-10",
+            "timestamp": "2026-12-10T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          }
+        ],
+        "unitsByStatus": {
+          "AVAILABLE": 0,
+          "OCCUPIED": 1
+        },
+        "recentMaintenance": [
+          {
+            "id": "000000000000000000008503",
+            "title": "Roof leaks",
+            "status": "OPEN",
+            "priority": "MEDIUM",
+            "createdAt": "2026-12-07T00:57:00.000Z",
+            "unit": {
+              "unitNumber": "B1"
+            },
+            "building": {
+              "name": "Bakara Plaza"
+            }
+          }
+        ],
+        "hasAssignedUnits": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "property-owner | GET /dashboard | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /dashboard | the Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "ownerships": [
+          {
+            "id": "000000000000000000001101",
+            "startDate": "2025-01-01T00:00:00.000Z",
+            "endDate": null,
+            "isActive": true,
+            "unit": {
+              "id": "000000000000000000001101",
+              "unitNumber": "H1",
+              "floorNumber": 1,
+              "unitType": "2+1",
+              "sizeSqm": null,
+              "sizeSqft": null,
+              "rooms": null,
+              "bathrooms": null,
+              "laundryRooms": null,
+              "kitchens": null,
+              "imageUrl": null,
+              "monthlyRent": null,
+              "dailyRent": null,
+              "weeklyRent": null,
+              "biAnnualRent": null,
+              "annualRent": null,
+              "status": "OCCUPIED",
+              "usagePurpose": null,
+              "electricityMeterSerial": null,
+              "waterMeterSerial": null,
+              "serviceChargeOverride": null,
+              "isDeleted": false,
+              "createdAt": "2026-01-04T00:21:00.000Z",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c1a",
+              "buildingId": "000000000000000000000b11",
+              "facilityId": null,
+              "unitTypeId": null,
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers",
+                "address": null,
+                "city": null,
+                "country": null
+              }
+            }
+          }
+        ],
+        "counts": {
+          "units": 1,
+          "maintenanceRequests": 2,
+          "maintenanceAttention": 1
+        },
+        "maintenanceByStatus": {
+          "OPEN": 1,
+          "IN_PROGRESS": 0,
+          "COMPLETED": 1,
+          "CANCELLED": 0
+        },
+        "maintenanceTrend": [
+          {
+            "date": "2026-12-04",
+            "timestamp": "2026-12-04T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-05",
+            "timestamp": "2026-12-05T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-06",
+            "timestamp": "2026-12-06T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-07",
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-08",
+            "timestamp": "2026-12-08T00:00:00.000Z",
+            "total": 1,
+            "open": 1,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-09",
+            "timestamp": "2026-12-09T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          },
+          {
+            "date": "2026-12-10",
+            "timestamp": "2026-12-10T00:00:00.000Z",
+            "total": 0,
+            "open": 0,
+            "inProgress": 0,
+            "completed": 0,
+            "cancelled": 0
+          }
+        ],
+        "unitsByStatus": {
+          "AVAILABLE": 0,
+          "OCCUPIED": 1
+        },
+        "recentMaintenance": [
+          {
+            "id": "000000000000000000008501",
+            "title": "Pump is loud",
+            "status": "OPEN",
+            "priority": "URGENT",
+            "createdAt": "2026-12-08T00:55:00.000Z",
+            "unit": {
+              "unitNumber": "H1"
+            },
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          {
+            "id": "000000000000000000008506",
+            "title": "Tap drips",
+            "status": "COMPLETED",
+            "priority": "LOW",
+            "createdAt": "2026-11-12T01:00:00.000Z",
+            "unit": {
+              "unitNumber": "H1"
+            },
+            "building": {
+              "name": "Hodan Towers"
+            }
+          }
+        ],
+        "hasAssignedUnits": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "property-owner | GET /financials | an Owner of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "perUnit": [
+          {
+            "unitId": "000000000000000000001104",
+            "unitNumber": "FOREIGN",
+            "buildingName": "Lido House",
+            "activeLeaseId": "000000000000000000004104",
+            "rentCollectedYTD": 60,
+            "outstanding": 200,
+            "lastPaymentAt": "2026-12-04T00:00:00.000Z"
+          }
+        ],
+        "totals": {
+          "rentYTD": 60,
+          "outstanding": 200,
+          "overdueCount": 1
+        }
+      }
+    }
+  },
+  "property-owner | GET /financials | an Owner who owns nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "perUnit": [],
+        "totals": {
+          "rentYTD": 0,
+          "outstanding": 0,
+          "overdueCount": 0
+        }
+      }
+    }
+  },
+  "property-owner | GET /financials | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /financials | another Owner of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "perUnit": [
+          {
+            "unitId": "000000000000000000001103",
+            "unitNumber": "B1",
+            "buildingName": "Bakara Plaza",
+            "activeLeaseId": "000000000000000000004103",
+            "rentCollectedYTD": 70,
+            "outstanding": 200,
+            "lastPaymentAt": "2026-12-03T00:00:00.000Z"
+          }
+        ],
+        "totals": {
+          "rentYTD": 70,
+          "outstanding": 200,
+          "overdueCount": 4
+        }
+      }
+    }
+  },
+  "property-owner | GET /financials | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /financials | the Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "perUnit": [
+          {
+            "unitId": "000000000000000000001101",
+            "unitNumber": "H1",
+            "buildingName": "Hodan Towers",
+            "activeLeaseId": "000000000000000000004101",
+            "rentCollectedYTD": 550.5,
+            "outstanding": 658.5,
+            "lastPaymentAt": "2026-11-06T00:00:00.000Z"
+          }
+        ],
+        "totals": {
+          "rentYTD": 550.5,
+          "outstanding": 658.5,
+          "overdueCount": 4
+        }
+      }
+    }
+  },
+  "property-owner | GET /maintenance-requests | an Owner of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008504",
+          "title": "Window broken",
+          "description": "Window broken, reported by phone",
+          "status": "OPEN",
+          "priority": "LOW",
+          "reportedAt": "2026-12-06T00:58:00.000Z",
+          "scheduledAt": null,
+          "completedAt": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-06T00:58:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d1a",
+          "buildingId": "000000000000000000000b13",
+          "unitId": "000000000000000000001104",
+          "reportedById": "00000000000000000000a104",
+          "assignedToId": null,
+          "building": {
+            "id": "000000000000000000000b13",
+            "name": "Lido House"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a104",
+            "name": "Farah",
+            "email": "farah@example.test"
+          },
+          "assignedTo": null,
+          "unit": {
+            "id": "000000000000000000001104",
+            "unitNumber": "FOREIGN",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests | an Owner who owns nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "property-owner | GET /maintenance-requests | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /maintenance-requests | another Owner of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008503",
+          "title": "Roof leaks",
+          "description": "Roof leaks, reported by phone",
+          "status": "OPEN",
+          "priority": "MEDIUM",
+          "reportedAt": "2026-12-07T00:57:00.000Z",
+          "scheduledAt": null,
+          "completedAt": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-07T00:57:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b12",
+          "unitId": "000000000000000000001103",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": null,
+          "building": {
+            "id": "000000000000000000000b12",
+            "name": "Bakara Plaza"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": null,
+          "unit": {
+            "id": "000000000000000000001103",
+            "unitNumber": "B1",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"OPEN\"|\"IN_PROGRESS\"|\"COMPLETED\"|\"CANCELLED\""
+        ]
+      }
+    }
+  },
+  "property-owner | GET /maintenance-requests | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /maintenance-requests | of another Owner's Unit": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008501",
+          "title": "Pump is loud",
+          "description": "Pump is loud, reported by phone",
+          "status": "OPEN",
+          "priority": "URGENT",
+          "reportedAt": "2026-12-08T00:55:00.000Z",
+          "scheduledAt": null,
+          "completedAt": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-08T00:55:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        },
+        {
+          "id": "000000000000000000008506",
+          "title": "Tap drips",
+          "description": "Tap drips, reported by phone",
+          "status": "COMPLETED",
+          "priority": "LOW",
+          "reportedAt": "2026-11-12T01:00:00.000Z",
+          "scheduledAt": null,
+          "completedAt": "2026-11-14T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-11-12T01:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008506",
+          "title": "Tap drips",
+          "description": "Tap drips, reported by phone",
+          "status": "COMPLETED",
+          "priority": "LOW",
+          "reportedAt": "2026-11-12T01:00:00.000Z",
+          "scheduledAt": null,
+          "completedAt": "2026-11-14T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-11-12T01:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests | one priority": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008501",
+          "title": "Pump is loud",
+          "description": "Pump is loud, reported by phone",
+          "status": "OPEN",
+          "priority": "URGENT",
+          "reportedAt": "2026-12-08T00:55:00.000Z",
+          "scheduledAt": null,
+          "completedAt": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-08T00:55:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests | one status": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008506",
+          "title": "Tap drips",
+          "description": "Tap drips, reported by phone",
+          "status": "COMPLETED",
+          "priority": "LOW",
+          "reportedAt": "2026-11-12T01:00:00.000Z",
+          "scheduledAt": null,
+          "completedAt": "2026-11-14T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-11-12T01:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests | searched": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008501",
+          "title": "Pump is loud",
+          "description": "Pump is loud, reported by phone",
+          "status": "OPEN",
+          "priority": "URGENT",
+          "reportedAt": "2026-12-08T00:55:00.000Z",
+          "scheduledAt": null,
+          "completedAt": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-08T00:55:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests | the Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008501",
+          "title": "Pump is loud",
+          "description": "Pump is loud, reported by phone",
+          "status": "OPEN",
+          "priority": "URGENT",
+          "reportedAt": "2026-12-08T00:55:00.000Z",
+          "scheduledAt": null,
+          "completedAt": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-08T00:55:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        },
+        {
+          "id": "000000000000000000008506",
+          "title": "Tap drips",
+          "description": "Tap drips, reported by phone",
+          "status": "COMPLETED",
+          "priority": "LOW",
+          "reportedAt": "2026-11-12T01:00:00.000Z",
+          "scheduledAt": null,
+          "completedAt": "2026-11-14T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-11-12T01:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "unitId": "000000000000000000001101",
+          "reportedById": "00000000000000000000a101",
+          "assignedToId": "00000000000000000000a102",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          },
+          "reportedBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "assignedTo": {
+            "id": "00000000000000000000a102",
+            "name": "Hassan",
+            "email": "hassan@example.test"
+          },
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | an Owner of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | an Owner who owns nothing": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | another Company's request": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | another Owner of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | bad input: a request that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | one of the Building, on no Unit": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | one on a Unit nobody owns": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | one on another Owner's Unit": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Maintenance request not found"
+    }
+  },
+  "property-owner | GET /maintenance-requests/:maintenanceId | the Owner's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008501",
+        "title": "Pump is loud",
+        "description": "Pump is loud, reported by phone",
+        "status": "OPEN",
+        "priority": "URGENT",
+        "reportedAt": "2026-12-08T00:55:00.000Z",
+        "scheduledAt": null,
+        "completedAt": null,
+        "isDeleted": false,
+        "createdAt": "2026-12-08T00:55:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c1a",
+        "buildingId": "000000000000000000000b11",
+        "unitId": "000000000000000000001101",
+        "reportedById": "00000000000000000000a101",
+        "assignedToId": "00000000000000000000a102",
+        "building": {
+          "id": "000000000000000000000b11",
+          "name": "Hodan Towers"
+        },
+        "reportedBy": {
+          "id": "00000000000000000000a101",
+          "name": "Ahmed",
+          "email": "ahmed@example.test"
+        },
+        "assignedTo": {
+          "id": "00000000000000000000a102",
+          "name": "Hassan",
+          "email": "hassan@example.test"
+        },
+        "unit": {
+          "id": "000000000000000000001101",
+          "unitNumber": "H1",
+          "floorNumber": 1
+        }
+      }
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | an Owner of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 21,
+          "source": "ACCOUNT",
+          "reference": "ref-21",
+          "notes": null,
+          "paidAt": "2026-12-05T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a10c",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008103",
+            "name": "Other bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008202",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a10c",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0001",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 21,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | an Owner who owns nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | another Owner of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 27.5,
+          "source": "ACCOUNT",
+          "reference": "ref-27.5",
+          "notes": null,
+          "paidAt": "2026-12-06T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0002",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a10b",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008101",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008201",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a10b",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0003",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 27.5,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | bad input: a page that is none is the first": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": "ref-45",
+          "notes": null,
+          "paidAt": "2026-12-05T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a10a",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008101",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008201",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a10a",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 1,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoice-payments | the Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 45,
+          "source": "ACCOUNT",
+          "reference": "ref-45",
+          "notes": null,
+          "paidAt": "2026-12-05T00:00:00.000Z",
+          "receiptNumber": "OSR-2026-0001",
+          "invoiceBalanceAfter": 0,
+          "ownerBalanceAfter": null,
+          "isCancelled": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "createdAt": "<the real clock>",
+          "ownerId": "00000000000000000000a10a",
+          "ownerInvoiceId": "<id 2>",
+          "account": {
+            "id": "000000000000000000008101",
+            "name": "Main bank",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000008201",
+            "name": "Bank transfer"
+          },
+          "recordedBy": null,
+          "owner": {
+            "id": "00000000000000000000a10a",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "ownerInvoice": {
+            "id": "<id 2>",
+            "invoiceNumber": "OSC-2026-0002",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalAmount": 45,
+            "balance": 0,
+            "status": "PAID"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | an Owner of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | an Owner who owns nothing": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | another Company's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | another Owner of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | another Owner's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | bad input: a payment that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice payment not found"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /owner-invoice-payments/:paymentId | the Owner's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "amount": 45,
+        "source": "ACCOUNT",
+        "reference": "ref-45",
+        "notes": null,
+        "paidAt": "2026-12-05T00:00:00.000Z",
+        "receiptNumber": "OSR-2026-0001",
+        "invoiceBalanceAfter": 0,
+        "ownerBalanceAfter": null,
+        "isCancelled": false,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "createdAt": "<the real clock>",
+        "ownerId": "00000000000000000000a10a",
+        "ownerInvoiceId": "<id 2>",
+        "account": {
+          "id": "000000000000000000008101",
+          "name": "Main bank",
+          "type": "BANK"
+        },
+        "paymentMethod": {
+          "id": "000000000000000000008201",
+          "name": "Bank transfer"
+        },
+        "recordedBy": null,
+        "owner": {
+          "id": "00000000000000000000a10a",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null
+        },
+        "ownerInvoice": {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "totalAmount": 45,
+          "balance": 0,
+          "status": "PAID"
+        }
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices | an Owner of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 21,
+          "paidAmount": 21,
+          "balance": 0,
+          "status": "PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a10c",
+            "name": "Fartun",
+            "email": "fartun@example.test",
+            "phone": null
+          },
+          "isOverdue": false
+        }
+      ],
+      "meta": {
+        "outstanding": 0
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices | an Owner who owns nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "meta": {
+        "outstanding": 0
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /owner-invoices | another Owner of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0003",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 27.5,
+          "paidAmount": 27.5,
+          "balance": 0,
+          "status": "PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a10b",
+            "name": "Luul",
+            "email": "luul@example.test",
+            "phone": null
+          },
+          "isOverdue": false
+        }
+      ],
+      "meta": {
+        "outstanding": 0
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices | bad input: a page that is none is the first": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-12",
+          "periodStart": "2026-12-01T00:00:00.000Z",
+          "periodEnd": "2026-12-31T00:00:00.000Z",
+          "invoiceDate": "2026-12-01T00:00:00.000Z",
+          "dueDate": "2026-12-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 60,
+          "paidAmount": 0,
+          "balance": 60,
+          "status": "PENDING",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a10a",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "isOverdue": false
+        }
+      ],
+      "meta": {
+        "outstanding": 60
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 1,
+        "totalItems": 2,
+        "totalPages": 2
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /owner-invoices | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 45,
+          "balance": 0,
+          "status": "PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a10a",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "isOverdue": false
+        }
+      ],
+      "meta": {
+        "outstanding": 60
+      },
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 2,
+        "totalPages": 2
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices | the Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "invoiceNumber": "OSC-2026-0001",
+          "periodKey": "2026-12",
+          "periodStart": "2026-12-01T00:00:00.000Z",
+          "periodEnd": "2026-12-31T00:00:00.000Z",
+          "invoiceDate": "2026-12-01T00:00:00.000Z",
+          "dueDate": "2026-12-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 60,
+          "paidAmount": 0,
+          "balance": 60,
+          "status": "PENDING",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a10a",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "isOverdue": false
+        },
+        {
+          "id": "<id 2>",
+          "invoiceNumber": "OSC-2026-0002",
+          "periodKey": "2026-11",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "dueDate": "2026-11-10T00:00:00.000Z",
+          "unitCount": 1,
+          "totalAmount": 45,
+          "paidAmount": 45,
+          "balance": 0,
+          "status": "PAID",
+          "notes": null,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "createdAt": "<the real clock>",
+          "owner": {
+            "id": "00000000000000000000a10a",
+            "name": "Nimco",
+            "email": "nimco@example.test",
+            "phone": null
+          },
+          "isOverdue": false
+        }
+      ],
+      "meta": {
+        "outstanding": 60
+      },
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | an Owner of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | an Owner who owns nothing": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | another Company's Invoice": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | another Owner of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | another Owner's Invoice": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | bad input: an Invoice that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner invoice not found"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | one not paid yet": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0001",
+        "periodKey": "2026-12",
+        "periodStart": "2026-12-01T00:00:00.000Z",
+        "periodEnd": "2026-12-31T00:00:00.000Z",
+        "invoiceDate": "2026-12-01T00:00:00.000Z",
+        "dueDate": "2026-12-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 60,
+        "paidAmount": 0,
+        "balance": 60,
+        "status": "PENDING",
+        "notes": null,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a10a",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001101",
+            "buildingId": "000000000000000000000b11",
+            "unitLabel": "H1",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 60,
+            "rateSource": "MANUAL",
+            "periodStart": "2026-12-01T00:00:00.000Z",
+            "periodEnd": "2026-12-31T00:00:00.000Z",
+            "amount": 60
+          }
+        ],
+        "payments": [],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 60,
+              "units": 1,
+              "amount": 60
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 60
+        },
+        "ownerBalance": 495.45,
+        "maxFromBalance": 60,
+        "isOverdue": false
+      }
+    }
+  },
+  "property-owner | GET /owner-invoices/:ownerInvoiceId | the Owner's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "invoiceNumber": "OSC-2026-0002",
+        "periodKey": "2026-11",
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "periodEnd": "2026-11-30T00:00:00.000Z",
+        "invoiceDate": "2026-11-01T00:00:00.000Z",
+        "dueDate": "2026-11-10T00:00:00.000Z",
+        "unitCount": 1,
+        "totalAmount": 45,
+        "paidAmount": 45,
+        "balance": 0,
+        "status": "PAID",
+        "notes": null,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "<the real clock>",
+        "owner": {
+          "id": "00000000000000000000a10a",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "phone": null
+        },
+        "cancelledById": null,
+        "lines": [
+          {
+            "id": "<id 2>",
+            "unitId": "000000000000000000001101",
+            "buildingId": "000000000000000000000b11",
+            "unitLabel": "H1",
+            "buildingName": "Hodan Towers",
+            "unitTypeId": null,
+            "unitTypeName": "2+1",
+            "rate": 45,
+            "rateSource": "MANUAL",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "amount": 45
+          }
+        ],
+        "payments": [
+          {
+            "id": "<id 3>",
+            "amount": 45,
+            "source": "ACCOUNT",
+            "reference": "ref-45",
+            "notes": null,
+            "paidAt": "2026-12-05T00:00:00.000Z",
+            "receiptNumber": "OSR-2026-0001",
+            "invoiceBalanceAfter": 0,
+            "ownerBalanceAfter": null,
+            "isCancelled": false,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "createdAt": "<the real clock>",
+            "ownerId": "00000000000000000000a10a",
+            "ownerInvoiceId": "<id 1>",
+            "account": {
+              "id": "000000000000000000008101",
+              "name": "Main bank",
+              "type": "BANK"
+            },
+            "paymentMethod": {
+              "id": "000000000000000000008201",
+              "name": "Bank transfer"
+            },
+            "recordedBy": null,
+            "owner": {
+              "id": "00000000000000000000a10a",
+              "name": "Nimco",
+              "email": "nimco@example.test",
+              "phone": null
+            },
+            "ownerInvoice": {
+              "id": "<id 1>",
+              "invoiceNumber": "OSC-2026-0002",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "totalAmount": 45,
+              "balance": 0,
+              "status": "PAID"
+            }
+          }
+        ],
+        "summary": {
+          "rows": [
+            {
+              "description": "Owner Service Charge — 2+1",
+              "unitTypeName": "2+1",
+              "rate": 45,
+              "units": 1,
+              "amount": 45
+            }
+          ],
+          "totalUnits": 1,
+          "totalAmount": 45
+        },
+        "ownerBalance": 495.45,
+        "maxFromBalance": 0,
+        "isOverdue": false
+      }
+    }
+  },
+  "property-owner | GET /pdf-context | an Owner of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Banadir Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000d1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": null,
+        "registrationNumber": null,
+        "footerText": null,
+        "bankDetails": null,
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": false,
+          "footerContact": true,
+          "taxId": false,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  },
+  "property-owner | GET /pdf-context | an Owner who owns nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Hamar Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000c1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": null,
+        "registrationNumber": null,
+        "footerText": null,
+        "bankDetails": null,
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": false,
+          "footerContact": true,
+          "taxId": false,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  },
+  "property-owner | GET /pdf-context | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /pdf-context | another Owner of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Hamar Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000c1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": null,
+        "registrationNumber": null,
+        "footerText": null,
+        "bankDetails": null,
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": false,
+          "footerContact": true,
+          "taxId": false,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  },
+  "property-owner | GET /pdf-context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /pdf-context | the Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Hamar Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000c1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": null,
+        "registrationNumber": null,
+        "footerText": null,
+        "bankDetails": null,
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": false,
+          "footerContact": true,
+          "taxId": false,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  },
+  "property-owner | GET /units | an Owner of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001104",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "endDate": null,
+          "occupancyType": "RENTAL",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-01-07T00:35:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d1a",
+          "unitId": "000000000000000000001104",
+          "ownerId": "00000000000000000000a10c",
+          "unit": {
+            "id": "000000000000000000001104",
+            "unitNumber": "FOREIGN",
+            "floorNumber": 1,
+            "unitType": "2+1",
+            "sizeSqm": null,
+            "sizeSqft": null,
+            "rooms": null,
+            "bathrooms": null,
+            "laundryRooms": null,
+            "kitchens": null,
+            "imageUrl": null,
+            "monthlyRent": null,
+            "dailyRent": null,
+            "weeklyRent": null,
+            "biAnnualRent": null,
+            "annualRent": null,
+            "status": "OCCUPIED",
+            "usagePurpose": null,
+            "electricityMeterSerial": null,
+            "waterMeterSerial": null,
+            "serviceChargeOverride": null,
+            "isDeleted": false,
+            "createdAt": "2026-01-04T00:32:00.000Z",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000d1a",
+            "buildingId": "000000000000000000000b13",
+            "facilityId": null,
+            "unitTypeId": null,
+            "building": {
+              "id": "000000000000000000000b13",
+              "name": "Lido House",
+              "address": null,
+              "city": null,
+              "country": null,
+              "buildingKind": "MIXED_USE"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /units | an Owner who owns nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "property-owner | GET /units | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /units | another Owner of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001103",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "endDate": null,
+          "occupancyType": "RENTAL",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-01-07T00:31:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "unitId": "000000000000000000001103",
+          "ownerId": "00000000000000000000a10b",
+          "unit": {
+            "id": "000000000000000000001103",
+            "unitNumber": "B1",
+            "floorNumber": 1,
+            "unitType": "2+1",
+            "sizeSqm": null,
+            "sizeSqft": null,
+            "rooms": null,
+            "bathrooms": null,
+            "laundryRooms": null,
+            "kitchens": null,
+            "imageUrl": null,
+            "monthlyRent": null,
+            "dailyRent": null,
+            "weeklyRent": null,
+            "biAnnualRent": null,
+            "annualRent": null,
+            "status": "OCCUPIED",
+            "usagePurpose": null,
+            "electricityMeterSerial": null,
+            "waterMeterSerial": null,
+            "serviceChargeOverride": null,
+            "isDeleted": false,
+            "createdAt": "2026-01-04T00:28:00.000Z",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c1a",
+            "buildingId": "000000000000000000000b12",
+            "facilityId": null,
+            "unitTypeId": null,
+            "building": {
+              "id": "000000000000000000000b12",
+              "name": "Bakara Plaza",
+              "address": null,
+              "city": null,
+              "country": null,
+              "buildingKind": "MIXED_USE"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /units | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /units | the Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "endDate": null,
+          "occupancyType": "RENTAL",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-01-07T00:24:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "unitId": "000000000000000000001101",
+          "ownerId": "00000000000000000000a10a",
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "unitType": "2+1",
+            "sizeSqm": null,
+            "sizeSqft": null,
+            "rooms": null,
+            "bathrooms": null,
+            "laundryRooms": null,
+            "kitchens": null,
+            "imageUrl": null,
+            "monthlyRent": null,
+            "dailyRent": null,
+            "weeklyRent": null,
+            "biAnnualRent": null,
+            "annualRent": null,
+            "status": "OCCUPIED",
+            "usagePurpose": null,
+            "electricityMeterSerial": null,
+            "waterMeterSerial": null,
+            "serviceChargeOverride": null,
+            "isDeleted": false,
+            "createdAt": "2026-01-04T00:21:00.000Z",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c1a",
+            "buildingId": "000000000000000000000b11",
+            "facilityId": null,
+            "unitTypeId": null,
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers",
+              "address": null,
+              "city": null,
+              "country": null,
+              "buildingKind": "MIXED_USE"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "property-owner | GET /units/:unitId | a Unit nobody owns": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /units/:unitId | an Owner of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /units/:unitId | an Owner who owns nothing": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /units/:unitId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "PROPERTY_OWNER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "property-owner | GET /units/:unitId | another Company's Unit": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /units/:unitId | another Owner of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /units/:unitId | another Owner's Unit": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /units/:unitId | bad input: a Unit that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Unit not found"
+    }
+  },
+  "property-owner | GET /units/:unitId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "property-owner | GET /units/:unitId | the Owner's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "ownership": {
+          "id": "000000000000000000001101",
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true
+        },
+        "unit": {
+          "id": "000000000000000000001101",
+          "unitNumber": "H1",
+          "floorNumber": 1,
+          "unitType": "2+1",
+          "sizeSqm": null,
+          "sizeSqft": null,
+          "rooms": null,
+          "bathrooms": null,
+          "laundryRooms": null,
+          "kitchens": null,
+          "imageUrl": null,
+          "monthlyRent": null,
+          "dailyRent": null,
+          "weeklyRent": null,
+          "biAnnualRent": null,
+          "annualRent": null,
+          "status": "OCCUPIED",
+          "usagePurpose": null,
+          "electricityMeterSerial": null,
+          "waterMeterSerial": null,
+          "serviceChargeOverride": null,
+          "isDeleted": false,
+          "createdAt": "2026-01-04T00:21:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "buildingId": "000000000000000000000b11",
+          "facilityId": null,
+          "unitTypeId": null,
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers",
+            "address": null,
+            "city": null,
+            "country": null,
+            "phone": null,
+            "email": null,
+            "floors": 3,
+            "buildingKind": "MIXED_USE"
+          }
+        }
+      }
+    }
+  }
+}

@@ -46,4 +46,16 @@ export const LANE_5_MOVED: readonly string[] = [
   "POST /api/v1/tenant/invoices/:invoiceId/pay-waafi",
   "GET /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
   "POST /api/v1/tenant/invoices/:invoiceId/waafi-cancel/:referenceId",
+  // The Owner's portal, every route of it.
+  "GET /api/v1/property-owner/dashboard",
+  "GET /api/v1/property-owner/financials",
+  "GET /api/v1/property-owner/units",
+  "GET /api/v1/property-owner/units/:unitId",
+  "GET /api/v1/property-owner/maintenance-requests",
+  "GET /api/v1/property-owner/maintenance-requests/:maintenanceId",
+  "GET /api/v1/property-owner/owner-invoices",
+  "GET /api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+  "GET /api/v1/property-owner/owner-invoice-payments",
+  "GET /api/v1/property-owner/owner-invoice-payments/:paymentId",
+  "GET /api/v1/property-owner/pdf-context",
 ];
