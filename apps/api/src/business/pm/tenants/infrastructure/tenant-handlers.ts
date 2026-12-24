@@ -61,6 +61,9 @@ export const listTenants = async (req: Request, res: Response) => {
     } = parsed.data;
     const skip = (page - 1) * limit;
 
+    // For a manager, the filters and the leases given are of his own Buildings only; for an administrator, of all of them.
+    const managedBuildingIds = req.managerScope?.buildingIds;
+    const inHisBuildings: Prisma.LeaseWhereInput = managedBuildingIds ? { unit: { buildingId: { in: managedBuildingIds } } } : {};
     const activeLeaseCondition: Prisma.TenantWhereInput = {
       leaseTenants: {
         some: {
@@ -68,6 +71,7 @@ export const listTenants = async (req: Request, res: Response) => {
           lease: {
             isDeleted: false,
             status: LeaseStatus.ACTIVE,
+            ...inHisBuildings,
           },
         },
       },
@@ -76,7 +80,7 @@ export const listTenants = async (req: Request, res: Response) => {
       leaseTenants: {
         some: {
           isDeleted: false,
-          lease: { isDeleted: false },
+          lease: { isDeleted: false, ...inHisBuildings },
         },
       },
     };
@@ -95,7 +99,7 @@ export const listTenants = async (req: Request, res: Response) => {
         leaseTenants: {
           some: {
             isDeleted: false,
-            lease: { unitId, isDeleted: false },
+            lease: { unitId, isDeleted: false, ...inHisBuildings },
           },
         },
       });
@@ -152,8 +156,6 @@ export const listTenants = async (req: Request, res: Response) => {
       return;
     }
 
-    // A manager is given each tenant's leases of his own Buildings only; an administrator, all of them.
-    const managedBuildingIds = req.managerScope?.buildingIds;
     const [tenants, fileIndex] = await Promise.all([
       prisma.tenant.findMany({
         where,
@@ -174,7 +176,7 @@ export const listTenants = async (req: Request, res: Response) => {
           leaseTenants: {
             where: {
               isDeleted: false,
-              lease: { isDeleted: false, ...(managedBuildingIds && { unit: { buildingId: { in: managedBuildingIds } } }) },
+              lease: { isDeleted: false, ...inHisBuildings },
             },
             orderBy: { createdAt: "desc" },
             include: {
