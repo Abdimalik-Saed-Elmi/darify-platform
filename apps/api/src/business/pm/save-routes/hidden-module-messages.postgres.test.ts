@@ -1,8 +1,8 @@
 /**
  * THE MESSAGES OF A MODULE THAT IS SWITCHED OFF ARE LEFT OUT, ON A REAL POSTGRESQL, through the real gateway, of these reads: the
- * administrator's communication monitor and alerts; the SMS messages, batches and analytics of the administrator and of a manager;
- * a manager's communication summary; and four SMS reports (delivery, failed, by Building, export) of both. Switched on again, they
- * are all there.
+ * administrator's communication monitor and alerts, and the SMS block of his dashboard; the SMS messages, batches and analytics
+ * of the administrator and of a manager; a manager's communication summary; and four SMS reports (delivery, failed, by Building,
+ * export) of both. Switched on again, they are all there.
  *
  * The rows are src/test-support/reports-and-portals-seed.ts and, of the association Module, a levy reminder that failed, a batch of
  * two reminders to Hodan, and a batch of Hodan that holds one reminder and one message of property management.
@@ -44,6 +44,7 @@ const READS: Array<[string, Actor]> = [
   ["/manager/sms/analytics?days=40", MANAGER],
   ["/manager/communication", MANAGER],
   ["/admin/communication/alerts", ADMIN],
+  ["/admin/dashboard", ADMIN],
   ...REPORTS.map((report): [string, Actor] => [`/admin/reports/communication/${report}?${QUARTER}`, ADMIN]),
   ...REPORTS.map((report): [string, Actor] => [`/manager/reports/communication/${report}?${QUARTER}`, MANAGER]),
 ];
