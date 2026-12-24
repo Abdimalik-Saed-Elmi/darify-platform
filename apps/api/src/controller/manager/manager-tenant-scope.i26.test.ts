@@ -51,30 +51,18 @@ import { listTenantDocuments, uploadTenantDocument } from "@/business/pm/tenants
 import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { createPosSale, getPosTenantLedger, getTenantUnitsForPos, recordPosTenantPayment } from "@/controller/admin/pos/PosController";
 import { createCompanyUser, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
-import { TILL_MANAGER_GUARDS } from "@/routes/nest/binders/till";
+import { tillBinder } from "@/routes/nest/binders/till";
+import { behindBoundGuards } from "@/test-support/bound-chain";
 
 /**
  * The POS handlers are shop code, which may not import pm (src/architecture/code-area-map.ts), so their
  * refusal is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, src/routes/nest/binders/till.ts). A
- * manager's POS request is therefore driven through the guards src/routes/nest/binders/till.ts REALLY binds on
- * that method and path - read out of the list the binder binds, so a guard that is not bound fails here - and then
- * the handler. The admin mount has no such guard, and the admin calls the handler as he always did.
+ * manager's POS request is therefore sent to its path through the chain src/routes/nest/binders/till.ts REALLY binds
+ * there (behindBoundGuards runs the binder), and then the handler: a guard that is not bound, or that is bound without a
+ * route of its own and so is given no tenantId, fails here. The admin mount has no such guard, and the admin calls the
+ * handler as he always did.
  */
-function viaManagerMount(method: "get" | "post", path: string, handler: unknown) {
-  const bound = TILL_MANAGER_GUARDS.filter((g) => g.on === `${method.toUpperCase()} ${path}`);
-  if (bound.length !== 1) throw new Error(`binders/till.ts binds ${bound.length} ${method.toUpperCase()} ${path} guard(s), expected 1`);
-  const guards = [bound[0].guard as unknown as (req: unknown, res: unknown, next: () => void) => unknown];
-  return async (req: Request, res: Response) => {
-    for (const g of guards) {
-      let passed = false;
-      await g(req, res, () => {
-        passed = true;
-      });
-      if (!passed) return;
-    }
-    return (handler as (req: Request, res: Response) => unknown)(req, res);
-  };
-}
+const viaManagerMount = (method: "get" | "post", path: string, handler: unknown) => behindBoundGuards(tillBinder, method, `api/v1/manager${path}`, handler);
 const posMounted = (method: "get" | "post", path: string, handler: unknown, manager: boolean) => (manager ? viaManagerMount(method, path, handler) : handler);
 import { adminReportTenantHistory, adminReportTenantStatement } from "@/controller/admin/report/AdminReportController";
 

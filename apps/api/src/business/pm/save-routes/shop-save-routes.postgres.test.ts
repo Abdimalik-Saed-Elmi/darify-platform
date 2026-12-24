@@ -1267,7 +1267,14 @@ const reads: ReadRouteCase[] = [
       ...listAskers("none of his tenants has bought"),
     ],
   },
-  { route: "GET /pos/ledger/:tenantId", asks: oneTenant() },
+  {
+    route: "GET /pos/ledger/:tenantId",
+    asks: [
+      ...oneTenant(),
+      { why: "the manager of the other Building, a trailing slash", actor: OTHER_MANAGER, params: { tenantId: TENANT.h1 }, path: "/pos/ledger/:tenantId/", mounts: ["manager"] },
+      { why: "the manager of the other Building, in upper case", actor: OTHER_MANAGER, params: { tenantId: TENANT.h1 }, path: "/POS/LEDGER/:tenantId", mounts: ["manager"] },
+    ],
+  },
   // Supplier accounts, on the admin mount only.
   {
     route: "GET /supplier-accounts",

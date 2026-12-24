@@ -318,17 +318,26 @@ function documentInBuildings(d: Prisma.DocumentGetPayload<{ select: typeof docum
 }
 
 /**
- * The files (normalizeFileUrl) a manager of these Buildings is not given: of the Company's live Documents tied to a Lease, a
- * Unit or a Building outside them. A file that is also a Document he is given - one tied inside them, or one of these
- * Tenants' own that is tied to none - is not among them.
+ * Whether a file is not given to a manager of these Buildings as this Tenant's picture: it is the file of a live Document
+ * tied to a Lease, a Unit or a Building outside them, and not also of a Document he is given - one tied inside them, or one
+ * of this Tenant's own that is tied to none. For the Tenants named only.
  */
-export async function fileKeysOutsideBuildings(companyId: string, tenantIds: string[], buildingIds: string[]): Promise<Set<string>> {
+export async function pictureWithheldFrom(companyId: string, tenantIds: string[], buildingIds: string[]): Promise<(tenantId: string, url: string) => boolean> {
   const documents = await prisma.document.findMany({
     where: { companyId, isDeleted: false, OR: [{ tenantId: { in: tenantIds } }, { leaseId: { not: null } }, { unitId: { not: null } }, { buildingId: { not: null } }] },
-    select: { url: true, ...documentPlaceSelect },
+    select: { url: true, tenantId: true, ...documentPlaceSelect },
   });
-  const given = new Set(documents.filter((d) => documentInBuildings(d, buildingIds)).map((d) => normalizeFileUrl(d.url)));
-  return new Set(documents.map((d) => normalizeFileUrl(d.url)).filter((key) => !given.has(key)));
+  const [outside, inside, own] = [new Set<string>(), new Set<string>(), new Set<string>()];
+  for (const d of documents) {
+    const key = normalizeFileUrl(d.url);
+    if (!documentInBuildings(d, buildingIds)) outside.add(key);
+    else if (d.leaseId || d.unitId || d.buildingId) inside.add(key);
+    else own.add(`${d.tenantId} ${key}`);
+  }
+  return (tenantId, url) => {
+    const key = normalizeFileUrl(url);
+    return outside.has(key) && !inside.has(key) && !own.has(`${tenantId} ${key}`);
+  };
 }
 
 /**
@@ -561,7 +570,7 @@ export async function denyIfManagerTenantDenied(
  * SECURITY #26 (the owner's ruling of 6 December 2026): `denyIfManagerTenantDenied` as a ROUTE GUARD,
  * for handlers whose area may not import this module - the shop's POS handlers
  * (src/controller/admin/pos/**; "shop may not read pm", src/architecture/code-area-map.ts). Mounted on
- * the manager mount only (routes/manager/Manager.Routes.ts, a composition root), so an administrator
+ * the manager mount only (routes/nest/binders/till.ts, a composition root), so an administrator
  * never meets it. The placement is the in-handler one: a tenant that is not a live Tenant of the
  * Company is left to the handler, which answers its own 404 / 400 exactly as before; a tenant that is
  * one, but not in the manager's buildings, gets the siblings' 403.

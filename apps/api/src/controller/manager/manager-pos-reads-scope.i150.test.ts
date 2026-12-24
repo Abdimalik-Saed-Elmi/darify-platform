@@ -33,23 +33,10 @@ vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog:
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { getPosSaleById, listPosLedgers, listPosSales } from "@/controller/admin/pos/PosController";
-import { TILL_MANAGER_GUARDS } from "@/routes/nest/binders/till";
+import { tillBinder } from "@/routes/nest/binders/till";
+import { behindBoundGuards } from "@/test-support/bound-chain";
 
-function viaManagerMount(method: "get" | "post", path: string, handler: unknown) {
-  const bound = TILL_MANAGER_GUARDS.filter((g) => g.on === `${method.toUpperCase()} ${path}`);
-  if (bound.length !== 1) throw new Error(`binders/till.ts binds ${bound.length} ${method.toUpperCase()} ${path} guard(s), expected 1`);
-  const guards = [bound[0].guard as unknown as (req: unknown, res: unknown, next: () => void) => unknown];
-  return async (req: Request, res: Response) => {
-    for (const g of guards) {
-      let passed = false;
-      await g(req, res, () => {
-        passed = true;
-      });
-      if (!passed) return;
-    }
-    return (handler as (req: Request, res: Response) => unknown)(req, res);
-  };
-}
+const viaManagerMount = (method: "get" | "post", path: string, handler: unknown) => behindBoundGuards(tillBinder, method, `api/v1/manager${path}`, handler);
 
 const hex = (n: number) => n.toString(16).padStart(24, "0");
 const C = hex(0xc0);

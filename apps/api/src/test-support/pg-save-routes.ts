@@ -662,7 +662,7 @@ function readTests(group: RegExp, senders: Senders, reads: ReadRoutes, app: () =
       const before = await app().rows();
       for (const ask of c.asks.filter((a) => !a.mounts || a.mounts.includes(mount))) {
         const who = "actor" in ask ? (ask.actor ?? null) : (senders[mount]?.actor ?? null);
-        const to = pathOf(c).replace(/:(\w+)/g, (m, p: string) => ask.params?.[p] ?? m);
+        const to = (ask.path ?? pathOf(c)).replace(/:(\w+)/g, (m, p: string) => ask.params?.[p] ?? m);
         const answer = recordable(await app().request(who, "GET", `/${mount}${to}${ask.query ? `?${ask.query}` : ""}`), since);
         const key = readKey(mount, c.route, ask.why);
         answers[key] = answer;

@@ -11464,6 +11464,14 @@
       "code": "BUILDING_ACCESS_DENIED"
     }
   },
+  "manager | GET /pos/ledger/:tenantId | the manager of the other Building, a trailing slash": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Tenant is not in your assigned buildings",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
   "manager | GET /pos/ledger/:tenantId | the manager of the other Building, his own tenant": {
     "status": 200,
     "body": {
@@ -11484,6 +11492,14 @@
         "sales": [],
         "payments": []
       }
+    }
+  },
+  "manager | GET /pos/ledger/:tenantId | the manager of the other Building, in upper case": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Tenant is not in your assigned buildings",
+      "code": "BUILDING_ACCESS_DENIED"
     }
   },
   "manager | GET /pos/products | a tenant is refused": {

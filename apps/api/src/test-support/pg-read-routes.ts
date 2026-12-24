@@ -25,6 +25,8 @@ export type ReadAsk = {
   /** Who asks. Not given: the mount's usual sender. null: nobody is signed in. */
   actor?: Actor | null;
   params?: Record<string, string>;
+  /** The path as it is sent, below the mount, where its spelling is what is asked (a trailing slash). Default: the route's own. */
+  path?: string;
   query?: string;
   /** The mounts this ask is sent on, where it is not every mount of its route. */
   mounts?: Mount[];
