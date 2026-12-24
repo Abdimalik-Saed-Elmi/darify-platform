@@ -8,7 +8,6 @@ import {
   getManagerCommunication,
 } from "@/controller/manager/ManagerController";
 
-import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
@@ -26,7 +25,7 @@ router.use(requireManagerScope);
 router.get("/communication", getManagerCommunication);
 // ADR-060: GET /financials is served by NestJS (src/business/pm/manager-financials).
 
-router.use("/users", companyUsersRoutes);
+// ADR-060: /users is served by NestJS (src/platform/company-users), every route of it.
 
 // ADR-060: /units/:unitId/leases, /ownerships, /assignment and /fee-settings and /unit-assignments are served by NestJS,
 // every route of them (src/routes/nest/binders/property.ts).
