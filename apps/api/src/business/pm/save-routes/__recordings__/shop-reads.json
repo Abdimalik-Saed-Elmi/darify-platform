@@ -2100,7 +2100,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -4283,7 +4283,7 @@
             "id": "SALE:<id 4>",
             "type": "SALE",
             "sourceId": "<id 4>",
-            "at": "2026-12-05T00:00:00.000Z",
+            "at": "2026-12-05T00:30:00.000Z",
             "quantityChange": -1,
             "value": 0.8,
             "costMissing": false,
@@ -4647,7 +4647,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -4962,7 +4962,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -5277,7 +5277,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -5776,7 +5776,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -6010,7 +6010,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -6166,7 +6166,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -6328,7 +6328,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -6484,7 +6484,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -6814,7 +6814,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -7048,7 +7048,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -7112,87 +7112,6 @@
           },
           {
             "id": "<id 5>",
-            "saleNumber": "POS-00004",
-            "grandTotal": 1.5,
-            "subtotal": 1.5,
-            "discountAmount": 0,
-            "amountPaid": 1.5,
-            "amountOwed": 0,
-            "paymentStatus": "PAID",
-            "notes": null,
-            "soldAt": "2026-12-06T00:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "<the real clock>",
-            "updatedAt": "<the real clock>",
-            "companyId": "000000000000000000000c0e",
-            "tenantId": "000000000000000000002602",
-            "unitId": "000000000000000000001602",
-            "cashierId": "00000000000000000000a601",
-            "paidIntoAccountId": "000000000000000000008061",
-            "paymentMethodId": "000000000000000000008161",
-            "cashAndBankTransactionId": "<id 6>",
-            "status": "VOIDED",
-            "voidedAt": "2026-12-10T09:00:00.000Z",
-            "voidedById": "00000000000000000000a601",
-            "voidReason": "Rung up twice",
-            "voidCashAndBankTransactionId": "<id 7>",
-            "tenant": {
-              "id": "000000000000000000002602",
-              "displayName": "Tenant of h2",
-              "contactEmail": null,
-              "contactPhone": "+252615550101"
-            },
-            "unit": {
-              "id": "000000000000000000001602",
-              "unitNumber": "H2",
-              "building": {
-                "id": "000000000000000000000b61",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "00000000000000000000a601",
-              "name": "Ahmed",
-              "email": "ahmed@example.test"
-            },
-            "paidIntoAccount": {
-              "id": "000000000000000000008061",
-              "name": "Main bank"
-            },
-            "paymentMethod": {
-              "id": "000000000000000000008161",
-              "name": "Cash"
-            },
-            "voidedBy": {
-              "id": "00000000000000000000a601",
-              "name": "Ahmed"
-            },
-            "lineItems": [
-              {
-                "id": "<id 8>",
-                "itemName": "Still water",
-                "itemSku": null,
-                "categoryName": "Drinks",
-                "quantity": 1,
-                "unitPrice": 1.5,
-                "lineTotal": 1.5,
-                "createdAt": "<the real clock>",
-                "companyId": "000000000000000000000c0e",
-                "saleId": "<id 5>",
-                "productId": "000000000000000000005601",
-                "product": {
-                  "id": "000000000000000000005601",
-                  "name": "Still water",
-                  "category": {
-                    "id": "000000000000000000008361",
-                    "name": "Drinks"
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "<id 9>",
             "saleNumber": "POS-00001",
             "grandTotal": 3,
             "subtotal": 3,
@@ -7211,7 +7130,7 @@
             "cashierId": "00000000000000000000a601",
             "paidIntoAccountId": "000000000000000000008061",
             "paymentMethodId": "000000000000000000008161",
-            "cashAndBankTransactionId": "<id 10>",
+            "cashAndBankTransactionId": "<id 6>",
             "status": "COMPLETED",
             "voidedAt": null,
             "voidedById": null,
@@ -7247,7 +7166,7 @@
             "voidedBy": null,
             "lineItems": [
               {
-                "id": "<id 11>",
+                "id": "<id 7>",
                 "itemName": "Still water",
                 "itemSku": null,
                 "categoryName": "Drinks",
@@ -7256,7 +7175,7 @@
                 "lineTotal": 3,
                 "createdAt": "<the real clock>",
                 "companyId": "000000000000000000000c0e",
-                "saleId": "<id 9>",
+                "saleId": "<id 5>",
                 "productId": "000000000000000000005601",
                 "product": {
                   "id": "000000000000000000005601",
@@ -7270,7 +7189,7 @@
             ]
           }
         ],
-        "total": 4,
+        "total": 3,
         "pages": 1
       }
     }
@@ -7372,7 +7291,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -7606,7 +7525,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -7943,7 +7862,7 @@
         "amountOwed": 1.5,
         "paymentStatus": "CUSTOMER_ACCOUNT",
         "notes": null,
-        "soldAt": "2026-12-05T00:00:00.000Z",
+        "soldAt": "2026-12-05T00:30:00.000Z",
         "isDeleted": false,
         "createdAt": "<the real clock>",
         "updatedAt": "<the real clock>",
@@ -11126,7 +11045,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -13327,7 +13246,7 @@
             "id": "SALE:<id 4>",
             "type": "SALE",
             "sourceId": "<id 4>",
-            "at": "2026-12-05T00:00:00.000Z",
+            "at": "2026-12-05T00:30:00.000Z",
             "quantityChange": -1,
             "value": 0.8,
             "costMissing": false,
@@ -13679,7 +13598,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -13994,7 +13913,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -14309,7 +14228,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -14808,7 +14727,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -15042,7 +14961,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -15198,7 +15117,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -15360,7 +15279,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -15516,7 +15435,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -15846,7 +15765,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -16080,7 +15999,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -16144,87 +16063,6 @@
           },
           {
             "id": "<id 5>",
-            "saleNumber": "POS-00004",
-            "grandTotal": 1.5,
-            "subtotal": 1.5,
-            "discountAmount": 0,
-            "amountPaid": 1.5,
-            "amountOwed": 0,
-            "paymentStatus": "PAID",
-            "notes": null,
-            "soldAt": "2026-12-06T00:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "<the real clock>",
-            "updatedAt": "<the real clock>",
-            "companyId": "000000000000000000000c0e",
-            "tenantId": "000000000000000000002602",
-            "unitId": "000000000000000000001602",
-            "cashierId": "00000000000000000000a601",
-            "paidIntoAccountId": "000000000000000000008061",
-            "paymentMethodId": "000000000000000000008161",
-            "cashAndBankTransactionId": "<id 6>",
-            "status": "VOIDED",
-            "voidedAt": "2026-12-10T09:00:00.000Z",
-            "voidedById": "00000000000000000000a601",
-            "voidReason": "Rung up twice",
-            "voidCashAndBankTransactionId": "<id 7>",
-            "tenant": {
-              "id": "000000000000000000002602",
-              "displayName": "Tenant of h2",
-              "contactEmail": null,
-              "contactPhone": "+252615550101"
-            },
-            "unit": {
-              "id": "000000000000000000001602",
-              "unitNumber": "H2",
-              "building": {
-                "id": "000000000000000000000b61",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "00000000000000000000a601",
-              "name": "Ahmed",
-              "email": "ahmed@example.test"
-            },
-            "paidIntoAccount": {
-              "id": "000000000000000000008061",
-              "name": "Main bank"
-            },
-            "paymentMethod": {
-              "id": "000000000000000000008161",
-              "name": "Cash"
-            },
-            "voidedBy": {
-              "id": "00000000000000000000a601",
-              "name": "Ahmed"
-            },
-            "lineItems": [
-              {
-                "id": "<id 8>",
-                "itemName": "Still water",
-                "itemSku": null,
-                "categoryName": "Drinks",
-                "quantity": 1,
-                "unitPrice": 1.5,
-                "lineTotal": 1.5,
-                "createdAt": "<the real clock>",
-                "companyId": "000000000000000000000c0e",
-                "saleId": "<id 5>",
-                "productId": "000000000000000000005601",
-                "product": {
-                  "id": "000000000000000000005601",
-                  "name": "Still water",
-                  "category": {
-                    "id": "000000000000000000008361",
-                    "name": "Drinks"
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "<id 9>",
             "saleNumber": "POS-00001",
             "grandTotal": 3,
             "subtotal": 3,
@@ -16243,7 +16081,7 @@
             "cashierId": "00000000000000000000a601",
             "paidIntoAccountId": "000000000000000000008061",
             "paymentMethodId": "000000000000000000008161",
-            "cashAndBankTransactionId": "<id 10>",
+            "cashAndBankTransactionId": "<id 6>",
             "status": "COMPLETED",
             "voidedAt": null,
             "voidedById": null,
@@ -16279,7 +16117,7 @@
             "voidedBy": null,
             "lineItems": [
               {
-                "id": "<id 11>",
+                "id": "<id 7>",
                 "itemName": "Still water",
                 "itemSku": null,
                 "categoryName": "Drinks",
@@ -16288,7 +16126,7 @@
                 "lineTotal": 3,
                 "createdAt": "<the real clock>",
                 "companyId": "000000000000000000000c0e",
-                "saleId": "<id 9>",
+                "saleId": "<id 5>",
                 "productId": "000000000000000000005601",
                 "product": {
                   "id": "000000000000000000005601",
@@ -16302,7 +16140,7 @@
             ]
           }
         ],
-        "total": 4,
+        "total": 3,
         "pages": 1
       }
     }
@@ -16404,7 +16242,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -16649,7 +16487,7 @@
             "amountOwed": 1.5,
             "paymentStatus": "CUSTOMER_ACCOUNT",
             "notes": null,
-            "soldAt": "2026-12-05T00:00:00.000Z",
+            "soldAt": "2026-12-05T00:30:00.000Z",
             "isDeleted": false,
             "createdAt": "<the real clock>",
             "updatedAt": "<the real clock>",
@@ -16974,7 +16812,7 @@
         "amountOwed": 1.5,
         "paymentStatus": "CUSTOMER_ACCOUNT",
         "notes": null,
-        "soldAt": "2026-12-05T00:00:00.000Z",
+        "soldAt": "2026-12-05T00:30:00.000Z",
         "isDeleted": false,
         "createdAt": "<the real clock>",
         "updatedAt": "<the real clock>",
