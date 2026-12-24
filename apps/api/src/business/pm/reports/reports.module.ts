@@ -60,7 +60,7 @@ export const reportsHandlers: ReportsHandlers = {
   getManagerDashboard,
 } as unknown as ReportsHandlers;
 
-/** THE ADMINISTRATOR'S REPORTS, AND THE ADMINISTRATOR'S AND THE MANAGER'S DASHBOARDS (ADR-060). It registers the routes and nothing in front of them: the guard chain is the composition root's. */
+/** THE REPORTS AND THE DASHBOARD OF THE ADMINISTRATOR AND OF THE MANAGER (ADR-060). It registers the routes and nothing in front of them: the guard chains are the composition root's. */
 @Module({})
 export class ReportsModule {
   static register(): DynamicModule {
