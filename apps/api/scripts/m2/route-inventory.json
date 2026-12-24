@@ -1,17 +1,16 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T20:13:30.280Z",
+  "takenAt": "2026-12-24T20:16:40.385Z",
   "totals": {
-    "registrations": 506,
+    "registrations": 491,
     "byMethod": {
       "GET": 453,
-      "POST": 47,
-      "PUT": 5,
-      "PATCH": 1
+      "POST": 33,
+      "PUT": 5
     },
     "reads": 453,
-    "writes": 53,
+    "writes": 38,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1077,21 +1076,6 @@
     }
   ],
   "writesExcluded": [
-    "PATCH /api/v1/admin/associations/:associationId",
-    "POST /api/v1/admin/assoc/associations/:associationId/budgets",
-    "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
-    "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
-    "POST /api/v1/admin/assoc/associations/:associationId/levy-runs",
-    "POST /api/v1/admin/associations",
-    "POST /api/v1/admin/associations/:associationId/arrears/send-reminders",
-    "POST /api/v1/admin/associations/:associationId/levy-payments",
-    "POST /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/correct",
-    "POST /api/v1/admin/associations/:associationId/membership",
-    "POST /api/v1/admin/associations/:associationId/reconciliations",
-    "POST /api/v1/admin/associations/:associationId/reconciliations/:reconciliationId/resolve",
-    "POST /api/v1/admin/associations/buildings/:buildingId/attachment",
-    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
-    "POST /api/v1/admin/associations/quota-preview",
     "POST /api/v1/admin/sales/deals/:dealId/close",
     "POST /api/v1/admin/sales/deals/:dealId/deposit-correction",
     "POST /api/v1/admin/sales/deals/:dealId/documents",
@@ -1283,12 +1267,157 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/assoc/associations/:associationId/budgets",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/assoc/associations/:associationId/budgets",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/assoc/associations/:associationId/levies",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/assoc/associations/:associationId/levy-runs",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/associations",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PATCH /api/v1/admin/associations/:associationId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/arrears",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/:associationId/arrears/send-reminders",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/building-attachments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/levy-payments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/:associationId/levy-payments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/correct",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/:associationId/membership",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/period-owners",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/reconciliations",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/:associationId/reconciliations",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/:associationId/reconciliations/:reconciliationId/resolve",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/:associationId/statement",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "POST /api/v1/admin/associations/buildings/:buildingId/attachment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "POST /api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -1301,6 +1430,11 @@
       "route": "GET /api/v1/admin/associations/buildings/:buildingId/attachments",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/quota-preview",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/audit-logs",
