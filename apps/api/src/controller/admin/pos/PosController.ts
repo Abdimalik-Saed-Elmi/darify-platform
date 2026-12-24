@@ -82,6 +82,11 @@ const shopErrorMessage = (error: unknown) =>
  * administrator (no manager scope): nothing is narrowed.
  */
 const managerBuildingIdsOf = (req: Request): string[] | null => req.managerScope?.buildingIds ?? null;
+/** True for an administrator, and for a manager when the Building is one of his. */
+const isInManagerBuildings = (req: Request, buildingId: string | null | undefined): boolean => {
+  const ids = managerBuildingIdsOf(req);
+  return !ids || (!!buildingId && ids.includes(buildingId));
+};
 const BUILDING_REFUSAL = { success: false, error: "Building not in your assignments", code: "BUILDING_ACCESS_DENIED" } as const;
 
 /** GET /pos/catalog — categories with sellable items */
@@ -164,6 +169,7 @@ export const getTenantUnitsForPos = async (req: Request, res: Response) => {
       });
     }
 
+    const managerBuildingIds = managerBuildingIdsOf(req);
     const leaseTenants = await prisma.leaseTenant.findMany({
       where: {
         tenantId,
@@ -172,6 +178,8 @@ export const getTenantUnitsForPos = async (req: Request, res: Response) => {
           companyId,
           isDeleted: false,
           status: LeaseStatus.ACTIVE,
+          // A manager is given only the Units of his Buildings.
+          ...(managerBuildingIds && { unit: { buildingId: { in: managerBuildingIds } } }),
         },
       },
       include: {
@@ -264,6 +272,8 @@ export const createPosSale = async (req: Request, res: Response) => {
         error: "Invalid unit",
       });
     }
+    // A manager sells only at a Unit of his Buildings.
+    if (!isInManagerBuildings(req, unit.buildingId)) return res.status(403).json(BUILDING_REFUSAL);
 
     const leaseBinding = await prisma.leaseTenant.findFirst({
       where: {
@@ -506,7 +516,10 @@ export const listPosLedgers = async (req: Request, res: Response) => {
   }
 };
 
-/** GET /pos/ledger/:tenantId — full ledger for tenant */
+/**
+ * GET /pos/ledger/:tenantId — full ledger for tenant. A Tenant has one Shop Account, and every manager who may see the
+ * Tenant is given the whole of it, whichever Building it was bought in (the owner, 24 December 2026).
+ */
 export const getPosTenantLedger = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
@@ -614,7 +627,7 @@ export const recordPosTenantPayment = async (req: Request, res: Response) => {
     if (unitId) {
       const unit = await prisma.unit.findFirst({
         where: { id: String(unitId), companyId, isDeleted: false },
-        select: { id: true },
+        select: { id: true, buildingId: true },
       });
       if (!unit) {
         return res.status(400).json({
@@ -622,6 +635,8 @@ export const recordPosTenantPayment = async (req: Request, res: Response) => {
           error: "Invalid unit",
         });
       }
+      // A manager names only a Unit of his Buildings.
+      if (!isInManagerBuildings(req, unit.buildingId)) return res.status(403).json(BUILDING_REFUSAL);
     }
 
     const { payment } = await withCashAndBankTransaction((tx) =>
