@@ -1,14 +1,11 @@
 import { Router } from "express";
 import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
 import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
-import {
-  listLeaseDocuments,
-  uploadLeaseDocument,
-} from "@/controller/admin/lease/LeaseDocumentController";
+import { uploadLeaseDocument } from "@/controller/admin/lease/LeaseDocumentController";
 
 const router = Router({ mergeParams: true });
 
-router.get("/", listLeaseDocuments);
+// ADR-060: GET / is served by NestJS (src/business/pm/leases).
 router.post(
   "/",
   companyDocumentsUpload,
