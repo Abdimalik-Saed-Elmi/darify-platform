@@ -4,8 +4,6 @@ import { authenticate, authorize } from "../../middlewares/auth";
 import { UserRole } from "@prisma/client";
 // Import the route modules
 import integrationSettingsRoutes from "./integrationSettingsRoutes";
-import billingRoutes from "./billingRoutes";
-import paymentsRoutes from "./paymentsRoutes";
 
 const globalRoutes = Router();
 
@@ -32,8 +30,8 @@ globalRoutes.use("/settings/integrations", integrationSettingsRoutes);
 // (src/platform/billing/catalogue), behind this same chain.
 // Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan. #153: /selling - the
 // company overrides and the bill - is served by NestJS (src/platform/billing/overrides), behind this same chain.
-globalRoutes.use("/companies", billingRoutes);
-globalRoutes.use("/payments", paymentsRoutes);
+// ADR-060: /companies and /payments - what the platform bills a Company, and what Companies have paid it - are served by
+// NestJS (src/platform/billing/company-billing), behind this same chain.
 // ADR-060: /entitlements - platform staff hold the Module switches (ADR-027, ADR-043) - is served by NestJS (src/platform/entitlements).
 
 export default globalRoutes;

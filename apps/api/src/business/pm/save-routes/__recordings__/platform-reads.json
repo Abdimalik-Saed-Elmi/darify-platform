@@ -2303,6 +2303,82 @@
       }
     }
   },
+  "global | GET /companies/billing/settings | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /companies/billing/settings | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /companies/billing/settings | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /companies/billing/settings | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /companies/billing/settings | as they are saved": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "autoDisableOnExpiry": false,
+        "expiringSoonDays": 5
+      }
+    }
+  },
+  "global | GET /companies/billing/settings | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "autoDisableOnExpiry": false,
+        "expiringSoonDays": 5
+      }
+    }
+  },
+  "global | GET /companies/billing/settings | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "global | GET /company/analytics | a Company's admin is refused": {
     "status": 403,
     "body": {

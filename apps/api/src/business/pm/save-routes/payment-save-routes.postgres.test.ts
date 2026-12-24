@@ -16,7 +16,7 @@ import path from "node:path";
 import { inspect } from "node:util";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
-import type { ReadRouteCase } from "@/test-support/pg-read-routes";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, figures, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type Headers, type SaveRouteApp, type SaveRouteCase, type Snapshot } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0a); // Hamar Homes
@@ -53,8 +53,8 @@ const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x71
 const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", checking: "INV-CHECKING-1", platform: "plat_waiting_1", platformChecking: "plat_checking_1" };
 const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), empty: hexId(0x8004) };
 const METHOD = { bank: hexId(0x8101), waafi: hexId(0x8102), foreign: hexId(0x8103) };
-const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102), checking: hexId(0x9103) };
-const [PLAN, VERSION, MEMBERSHIP] = [hexId(0x9201), hexId(0x9202), hexId(0x9203)];
+const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102), checking: hexId(0x9103), paid: hexId(0x9104), once: hexId(0x9105) };
+const [PLAN, VERSION, MEMBERSHIP, PROMO] = [hexId(0x9201), hexId(0x9202), hexId(0x9203), hexId(0x9204)];
 const [SUPPLIER, CATEGORY, PROVIDER, SALE] = [hexId(0x9301), hexId(0x9302), hexId(0x9303), hexId(0x9304)];
 const CALLBACK = { token: "callback-token-of-c", signing: "signing-secret-of-c", platform: "callback-token-of-the-platform", dlr: "delivery-token-of-c" };
 const API_KEY = "the-old-api-key";
@@ -178,12 +178,17 @@ async function seed(app: SaveRouteApp) {
   // online, so that no other case meets it: paying that Invoice is refused before any attempt is looked at.
   await add("waafipay_transactions", { id: hexId(0x7204), company_id: C, reference_id: REF.checking, invoice_id: INVOICE.offline, tenant_id: TENANT.company, amount: 240, status: "PENDING", response_msg: "We are checking this payment with WaafiPay. Do not pay again.", outcome_unknown_at: NOW, ...asked });
   await add("posting_failure", { id: hexId(0x7205), company_id: C, operation: "WAAFI_APPROVED_NOT_RECORDED", source_type: "WAAFI_PAY_TRANSACTION", source_id: REF.checking, error_name: "OUTCOME_UNKNOWN", error_message: "No answer from WaafiPay", created_at: NOW });
-  await add("platform_payment", { id: PLATFORM_PAYMENT.asked, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "MANUAL", ...at });
-  await add("platform_payment", { id: PLATFORM_PAYMENT.waafi, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platform, ...at });
+  // Each on a day of its own: the platform's list of payments is sorted by it alone.
+  await add("platform_payment", { id: PLATFORM_PAYMENT.asked, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "MANUAL", created_at: day("2026-12-06"), ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.waafi, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platform, created_at: day("2026-12-08"), ...at });
   await add("platform_waafipay_transactions", { id: hexId(0x7203), company_id: C, reference_id: REF.platform, amount: 49.5, payment_id: PLATFORM_PAYMENT.waafi, status: "PROCESSING", ...asked });
   // Round 3: Company D's platform attempt whose answer is not known (D has no plan, so no charge case meets it).
-  await add("platform_payment", { id: PLATFORM_PAYMENT.checking, company_id: D, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platformChecking, ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.checking, company_id: D, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platformChecking, created_at: day("2026-11-28"), ...at });
   await add("platform_waafipay_transactions", { id: hexId(0x7206), company_id: D, reference_id: REF.platformChecking, amount: 49.5, payment_id: PLATFORM_PAYMENT.checking, status: "PENDING", outcome_unknown_at: NOW, ...asked });
+  // For the reads: a payment that bought C's membership, at a promo code's discount, and one of a Company with no plan.
+  await add("promo_code", { id: PROMO, code: "TENOFF", discount_type: "PERCENTAGE", discount_value: 10, scope: "ALL", is_active: true, created_at: day("2026-11-01"), ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.paid, company_id: C, type: "SETUP", amount: 90, discount_amount: 9, promo_code_id: PROMO, status: "PAID", method: "MANUAL", reference_id: 'slip 12, "Salaam"', membership_id: MEMBERSHIP, completed_at: day("2026-11-21"), created_at: day("2026-11-20"), ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.once, company_id: S, type: "ONE_TIME", amount: 15.25, status: "PAID", method: "OTHER", notes: "Training", completed_at: day("2026-11-25"), created_at: day("2026-11-25"), ...at });
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "HAMAR", dlr_webhook_secret: CALLBACK.dlr, ...at });
   await add("company_sms_settings", { id: D, company_id: D, username: "banadir", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "BANADIR", dlr_webhook_secret: "delivery-token-of-d", ...at });
   await add("sms_message", { id: hexId(0x9401), company_id: C, to_phone: "252615550101", body: "Rent is due", sender_id: "HAMAR", status: "SENT", provider_message_id: "sms-1", created_by_id: ADMIN.id });
@@ -729,6 +734,22 @@ const cases: SaveRouteCase[] = [
     ],
   },
   {
+    // Asked for and not yet paid, at a promo code's discount: the amount is kept as typed, the discount beside it.
+    route: "POST /companies/:id/one-time-payment",
+    mounts: ["global"],
+    params: { id: C },
+    body: { amount: 80.5, promoCodeId: PROMO, markPaid: false },
+    status: 201,
+    audit: [],
+    writes: { platform_payment: "+1", promo_code_usage: "+1" },
+    saved({ changes }) {
+      const [payment] = changes.platform_payment.added;
+      expect(payment).toMatchObject({ company_id: C, type: "ONE_TIME", method: "MANUAL", amount: 80.5, discount_amount: 8.05, promo_code_id: PROMO, status: "PENDING", completed_at: null, membership_id: null });
+      expect(changes.promo_code_usage.added[0]).toMatchObject({ promo_code_id: PROMO, company_id: C, payment_id: payment.id, discount_applied: 8.05 });
+    },
+    refuses: [{ why: "a promo code nobody has", body: { amount: 80.5, promoCodeId: NOBODY }, status: 400, error: "Promo code not found or inactive" }],
+  },
+  {
     route: "POST /companies/:id/subscription-payment",
     mounts: ["global"],
     params: { id: C },
@@ -758,7 +779,10 @@ const cases: SaveRouteCase[] = [
       expect(changes.company.changed[0].after).toMatchObject({ id: C, current_membership_id: membership.id });
     },
     // Round 1: a payment that does not exist is not found, before anything is written (it was a 400 from Prisma's update).
-    refuses: [{ why: "a payment that does not exist", params: { paymentId: NOBODY }, status: 404, error: "Payment not found" }],
+    refuses: [
+      { why: "a payment that does not exist", params: { paymentId: NOBODY }, status: 404, error: "Payment not found" },
+      { why: "another Company's payment", params: { id: D, paymentId: PLATFORM_PAYMENT.asked }, status: 404, error: "Payment not found" },
+    ],
   },
   {
     route: "POST /companies/:id/pay-subscription-waafi",
@@ -1664,6 +1688,67 @@ const also = [
       expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waafi, status: "COMPLETED", refund_claimed_at: null, financial_payment_id: PAYMENT.waafi });
     },
   },
+  // ---------------------------------------------------------------- what the platform bills a Company
+  {
+    title: "a Company's subscription marked paid twice: one payment, one month of membership; the second answer is the same, and changes nothing",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const mark = () => ok(app.request(PLATFORM, "POST", `/global/companies/${C}/payments/${PLATFORM_PAYMENT.asked}/mark-paid`));
+      const first = await mark();
+      const once = await app.rows();
+      expect(changesOf(before, once).company_membership.added).toHaveLength(1);
+      const again = await mark();
+      expect(changesOf(once, await app.rows())).toEqual({});
+      expect([again.body?.data.payment.status, again.body?.data.membership.id]).toEqual(["PAID", first.body?.data.membership.id]);
+    },
+  },
+  ...(["approved", "declined", "cut"] as const).map((how) => ({
+    title: `platform staff ask a Company's phone for its subscription, and WaafiPay ${how === "cut" ? "does not answer" : `has it ${how}`}: ${how === "approved" ? "paid once, with one month of membership" : "not paid, and no membership"}`,
+    async run(app: SaveRouteApp) {
+      // The attempt still waiting is over, so a new one may go out.
+      await ok(app.request(PLATFORM, "POST", `/global/companies/${C}/payments/${PLATFORM_PAYMENT.waafi}/mark-paid`));
+      const before = await app.rows();
+      app.waafi.answers = how;
+      const answer = await ok(app.request(PLATFORM, "POST", `/global/companies/${C}/pay-subscription-waafi`, PHONE), { approved: 200, declined: 400, cut: 504 }[how]);
+      expect(answer.text).not.toContain(API_KEY);
+      expect(app.waafi.asked).toHaveLength(1);
+      expect(app.waafi.asked[0]).toMatchObject({ service: "API_PURCHASE", params: { merchantUid: "M-P", transactionInfo: { amount: 59.5 } } });
+      const changes = changesOf(before, await app.rows());
+      const [payment] = changes.platform_payment.added;
+      const [attempt] = changes.platform_waafipay_transactions.added;
+      expect([changes.platform_payment.added.length, changes.platform_waafipay_transactions.added.length]).toEqual([1, 1]);
+      expect(attempt).toMatchObject({ company_id: C, amount: 59.5, payment_id: payment.id, reference_id: payment.reference_id });
+      expect(payment).toMatchObject({ company_id: C, type: "SUBSCRIPTION", method: "WAAFIPAY", amount: 59.5, discount_amount: 0 });
+      expect(answer.body?.data).toMatchObject({ paymentId: payment.id, referenceId: payment.reference_id });
+      const audit = (changes.audit_log?.added ?? []).map((r) => [r.action, r.entity_id, r.company_id]);
+      if (how === "approved") {
+        const [membership, ...more] = changes.company_membership.added;
+        expect(more).toEqual([]);
+        expect(membership).toMatchObject({ company_id: C, plan_version_id: VERSION, start_date: "2027-01-20T00:00:00", end_date: "2027-02-20T00:00:00" });
+        expect([payment.status, payment.membership_id, attempt.status]).toEqual(["PAID", membership.id, "COMPLETED"]);
+        expect(audit).toEqual([["SUBSCRIPTION_PAYMENT_COMPLETED", payment.id, C]]);
+      } else {
+        expect(Object.keys(changes).sort()).toEqual([...(how === "cut" ? ["audit_log"] : []), "platform_payment", "platform_waafipay_transactions"]);
+        expect([payment.status, payment.membership_id, attempt.status]).toEqual(how === "cut" ? ["PENDING", null, "PENDING"] : ["FAILED", null, "CANCELLED"]);
+        expect(audit).toEqual(how === "cut" ? [[expect.any(String), "PLATFORM_PAYMENT_OUTCOME_UNKNOWN", C]] : []);
+      }
+    },
+  })),
+  {
+    title: "a write of what a Company is billed with an id that cannot be decoded: 500 for platform staff, 403 for every other role, 401 for nobody, and no row changes",
+    async run(app: SaveRouteApp) {
+      const bad = "%E0%A4%A";
+      const before = await app.rows();
+      for (const path of [`${bad}/one-time-payment`, `${bad}/subscription-payment`, `${bad}/pay-subscription-waafi`, `${bad}/payments/${PLATFORM_PAYMENT.asked}/mark-paid`, `${C}/payments/${bad}/mark-paid`, `${bad}/waafi-settle/${REF.platformChecking}`, `${D}/waafi-settle/${bad}`]) {
+        const send = (who: Actor | null) => app.request(who, "POST", `/global/companies/${path}`, { amount: 75.25, ...PHONE, ...REASON });
+        expect((await ok(send(PLATFORM), 500)).body, path).toEqual({ error: "Something went wrong!", message: "Internal server error" });
+        for (const who of [ADMIN, MANAGER, AMINA, OWNER]) expect(said(await ok(send(who), 403)), path).toBe("Access denied. Insufficient permissions.");
+        expect((await ok(send(null), 401)).body, path).toMatchObject({ code: "NO_TOKEN" });
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+      expect(app.waafi.asked).toEqual([]);
+    },
+  },
   {
     // Not a recorded read: the answer holds the stand-in's address, whose port changes on every run.
     title: "GET /admin/settings/waafipay: each Company's admin reads its own settings, and no key",
@@ -1715,7 +1800,8 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
   "(admin|manager)/settings/waafipay(/|$)",
-  "global/companies/:id/(one-time-payment|subscription-payment|pay-subscription-waafi|payments/|waafi-settle/)",
+  "global/companies/(billing$|:id/(memberships$|one-time-payment|subscription-payment|pay-subscription-waafi|payments/|waafi-settle/))",
+  "global/payments(/|$)",
   "global/settings/integrations/waafipay(/|$)",
   "tenant/invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$)",
   "webhooks/",
@@ -1761,6 +1847,23 @@ const ONE_OWNER_PAYMENT = [
   ...ANYONE_ELSE.map((a) => ({ ...a, ...ofOwnerPayment("ownerPayment") })),
 ];
 const ofTenant = (id: string) => ({ params: { tenantId: id } });
+/** Everyone the global mount refuses. */
+const NOT_PLATFORM: ReadAsk[] = [{ why: "a Company's admin is refused", actor: ADMIN }, { why: "a manager is refused", actor: MANAGER }, WRONG_ROLE, { why: "an Owner is refused", actor: OWNER }, NOBODY_SIGNED_IN];
+/** What the platform's list of payments is asked, as a page and as a file. */
+const PLATFORM_PAYMENTS: ReadAsk[] = [
+  { why: "all of them" },
+  { why: "of one Company", query: `companyId=${D}` },
+  { why: "of one kind", query: "type=ONE_TIME" },
+  { why: "paid", query: "status=PAID" },
+  { why: "by WaafiPay", query: "method=WAAFIPAY" },
+  { why: "between two days", query: "from=2026-11-25&to=2026-12-06" },
+  { why: "two a page, the second page", query: "page=2&limit=2" },
+  { why: "of a Company nobody has", query: `companyId=${NOBODY}` },
+  { why: "bad input: a status that is none", query: "status=NONE" },
+  { why: "bad input: a page size over the most", query: "limit=101" },
+  { why: "bad input: a day that is none", query: "from=none" },
+  ...NOT_PLATFORM,
+];
 const reads: ReadRouteCase[] = [
   {
     // An attempt already settled, so no ask changes a table. What a read of an open attempt settles, and that nobody else's read does: `also`.
@@ -1886,6 +1989,37 @@ const reads: ReadRouteCase[] = [
       MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN,
     ],
   },
+  // What the platform bills the Companies (platform staff only).
+  { route: "GET /companies/billing", mounts: ["global"], asks: [{ why: "every Company" }, { why: "bad input: a query it does not read", query: `companyId=${D}` }, ...NOT_PLATFORM] },
+  {
+    route: "GET /companies/:id/memberships",
+    mounts: ["global"],
+    asks: [
+      { why: "a Company with a plan", params: { id: C } },
+      { why: "a Company with none", params: { id: D } },
+      { why: "a Company nobody has", params: { id: NOBODY } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...NOT_PLATFORM.map((a) => ({ ...a, params: { id: C } })),
+    ],
+  },
+  { route: "GET /payments", mounts: ["global"], asks: PLATFORM_PAYMENTS },
+  { route: "GET /payments/export", mounts: ["global"], asks: PLATFORM_PAYMENTS },
+  {
+    route: "GET /payments/:id",
+    mounts: ["global"],
+    asks: [
+      { why: "asked for, not paid", params: { id: PLATFORM_PAYMENT.asked } },
+      { why: "by WaafiPay, not answered yet", params: { id: PLATFORM_PAYMENT.waafi } },
+      { why: "paid, at a promo code's discount, with its membership", params: { id: PLATFORM_PAYMENT.paid } },
+      { why: "a payment nobody has", params: { id: NOBODY } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...NOT_PLATFORM.map((a) => ({ ...a, params: { id: PLATFORM_PAYMENT.waafi } })),
+    ],
+  },
   // The providers' addresses, opened with GET: nobody is signed in, and no message without a signature is believed.
   {
     route: "GET /waafipay/callback",
@@ -1941,7 +2075,7 @@ proveSaveRoutes({
     admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: NO_PM_ADMIN, actor: S_ADMIN, ...MODULE_DISABLED }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
     manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: NO_PM_MANAGER, actor: S_MANAGER, ...MODULE_DISABLED }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
     tenant: { actor: AMINA, strangers: [{ who: FOREIGN_TENANT, actor: D_TENANT, status: 404, error: "Invoice not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }] },
-    global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    global: { actor: PLATFORM, strangers: [...([["a Company's admin", ADMIN], ["a manager", MANAGER], ["a tenant", AMINA], ["an Owner", OWNER]] as const).map(([who, actor]) => ({ who, actor, status: 403, error: "Access denied. Insufficient permissions." })), NOT_SIGNED_IN] },
     webhooks: { actor: null, strangers: [] },
   },
   seed,

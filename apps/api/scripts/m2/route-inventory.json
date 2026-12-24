@@ -1,16 +1,16 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T20:16:40.385Z",
+  "takenAt": "2026-12-24T20:50:36.620Z",
   "totals": {
-    "registrations": 491,
+    "registrations": 483,
     "byMethod": {
       "GET": 453,
-      "POST": 33,
-      "PUT": 5
+      "POST": 26,
+      "PUT": 4
     },
     "reads": 453,
-    "writes": 38,
+    "writes": 30,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1092,13 +1092,6 @@
     "POST /api/v1/auth/logout",
     "POST /api/v1/auth/refresh",
     "POST /api/v1/auth/verify-otp",
-    "POST /api/v1/global/companies/:id/assign-plan",
-    "POST /api/v1/global/companies/:id/extend-membership",
-    "POST /api/v1/global/companies/:id/one-time-payment",
-    "POST /api/v1/global/companies/:id/pay-subscription-waafi",
-    "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
-    "POST /api/v1/global/companies/:id/subscription-payment",
-    "POST /api/v1/global/companies/:id/waafi-settle/:referenceId",
     "POST /api/v1/global/settings/integrations/email/test",
     "POST /api/v1/global/settings/integrations/sms/send-test",
     "POST /api/v1/global/settings/integrations/sms/test",
@@ -1109,7 +1102,6 @@
     "POST /api/v1/settings/password/confirm",
     "POST /api/v1/settings/password/request-otp",
     "POST /api/v1/settings/reset-password",
-    "PUT /api/v1/global/companies/billing/settings",
     "PUT /api/v1/global/settings/integrations/email",
     "PUT /api/v1/global/settings/integrations/sms",
     "PUT /api/v1/global/settings/integrations/waafipay",
@@ -3797,6 +3789,61 @@
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/global/companies/:id/assign-plan",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/companies/:id/extend-membership",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/companies/:id/memberships",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/companies/:id/one-time-payment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/companies/:id/pay-subscription-waafi",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/companies/:id/subscription-payment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/companies/:id/waafi-settle/:referenceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/companies/billing",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/companies/billing/settings",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/companies/billing/settings",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/global/company/analytics",
       "servedBy": "nest",
       "counted": "reads"
@@ -3910,6 +3957,21 @@
       "route": "POST /api/v1/global/notifications/messages/:threadId/reply",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/payments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/payments/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/payments/export",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/global/plans",

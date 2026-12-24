@@ -92,4 +92,20 @@ export const LANE_4_MOVED: readonly string[] = [
   "POST /api/v1/global/settings/email-templates/:id/activate",
   "POST /api/v1/global/settings/email-templates/:id/restore-default",
   "DELETE /api/v1/global/settings/email-templates/:id",
+  // What the platform bills a Company, every route of src/routes/global/billingRoutes.ts (deleted).
+  "GET /api/v1/global/companies/billing",
+  "GET /api/v1/global/companies/billing/settings",
+  "PUT /api/v1/global/companies/billing/settings",
+  "POST /api/v1/global/companies/:id/assign-plan",
+  "POST /api/v1/global/companies/:id/extend-membership",
+  "GET /api/v1/global/companies/:id/memberships",
+  "POST /api/v1/global/companies/:id/one-time-payment",
+  "POST /api/v1/global/companies/:id/subscription-payment",
+  "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
+  "POST /api/v1/global/companies/:id/pay-subscription-waafi",
+  "POST /api/v1/global/companies/:id/waafi-settle/:referenceId",
+  // What Companies have paid the platform, every route of src/routes/global/paymentsRoutes.ts (deleted).
+  "GET /api/v1/global/payments",
+  "GET /api/v1/global/payments/export",
+  "GET /api/v1/global/payments/:id",
 ];

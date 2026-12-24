@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import crypto from "crypto";
 import net from "net";
 import type express from "express";
+import jwt from "jsonwebtoken";
 
 /**
  * P2-03: THE NESTJS GATEWAY CHANGES NOTHING FOR A REQUEST IT DOES NOT ROUTE - AND TODAY IT ROUTES NONE.
@@ -118,7 +119,7 @@ function fresh() {
   // A sale, and the Module that opens it: the fall-through upload is its signed paper.
   h.db.seed("entitlement", { companyId: C, capability: "sales", status: "active", source: "manual_override", startsOn: new Date("2026-01-01T00:00:00Z"), endsOn: null, trialEndsOn: null });
   h.db.seed("unit", { id: UNIT, companyId: C, buildingId: BUILDING, unitNumber: "12A", floorNumber: 1, isDeleted: false });
-  h.db.seed("deal", { id: DEAL, companyId: C, unitId: UNIT, listingId: "665f0000000000000000d002", buyerPersonId: "665f0000000000000000d003", state: "RESERVED", depositMinor: 500_000, offerPriceMinor: 12_000_000 });
+  h.db.seed("deal", { id: DEAL, companyId: C, unitId: UNIT, listingId: "665f0000000000000000d002", buyerPersonId: "665f0000000000000000d003", state: "RESERVATION", depositMinor: 500_000, offerPriceMinor: 12_000_000 });
 }
 
 let arms: Arms;
@@ -564,9 +565,10 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   });
 
   it("a read through the real routers answers identically (and is a 200)", async () => {
-    // Re-aimed by ADR-060: GET /admin/buildings and GET /admin/leases are NestJS's now, and so are /admin/audit-logs, /admin/messages and the platform's list of Companies; its billing settings are still on Express.
-    const a = await identical({ method: "GET", path: "/api/v1/global/companies/billing/settings", headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) } });
+    // Re-aimed by ADR-060: GET /admin/buildings and GET /admin/leases are NestJS's now, and so are /admin/audit-logs, /admin/messages and the platform's list of Companies and its billing settings; whether somebody is signed in is still asked of Express, and it reads the login the token names.
+    const a = await identical({ method: "GET", path: "/api/v1/auth/check", headers: { authorization: `Bearer ${jwt.sign({ id: ADMIN.id, email: ADMIN.email, role: ADMIN.role, companyId: C, sv: 0 }, process.env.JWT_SECRET_KEY!, { expiresIn: "1h" })}` } });
     expect(a.status).toBe(200);
+    expect(json(a)).toMatchObject({ authenticated: true, userId: ADMIN.id, role: "ADMIN" });
     const health = await identical({ method: "GET", path: "/health" });
     expect(json(health)).toEqual({ status: "OK", timestamp: "2026-12-06T09:00:00.000Z", uptime: 42 });
   });
@@ -639,12 +641,14 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   // fall-through write was the stock router's PATCH /units-of-measure/:unitId; #189 moved every reference-list route to
   // NestJS (reference-lists-handover.test.ts), so it was HRM's DELETE /hrm/designations/:designationId; #214 moved HRM's
   // designations and staff to NestJS (hr-people-handover.test.ts), so it was HRM's DELETE /hrm/allowances/:allowanceId;
-  // ADR-060 moved every route of /hrm, so it was the platform's PATCH /global/company/toggle-status/:id; that moved too, so it is
-  // the platform's PUT /global/companies/billing/settings, still on Express.
-  it("a write: PUT /global/companies/billing/settings answers identically and leaves identical rows", async () => {
-    const body = Buffer.from(JSON.stringify({ autoDisableOnExpiry: true, expiringSoonDays: 21 }));
-    const r = { method: "PUT", path: "/api/v1/global/companies/billing/settings", headers: { "content-type": "application/json", "content-length": body.length, "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) }, body };
-    const rows = async () => ({ settings: (await h.db.asGlobalClient.platformIntegrationSettings.findMany({})).map(({ id: _id, ...row }: Record<string, unknown>) => row) });
+  // ADR-060 moved every route of /hrm, so it was the platform's PATCH /global/company/toggle-status/:id; that moved too, so it was
+  // the platform's PUT /global/companies/billing/settings; that moved as well, so it is a sale's POST
+  // /admin/sales/deals/:dealId/start-closing, still on Express.
+  it("a write: POST /admin/sales/deals/:dealId/start-closing answers identically and leaves identical rows", async () => {
+    const body = Buffer.from(JSON.stringify({ note: "Papers are with the notary" }));
+    const r = { method: "POST", path: `/api/v1/admin/sales/deals/${DEAL}/start-closing`, headers: { "content-type": "application/json", "content-length": body.length, "x-test-user": JSON.stringify(ADMIN) }, body };
+    const noIds = (list: Array<Record<string, unknown>>) => list.map(({ id: _id, ...row }) => row);
+    const rows = async () => ({ deals: noIds(await h.db.asGlobalClient.deal.findMany({})), events: noIds(await h.db.asGlobalClient.dealEvent.findMany({})) });
     fresh();
     const before = await send(arms.before, r);
     const rowsBefore = await rows();
@@ -653,8 +657,9 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     const rowsAfter = await rows();
     expect(comparable(after)).toEqual(comparable(before));
     expect(before.status).toBe(200);
-    expect(rowsBefore.settings).toHaveLength(1);
-    expect(rowsBefore.settings[0]).toMatchObject({ autoDisableOnExpiry: true, expiringSoonDays: 21 });
+    expect([rowsBefore.deals.length, rowsBefore.events.length]).toEqual([1, 1]);
+    expect(rowsBefore.deals[0]).toMatchObject({ state: "CLOSING" });
+    expect(rowsBefore.events[0]).toMatchObject({ fromState: "RESERVATION", toState: "CLOSING", note: "Papers are with the notary" });
     expect(rowsAfter).toEqual(rowsBefore);
   });
 

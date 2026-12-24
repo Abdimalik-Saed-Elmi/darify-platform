@@ -6114,6 +6114,1263 @@
       "code": "NO_TOKEN"
     }
   },
+  "global | GET /companies/:id/memberships | a Company nobody has": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "global | GET /companies/:id/memberships | a Company with a plan": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009203",
+          "companyId": "000000000000000000000c0a",
+          "planId": "000000000000000000009201",
+          "planVersionId": "000000000000000000009202",
+          "startDate": "2026-11-20T00:00:00.000Z",
+          "endDate": "2026-12-20T00:00:00.000Z",
+          "status": "ACTIVE",
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "plan": {
+            "id": "000000000000000000009201",
+            "name": "Growth",
+            "monthlyPrice": 80
+          },
+          "platformPayments": [
+            {
+              "id": "000000000000000000009104",
+              "amount": 90,
+              "status": "PAID",
+              "type": "SETUP",
+              "createdAt": "2026-11-20T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "global | GET /companies/:id/memberships | a Company with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "global | GET /companies/:id/memberships | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /companies/:id/memberships | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /companies/:id/memberships | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /companies/:id/memberships | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /companies/:id/memberships | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /companies/:id/memberships | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /companies/:id/memberships | bad input: an id that is not an id": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "global | GET /companies/:id/memberships | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /companies/billing | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /companies/billing | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /companies/billing | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /companies/billing | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /companies/billing | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000000d0a",
+          "name": "Banadir Homes",
+          "email": "000000000000000000000d0a@example.test",
+          "isActive": true,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "currentPlan": null,
+          "currentMembership": null,
+          "_count": {
+            "buildings": 1,
+            "units": 1,
+            "users": 3
+          },
+          "staffCount": 3,
+          "buildingCount": 1,
+          "unitCount": 1,
+          "paymentStatus": "Overdue"
+        },
+        {
+          "id": "000000000000000000000c0a",
+          "name": "Hamar Homes",
+          "email": "000000000000000000000c0a@example.test",
+          "isActive": true,
+          "currentPlanId": "000000000000000000009201",
+          "currentMembershipId": "000000000000000000009203",
+          "currentPlan": {
+            "id": "000000000000000000009201",
+            "name": "Growth",
+            "monthlyPrice": 80,
+            "maxBuildings": 5,
+            "maxUnits": -1,
+            "maxStaffUsers": 10
+          },
+          "currentMembership": {
+            "id": "000000000000000000009203",
+            "startDate": "2026-11-20T00:00:00.000Z",
+            "endDate": "2026-12-20T00:00:00.000Z",
+            "status": "ACTIVE"
+          },
+          "_count": {
+            "buildings": 2,
+            "units": 3,
+            "users": 5
+          },
+          "staffCount": 5,
+          "buildingCount": 2,
+          "unitCount": 3,
+          "paymentStatus": "Pending",
+          "membershipStatus": "ACTIVE"
+        },
+        {
+          "id": "000000000000000000000e0a",
+          "name": "Jazeera Homes",
+          "email": "000000000000000000000e0a@example.test",
+          "isActive": true,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "currentPlan": null,
+          "currentMembership": null,
+          "_count": {
+            "buildings": 1,
+            "units": 0,
+            "users": 2
+          },
+          "staffCount": 2,
+          "buildingCount": 1,
+          "unitCount": 0,
+          "paymentStatus": "None"
+        }
+      ]
+    }
+  },
+  "global | GET /companies/billing | every Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000000d0a",
+          "name": "Banadir Homes",
+          "email": "000000000000000000000d0a@example.test",
+          "isActive": true,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "currentPlan": null,
+          "currentMembership": null,
+          "_count": {
+            "buildings": 1,
+            "units": 1,
+            "users": 3
+          },
+          "staffCount": 3,
+          "buildingCount": 1,
+          "unitCount": 1,
+          "paymentStatus": "Overdue"
+        },
+        {
+          "id": "000000000000000000000c0a",
+          "name": "Hamar Homes",
+          "email": "000000000000000000000c0a@example.test",
+          "isActive": true,
+          "currentPlanId": "000000000000000000009201",
+          "currentMembershipId": "000000000000000000009203",
+          "currentPlan": {
+            "id": "000000000000000000009201",
+            "name": "Growth",
+            "monthlyPrice": 80,
+            "maxBuildings": 5,
+            "maxUnits": -1,
+            "maxStaffUsers": 10
+          },
+          "currentMembership": {
+            "id": "000000000000000000009203",
+            "startDate": "2026-11-20T00:00:00.000Z",
+            "endDate": "2026-12-20T00:00:00.000Z",
+            "status": "ACTIVE"
+          },
+          "_count": {
+            "buildings": 2,
+            "units": 3,
+            "users": 5
+          },
+          "staffCount": 5,
+          "buildingCount": 2,
+          "unitCount": 3,
+          "paymentStatus": "Pending",
+          "membershipStatus": "ACTIVE"
+        },
+        {
+          "id": "000000000000000000000e0a",
+          "name": "Jazeera Homes",
+          "email": "000000000000000000000e0a@example.test",
+          "isActive": true,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "currentPlan": null,
+          "currentMembership": null,
+          "_count": {
+            "buildings": 1,
+            "units": 0,
+            "users": 2
+          },
+          "staffCount": 2,
+          "buildingCount": 1,
+          "unitCount": 0,
+          "paymentStatus": "None"
+        }
+      ]
+    }
+  },
+  "global | GET /companies/billing | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /payments | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /payments | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /payments | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /payments | all of them": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009102",
+          "companyId": "000000000000000000000c0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "WAAFIPAY",
+          "referenceId": "plat_waiting_1",
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000c0a",
+            "name": "Hamar Homes",
+            "email": "000000000000000000000c0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009101",
+          "companyId": "000000000000000000000c0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "MANUAL",
+          "referenceId": null,
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-12-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000c0a",
+            "name": "Hamar Homes",
+            "email": "000000000000000000000c0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009103",
+          "companyId": "000000000000000000000d0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "WAAFIPAY",
+          "referenceId": "plat_checking_1",
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-11-28T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000d0a",
+            "name": "Banadir Homes",
+            "email": "000000000000000000000d0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009105",
+          "companyId": "000000000000000000000e0a",
+          "type": "ONE_TIME",
+          "amount": 15.25,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PAID",
+          "method": "OTHER",
+          "referenceId": null,
+          "membershipId": null,
+          "notes": "Training",
+          "completedAt": "2026-11-25T00:00:00.000Z",
+          "createdAt": "2026-11-25T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000e0a",
+            "name": "Jazeera Homes",
+            "email": "000000000000000000000e0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009104",
+          "companyId": "000000000000000000000c0a",
+          "type": "SETUP",
+          "amount": 90,
+          "discountAmount": 9,
+          "promoCodeId": "000000000000000000009204",
+          "status": "PAID",
+          "method": "MANUAL",
+          "referenceId": "slip 12, \"Salaam\"",
+          "membershipId": "000000000000000000009203",
+          "notes": null,
+          "completedAt": "2026-11-21T00:00:00.000Z",
+          "createdAt": "2026-11-20T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000c0a",
+            "name": "Hamar Homes",
+            "email": "000000000000000000000c0a@example.test"
+          },
+          "promoCode": {
+            "id": "000000000000000000009204",
+            "code": "TENOFF"
+          },
+          "membership": {
+            "id": "000000000000000000009203",
+            "startDate": "2026-11-20T00:00:00.000Z",
+            "endDate": "2026-12-20T00:00:00.000Z",
+            "status": "ACTIVE"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "totalItems": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /payments | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /payments | bad input: a day that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "from": [
+          "Invalid input: expected date, received Date"
+        ]
+      }
+    }
+  },
+  "global | GET /payments | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "global | GET /payments | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"PENDING\"|\"PAID\"|\"FAILED\"|\"CANCELLED\""
+        ]
+      }
+    }
+  },
+  "global | GET /payments | between two days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009101",
+          "companyId": "000000000000000000000c0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "MANUAL",
+          "referenceId": null,
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-12-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000c0a",
+            "name": "Hamar Homes",
+            "email": "000000000000000000000c0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009103",
+          "companyId": "000000000000000000000d0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "WAAFIPAY",
+          "referenceId": "plat_checking_1",
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-11-28T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000d0a",
+            "name": "Banadir Homes",
+            "email": "000000000000000000000d0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009105",
+          "companyId": "000000000000000000000e0a",
+          "type": "ONE_TIME",
+          "amount": 15.25,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PAID",
+          "method": "OTHER",
+          "referenceId": null,
+          "membershipId": null,
+          "notes": "Training",
+          "completedAt": "2026-11-25T00:00:00.000Z",
+          "createdAt": "2026-11-25T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000e0a",
+            "name": "Jazeera Homes",
+            "email": "000000000000000000000e0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /payments | by WaafiPay": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009102",
+          "companyId": "000000000000000000000c0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "WAAFIPAY",
+          "referenceId": "plat_waiting_1",
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000c0a",
+            "name": "Hamar Homes",
+            "email": "000000000000000000000c0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009103",
+          "companyId": "000000000000000000000d0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "WAAFIPAY",
+          "referenceId": "plat_checking_1",
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-11-28T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000d0a",
+            "name": "Banadir Homes",
+            "email": "000000000000000000000d0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /payments | of a Company nobody has": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /payments | of one Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009103",
+          "companyId": "000000000000000000000d0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "WAAFIPAY",
+          "referenceId": "plat_checking_1",
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-11-28T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000d0a",
+            "name": "Banadir Homes",
+            "email": "000000000000000000000d0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /payments | of one kind": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009105",
+          "companyId": "000000000000000000000e0a",
+          "type": "ONE_TIME",
+          "amount": 15.25,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PAID",
+          "method": "OTHER",
+          "referenceId": null,
+          "membershipId": null,
+          "notes": "Training",
+          "completedAt": "2026-11-25T00:00:00.000Z",
+          "createdAt": "2026-11-25T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000e0a",
+            "name": "Jazeera Homes",
+            "email": "000000000000000000000e0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /payments | paid": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009105",
+          "companyId": "000000000000000000000e0a",
+          "type": "ONE_TIME",
+          "amount": 15.25,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PAID",
+          "method": "OTHER",
+          "referenceId": null,
+          "membershipId": null,
+          "notes": "Training",
+          "completedAt": "2026-11-25T00:00:00.000Z",
+          "createdAt": "2026-11-25T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000e0a",
+            "name": "Jazeera Homes",
+            "email": "000000000000000000000e0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009104",
+          "companyId": "000000000000000000000c0a",
+          "type": "SETUP",
+          "amount": 90,
+          "discountAmount": 9,
+          "promoCodeId": "000000000000000000009204",
+          "status": "PAID",
+          "method": "MANUAL",
+          "referenceId": "slip 12, \"Salaam\"",
+          "membershipId": "000000000000000000009203",
+          "notes": null,
+          "completedAt": "2026-11-21T00:00:00.000Z",
+          "createdAt": "2026-11-20T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000c0a",
+            "name": "Hamar Homes",
+            "email": "000000000000000000000c0a@example.test"
+          },
+          "promoCode": {
+            "id": "000000000000000000009204",
+            "code": "TENOFF"
+          },
+          "membership": {
+            "id": "000000000000000000009203",
+            "startDate": "2026-11-20T00:00:00.000Z",
+            "endDate": "2026-12-20T00:00:00.000Z",
+            "status": "ACTIVE"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /payments | two a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009103",
+          "companyId": "000000000000000000000d0a",
+          "type": "SUBSCRIPTION",
+          "amount": 49.5,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PENDING",
+          "method": "WAAFIPAY",
+          "referenceId": "plat_checking_1",
+          "membershipId": null,
+          "notes": null,
+          "completedAt": null,
+          "createdAt": "2026-11-28T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000d0a",
+            "name": "Banadir Homes",
+            "email": "000000000000000000000d0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        },
+        {
+          "id": "000000000000000000009105",
+          "companyId": "000000000000000000000e0a",
+          "type": "ONE_TIME",
+          "amount": 15.25,
+          "discountAmount": 0,
+          "promoCodeId": null,
+          "status": "PAID",
+          "method": "OTHER",
+          "referenceId": null,
+          "membershipId": null,
+          "notes": "Training",
+          "completedAt": "2026-11-25T00:00:00.000Z",
+          "createdAt": "2026-11-25T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "company": {
+            "id": "000000000000000000000e0a",
+            "name": "Jazeera Homes",
+            "email": "000000000000000000000e0a@example.test"
+          },
+          "promoCode": null,
+          "membership": null
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 2,
+        "totalItems": 5,
+        "totalPages": 3
+      }
+    }
+  },
+  "global | GET /payments/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /payments/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /payments/:id | a payment nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "global | GET /payments/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /payments/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /payments/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /payments/:id | asked for, not paid": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009101",
+        "companyId": "000000000000000000000c0a",
+        "type": "SUBSCRIPTION",
+        "amount": 49.5,
+        "discountAmount": 0,
+        "promoCodeId": null,
+        "status": "PENDING",
+        "method": "MANUAL",
+        "referenceId": null,
+        "membershipId": null,
+        "notes": null,
+        "completedAt": null,
+        "createdAt": "2026-12-06T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "company": {
+          "id": "000000000000000000000c0a",
+          "name": "Hamar Homes",
+          "email": "000000000000000000000c0a@example.test"
+        },
+        "promoCode": null,
+        "membership": null,
+        "waafiPayTransaction": null
+      }
+    }
+  },
+  "global | GET /payments/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /payments/:id | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "global | GET /payments/:id | by WaafiPay, not answered yet": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009102",
+        "companyId": "000000000000000000000c0a",
+        "type": "SUBSCRIPTION",
+        "amount": 49.5,
+        "discountAmount": 0,
+        "promoCodeId": null,
+        "status": "PENDING",
+        "method": "WAAFIPAY",
+        "referenceId": "plat_waiting_1",
+        "membershipId": null,
+        "notes": null,
+        "completedAt": null,
+        "createdAt": "2026-12-08T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "company": {
+          "id": "000000000000000000000c0a",
+          "name": "Hamar Homes",
+          "email": "000000000000000000000c0a@example.test"
+        },
+        "promoCode": null,
+        "membership": null,
+        "waafiPayTransaction": {
+          "id": "000000000000000000007203",
+          "referenceId": "plat_waiting_1",
+          "amount": 49.5,
+          "currency": "USD",
+          "phone": "252615550101",
+          "status": "PROCESSING",
+          "responseCode": null,
+          "responseMsg": null,
+          "waafiRequestId": null,
+          "rawResponse": null,
+          "completedAt": null,
+          "outcomeUnknownAt": null,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-12-10T09:00:00.000Z",
+          "companyId": "000000000000000000000c0a",
+          "paymentId": "000000000000000000009102"
+        }
+      }
+    }
+  },
+  "global | GET /payments/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /payments/:id | paid, at a promo code's discount, with its membership": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009104",
+        "companyId": "000000000000000000000c0a",
+        "type": "SETUP",
+        "amount": 90,
+        "discountAmount": 9,
+        "promoCodeId": "000000000000000000009204",
+        "status": "PAID",
+        "method": "MANUAL",
+        "referenceId": "slip 12, \"Salaam\"",
+        "membershipId": "000000000000000000009203",
+        "notes": null,
+        "completedAt": "2026-11-21T00:00:00.000Z",
+        "createdAt": "2026-11-20T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "company": {
+          "id": "000000000000000000000c0a",
+          "name": "Hamar Homes",
+          "email": "000000000000000000000c0a@example.test"
+        },
+        "promoCode": {
+          "id": "000000000000000000009204",
+          "code": "TENOFF",
+          "discountType": "PERCENTAGE",
+          "discountValue": 10,
+          "scope": "ALL",
+          "maxRedemptions": null,
+          "expiresAt": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-11-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyIds": []
+        },
+        "membership": {
+          "id": "000000000000000000009203",
+          "companyId": "000000000000000000000c0a",
+          "planId": "000000000000000000009201",
+          "planVersionId": "000000000000000000009202",
+          "startDate": "2026-11-20T00:00:00.000Z",
+          "endDate": "2026-12-20T00:00:00.000Z",
+          "status": "ACTIVE",
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        "waafiPayTransaction": null
+      }
+    }
+  },
+  "global | GET /payments/export | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /payments/export | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /payments/export | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /payments/export | all of them": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009102,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_waiting_1,,2026-12-08T00:00:00.000Z,\n000000000000000000009101,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,MANUAL,,,2026-12-06T00:00:00.000Z,\n000000000000000000009103,Banadir Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_checking_1,,2026-11-28T00:00:00.000Z,\n000000000000000000009105,Jazeera Homes,ONE_TIME,15.25,0,PAID,OTHER,,,2026-11-25T00:00:00.000Z,2026-11-25T00:00:00.000Z\n000000000000000000009104,Hamar Homes,SETUP,90,9,PAID,MANUAL,\"slip 12, \"\"Salaam\"\"\",TENOFF,2026-11-20T00:00:00.000Z,2026-11-21T00:00:00.000Z"
+  },
+  "global | GET /payments/export | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /payments/export | bad input: a day that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "from": [
+          "Invalid input: expected date, received Date"
+        ]
+      }
+    }
+  },
+  "global | GET /payments/export | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "global | GET /payments/export | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"PENDING\"|\"PAID\"|\"FAILED\"|\"CANCELLED\""
+        ]
+      }
+    }
+  },
+  "global | GET /payments/export | between two days": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009101,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,MANUAL,,,2026-12-06T00:00:00.000Z,\n000000000000000000009103,Banadir Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_checking_1,,2026-11-28T00:00:00.000Z,\n000000000000000000009105,Jazeera Homes,ONE_TIME,15.25,0,PAID,OTHER,,,2026-11-25T00:00:00.000Z,2026-11-25T00:00:00.000Z"
+  },
+  "global | GET /payments/export | by WaafiPay": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009102,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_waiting_1,,2026-12-08T00:00:00.000Z,\n000000000000000000009103,Banadir Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_checking_1,,2026-11-28T00:00:00.000Z,"
+  },
+  "global | GET /payments/export | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /payments/export | of a Company nobody has": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At"
+  },
+  "global | GET /payments/export | of one Company": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009103,Banadir Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_checking_1,,2026-11-28T00:00:00.000Z,"
+  },
+  "global | GET /payments/export | of one kind": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009105,Jazeera Homes,ONE_TIME,15.25,0,PAID,OTHER,,,2026-11-25T00:00:00.000Z,2026-11-25T00:00:00.000Z"
+  },
+  "global | GET /payments/export | paid": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009105,Jazeera Homes,ONE_TIME,15.25,0,PAID,OTHER,,,2026-11-25T00:00:00.000Z,2026-11-25T00:00:00.000Z\n000000000000000000009104,Hamar Homes,SETUP,90,9,PAID,MANUAL,\"slip 12, \"\"Salaam\"\"\",TENOFF,2026-11-20T00:00:00.000Z,2026-11-21T00:00:00.000Z"
+  },
+  "global | GET /payments/export | two a page, the second page": {
+    "status": 200,
+    "body": "ID,Company,Type,Amount,Discount,Status,Method,Reference,Promo Code,Created At,Completed At\n000000000000000000009102,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_waiting_1,,2026-12-08T00:00:00.000Z,\n000000000000000000009101,Hamar Homes,SUBSCRIPTION,49.5,0,PENDING,MANUAL,,,2026-12-06T00:00:00.000Z,\n000000000000000000009103,Banadir Homes,SUBSCRIPTION,49.5,0,PENDING,WAAFIPAY,plat_checking_1,,2026-11-28T00:00:00.000Z,\n000000000000000000009105,Jazeera Homes,ONE_TIME,15.25,0,PAID,OTHER,,,2026-11-25T00:00:00.000Z,2026-11-25T00:00:00.000Z\n000000000000000000009104,Hamar Homes,SETUP,90,9,PAID,MANUAL,\"slip 12, \"\"Salaam\"\"\",TENOFF,2026-11-20T00:00:00.000Z,2026-11-21T00:00:00.000Z"
+  },
   "manager | GET /financial/invoices/:invoiceId/waafi-status/:referenceId | a manager of another Building": {
     "status": 403,
     "body": {
