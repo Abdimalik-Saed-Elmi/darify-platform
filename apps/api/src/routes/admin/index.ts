@@ -7,8 +7,6 @@ import { UserRole } from "@prisma/client";
 // Import the route modules
 import companyUsersRoutes from "./user/CompanyUsers.Routes";
 import dashboardRoutes from "./dashboard/DashboardRoutes";
-import branchUserRoutes from "./branch/BranchUsers.Routes";
-import supplierAccountRoutes from "./supplier/SupplierAccount.Routes";
 import posRoutes from "./pos/Pos.Routes";
 import settingsRoutes from "./setting";
 import auditRoutes from "./audit/Audit.Routes";
@@ -135,7 +133,7 @@ adminRoutes.use("/associations", associationRoutes);
 // #163: /buildings/:buildingId/maintenance-requests is served by NestJS, every route of it, behind the same pm write gate.
 
 // Branch management routes (legacy alias → same handlers / nested resources)
-adminRoutes.use("/branches/:branchId/users", branchUserRoutes);
+// ADR-060: /branches/:branchId/users is served by NestJS (src/platform/branch-users), every route of it, ungated as before.
 // ADR-060: every read of a Building under this name (/branches, /:branchId, /report, /reports, /reports/summary) is served by NestJS.
 // #108: /branches/:branchId/units (the legacy alias) is served by NestJS, every route of it.
 // #163: /branches/:branchId/maintenance-requests (the legacy alias) is served by NestJS, every route of it, behind the same pm write gate.
@@ -163,8 +161,7 @@ adminRoutes.use("/associations/:associationId", levyPaymentRoutes);
 adminRoutes.use("/utility-companies", utilityCompanyRoutes);
 // Bulk Utility Bills (in-house Utility Providers): owed to Suppliers, paid from Cash & Bank
 adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);
-// Supplier accounts: Supplier Bills, payments and profiles (Owed to Suppliers)
-adminRoutes.use("/supplier-accounts", supplierAccountRoutes);
+// ADR-060: /supplier-accounts is served by NestJS (src/business/stock/supplier-accounts), every route of it.
 adminRoutes.use("/audit-logs", auditRoutes);
 // ----- the owner's ruling B ----- the alarm store the books write and nobody read
 adminRoutes.use("/alarms", alarmRoutes);

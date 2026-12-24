@@ -31,4 +31,18 @@ export const LANE_3_MOVED: readonly string[] = [
   "GET /api/v1/manager/inventory/items/:itemId",
   "PUT /api/v1/manager/inventory/items/:itemId",
   "DELETE /api/v1/manager/inventory/items/:itemId",
+  // Supplier accounts, every route of SupplierAccount.Routes.ts.
+  "GET /api/v1/admin/supplier-accounts",
+  "POST /api/v1/admin/supplier-accounts/bills/:billId/payments",
+  "POST /api/v1/admin/supplier-accounts/bills/:billId/cancel",
+  "POST /api/v1/admin/supplier-accounts/payments/:paymentId/cancel",
+  "GET /api/v1/admin/supplier-accounts/:supplierId",
+  "POST /api/v1/admin/supplier-accounts/:supplierId/bills",
+  "POST /api/v1/admin/supplier-accounts/:supplierId/payouts",
+  // A Building's logins, every route of BranchUsers.Routes.ts.
+  "GET /api/v1/admin/branches/:branchId/users",
+  "GET /api/v1/admin/branches/:branchId/users/:userId",
+  "POST /api/v1/admin/branches/:branchId/users",
+  "PUT /api/v1/admin/branches/:branchId/users/:userId",
+  "DELETE /api/v1/admin/branches/:branchId/users/:userId",
 ];

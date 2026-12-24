@@ -13,7 +13,6 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
-import branchUserRoutes from "@/routes/admin/branch/BranchUsers.Routes";
 
 /*
  * #163: the two maintenance-request reads of the /branches alias this lane compares are served by NestJS
@@ -32,6 +31,9 @@ export const ported = [
   // ADR-060: the branch report's two names (src/business/core/building).
   "GET /api/v1/admin/branches/:branchId/reports",
   "GET /api/v1/admin/branches/:branchId/reports/summary",
+  // ADR-060: a Building's logins (BranchUsers.Routes.ts is deleted).
+  "GET /api/v1/admin/branches/:branchId/users",
+  "GET /api/v1/admin/branches/:branchId/users/:userId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -46,7 +48,7 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  admin.use("/branches/:branchId/users", branchUserRoutes); // admin/index.ts:204
+  // ADR-060: /branches/:branchId/users (admin/index.ts:204) is served by NestJS; see `ported`.
   // ADR-060: /branches/:branchId/reports (admin/index.ts:205) is served by NestJS; see `ported`.
   // #163: /branches/:branchId/maintenance-requests (admin/index.ts:207) is served by NestJS; see `ported`.
   admin.use("/hrm", hrmRoutes); // admin/index.ts:226
