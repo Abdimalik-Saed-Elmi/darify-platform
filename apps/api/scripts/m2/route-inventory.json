@@ -1,17 +1,17 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T19:31:35.339Z",
+  "takenAt": "2026-12-24T20:13:30.280Z",
   "totals": {
-    "registrations": 514,
+    "registrations": 506,
     "byMethod": {
       "GET": 453,
-      "POST": 53,
+      "POST": 47,
       "PUT": 5,
-      "PATCH": 3
+      "PATCH": 1
     },
     "reads": 453,
-    "writes": 61,
+    "writes": 53,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1078,8 +1078,6 @@
   ],
   "writesExcluded": [
     "PATCH /api/v1/admin/associations/:associationId",
-    "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
-    "PATCH /api/v1/admin/sales/listings/:listingId",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
     "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
@@ -1094,8 +1092,6 @@
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment",
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
     "POST /api/v1/admin/associations/quota-preview",
-    "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
-    "POST /api/v1/admin/sales/deals",
     "POST /api/v1/admin/sales/deals/:dealId/close",
     "POST /api/v1/admin/sales/deals/:dealId/deposit-correction",
     "POST /api/v1/admin/sales/deals/:dealId/documents",
@@ -1104,10 +1100,6 @@
     "POST /api/v1/admin/sales/deals/:dealId/reserve",
     "POST /api/v1/admin/sales/deals/:dealId/start-closing",
     "POST /api/v1/admin/sales/deals/:dealId/withdraw",
-    "POST /api/v1/admin/sales/listings",
-    "POST /api/v1/admin/sales/listings/:listingId/state",
-    "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
-    "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
     "POST /api/v1/auth/app/confirm",
     "POST /api/v1/auth/app/off",
     "POST /api/v1/auth/app/start",
@@ -2911,6 +2903,16 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
@@ -2927,6 +2929,46 @@
     },
     {
       "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/deals",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/deals/:dealId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/listings",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/listings",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/listings/:listingId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PATCH /api/v1/admin/sales/listings/:listingId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/listings/:listingId/state",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -2952,6 +2994,36 @@
     },
     {
       "route": "POST /api/v1/admin/sales/title/chains/:chainId/links",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/holds",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/holds/:holdId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/holds/:holdId/print",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
