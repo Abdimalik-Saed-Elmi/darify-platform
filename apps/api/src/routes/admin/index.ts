@@ -19,7 +19,6 @@ import smsAdminRoutes from "./sms/SmsAdmin.Routes";
 import communicationAdminRoutes from "./communication/CommunicationAdmin.Routes";
 import outboundMessageRoutes from "./message/OutboundMessage.Routes";
 import financialRoutes from "./financial/Financial.Routes";
-import hrmRoutes from "./hrm/Hrm.Routes";
 import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
 import salesRoutes from "./sales/Sales.Routes";
@@ -150,7 +149,7 @@ adminRoutes.use("/pos", posRoutes);
 // Financial module (accounts, invoices, payments, deposits)
 // ADR-060: GET /financial/owner-payments is served by NestJS (src/business/pm/owner-payments).
 adminRoutes.use("/financial", financialRoutes);
-adminRoutes.use("/hrm", hrmRoutes);
+// #214, ADR-060: /hrm is served by NestJS, every route of it (src/business/hr/people, salary-setup and payroll).
 // ADR-060: the books, /accounting (admins only), are served by NestJS, every route of them (src/business/books/accounting).
 // Association Management (brief 8 section C), behind the assoc module switch.
 adminRoutes.use("/assoc", assocLevyRoutes);

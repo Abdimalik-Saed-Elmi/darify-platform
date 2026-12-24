@@ -12,7 +12,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
-import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 
 /*
  * #163: the two maintenance-request reads of the /branches alias this lane compares are served by NestJS
@@ -23,7 +22,7 @@ export const ported = [
   "GET /api/v1/admin/branches/:branchId/maintenance-requests",
   "GET /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
   // #214: HRM people's four reads are served by NestJS (src/business/hr/people, through src/routes/nest/binders/hr-people.ts);
-  // their registrations left Hrm.Routes.ts, which this lane still mounts for the rest of /hrm (money, Phase 3).
+  // Hrm.Routes.ts is deleted (ADR-060).
   "GET /api/v1/admin/hrm/designations",
   "GET /api/v1/admin/hrm/designations/:designationId",
   "GET /api/v1/admin/hrm/staff",
@@ -43,6 +42,12 @@ export const ported = [
   "GET /api/v1/admin/hrm/salary-structures/:structureId",
   "GET /api/v1/admin/hrm/advances",
   "GET /api/v1/admin/hrm/advances/:advanceId",
+  // ADR-060: payrolls and payslips (src/business/hr/payroll).
+  "GET /api/v1/admin/hrm/payrolls",
+  "GET /api/v1/admin/hrm/payrolls/:payrollId",
+  "GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+  "GET /api/v1/admin/hrm/payslips",
+  "GET /api/v1/admin/hrm/payslips/:payslipId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -60,6 +65,6 @@ export function mount(app: Express): void {
   // ADR-060: /branches/:branchId/users (admin/index.ts:204) is served by NestJS; see `ported`.
   // ADR-060: /branches/:branchId/reports (admin/index.ts:205) is served by NestJS; see `ported`.
   // #163: /branches/:branchId/maintenance-requests (admin/index.ts:207) is served by NestJS; see `ported`.
-  admin.use("/hrm", hrmRoutes); // admin/index.ts:226
+  // #214, ADR-060: /hrm (admin/index.ts:226) is served by NestJS; see `ported`.
   app.use("/api/v1/admin", admin);
 }

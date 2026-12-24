@@ -27,7 +27,6 @@ import globalRoutes from "@/routes/global";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
-import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import companyProfileRoutes from "@/routes/admin/setting/company-profile.Routes";
 import utilityRoutes from "@/routes/utility";
@@ -107,10 +106,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #214 (P2-17, plan 03 slice 6): HRM's router, admin mount only. Its designation and staff writes (six) were walked here
   // at the pin and are served by NestJS now (src/business/hr/people); observations.json keeps what each was observed to
   // change (HR1-HR6, observe.ts set "staff");
-  // its other 21 writes - allowances, deductions, salary structures, advances, payrolls - are money and carved out below.
-  // The router stays walked after the port, as Title.Routes.ts does: a designation or staff write that comes back on
-  // Express reddens the gate.
-  ["routes/admin/hrm/Hrm.Routes.ts#default", hrmRoutes],
+  // its other 21 writes - allowances, deductions, salary structures, advances, payrolls - are money and were carved out
+  // below while it was walked. ADR-060: Hrm.Routes.ts is deleted - NestJS serves every route of it (src/business/hr/people,
+  // salary-setup and payroll); payroll-save-routes.postgres.test.ts proves the 21.
   // #221 (P2-18, plan 03 slice 7): the e-mail, e-mail template, SMS and WhatsApp settings routers were walked here at the
   // pin. Their writes are served by NestJS now (src/platform/company-settings) and the router files are deleted;
   // observations.json keeps what each was observed to change (SA1-SA15, observe.ts set "settings-a"). The other settings
@@ -128,22 +126,6 @@ const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2
 const NOT_A_DOOR = "on a door's router but not a building door: the business's own write, outside plan slice 12's glob";
 
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
-/** #214 (P2-17): HRM's money - the 21 writes on Hrm.Routes.ts beside designations and staff (plan 03 section 2, "HRM": mixed, 6 no-money, 21 money). */
-const HRM_MONEY = "money, stays on Express until Phase 3 (plan 03 section 2, 'HRM': 21 money registrations; #214 ports only designations and staff";
-const HRM = `${MOUNTS.admin}/hrm`;
-const HRM_CARVED: Record<string, string> = {
-  // ADR-060: the 11 of allowances, deductions, salary structures and advances are served by NestJS (src/business/hr/salary-setup).
-  [`POST ${HRM}/payrolls`]: `${HRM_MONEY}; Hrm.Routes.ts: a Payroll and its lines)`,
-  [`PUT ${HRM}/payrolls/:payrollId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a Payroll)`,
-  [`DELETE ${HRM}/payrolls/:payrollId`]: `${HRM_MONEY}; Hrm.Routes.ts: delete a Payroll)`,
-  [`POST ${HRM}/payrolls/:payrollId/process`]: `${HRM_MONEY}; Hrm.Routes.ts: process every line - payslips and salary postings)`,
-  [`POST ${HRM}/payrolls/:payrollId/pay-salary`]: `${HRM_MONEY}; Hrm.Routes.ts: pay every line - the salary payment journal)`,
-  [`POST ${HRM}/payrolls/:payrollId/lines/:lineId/recalculate`]: `${HRM_MONEY}; Hrm.Routes.ts: recompute a line's net pay)`,
-  [`POST ${HRM}/payrolls/:payrollId/lines/:lineId/process`]: `${HRM_MONEY}; Hrm.Routes.ts: process a line - its payslip and salary posting)`,
-  [`PUT ${HRM}/payrolls/:payrollId/lines/:lineId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a line's amounts)`,
-  [`POST ${HRM}/payrolls/:payrollId/lines/:lineId/pay-salary`]: `${HRM_MONEY}; Hrm.Routes.ts: pay a line - the salary payment journal)`,
-  [`DELETE ${HRM}/payrolls/:payrollId/lines/:lineId`]: `${HRM_MONEY}; Hrm.Routes.ts: delete a payroll line)`,
-};
 /** #233 (P2-19): the writes beside the slice's own on the company-profile router and the utility portal's router. */
 const UTILITY_BILLS = "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills";
 const U = MOUNTS.utility;
@@ -160,7 +142,6 @@ const SETTINGS_B_CARVED: Record<string, string> = {
 };
 export const CARVED_OUT: Record<string, string> = {
   ...SETTINGS_B_CARVED,
-  ...HRM_CARVED,
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
   // that matches no registration is a failure of the gate.
   // #110: the doors' money writes that stay on Express (classification.md rows 8, 12, 14-15).
