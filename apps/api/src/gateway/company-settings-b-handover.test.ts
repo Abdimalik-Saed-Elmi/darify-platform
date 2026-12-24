@@ -344,7 +344,7 @@ const SCENARIOS: Scenario[] = [
     { name: `${what} get 403, another role`, actor: reader === "admin" ? "ext" : "admin", method: "GET", path: p },
     { name: `${what} get 200, a disabled Company`, actor: reader, method: "GET", path: p, seed: { disabled: true } },
   ]),
-  // ---- the edges and the neighbours that stay on Express
+  // ---- the edges and the neighbours (ADR-060 moved GET /settings/company-profile too; its name is its recording's key)
   { name: "preflight OPTIONS on the utility settings, allowed Origin", actor: null, method: "OPTIONS", path: `${U}/settings`, headers: { origin: ORIGIN, "access-control-request-method": "PUT", "access-control-request-headers": "x-utility-company-id" } },
   { name: "utility settings get 401, no token", actor: null, method: "GET", path: `${U}/settings` },
   { name: "utility settings put 403, a disabled Company", actor: "ext", method: "PUT", path: `${U}/settings`, json: { unitLabel: "bag" }, seed: { disabled: true } },

@@ -1,0 +1,2306 @@
+{
+  "admin | GET /audit-logs | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /audit-logs | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /audit-logs | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /audit-logs | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006835",
+          "action": "UPDATE",
+          "entityType": "COMPANY",
+          "entityId": "000000000000000000000d08",
+          "oldData": null,
+          "newData": null,
+          "description": "Updated company profile: Banadir Homes",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a804",
+          "userName": "Farah",
+          "userEmail": "farah@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000d08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-02T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-02T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | bad input: a page, a size and a day that are none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | between two days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /audit-logs | of a Module the Company has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | of one action": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | of one kind of record": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 2,
+        "totalPages": 2
+      }
+    }
+  },
+  "admin | GET /audit-logs | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "admin | GET /audit-logs | searched": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /audit-logs/stats | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /audit-logs/stats | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /audit-logs/stats | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /audit-logs/stats | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "totalLogs": 1,
+        "recentActivity": 0,
+        "actionStats": [
+          {
+            "action": "UPDATE",
+            "count": 1
+          }
+        ],
+        "entityTypeStats": [
+          {
+            "entityType": "COMPANY",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /audit-logs/stats | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "totalLogs": 2,
+        "recentActivity": 1,
+        "actionStats": [
+          {
+            "action": "UPDATE",
+            "count": 2
+          }
+        ],
+        "entityTypeStats": [
+          {
+            "entityType": "LEASE",
+            "count": 1
+          },
+          {
+            "entityType": "USER",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /audit-logs/stats | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /audit-logs/stats | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "admin | GET /audit-logs/stats | the Company's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "totalLogs": 2,
+        "recentActivity": 1,
+        "actionStats": [
+          {
+            "action": "UPDATE",
+            "count": 2
+          }
+        ],
+        "entityTypeStats": [
+          {
+            "entityType": "LEASE",
+            "count": 1
+          },
+          {
+            "entityType": "USER",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /settings/company-profile | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /settings/company-profile | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /settings/company-profile | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /settings/company-profile | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000d08",
+        "name": "Banadir Homes",
+        "phone": "+252615550800",
+        "email": "office.banadir@example.test",
+        "country": "Somalia",
+        "city": "Mogadishu",
+        "address": null,
+        "taxNumber": null,
+        "registrationNumber": null,
+        "currency": "USD",
+        "timezone": "Africa/Mogadishu",
+        "domain": null,
+        "logo": null,
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "isActive": true,
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /settings/company-profile | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000c08",
+        "name": "Hamar Homes",
+        "phone": "+252615550800",
+        "email": "office.hamar@example.test",
+        "country": "Somalia",
+        "city": "Mogadishu",
+        "address": null,
+        "taxNumber": null,
+        "registrationNumber": null,
+        "currency": "USD",
+        "timezone": "Africa/Mogadishu",
+        "domain": null,
+        "logo": null,
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "isActive": true,
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /settings/company-profile | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /settings/company-profile | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "admin | GET /settings/company-profile | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000c08",
+        "name": "Hamar Homes",
+        "phone": "+252615550800",
+        "email": "office.hamar@example.test",
+        "country": "Somalia",
+        "city": "Mogadishu",
+        "address": null,
+        "taxNumber": null,
+        "registrationNumber": null,
+        "currency": "USD",
+        "timezone": "Africa/Mogadishu",
+        "domain": null,
+        "logo": null,
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "isActive": true,
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /settings/company-profile/timezones | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /settings/company-profile/timezones | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /settings/company-profile/timezones | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /settings/company-profile/timezones | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /settings/company-profile/timezones | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "admin | GET /settings/lease-terms | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /settings/lease-terms | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /settings/lease-terms | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /settings/lease-terms | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "minimumLeaseLength": 1,
+        "minimumLeaseUnit": "MONTHS",
+        "description": "The shortest lease, in whole months; rent is billed monthly."
+      }
+    }
+  },
+  "admin | GET /settings/lease-terms | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "minimumLeaseLength": 1,
+        "minimumLeaseUnit": "MONTHS",
+        "description": "The shortest lease, in whole months; rent is billed monthly."
+      }
+    }
+  },
+  "admin | GET /settings/lease-terms | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /settings/lease-terms | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "admin | GET /settings/lease-terms | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "minimumLeaseLength": 1,
+        "minimumLeaseUnit": "MONTHS",
+        "description": "The shortest lease, in whole months; rent is billed monthly."
+      }
+    }
+  },
+  "global | GET /audit-logs | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /audit-logs | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /audit-logs | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /audit-logs | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /audit-logs | bad input: a day that is no time": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "errors": {
+        "_errors": [],
+        "startDate": {
+          "_errors": [
+            "Invalid ISO datetime"
+          ]
+        }
+      }
+    }
+  },
+  "global | GET /audit-logs | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "errors": {
+        "_errors": [],
+        "limit": {
+          "_errors": [
+            "Too big: expected number to be <=100"
+          ]
+        }
+      }
+    }
+  },
+  "global | GET /audit-logs | bad input: an order that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "errors": {
+        "_errors": [],
+        "sortBy": {
+          "_errors": [
+            "Invalid option: expected one of \"timestamp\"|\"action\"|\"entityType\"|\"userName\""
+          ]
+        }
+      }
+    }
+  },
+  "global | GET /audit-logs | between two times": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006834",
+          "action": "CREATE",
+          "entityType": "ASSOCIATION",
+          "entityId": "000000000000000000004803",
+          "oldData": null,
+          "newData": null,
+          "description": "Made an association",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-03T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-03T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006835",
+          "action": "UPDATE",
+          "entityType": "COMPANY",
+          "entityId": "000000000000000000000d08",
+          "oldData": null,
+          "newData": null,
+          "description": "Updated company profile: Banadir Homes",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a804",
+          "userName": "Farah",
+          "userEmail": "farah@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000d08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-02T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-02T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /audit-logs | of one Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006835",
+          "action": "UPDATE",
+          "entityType": "COMPANY",
+          "entityId": "000000000000000000000d08",
+          "oldData": null,
+          "newData": null,
+          "description": "Updated company profile: Banadir Homes",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a804",
+          "userName": "Farah",
+          "userEmail": "farah@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000d08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-02T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-02T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs | of one action and one kind of record": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs | of one login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006834",
+          "action": "CREATE",
+          "entityType": "ASSOCIATION",
+          "entityId": "000000000000000000004803",
+          "oldData": null,
+          "newData": null,
+          "description": "Made an association",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-03T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-03T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 5,
+        "totalPages": 5
+      }
+    }
+  },
+  "global | GET /audit-logs | searched": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006835",
+          "action": "UPDATE",
+          "entityType": "COMPANY",
+          "entityId": "000000000000000000000d08",
+          "oldData": null,
+          "newData": null,
+          "description": "Updated company profile: Banadir Homes",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a804",
+          "userName": "Farah",
+          "userEmail": "farah@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000d08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-02T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-02T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006834",
+          "action": "CREATE",
+          "entityType": "ASSOCIATION",
+          "entityId": "000000000000000000004803",
+          "oldData": null,
+          "newData": null,
+          "description": "Made an association",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-03T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-03T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006835",
+          "action": "UPDATE",
+          "entityType": "COMPANY",
+          "entityId": "000000000000000000000d08",
+          "oldData": null,
+          "newData": null,
+          "description": "Updated company profile: Banadir Homes",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a804",
+          "userName": "Farah",
+          "userEmail": "farah@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000d08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-02T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-02T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006836",
+          "action": "DELETE",
+          "entityType": "PLATFORM_EMAIL_TEMPLATE",
+          "entityId": "000000000000000000004804",
+          "oldData": null,
+          "newData": null,
+          "description": "Deleted a template",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a801",
+          "userName": "Nasra",
+          "userEmail": "nasra@example.test",
+          "userRole": "GLOBAL_ADMIN",
+          "companyId": null,
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-01T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs | the hidden ones too, oldest first": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006836",
+          "action": "DELETE",
+          "entityType": "PLATFORM_EMAIL_TEMPLATE",
+          "entityId": "000000000000000000004804",
+          "oldData": null,
+          "newData": null,
+          "description": "Deleted a template",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a801",
+          "userName": "Nasra",
+          "userEmail": "nasra@example.test",
+          "userRole": "GLOBAL_ADMIN",
+          "companyId": null,
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-01T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006835",
+          "action": "UPDATE",
+          "entityType": "COMPANY",
+          "entityId": "000000000000000000000d08",
+          "oldData": null,
+          "newData": null,
+          "description": "Updated company profile: Banadir Homes",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a804",
+          "userName": "Farah",
+          "userEmail": "farah@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000d08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-02T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-02T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006834",
+          "action": "CREATE",
+          "entityType": "ASSOCIATION",
+          "entityId": "000000000000000000004803",
+          "oldData": null,
+          "newData": null,
+          "description": "Made an association",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-03T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-03T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006832",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004802",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-04T00:00:00.000Z",
+          "isDeleted": true,
+          "createdAt": "2026-12-04T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 6,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /audit-logs/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /audit-logs/:id | a row nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Audit log not found"
+    }
+  },
+  "global | GET /audit-logs/:id | a row that is hidden": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000006832",
+        "action": "UPDATE",
+        "entityType": "LEASE",
+        "entityId": "000000000000000000004802",
+        "oldData": null,
+        "newData": null,
+        "description": "Changed a lease",
+        "ipAddress": null,
+        "userAgent": null,
+        "userId": "00000000000000000000a802",
+        "userName": null,
+        "userEmail": null,
+        "userRole": null,
+        "companyId": "000000000000000000000c08",
+        "companyName": null,
+        "metadata": null,
+        "timestamp": "2026-12-04T00:00:00.000Z",
+        "isDeleted": true,
+        "createdAt": "2026-12-04T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "global | GET /audit-logs/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /audit-logs/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /audit-logs/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /audit-logs/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /audit-logs/:id | bad input: an id that is not one": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Audit log not found"
+    }
+  },
+  "global | GET /audit-logs/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /audit-logs/:id | one row, its secrets hidden": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000006833",
+        "action": "UPDATE",
+        "entityType": "USER",
+        "entityId": "00000000000000000000a803",
+        "oldData": {
+          "name": "Hasan",
+          "password": "<redacted>"
+        },
+        "newData": {
+          "name": "Hassan",
+          "password": "<redacted>"
+        },
+        "description": "Changed the login of Hassan",
+        "ipAddress": null,
+        "userAgent": null,
+        "userId": "00000000000000000000a802",
+        "userName": "Ahmed",
+        "userEmail": "ahmed@example.test",
+        "userRole": "ADMIN",
+        "companyId": "000000000000000000000c08",
+        "companyName": null,
+        "metadata": {
+          "apiKey": "<redacted>",
+          "updatedFields": [
+            "name"
+          ]
+        },
+        "timestamp": "2026-12-10T08:00:00.000Z",
+        "isDeleted": false,
+        "createdAt": "2026-12-10T08:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | bad input: a kind that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | bad input: a page size that is none": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Failed to fetch audit logs"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | of a record whose row is hidden": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "global | GET /audit-logs/entity/:entityType/:entityId | of one login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs/stats | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /audit-logs/stats | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /audit-logs/stats | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /audit-logs/stats | all of them": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "totalLogs": 5,
+        "recentActivity": 1,
+        "actionStats": [
+          {
+            "action": "UPDATE",
+            "count": 3
+          },
+          {
+            "action": "CREATE",
+            "count": 1
+          },
+          {
+            "action": "DELETE",
+            "count": 1
+          }
+        ],
+        "entityTypeStats": [
+          {
+            "entityType": "LEASE",
+            "count": 1
+          },
+          {
+            "entityType": "USER",
+            "count": 1
+          },
+          {
+            "entityType": "ASSOCIATION",
+            "count": 1
+          },
+          {
+            "entityType": "COMPANY",
+            "count": 1
+          },
+          {
+            "entityType": "PLATFORM_EMAIL_TEMPLATE",
+            "count": 1
+          }
+        ],
+        "topUsers": [
+          {
+            "userId": "00000000000000000000a802",
+            "userName": null,
+            "count": 3
+          },
+          {
+            "userId": "00000000000000000000a804",
+            "userName": "Farah",
+            "count": 1
+          },
+          {
+            "userId": "00000000000000000000a801",
+            "userName": "Nasra",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "global | GET /audit-logs/stats | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /audit-logs/stats | bad input: a day that is none": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Failed to fetch audit log statistics"
+    }
+  },
+  "global | GET /audit-logs/stats | between two days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "totalLogs": 2,
+        "recentActivity": 1,
+        "actionStats": [
+          {
+            "action": "CREATE",
+            "count": 1
+          },
+          {
+            "action": "UPDATE",
+            "count": 1
+          }
+        ],
+        "entityTypeStats": [
+          {
+            "entityType": "ASSOCIATION",
+            "count": 1
+          },
+          {
+            "entityType": "COMPANY",
+            "count": 1
+          }
+        ],
+        "topUsers": [
+          {
+            "userId": "00000000000000000000a802",
+            "userName": "Ahmed",
+            "count": 1
+          },
+          {
+            "userId": "00000000000000000000a804",
+            "userName": "Farah",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "global | GET /audit-logs/stats | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | bad input: a page size that is none": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Failed to fetch audit logs"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /audit-logs/user/:userId | of a login nobody has": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "global | GET /audit-logs/user/:userId | of one login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006833",
+          "action": "UPDATE",
+          "entityType": "USER",
+          "entityId": "00000000000000000000a803",
+          "oldData": {
+            "name": "Hasan",
+            "password": "<redacted>"
+          },
+          "newData": {
+            "name": "Hassan",
+            "password": "<redacted>"
+          },
+          "description": "Changed the login of Hassan",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": {
+            "apiKey": "<redacted>",
+            "updatedFields": [
+              "name"
+            ]
+          },
+          "timestamp": "2026-12-10T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-10T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000006834",
+          "action": "CREATE",
+          "entityType": "ASSOCIATION",
+          "entityId": "000000000000000000004803",
+          "oldData": null,
+          "newData": null,
+          "description": "Made an association",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": "Ahmed",
+          "userEmail": "ahmed@example.test",
+          "userRole": "ADMIN",
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-03T08:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-03T08:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "global | GET /audit-logs/user/:userId | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006831",
+          "action": "UPDATE",
+          "entityType": "LEASE",
+          "entityId": "000000000000000000004801",
+          "oldData": null,
+          "newData": null,
+          "description": "Changed a lease",
+          "ipAddress": null,
+          "userAgent": null,
+          "userId": "00000000000000000000a802",
+          "userName": null,
+          "userEmail": null,
+          "userRole": null,
+          "companyId": "000000000000000000000c08",
+          "companyName": null,
+          "metadata": null,
+          "timestamp": "2026-12-05T00:00:00.000Z",
+          "isDeleted": false,
+          "createdAt": "2026-12-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 3,
+        "totalPages": 3
+      }
+    }
+  }
+}

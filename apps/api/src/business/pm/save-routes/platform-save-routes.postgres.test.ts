@@ -13,6 +13,7 @@
  *   settings  nobody signed in. Every login may change its own password and no other: the route names no login, and
  *             `also` proves a Tenant's and an Owner's login each change their own row only.
  * No route of the group is served on the manager mount, so no manager of another Building is asked.
+ * The reads of the audit log (both mounts), the Company's profile and its lease terms are asked too (`reads`).
  * Each route's own refusals follow. Every answer the app gives here (each case's, refusal's, stranger's, `also` entry's
  * and race's) is read for a password hash, a stored ciphertext, the stand-in providers' secrets, every one-time
  * code the app issued, and every invitation token the app issued and the hash it stored: none may appear. What the app keeps in its own process (revoked tokens, one-time codes)
@@ -33,6 +34,7 @@ import { createRequire } from "node:module";
 import bcrypt from "bcryptjs";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { codeAt } from "@/platform/authenticator-app/app-code";
 import { sealAppSecret } from "@/platform/authenticator-app/app-secret-crypto";
 import { changesOf, day, NOW, proveSaveRoutes, said, Upload, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
@@ -93,6 +95,8 @@ const MEMBERSHIP = hexId(0x6821);
 const AUDIT_ROW = hexId(0x6831);
 /** An audit row hidden already. */
 const AUDIT_HIDDEN = hexId(0x6832);
+/** Audit rows the reads list: a login changed (its images and metadata hold secrets, stored before they were hidden on writing), an association's, another Company's, and the platform's own. */
+const AUDIT = { login: hexId(0x6833), association: hexId(0x6834), foreign: hexId(0x6835), platform: hexId(0x6836) };
 /** E-mail templates: the two defaults are made by the app; these are a custom one switched off, and one switched on. */
 const TEMPLATE = { off: hexId(0x6841), on: hexId(0x6842) };
 const DEFAULT = { welcome: "", credentials: "" };
@@ -129,8 +133,18 @@ async function seed(app: SaveRouteApp) {
   }
   await add("building", { id: HODAN, company_id: C, name: "Hodan Towers", ...at });
   await add("staff_assignment", { id: hexId(0x6861), company_id: C, user_id: MANAGER.id, building_id: HODAN, role: "MANAGER", is_active: true, ...at });
-  await add("audit_log", { id: AUDIT_ROW, action: "UPDATE", entity_type: "LEASE", entity_id: hexId(0x4801), description: "Changed a lease", company_id: C, user_id: ADMIN.id, is_deleted: false });
-  await add("audit_log", { id: AUDIT_HIDDEN, action: "UPDATE", entity_type: "LEASE", entity_id: hexId(0x4802), description: "Changed a lease", company_id: C, user_id: ADMIN.id, is_deleted: true });
+  await add("audit_log", { id: AUDIT_ROW, action: "UPDATE", entity_type: "LEASE", entity_id: hexId(0x4801), description: "Changed a lease", company_id: C, user_id: ADMIN.id, is_deleted: false, timestamp: day("2026-12-05"), created_at: day("2026-12-05"), ...at });
+  await add("audit_log", { id: AUDIT_HIDDEN, action: "UPDATE", entity_type: "LEASE", entity_id: hexId(0x4802), description: "Changed a lease", company_id: C, user_id: ADMIN.id, is_deleted: true, timestamp: day("2026-12-04"), created_at: day("2026-12-04"), ...at });
+  const by = (u: Actor) => ({ user_id: u.id, user_name: u.name, user_email: u.email, user_role: u.role, company_id: u.companyId, is_deleted: false });
+  const when = (time: string) => ({ timestamp: new Date(time), created_at: new Date(time), ...at });
+  await add("audit_log", {
+    id: AUDIT.login, action: "UPDATE", entity_type: "USER", entity_id: MANAGER.id, description: "Changed the login of Hassan", ...by(ADMIN), ...when("2026-12-10T08:00:00.000Z"),
+    old_data: JSON.stringify({ name: "Hasan", password: hash }), new_data: JSON.stringify({ name: "Hassan", password: hash }), metadata: JSON.stringify({ updatedFields: ["name"], apiKey: fake.FAKE.resendKey }),
+  });
+  // The Company is not entitled to Association Management, so its own list leaves this row out.
+  await add("audit_log", { id: AUDIT.association, action: "CREATE", entity_type: "ASSOCIATION", entity_id: hexId(0x4803), description: "Made an association", ...by(ADMIN), ...when("2026-12-03T08:00:00.000Z") });
+  await add("audit_log", { id: AUDIT.foreign, action: "UPDATE", entity_type: "COMPANY", entity_id: D, description: "Updated company profile: Banadir Homes", ...by(D_ADMIN), ...when("2026-12-02T08:00:00.000Z") });
+  await add("audit_log", { id: AUDIT.platform, action: "DELETE", entity_type: "PLATFORM_EMAIL_TEMPLATE", entity_id: hexId(0x4804), description: "Deleted a template", ...by(PLATFORM), ...when("2026-12-01T08:00:00.000Z") });
 
   // The platform sends e-mail; its billing settings are the defaults.
   await add("platform_integration_settings", {
@@ -1050,6 +1064,16 @@ const also = [
     },
   },
   {
+    title: "GET /admin/settings/company-profile/timezones: every Company's admin is given the one list, whatever the query says",
+    async run(app: SaveRouteApp) {
+      const { companyTimeZoneOptions } = await import("@/platform/company-time-zone");
+      for (const [who, query] of [[ADMIN, ""], [ADMIN, "?country=none"], [D_ADMIN, ""]] as const) {
+        const answer = await app.request(who, "GET", `/admin/settings/company-profile/timezones${query}`);
+        expect({ status: answer.status, body: answer.body }).toEqual({ status: 200, body: { success: true, data: companyTimeZoneOptions() } });
+      }
+    },
+  },
+  {
     title: `two welcome templates made and switched on at once, ${RUNS} runs: one welcome template is in use; neither answer is a 5xx`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
@@ -1086,9 +1110,114 @@ const also = [
   },
 ];
 
+// ------------------------------------------------------------------ the reads (ADR-060; pg-read-routes.ts)
+
+const COMPANY_REFUSED: ReadAsk[] = [
+  { why: "a manager is refused", actor: MANAGER },
+  { why: "a tenant is refused", actor: TENANT_USER },
+  { why: "an Owner is refused", actor: OWNER_USER },
+  { why: "platform staff are refused", actor: PLATFORM },
+  { why: "nobody signed in", actor: null },
+];
+const PLATFORM_REFUSED: ReadAsk[] = [{ why: "a Company's admin is refused", actor: ADMIN }, ...COMPANY_REFUSED.filter((a) => a.actor !== PLATFORM)];
+const reads: ReadRouteCase[] = [
+  {
+    route: "GET /audit-logs",
+    mounts: ["admin"],
+    asks: [
+      { why: "the first page" },
+      { why: "of one action", query: "action=UPDATE" },
+      { why: "of one kind of record", query: "entityType=LEASE" },
+      { why: "of a Module the Company has not", query: "entityType=ASSOCIATION" },
+      { why: "searched", query: "search=HASSAN" },
+      { why: "between two days", query: "startDate=2026-12-04&endDate=2026-12-06" },
+      { why: "one a page, the second page", query: "page=2&limit=1" },
+      { why: "another Company named in the query changes nothing", query: `companyId=${D}` },
+      { why: "bad input: a page, a size and a day that are none", query: "page=none&limit=none&startDate=none" },
+      { why: "another Company's admin sees its own", actor: D_ADMIN },
+      ...COMPANY_REFUSED,
+    ],
+  },
+  { route: "GET /audit-logs/stats", mounts: ["admin"], asks: [{ why: "the Company's" }, { why: "bad input: a query it does not read", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...COMPANY_REFUSED] },
+  {
+    route: "GET /audit-logs",
+    mounts: ["global"],
+    asks: [
+      { why: "the first page" },
+      { why: "the hidden ones too, oldest first", query: "includeDeleted=true&sortBy=timestamp&sortOrder=asc" },
+      { why: "of one Company", query: `companyId=${D}` },
+      { why: "of one login", query: `userId=${ADMIN.id}` },
+      { why: "of one action and one kind of record", query: "action=UPDATE&entityType=USER" },
+      { why: "between two times", query: "startDate=2026-12-02T00:00:00.000Z&endDate=2026-12-04T00:00:00.000Z" },
+      { why: "searched", query: "search=banadir" },
+      { why: "one a page, the second page", query: "page=2&limit=1" },
+      { why: "bad input: an order that is none", query: "sortBy=nonsense" },
+      { why: "bad input: a page size over the most", query: "limit=101" },
+      { why: "bad input: a day that is no time", query: "startDate=2026-12-02" },
+      ...PLATFORM_REFUSED,
+    ],
+  },
+  {
+    route: "GET /audit-logs/stats",
+    mounts: ["global"],
+    asks: [{ why: "all of them" }, { why: "between two days", query: "startDate=2026-12-02&endDate=2026-12-04" }, { why: "bad input: a day that is none", query: "startDate=none" }, ...PLATFORM_REFUSED],
+  },
+  {
+    route: "GET /audit-logs/entity/:entityType/:entityId",
+    mounts: ["global"],
+    asks: [
+      { why: "of one login", params: { entityType: "USER", entityId: MANAGER.id } },
+      { why: "of a record whose row is hidden", params: { entityType: "LEASE", entityId: hexId(0x4802) } },
+      { why: "bad input: a page size that is none", params: { entityType: "USER", entityId: MANAGER.id }, query: "limit=none" },
+      { why: "bad input: an id that cannot be decoded", params: { entityType: "USER", entityId: "%E0%A4%A" } },
+      { why: "bad input: a kind that cannot be decoded, nobody signed in", actor: null, params: { entityType: "%E0%A4%A", entityId: "x" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { entityType: "USER", entityId: MANAGER.id } })),
+    ],
+  },
+  {
+    route: "GET /audit-logs/user/:userId",
+    mounts: ["global"],
+    asks: [
+      { why: "of one login", params: { userId: ADMIN.id } },
+      { why: "one a page, the second page", params: { userId: ADMIN.id }, query: "page=2&limit=1" },
+      { why: "of a login nobody has", params: { userId: hexId(0xa8ff) } },
+      { why: "bad input: a page size that is none", params: { userId: ADMIN.id }, query: "limit=none" },
+      { why: "bad input: an id that cannot be decoded", params: { userId: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { userId: ADMIN.id } })),
+    ],
+  },
+  {
+    route: "GET /audit-logs/:id",
+    mounts: ["global"],
+    asks: [
+      { why: "one row, its secrets hidden", params: { id: AUDIT.login } },
+      { why: "a row that is hidden", params: { id: AUDIT_HIDDEN } },
+      { why: "a row nobody has", params: { id: hexId(0x68ff) } },
+      { why: "bad input: an id that is not one", params: { id: "nonsense" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: AUDIT.login } })),
+    ],
+  },
+  {
+    route: "GET /settings/company-profile",
+    mounts: ["admin"],
+    asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...COMPANY_REFUSED],
+  },
+  // The list itself is Node's own, so it can change with Node's version: `also` compares it with the app's.
+  { route: "GET /settings/company-profile/timezones", mounts: ["admin"], asks: COMPANY_REFUSED },
+  {
+    // Banadir Homes has no settings row: the read makes it.
+    route: "GET /settings/lease-terms",
+    mounts: ["admin"],
+    writes: { company_settings: "+1" },
+    asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...COMPANY_REFUSED],
+  },
+];
+
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
-  "admin/settings/(company-profile|lease-terms)$",
-  "global/(audit-logs/|company/(setup|update/|toggle-status/|delete/|upload/)|entitlements/|settings/(email-templates|system)(/|$))",
+  "admin/(audit-logs(/stats)?|settings/(company-profile(/timezones)?|lease-terms))$",
+  "global/(audit-logs(/|$)|company/(setup|update/|toggle-status/|delete/|upload/)|entitlements/|settings/(email-templates|system)(/|$))",
   "global/companies/(:id/(assign-plan|extend-membership)|billing/settings)$",
   "settings/",
 ].join("|")})`);
@@ -1110,5 +1239,6 @@ proveSaveRoutes({
   scan: noSecrets,
   cases,
   also,
+  reads: { recording: path.join(__dirname, "__recordings__", "platform-reads.json"), cases: reads },
   named: {},
 });

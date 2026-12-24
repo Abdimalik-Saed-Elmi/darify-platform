@@ -52,13 +52,13 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
   let real: Served;
   let passing: Served;
   beforeAll(async () => {
-    // A chain every guard of the admin mount lets through: authenticate makes an ADMIN, so the request reaches
+    // A chain every guard of the mount lets through: authenticate makes an ADMIN (a GLOBAL_ADMIN on the global mount), so the request reaches
     // the handler (which meets this file's database stub and ends in the error path). A chain run twice shows here.
     passing = await serve((order) => ({
       front: [(_req, _res, next) => { order.push("front"); next(); }],
       authenticate: (req, _res, next) => {
         order.push(`authenticate ${req.method} ${req.originalUrl}`);
-        (req as unknown as { user: object }).user = { id: "u-1", role: "ADMIN", companyId: "c-1" };
+        (req as unknown as { user: object }).user = req.originalUrl.startsWith("/api/v1/global/") ? { id: "u-2", role: "GLOBAL_ADMIN" } : { id: "u-1", role: "ADMIN", companyId: "c-1" };
         next();
       },
     }));
@@ -129,6 +129,16 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
   it("GET and HEAD on /pos/products/categories run the admin chain once, though /pos/products/:productId matches it too", async () => {
     for (const method of ["GET", "HEAD"]) {
       const path = "/api/v1/admin/pos/products/categories";
+      const before = passing.order.length;
+      await fetch(`${passing.base}${path}`, { method });
+      expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+    }
+  });
+
+  /* ADR-060: GET /global/audit-logs/stats also matches GET /global/audit-logs/:id, of the same binder (audit-log.ts). */
+  it("GET and HEAD on /global/audit-logs/stats run the global chain once, though /global/audit-logs/:id matches it too", async () => {
+    for (const method of ["GET", "HEAD"]) {
+      const path = "/api/v1/global/audit-logs/stats";
       const before = passing.order.length;
       await fetch(`${passing.base}${path}`, { method });
       expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);

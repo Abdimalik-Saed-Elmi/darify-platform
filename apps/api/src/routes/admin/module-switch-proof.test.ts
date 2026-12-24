@@ -119,7 +119,15 @@ beforeAll(async () => {
   historyAsBound.get("/", (req, res) => nestHandover.history(req as never, res as never));
   (adminRoutes as unknown as express.Router).use("/units/:unitId/history", historyAsBound);
   historyRouter = historyAsBound;
-  moduleAccessRouter = await imp("@/routes/admin/module-access/ModuleAccess.Routes");
+  // ADR-060: so are both routes of /module-access, behind the admin mount's guards alone (src/routes/nest/binders/module-access.ts).
+  const { moduleAccessHandlers } = await import("@/platform/entitlements/module-access.module");
+  const { ModuleAccessController } = await import("@/platform/entitlements/presentation/module-access.controller");
+  const nestModuleAccess = new ModuleAccessController(moduleAccessHandlers);
+  const moduleAccessAsBound = express.Router();
+  moduleAccessAsBound.get("/", (req, res) => void nestModuleAccess.get(req, res));
+  moduleAccessAsBound.put("/users/:userId/:capability", (req, res) => void nestModuleAccess.setForUser(req, res));
+  (adminRoutes as unknown as express.Router).use("/module-access", moduleAccessAsBound);
+  moduleAccessRouter = moduleAccessAsBound;
 
   allRoutes = listRoutes(adminRoutes as never);
   const app = express();
@@ -143,6 +151,12 @@ beforeAll(async () => {
   const books = new AccountingReadsController(accountingReadHandlers);
   app.get("/api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history", ...guards, (req, res) => void books.ledgerAccountHistory(req, res));
   app.get("/api/v1/admin/accounting/journal-entries/:entryId", ...guards, (req, res) => void books.journalEntry(req, res));
+  // ADR-060: and the audit log (src/platform/audit-log), behind the same guards alone (src/routes/nest/binders/audit-log.ts).
+  const { auditLogHandlers } = await import("@/platform/audit-log/audit-log.module");
+  const { AuditLogController } = await import("@/platform/audit-log/presentation/audit-log.controller");
+  const audit = new AuditLogController(auditLogHandlers);
+  app.get("/api/v1/admin/audit-logs", ...guards, (req, res) => void audit.companyList(req, res));
+  app.get("/api/v1/admin/audit-logs/stats", ...guards, (req, res) => void audit.companyStats(req, res));
   app.use("/api/v1/admin", adminRoutes);
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: String(err) }));
   server = app.listen(0);

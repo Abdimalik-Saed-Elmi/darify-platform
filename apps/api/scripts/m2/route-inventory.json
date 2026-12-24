@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T04:14:49.609Z",
+  "takenAt": "2026-12-24T05:40:47.000Z",
   "totals": {
-    "registrations": 595,
+    "registrations": 585,
     "byMethod": {
       "GET": 453,
-      "POST": 97,
-      "PUT": 21,
+      "POST": 93,
+      "PUT": 16,
       "PATCH": 13,
-      "DELETE": 11
+      "DELETE": 10
     },
     "reads": 453,
-    "writes": 142,
+    "writes": 132,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1082,7 +1082,6 @@
     "DELETE /api/v1/admin/users/:userId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
-    "DELETE /api/v1/global/audit-logs/:id",
     "DELETE /api/v1/global/company/delete/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
@@ -1102,7 +1101,6 @@
     "PATCH /api/v1/manager/users/:userId/status",
     "PATCH /api/v1/manager/users/:userId/two-factor",
     "PATCH /api/v1/manager/users/:userId/unlock",
-    "POST /api/v1/admin/alarms/:id/seen",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
     "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
@@ -1117,7 +1115,6 @@
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment",
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
     "POST /api/v1/admin/associations/quota-preview",
-    "POST /api/v1/admin/automation/run/:jobName",
     "POST /api/v1/admin/bulk-utility-bills",
     "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
@@ -1141,7 +1138,6 @@
     "POST /api/v1/admin/sales/listings/:listingId/state",
     "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
     "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
-    "POST /api/v1/admin/settings/waafipay/test",
     "POST /api/v1/admin/sms/bulk",
     "POST /api/v1/admin/users",
     "POST /api/v1/admin/utility-companies",
@@ -1154,7 +1150,6 @@
     "POST /api/v1/auth/logout",
     "POST /api/v1/auth/refresh",
     "POST /api/v1/auth/verify-otp",
-    "POST /api/v1/global/alarms/:id/seen",
     "POST /api/v1/global/companies/:id/assign-plan",
     "POST /api/v1/global/companies/:id/extend-membership",
     "POST /api/v1/global/companies/:id/one-time-payment",
@@ -1199,11 +1194,6 @@
     "POST /api/v1/utility/bills/bulk",
     "POST /api/v1/utility/units/:unitId/send-pending-statement",
     "POST /api/v1/webhooks/hormuud/dlr",
-    "PUT /api/v1/admin/module-access/users/:userId/:capability",
-    "PUT /api/v1/admin/settings/automation",
-    "PUT /api/v1/admin/settings/company-profile",
-    "PUT /api/v1/admin/settings/lease-terms",
-    "PUT /api/v1/admin/settings/waafipay",
     "PUT /api/v1/admin/users/:userId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
@@ -1363,6 +1353,16 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/alarms",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/alarms/:id/seen",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
@@ -1381,6 +1381,26 @@
       "route": "GET /api/v1/admin/associations/buildings/:buildingId/attachments",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/audit-logs",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/audit-logs/stats",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/automation/jobs",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/automation/run/:jobName",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/branches",
@@ -2473,6 +2493,16 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/module-access",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/module-access/users/:userId/:capability",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/owners",
       "servedBy": "nest",
       "counted": "reads"
@@ -2788,9 +2818,34 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/settings/automation",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/automation",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/company-profile",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/company-profile",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "POST /api/v1/admin/settings/company-profile/logo",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/company-profile/timezones",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/admin/settings/email",
@@ -2858,6 +2913,16 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/settings/lease-terms",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/lease-terms",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/settings/notifications",
       "servedBy": "nest",
       "counted": "reads"
@@ -2899,6 +2964,21 @@
     },
     {
       "route": "POST /api/v1/admin/settings/sms/test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/waafipay",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/waafipay",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/waafipay/test",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -3179,6 +3259,46 @@
     },
     {
       "route": "GET /api/v1/auth/reservation-link/:token",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/alarms",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/alarms/:id/seen",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/audit-logs",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "DELETE /api/v1/global/audit-logs/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/audit-logs/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/audit-logs/entity/:entityType/:entityId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/audit-logs/stats",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/audit-logs/user/:userId",
       "servedBy": "nest",
       "counted": "reads"
     },

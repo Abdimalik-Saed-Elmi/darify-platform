@@ -15,12 +15,9 @@ import globalEntitlementRoutes from "@/routes/global/entitlementRoutes";
 import { getAllUsers, getUserById } from "@/controller/global/user/UserController";
 import { getGlobalDashboardOverview } from "@/controller/global/dashboard/DashboardController";
 import { getPlatformDashboard } from "@/controller/global/dashboard/PlatformDashboardController";
-import platformAlarmRoutes from "@/routes/global/alarmRoutes";
 import globalReportRoutes from "@/routes/global/report/Report.Routes";
 import paymentsRoutes from "@/routes/global/paymentsRoutes";
 import { getAdminPropertyDashboard } from "@/controller/admin/dashboard/DashboardController";
-import companyAlarmRoutes from "@/routes/admin/alarm/Alarm.Routes";
-import moduleAccessRoutes from "@/routes/admin/module-access/ModuleAccess.Routes";
 import { getManagerDashboard } from "@/controller/manager/ManagerController";
 import { getTenantDashboard } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerDashboard } from "@/controller/property-owner/PropertyOwnerController";
@@ -41,6 +38,10 @@ export const ported = [
   "GET /api/v1/global/plans/:id",
   "GET /api/v1/global/promo-codes",
   "GET /api/v1/global/promo-codes/:id/usages",
+  // ADR-060: the alarm lists (src/business/books/alarms) and module access (src/platform/entitlements); their Express routers are deleted.
+  "GET /api/v1/global/alarms",
+  "GET /api/v1/admin/alarms",
+  "GET /api/v1/admin/module-access",
 ] as const;
 
 export function mount(app: Express): void {
@@ -51,8 +52,8 @@ export function mount(app: Express): void {
    * and property-owner dashboards.
    *
    * The APPLICATION'S OWN ROUTERS are imported whole where they do not call the real `authenticate`
-   * themselves (alarmRoutes, report/Report.Routes, plansRoutes, overridesRoutes, paymentsRoutes,
-   * promoCodesRoutes, entitlementRoutes, admin Alarm.Routes, ModuleAccess.Routes); their write
+   * themselves (report/Report.Routes, plansRoutes, overridesRoutes, paymentsRoutes,
+   * promoCodesRoutes, entitlementRoutes); their write
    * registrations are mounted too and the comparator issues and enumerates GETs only. The two
    * dashboard routers that DO call `authenticate` on their own router (global dashboardRoutes.ts,
    * admin DashboardRoutes.ts) are BUILT HERE as m2-settings built settingsRoutes: the application's
@@ -78,7 +79,7 @@ export function mount(app: Express): void {
   globalDashboard.get("/overview", getGlobalDashboardOverview);
   globalDashboard.get("/platform", getPlatformDashboard);
   global.use("/dashboard", globalDashboard);
-  global.use("/alarms", platformAlarmRoutes);
+  // ADR-060: /alarms is NestJS's now (`ported` above).
   global.use("/reports", globalReportRoutes);
   // #153: /selling is NestJS's now (`ported` above); #204: and /plans and /promo-codes.
   global.use("/payments", paymentsRoutes);
@@ -95,8 +96,7 @@ export function mount(app: Express): void {
   adminDashboard.use(checkRole([UserRole.ADMIN]));
   adminDashboard.get("/", getAdminPropertyDashboard);
   admin.use("/dashboard", adminDashboard);
-  admin.use("/alarms", companyAlarmRoutes);
-  admin.use("/module-access", moduleAccessRoutes);
+  // ADR-060: /alarms and /module-access are NestJS's now (`ported` above).
   app.use("/api/v1/admin", admin);
 
   // manager: Manager.Routes.ts:59-62 then :64.

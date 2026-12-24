@@ -8,10 +8,7 @@ import { UserRole } from "@prisma/client";
 import companyUsersRoutes from "./user/CompanyUsers.Routes";
 import dashboardRoutes from "./dashboard/DashboardRoutes";
 import posRoutes from "./pos/Pos.Routes";
-import settingsRoutes from "./setting";
-import auditRoutes from "./audit/Audit.Routes";
 import reportRoutes from "./report/Report.Routes";
-import automationRoutes from "./automation/Automation.Routes";
 
 
 import chatRoutes from "./chat/Chat.Routes";
@@ -31,13 +28,6 @@ import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
 import salesDealRoutes from "./sales/Deal.Routes";
 // ----- brief 8 section H -----
 import salesTitleRoutes from "./sales/Title.Routes";
-// ----- brief 9 SW -----
-import moduleAccessRoutes from "./module-access/ModuleAccess.Routes";
-// ----- end brief 9 SW -----
-// ----- brief 16 PA -----
-// The owner's ruling B (14 November 2026): this Company's alarms, and marking one seen.
-import alarmRoutes from "./alarm/Alarm.Routes";
-// ----- end brief 16 PA -----
 
 
 const adminRoutes = Router();
@@ -136,8 +126,7 @@ adminRoutes.use("/associations", associationRoutes);
 // #108: /branches/:branchId/units (the legacy alias) is served by NestJS, every route of it.
 // #163: /branches/:branchId/maintenance-requests (the legacy alias) is served by NestJS, every route of it, behind the same pm write gate.
 
-// Company settings routes (admin only) - now with modular structure
-adminRoutes.use("/settings", settingsRoutes);
+// ADR-060: /settings is served by NestJS, every route of it (src/routes/nest/binders/company-settings.ts, portal-settings.ts, admin-settings.ts).
 adminRoutes.use("/chat", chatRoutes);
 // Expenses & expense categories (company-wide)
 // ADR-060: /expenses is served by NestJS (src/routes/nest/binders/expenses.ts), its pm write gate included.
@@ -159,11 +148,9 @@ adminRoutes.use("/utility-companies", utilityCompanyRoutes);
 // Bulk Utility Bills (in-house Utility Providers): owed to Suppliers, paid from Cash & Bank
 adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);
 // ADR-060: /supplier-accounts is served by NestJS (src/business/stock/supplier-accounts), every route of it.
-adminRoutes.use("/audit-logs", auditRoutes);
-// ----- the owner's ruling B ----- the alarm store the books write and nobody read
-adminRoutes.use("/alarms", alarmRoutes);
+// ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of them.
 adminRoutes.use("/reports", reportRoutes);
-adminRoutes.use("/automation", automationRoutes);
+// ADR-060: /automation is served by NestJS (src/platform/automation), every route of it.
 // Real Estate sales (brief 8 F), behind the sales module switch (Sales.Routes.ts)
 adminRoutes.use("/sales", salesRoutes);
 // Real Estate: sale Deals (brief 8 G), behind the sales module switch
@@ -173,7 +160,7 @@ adminRoutes.use("/sales/deals", salesDealRoutes);
 adminRoutes.use("/sales/title", salesTitleRoutes);
 // ----- brief 9 SW -----
 // Layer 2: the Company administrator grants Modules to its own users, within its Entitlement.
-adminRoutes.use("/module-access", moduleAccessRoutes);
+// ADR-060: /module-access is served by NestJS (src/platform/entitlements), every route of it.
 // ----- end brief 9 SW -----
 // ----- brief 15 B -----
 // Every route of /persons is served by NestJS: search, record and read one (#106, src/business/core/person), and "give this

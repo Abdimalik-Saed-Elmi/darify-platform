@@ -15,17 +15,18 @@ import { getManagerCommunication } from "@/controller/manager/ManagerController"
 import smsAdminRoutes, { smsManagerRoutes } from "@/routes/admin/sms/SmsAdmin.Routes";
 import outboundMessageRoutes from "@/routes/admin/message/OutboundMessage.Routes";
 import communicationAdminRoutes from "@/routes/admin/communication/CommunicationAdmin.Routes";
-import automationRoutes from "@/routes/admin/automation/Automation.Routes";
 import notificationRoutes from "@/routes/global/notificationRoutes";
 import hormuudWebhookRoutes from "@/routes/public/hormuudWebhook.routes";
 
 /**
- * ADR-060: the two reads of the WaafiPay webhooks are served by NestJS (src/routes/nest/binders/waafipay-webhooks.ts).
+ * ADR-060: the two reads of the WaafiPay webhooks are served by NestJS (src/routes/nest/binders/waafipay-webhooks.ts), and so is
+ * the list of automation jobs (src/platform/automation).
  * serve-aggregate.ts serves them through the production composition root and adds these claims to the route table.
  */
 export const ported = [
   "GET /api/v1/webhooks/waafipay/callback",
   "GET /api/v1/webhooks/waafipay/platform",
+  "GET /api/v1/admin/automation/jobs",
 ] as const;
 
 /**
@@ -58,7 +59,7 @@ export function mount(app: Express): void {
   admin.use("/sms", smsAdminRoutes);
   admin.use("/messages", outboundMessageRoutes);
   admin.use("/communication", communicationAdminRoutes);
-  admin.use("/automation", automationRoutes);
+  // ADR-060: /automation is served by NestJS; see `ported`.
   app.use("/api/v1/admin", admin);
 
   // manager: Manager.Routes.ts:59-62 then :65 and :92.

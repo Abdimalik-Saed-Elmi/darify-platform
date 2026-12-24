@@ -29,9 +29,6 @@ import dashboardRoutes from "./dashboardRoutes";
 import settingsRoutes from "./settingsRoutes";
 import integrationSettingsRoutes from "./integrationSettingsRoutes";
 import emailTemplatesRoutes from "./email-templates.Routes";
-import auditRoutes from "./auditRoutes";
-// The owner's ruling B (14 November 2026): the platform's process faults, and marking one seen.
-import platformAlarmRoutes from "./alarmRoutes";
 import notificationRoutes from "./notificationRoutes";
 import globalReportRoutes from "./report/Report.Routes";
 import billingRoutes from "./billingRoutes";
@@ -80,9 +77,8 @@ globalRoutes.use("/dashboard", dashboardRoutes);
 globalRoutes.use("/settings", settingsRoutes);
 globalRoutes.use("/settings/integrations", integrationSettingsRoutes);
 globalRoutes.use("/settings/email-templates", emailTemplatesRoutes);
-globalRoutes.use("/audit-logs", auditRoutes);
-// ----- the owner's ruling B -----
-globalRoutes.use("/alarms", platformAlarmRoutes);
+// ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of
+// them, behind this same chain.
 globalRoutes.use("/notifications", notificationRoutes);
 globalRoutes.use("/reports", globalReportRoutes);
 // #204: /plans and /promo-codes - the plan catalogue and the promo codes - are served by NestJS
