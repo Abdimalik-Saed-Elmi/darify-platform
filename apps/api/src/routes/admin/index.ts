@@ -5,7 +5,6 @@ import { requireWritableCompany } from "../../middlewares/company-access";
 import { UserRole } from "@prisma/client";
 
 // Import the route modules
-import posRoutes from "./pos/Pos.Routes";
 
 
 import financialRoutes from "./financial/Financial.Routes";
@@ -123,8 +122,7 @@ adminRoutes.use("/associations", associationRoutes);
 // ADR-060: /inventory/items is served by NestJS, every route of it (src/business/stock/inventory).
 // #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.
-// POS / Sales Terminal
-adminRoutes.use("/pos", posRoutes);
+// ADR-060: /pos is served by NestJS, every route of it (src/business/shop: till, products and product-category).
 // Financial module (accounts, invoices, payments, deposits)
 // ADR-060: GET /financial/owner-payments is served by NestJS (src/business/pm/owner-payments).
 adminRoutes.use("/financial", financialRoutes);
