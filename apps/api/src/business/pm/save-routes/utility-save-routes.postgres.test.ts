@@ -12,7 +12,7 @@
 import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
-import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
+import { realNow, type ReadAsk, type ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0c); // Hamar Homes
@@ -142,14 +142,17 @@ async function seed(app: SaveRouteApp) {
       total_amount: 300 + water, balance: 300 + water, status: "PENDING", invoice_date: day("2026-12-01"), due_date: day("2026-12-20"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at,
     });
   }
-  const charge = (id: string, key: Key, type: string, month: string, amount: number, extra: object = {}) =>
-    add("utility_charge", { id, company_id: companyOf(key), unit_id: UNIT[key], lease_id: LEASE[key], tenant_id: TENANT[key], type, period_start: day(`2026-${month}-01`), period_end: day(`2026-${month}-28`), amount, ...extra, ...at });
-  await charge(CHARGE.h1Reading, "h1", "ELECTRICITY", "10", 0, { utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1000, units_used: 0, rate_per_unit: 0.4, reading_date: day("2026-10-28") });
-  await charge(CHARGE.h1Billed, "h1", "WATER", "11", 9, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 6, units_used: 6, rate_per_unit: 1.5, invoice_id: INVOICE.h1Dec });
-  await charge(CHARGE.h2Water, "h2", "WATER", "10", 12.5, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 8.33, units_used: 8.33, rate_per_unit: 1.5 });
-  await charge(CHARGE.h2Waste, "h2", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
-  await charge(CHARGE.b1, "b1", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
-  await charge(CHARGE.foreign, "foreign", "WASTE", "10", 4, {});
+  // The list of charges is sorted by the period's end, then by the time a charge was made, newest first. Each charge is made
+  // at its own second, so that the charges of one month have one order and a page of them holds the same rows on every run.
+  const seededAt = realNow();
+  const charge = (id: string, key: Key, type: string, month: string, amount: number, secondsAgo: number, extra: object = {}) =>
+    add("utility_charge", { id, company_id: companyOf(key), unit_id: UNIT[key], lease_id: LEASE[key], tenant_id: TENANT[key], type, period_start: day(`2026-${month}-01`), period_end: day(`2026-${month}-28`), amount, created_at: new Date(seededAt - secondsAgo * 1000), ...extra, ...at });
+  await charge(CHARGE.h1Reading, "h1", "ELECTRICITY", "10", 0, 1, { utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1000, units_used: 0, rate_per_unit: 0.4, reading_date: day("2026-10-28") });
+  await charge(CHARGE.h1Billed, "h1", "WATER", "11", 9, 4, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 6, units_used: 6, rate_per_unit: 1.5, invoice_id: INVOICE.h1Dec });
+  await charge(CHARGE.h2Water, "h2", "WATER", "10", 12.5, 2, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 8.33, units_used: 8.33, rate_per_unit: 1.5 });
+  await charge(CHARGE.h2Waste, "h2", "WASTE", "10", 5.25, 3, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.b1, "b1", "WASTE", "10", 5.25, 0, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.foreign, "foreign", "WASTE", "10", 4, 5, {});
 
   // The water company's bills for h1: a draft for December, one sent for November, one paid and one cancelled.
   await add("utility_customer", { id: CUSTOMER.h1, company_id: C, utility_company_id: PROVIDER.waterCo, unit_id: UNIT.h1, building_id: HODAN, tenant_id: TENANT.h1, house_no: "H1", customer_name: "Tenant of h1", area: "Hodan Towers", ...at });

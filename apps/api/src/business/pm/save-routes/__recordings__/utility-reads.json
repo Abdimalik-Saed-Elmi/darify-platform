@@ -2085,6 +2085,43 @@
       "success": true,
       "data": [
         {
+          "id": "000000000000000000005201",
+          "type": "ELECTRICITY",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": 1000,
+          "currentReading": 1000,
+          "unitsUsed": 0,
+          "ratePerUnit": 0.4,
+          "amount": 0,
+          "readingDate": "2026-10-28T00:00:00.000Z",
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001201",
+          "leaseId": "000000000000000000004201",
+          "tenantId": "000000000000000000002201",
+          "utilityCompanyId": "000000000000000000008512",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "NOT_BILLED",
+          "unit": {
+            "id": "000000000000000000001201",
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002201",
+            "displayName": "Tenant of h1"
+          }
+        },
+        {
           "id": "000000000000000000005203",
           "type": "WATER",
           "periodStart": "2026-10-01T00:00:00.000Z",
@@ -2105,43 +2142,6 @@
           "leaseId": "000000000000000000004202",
           "tenantId": "000000000000000000002202",
           "utilityCompanyId": "000000000000000000008511",
-          "createdById": null,
-          "invoiceId": null,
-          "invoice": null,
-          "billing": "WAITING",
-          "unit": {
-            "id": "000000000000000000001202",
-            "unitNumber": "H2",
-            "building": {
-              "name": "Hodan Towers"
-            }
-          },
-          "tenant": {
-            "id": "000000000000000000002202",
-            "displayName": "Tenant of h2"
-          }
-        },
-        {
-          "id": "000000000000000000005204",
-          "type": "WASTE",
-          "periodStart": "2026-10-01T00:00:00.000Z",
-          "periodEnd": "2026-10-28T00:00:00.000Z",
-          "previousReading": null,
-          "currentReading": null,
-          "unitsUsed": null,
-          "ratePerUnit": null,
-          "amount": 5.25,
-          "readingDate": null,
-          "meterSerial": null,
-          "notes": null,
-          "isDeleted": false,
-          "createdAt": "<the real clock>",
-          "updatedAt": "2026-11-20T00:00:00.000Z",
-          "companyId": "000000000000000000000c0c",
-          "unitId": "000000000000000000001202",
-          "leaseId": "000000000000000000004202",
-          "tenantId": "000000000000000000002202",
-          "utilityCompanyId": "000000000000000000008513",
           "createdById": null,
           "invoiceId": null,
           "invoice": null,
@@ -5358,43 +5358,6 @@
       "success": true,
       "data": [
         {
-          "id": "000000000000000000005201",
-          "type": "ELECTRICITY",
-          "periodStart": "2026-10-01T00:00:00.000Z",
-          "periodEnd": "2026-10-28T00:00:00.000Z",
-          "previousReading": 1000,
-          "currentReading": 1000,
-          "unitsUsed": 0,
-          "ratePerUnit": 0.4,
-          "amount": 0,
-          "readingDate": "2026-10-28T00:00:00.000Z",
-          "meterSerial": null,
-          "notes": null,
-          "isDeleted": false,
-          "createdAt": "<the real clock>",
-          "updatedAt": "2026-11-20T00:00:00.000Z",
-          "companyId": "000000000000000000000c0c",
-          "unitId": "000000000000000000001201",
-          "leaseId": "000000000000000000004201",
-          "tenantId": "000000000000000000002201",
-          "utilityCompanyId": "000000000000000000008512",
-          "createdById": null,
-          "invoiceId": null,
-          "invoice": null,
-          "billing": "NOT_BILLED",
-          "unit": {
-            "id": "000000000000000000001201",
-            "unitNumber": "H1",
-            "building": {
-              "name": "Hodan Towers"
-            }
-          },
-          "tenant": {
-            "id": "000000000000000000002201",
-            "displayName": "Tenant of h1"
-          }
-        },
-        {
           "id": "000000000000000000005203",
           "type": "WATER",
           "periodStart": "2026-10-01T00:00:00.000Z",
@@ -5415,6 +5378,43 @@
           "leaseId": "000000000000000000004202",
           "tenantId": "000000000000000000002202",
           "utilityCompanyId": "000000000000000000008511",
+          "createdById": null,
+          "invoiceId": null,
+          "invoice": null,
+          "billing": "WAITING",
+          "unit": {
+            "id": "000000000000000000001202",
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          },
+          "tenant": {
+            "id": "000000000000000000002202",
+            "displayName": "Tenant of h2"
+          }
+        },
+        {
+          "id": "000000000000000000005204",
+          "type": "WASTE",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-28T00:00:00.000Z",
+          "previousReading": null,
+          "currentReading": null,
+          "unitsUsed": null,
+          "ratePerUnit": null,
+          "amount": 5.25,
+          "readingDate": null,
+          "meterSerial": null,
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "unitId": "000000000000000000001202",
+          "leaseId": "000000000000000000004202",
+          "tenantId": "000000000000000000002202",
+          "utilityCompanyId": "000000000000000000008513",
           "createdById": null,
           "invoiceId": null,
           "invoice": null,
