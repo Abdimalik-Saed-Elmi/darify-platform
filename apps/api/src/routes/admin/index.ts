@@ -5,7 +5,6 @@ import { requireWritableCompany } from "../../middlewares/company-access";
 import { UserRole } from "@prisma/client";
 
 // Import the route modules
-import companyUsersRoutes from "./user/CompanyUsers.Routes";
 import posRoutes from "./pos/Pos.Routes";
 
 
@@ -39,7 +38,7 @@ adminRoutes.use(authorize(UserRole.ADMIN));
 
 // Mount sub-routes
 // ADR-060: /dashboard is served by NestJS (src/routes/nest/binders/reports.ts).
-adminRoutes.use("/users", companyUsersRoutes);
+// ADR-060: /users is served by NestJS (src/platform/company-users), every route of it, on this mount and the manager's.
 
 // Units (company-wide read) + ownership — mount specific paths before generic `/units`
 /* ==========================================================================================

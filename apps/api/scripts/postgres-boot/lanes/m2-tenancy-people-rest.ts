@@ -7,13 +7,7 @@
  * union of the two route tables is the old lane's table (scripts/p2/lane-split/evidence/split-proof.json). The
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
-import { Router, type Express } from "express";
-import { UserRole } from "@prisma/client";
-import { requireWritableCompany } from "@/middlewares/company-access";
-import { checkRole } from "@/middlewares/roles";
-import { requireManagerScope } from "@/utils/manager-scope";
-import { authorize } from "@/middlewares/auth";
-import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
+import type { Express } from "express";
 
 /**
  * #203: the tenant reads of this lane are served by NestJS (src/business/pm/tenants, through
@@ -31,9 +25,14 @@ export const ported = [
   "GET /api/v1/admin/tenants/:tenantId/leases",
   "GET /api/v1/manager/unit-assignments",
   "GET /api/v1/manager/tenants/:tenantId/leases",
+  // ADR-060: src/platform/company-users; CompanyUsers.Routes.ts, the last router of this lane, is deleted.
+  "GET /api/v1/admin/users",
+  "GET /api/v1/admin/users/:userId",
+  "GET /api/v1/manager/users",
+  "GET /api/v1/manager/users/:userId",
 ] as const;
 
-export function mount(app: Express): void {
+export function mount(_app: Express): void {
   /*
    * M2 lane `m2-tenancy-people` (tickets 46 and 61): all 24 of the ticket's read routes are mounted -
    * #121: this half mounts all but facilities, unit types and persons (m2-tenancy-people-module).
@@ -51,13 +50,8 @@ export function mount(app: Express): void {
    * behaviour and Phase 1 ports faithfully; the predicate is ticket 43's. The fixture holds no RENEWED
    * lease, so a pass here says nothing about the predicate.
    */
-  const admin = Router();
-  admin.use(requireWritableCompany);
-  admin.use(authorize(UserRole.ADMIN));
-  admin.use("/users", companyUsersRoutes);
   // ADR-060: /unit-assignments and /tenants/:tenantId/leases are served by NestJS on both mounts; see `ported`.
-  // #203: /tenants/:tenantId/documents and /tenants are served by NestJS; see `ported`.
-  app.use("/api/v1/admin", admin);
+  // #203: /tenants/:tenantId/documents and /tenants are served by NestJS; so is /users. See `ported`: nothing is left to mount.
 
   /*
    * manager: Manager.Routes.ts:59-62 then :68, :75, :79-80, :87-89 - the same routers, under the
@@ -74,11 +68,5 @@ export function mount(app: Express): void {
    * (scripts/m2/expected-differences-tenancy-people.json, needsReviewer). Evidence of which
    * principals 500: docs/docs/findings/M2-tenancy-people-1201/mongo-500-evidence/probe-application-filters.txt.
    */
-  const manager = Router();
-  manager.use(requireWritableCompany);
-  manager.use(checkRole([UserRole.MANAGER]));
-  manager.use(requireManagerScope);
-  manager.use("/users", companyUsersRoutes);
-  // #203: /tenants/:tenantId/documents and /tenants are served by NestJS; see `ported`.
-  app.use("/api/v1/manager", manager);
+  // #203, ADR-060: every route of this half is served by NestJS; see `ported`.
 }
