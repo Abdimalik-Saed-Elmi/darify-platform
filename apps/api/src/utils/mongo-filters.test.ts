@@ -350,6 +350,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         "controller/admin/message/OutboundMessageController.ts OutboundMessage.relatedType",
         "controller/admin/message/OutboundMessageController.ts OutboundMessage.relatedType",
         "controller/admin/sms/SmsAdminController.ts SmsMessage.relatedEntityType",
+        "services/sms/sms-visible-messages.ts SmsMessage.relatedEntityType",
       ].sort(),
     );
     expect(any).toBe(sites.length);
