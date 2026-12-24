@@ -3,9 +3,8 @@ import { authenticate } from "@/middlewares/auth";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { UserRole } from "@prisma/client";
-import { requireManagerScope, requireManagerTenantVisible, requireManagerVisibleTenantIds } from "@/utils/manager-scope";
+import { requireManagerScope } from "@/utils/manager-scope";
 
-import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
@@ -49,17 +48,8 @@ router.use(requireManagerScope);
 // ADR-060: /inventory/items is served by NestJS, every route of it (src/business/stock/inventory).
 // #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/business/stock/reference-lists);
 // so are /inventory/categories and /pos/products/categories.
-// SECURITY #26 (owner's ruling, 6 Dec 2026): the POS routes that name one tenant refuse a tenant outside the
-// manager's buildings. A route guard, not an in-handler call, because shop code may not import pm.
-const posTenantInPath = requireManagerTenantVisible((req) => req.params.tenantId);
-router.get("/pos/tenant-units/:tenantId", posTenantInPath);
-router.get("/pos/ledger/:tenantId", posTenantInPath);
-router.post("/pos/ledger/:tenantId/payments", posTenantInPath);
-router.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantId));
-// SECURITY #150 item 3: the Shop Accounts list is filtered to the Tenants the manager may see. The sales
-// reads (GET /pos/sales, /pos/sales/:saleId) are scoped in the handler by the sale's Unit's Building.
-router.get("/pos/ledger", requireManagerVisibleTenantIds);
-router.use("/pos", posRoutes);
+// ADR-060: /pos is served by NestJS, every route of it (src/business/shop); the guards of the routes that name a tenant are
+// src/routes/nest/binders/till.ts's TILL_MANAGER_GUARDS.
 // ADR-060: GET /financial/owner-payments is served by NestJS (src/business/pm/owner-payments).
 router.use("/financial", financialRoutes);
 router.use("/reports", reportRoutes);
