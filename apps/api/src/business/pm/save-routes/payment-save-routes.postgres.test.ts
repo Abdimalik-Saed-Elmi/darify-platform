@@ -1146,6 +1146,56 @@ const also = [
     },
   },
   {
+    title: "a tenant who leases in two Buildings, the stored picture: a manager is not given one that is the file of the other Building's document, an admin is",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const file = "https://files.example.test/Both-Picture.png";
+      const store = (url: string) => app.raw.$executeRawUnsafe(`UPDATE tenant SET photo_url = '${url}' WHERE id = '${BOTH}'`);
+      const id = hexId(0x6b01);
+      await app.insert("document", { id, company_id: C, tenant_id: BOTH, lease_id: hexId(0x1a02), name: "Picture", file_name: "p.png", type: "PASSPORT_PHOTO", url: file, file_size: 1, file_type: "image/png", uploaded_by_id: ADMIN.id, updated_at: NOW });
+      const seen: Record<string, unknown> = {};
+      for (const [which, url, change] of [
+        ["the file of BAKARA's document", file, null],
+        ["the same file, written with a query", `${file}?v=2`, null],
+        ["the file of BAKARA's document that names no tenant", file, `UPDATE document SET tenant_id = NULL WHERE id = '${id}'`],
+        ["a file of no document", "https://files.example.test/own.png", null],
+      ] as const) {
+        await store(url);
+        if (change) await app.raw.$executeRawUnsafe(change);
+        for (const [actor, mount, whose] of [[MANAGER, "manager", "HODAN"], [OTHER_MANAGER, "manager", "BAKARA"], [ADMIN, "admin", "all"]] as const) {
+          const one = `/${mount}/tenants/${BOTH}`;
+          const given = async (method: string, to: string, body?: object) => (await ok(app.request(actor, method, to, body))).body!.data;
+          const page = (await given("GET", one)) as { photoUrl: string | null };
+          const [listed] = (await given("GET", `/${mount}/tenants?search=Both`)) as { photoUrl: string | null }[];
+          const saved = (await given("PUT", one, { occupation: "Trader" })) as { photoUrl: string | null };
+          // The page and the list give the document's own address first; the answer to a save gives the stored one.
+          seen[`${which}: ${whose}`] = [page.photoUrl, listed.photoUrl, saved.photoUrl];
+        }
+      }
+      const NONE = [null, null, null];
+      const [asStored, own] = [`${file}?v=2`, "https://files.example.test/own.png"];
+      expect(seen).toEqual({
+        "the file of BAKARA's document: HODAN": NONE,
+        "the file of BAKARA's document: BAKARA": [file, file, file],
+        "the file of BAKARA's document: all": [file, file, file],
+        "the same file, written with a query: HODAN": NONE,
+        "the same file, written with a query: BAKARA": [file, file, asStored],
+        "the same file, written with a query: all": [file, file, asStored],
+        "the file of BAKARA's document that names no tenant: HODAN": NONE,
+        "the file of BAKARA's document that names no tenant: BAKARA": [file, file, file],
+        "the file of BAKARA's document that names no tenant: all": [file, file, file],
+        "a file of no document: HODAN": [own, own, own],
+        "a file of no document: BAKARA": [own, own, own],
+        "a file of no document: all": [own, own, own],
+      });
+
+      // The answer to a new portal login holds the tenant too.
+      await store(file);
+      const login = await ok(app.request(MANAGER, "POST", `/manager/tenants/${BOTH}/create-user`, { name: "Both", email: "both@example.test", password: "Stand-in-1234!" }), 201);
+      expect((login.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl).toBeNull();
+    },
+  },
+  {
     title: "a tenant who leases in two Buildings, deleted: refused while either lease runs, and a manager is told of a lease in his own Building only",
     async run(app: SaveRouteApp) {
       await leaseInBothBuildings(app);

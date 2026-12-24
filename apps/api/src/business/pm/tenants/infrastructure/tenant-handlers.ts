@@ -6,7 +6,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerTenantVisibleWhere, tenantDocumentIdsInBuildings, tenantMoneyInBuildings } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, fileUrlsOutsideBuildings, managerTenantVisibleWhere, tenantDocumentIdsInBuildings, tenantMoneyInBuildings } from "@/utils/manager-scope";
 import { assertTenantInCompany } from "@/utils/tenant-access";
 import { syncTenantPerson } from "@/business/pm/person-links";
 import {
@@ -23,6 +23,7 @@ import {
 import { computeOutstandingBreakdownBulk } from "@/services/report/outstanding.service";
 import {
   loadCompanyFileUrlIndex,
+  normalizeFileUrl,
   pickSafePhotoUrl,
   redactUnsafeFileUrls,
 } from "@/utils/tenant-identity-files";
@@ -35,6 +36,14 @@ interface Request extends ExpressRequest {
     companyId?: string;
     name?: string;
   };
+}
+
+/** A stored picture as the reader is given it: a manager is not given the file of a document of another Building. */
+async function storedPictureFor(req: Request, companyId: string) {
+  const managedBuildingIds = req.managerScope?.buildingIds;
+  if (!managedBuildingIds) return (url: string | null) => url;
+  const outside = new Set((await fileUrlsOutsideBuildings(companyId, managedBuildingIds)).map(normalizeFileUrl));
+  return (url: string | null) => (url && outside.has(normalizeFileUrl(url)) ? null : url);
 }
 
 export const listTenants = async (req: Request, res: Response) => {
@@ -205,11 +214,13 @@ export const listTenants = async (req: Request, res: Response) => {
     const managedDocumentIds =
       managedBuildingIds && new Set(await tenantDocumentIdsInBuildings(companyId, tenants.map((t) => t.id), managedBuildingIds));
 
+    const storedPicture = await storedPictureFor(req, companyId);
+
     const data = tenants.map((tenant) => ({
       ...tenant,
       photoUrl: pickSafePhotoUrl(
         tenant.id,
-        tenant.photoUrl,
+        storedPicture(tenant.photoUrl),
         (fileIndex.documentsByTenantId.get(tenant.id) ?? []).filter((d) => !managedDocumentIds || managedDocumentIds.has(d.id)),
         fileIndex.owners,
       ),
@@ -316,6 +327,7 @@ export const getTenant = async (req: Request, res: Response) => {
       loadCompanyFileUrlIndex(companyId),
     ]);
 
+    const storedPicture = await storedPictureFor(req, companyId);
     const leaseIds = [...new Set(leaseTenants.map((leaseTenant) => leaseTenant.leaseId))];
 
     let totalOutstanding = 0;
@@ -482,7 +494,7 @@ export const getTenant = async (req: Request, res: Response) => {
         documents: redactUnsafeFileUrls(documents, tenantId, fileIndex.owners),
         photoUrl: pickSafePhotoUrl(
           tenantId,
-          tenant.photoUrl,
+          storedPicture(tenant.photoUrl),
           documents,
           fileIndex.owners,
         ),
@@ -870,9 +882,10 @@ export const updateTenant = async (req: Request, res: Response) => {
       metadata: { module: "admin-tenants" },
     });
 
+    const storedPicture = await storedPictureFor(req, companyId);
     return res.status(200).json({
       success: true,
-      data: updated,
+      data: { ...updated, photoUrl: storedPicture(updated.photoUrl) },
       message: "Tenant updated successfully",
     });
   } catch (error) {
@@ -1013,11 +1026,12 @@ export const createTenantUser = async (req: Request, res: Response) => {
       metadata: { module: "admin-tenants" },
     });
 
+    const storedPicture = await storedPictureFor(req, companyId);
     return res.status(201).json({
       success: true,
       data: {
         user: result.user,
-        tenant: result.tenant,
+        tenant: { ...result.tenant, photoUrl: storedPicture(result.tenant.photoUrl) },
       },
       message: "Tenant portal user created successfully",
     });
