@@ -188,6 +188,17 @@ function mapCompanyUser<T extends CompanyUserRecord>(user: T) {
   };
 }
 
+/**
+ * A login as the list and the one read answer it. To a manager, another login's Buildings are only those he manages himself; his
+ * own are all there, and an administrator gets every one.
+ */
+function companyUserFor<T extends CompanyUserRecord & { id: string; staffAssignments: Array<{ buildingId: string }> }>(req: Request, user: T) {
+  const answer = mapCompanyUser(user);
+  const his = req.managerScope?.buildingIds;
+  if (!his || user.id === req.user?.id) return answer;
+  return { ...answer, staffAssignments: user.staffAssignments.filter((a) => his.includes(a.buildingId)) };
+}
+
 async function assertTenantLinkable(
   tenantId: string,
   companyId: string,
@@ -322,7 +333,7 @@ export const getCompanyUsers = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: users.map(mapCompanyUser),
+      data: users.map((user) => companyUserFor(req, user)),
     });
   } catch (error) {
     logger.error("Error fetching company users:", error);
@@ -349,7 +360,7 @@ export const getCompanyUserById = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "User not found" });
     }
 
-    return res.status(200).json({ success: true, data: mapCompanyUser(user) });
+    return res.status(200).json({ success: true, data: companyUserFor(req, user) });
   } catch (error) {
     logger.error("Error fetching company user:", error);
     return res.status(500).json({

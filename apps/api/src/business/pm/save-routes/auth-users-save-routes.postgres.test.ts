@@ -1544,6 +1544,24 @@ const lockAlso = [
 ];
 
 const also = [
+  {
+    title: "a manager reads a colleague who also manages another Building: of the colleague's Buildings, only his own; an administrator reads both",
+    async run(app: SaveRouteApp) {
+      // Mahad manages Hodan with Hassan, and now Bakara too, which Hassan does not manage.
+      await app.raw.$executeRawUnsafe(`INSERT INTO staff_assignment (id, company_id, user_id, building_id, role, is_active, is_deleted, created_at, updated_at) SELECT $1, company_id, user_id, $2, role, true, false, created_at, updated_at FROM staff_assignment WHERE user_id = $3 AND building_id = $4`, hexId(0xa5f1), BAKARA, STAFF.id, HODAN);
+      const buildingsOf = async (who: Actor, mount: string, login: Actor) => {
+        const list = await ok(app.request(who, "GET", `/${mount}/users`));
+        const one = await ok(app.request(who, "GET", `/${mount}/users/${login.id}`));
+        const listed = list.body?.data.find((u: { id: string }) => u.id === login.id);
+        expect(listed, "the list and the one read say the same").toEqual(one.body?.data);
+        return (listed.staffAssignments as Array<{ buildingId: string; building: { id: string } }>).map((a) => (expect(a.building.id).toBe(a.buildingId), a.buildingId)).sort();
+      };
+      expect(await buildingsOf(MANAGER, "manager", STAFF)).toEqual([HODAN]);
+      expect(await buildingsOf(OTHER_MANAGER, "manager", STAFF)).toEqual([BAKARA]);
+      expect(await buildingsOf(STAFF, "manager", STAFF)).toEqual([HODAN, BAKARA].sort());
+      expect(await buildingsOf(ADMIN, "admin", STAFF)).toEqual([HODAN, BAKARA].sort());
+    },
+  },
   ...appAlso,
   ...lockAlso,
   {
