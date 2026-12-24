@@ -67,6 +67,11 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // docs/docs/findings/M2-messaging-webhooks-1202/isset/isset-sms-outbound.json.
   ["SmsMessage.relatedEntityType", "null"],
   ["OutboundMessage.relatedType", "null"],
+  // sms-manager-scope.ts, "names no Building": a message with no Building and no batch, a batch with no Building. All three nullable,
+  // no default, and left out when the row is made without one, so absent and NULL are the same state. Not measured on MongoDB.
+  ["SmsMessage.buildingId", "null"],
+  ["SmsMessage.batchId", "null"],
+  ["SmsBatch.buildingId", "null"],
   // M2 ticket 59 (the inline isSet sites): each measured CLEAN on m2_iis_pg from a planted lane copy
   // (absent -> NULL, null -> NULL, value -> value; all nullable), docs/docs/findings/M2-inline-isset-1202/measure-clean/.
   ["ExpenseCategory.ledgerAccountId", "null"],

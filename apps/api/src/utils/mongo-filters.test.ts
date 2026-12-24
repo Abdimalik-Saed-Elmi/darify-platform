@@ -54,6 +54,10 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn on the SMS / outbound logs.
     ["SmsMessage", "relatedEntityType"],
     ["OutboundMessage", "relatedType"],
+    // sms-manager-scope.ts, "names no Building"; nullable, no default, left out at creation when not known. Not measured on MongoDB.
+    ["SmsMessage", "buildingId"],
+    ["SmsMessage", "batchId"],
+    ["SmsBatch", "buildingId"],
     // M2 ticket 59: the inline isSet sites, each measured CLEAN (M2-inline-isset-1202/measure-clean/).
     ["ExpenseCategory", "ledgerAccountId"],
     ["SaleProduct", "baseUnitId"],
