@@ -1007,7 +1007,8 @@ const sharePaid = (collected: string, unpaid: string) =>
 
 /**
  * One tenant with a lease in each Building: rent 111 in HODAN (11 paid), 222 in BAKARA (22 paid), an open Invoice for each.
- * Made by the cases that need it, so no recorded answer meets it.
+ * BAKARA's Invoice names no Building of its own: its Unit's Building places it. Made by the cases that need it, so no
+ * recorded answer meets it.
  */
 const BOTH = hexId(0x2a01);
 async function leaseInBothBuildings(app: SaveRouteApp) {
@@ -1022,7 +1023,7 @@ async function leaseInBothBuildings(app: SaveRouteApp) {
     await app.insert("lease", { id, company_id: C, unit_id: id, status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2026-12-31"), rent_amount: rent, billing_period_months: 1, currency: "USD", ...at });
     await app.insert("lease_tenant", { id, company_id: C, lease_id: id, tenant_id: BOTH, role: "PRIMARY", ...at });
     await app.insert("rent_schedule", { id, company_id: C, lease_id: id, period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), due_date: day("2026-12-05"), expected_amount: rent, paid_amount: 0, status: "OVERDUE", ...at });
-    await app.insert("invoice", { id, company_id: C, invoice_number: `BOTH-${n}`, lease_id: id, unit_id: id, tenant_id: BOTH, building_id: building, rent_amount: rent, total_amount: rent, balance: rent, status: "OVERDUE", invoice_date: day("2026-12-01"), due_date: day("2026-12-05"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at });
+    await app.insert("invoice", { id, company_id: C, invoice_number: `BOTH-${n}`, lease_id: id, unit_id: id, tenant_id: BOTH, building_id: building === BAKARA ? null : building, rent_amount: rent, total_amount: rent, balance: rent, status: "OVERDUE", invoice_date: day("2026-12-01"), due_date: day("2026-12-05"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at });
     await (await db()).$transaction((tx) => syncInvoiceBooks(tx, { companyId: C, invoiceId: id }));
     await ok(app.request(ADMIN, "POST", "/admin/financial/payments", { invoiceId: id, tenantId: BOTH, amount: 11 * n, paymentMethodId: METHOD.bank, accountId: CASH.bank, paymentMonth: "2026-12", paidAt: "2026-12-10" }), 201);
   }
@@ -1045,6 +1046,23 @@ const also = [
         [["BOTH-1"], ["both-1"], 100],
         [["BOTH-2"], ["both-2"], 200],
         [["BOTH-1", "BOTH-2"], ["both-1", "both-2"], 300],
+      ]);
+    },
+  },
+  {
+    title: "a tenant who leases in two Buildings, the list of tenants: a manager is given his own Building's lease, an admin both",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const seen: unknown[] = [];
+      for (const [actor, mount] of READERS) {
+        const answer = await ok(app.request(actor, "GET", `/${mount}/tenants?search=Both`));
+        const tenants = answer.body!.data as { id: string; leaseTenants: { lease: { unit: { unitNumber: string; building: { id: string } } } }[] }[];
+        seen.push(tenants.map((t) => [t.id, t.leaseTenants.map(({ lease }) => [lease.unit.unitNumber, lease.unit.building.id]).sort()]));
+      }
+      expect(seen).toEqual([
+        [[BOTH, [["both-1", HODAN]]]],
+        [[BOTH, [["both-2", BAKARA]]]],
+        [[BOTH, [["both-1", HODAN], ["both-2", BAKARA]]]],
       ]);
     },
   },
