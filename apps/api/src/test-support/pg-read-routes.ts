@@ -25,7 +25,7 @@ export type ReadAsk = {
   /** Who asks. Not given: the mount's usual sender. null: nobody is signed in. */
   actor?: Actor | null;
   params?: Record<string, string>;
-  /** The path as it is sent, below the mount, where its spelling is what is asked (a trailing slash). Default: the route's own. */
+  /** The path as it is sent, below the mount, where its spelling is what is asked (a trailing slash). Default: the route's own. Only its case and a trailing slash may differ. */
   path?: string;
   query?: string;
   /** The mounts this ask is sent on, where it is not every mount of its route. */
@@ -110,11 +110,16 @@ export function readCoverageProblems(group: RegExp, asked: string[], named: Reco
   return problems;
 }
 
-/** What a route's asks must hold at least, by the words of their `why`. */
+/** What is wrong with a route's asks: none, two of one `why`, or a `path` that is more than another spelling of the route's. */
 export function askProblems(c: ReadRouteCase): string[] {
   const whys = c.asks.map((a) => a.why);
   const problems: string[] = [];
   if (new Set(whys).size !== whys.length) problems.push(`${c.route}: two asks share a "why"`);
   if (!c.asks.length) problems.push(`${c.route}: no ask`);
+  // Its :params stay as they are written in the route: a value there could be the path of another route.
+  const own = c.route.split(" ")[1].toLowerCase();
+  for (const { why, path: sent } of c.asks) {
+    if (sent !== undefined && sent.toLowerCase().replace(/\/$/, "") !== own) problems.push(`${c.route}: "${why}" is sent to ${sent}, which is not the route's path`);
+  }
   return problems;
 }

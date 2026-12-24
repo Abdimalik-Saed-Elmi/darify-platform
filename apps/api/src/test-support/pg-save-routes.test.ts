@@ -1,5 +1,6 @@
 /** The judges of pg-save-routes.ts, each shown to catch what it is for. The requests themselves need a PostgreSQL. */
 import { describe, expect, it } from "vitest";
+import { askProblems } from "./pg-read-routes";
 import { changesOf, coverageProblems, figures, ledgerFaults, said, type Snapshot } from "./pg-save-routes";
 
 describe("coverageProblems", () => {
@@ -25,6 +26,19 @@ describe("coverageProblems", () => {
   });
   it("fails when the group's pattern matches nothing", () => {
     expect(problems([], {}, /nothing/)).toHaveLength(1);
+  });
+});
+
+describe("askProblems", () => {
+  const problems = (path: string) => askProblems({ route: "GET /things/:id", asks: [{ why: "spelt another way", path }] });
+
+  it("a path that is the route's own, in another case or with a trailing slash, is no problem", () => {
+    for (const path of ["/things/:id", "/things/:id/", "/THINGS/:id"]) expect(problems(path)).toEqual([]);
+  });
+  it("names a path that is not the route's, or that another route may answer", () => {
+    for (const path of ["/others/:id", "/things", "/things/:id/lines", "/things/latest", "/things/:id//"]) {
+      expect(problems(path)).toEqual([`GET /things/:id: "spelt another way" is sent to ${path}, which is not the route's path`]);
+    }
   });
 });
 
