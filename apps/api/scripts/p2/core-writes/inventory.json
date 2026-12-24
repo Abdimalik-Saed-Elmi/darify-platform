@@ -4,7 +4,7 @@
     "classes.json": "b2db1ece29daae0c7ed3ac89677847c06045d010ad530d94d3e97b85a7e5309e",
     "observations.json": "ec119adda9697467920a1ed1ff1dc14becec8a5d553be13e52dc5fd39f8055f1",
     "docs/scripts/money-verdicts/verdicts.json": "9f5f2a95b84233ed4732708ac80084378dbcd1ac4f9f553c6fc50a2960f83833",
-    "apps/api/scripts/m2/route-inventory.json": "4f1bebece088e5fd0d0a13402f524ac09d62b16adc689bb0f0d6d1c52f44dc71"
+    "apps/api/scripts/m2/route-inventory.json": "3c2dd51ab52f3963043b20e35044a2c7aff020696bd4a3123d9cc5c9c4ea0e32"
   },
   "totals": {
     "registrations": 0,
@@ -24,8 +24,8 @@
   "routes": [],
   "agreesWithM2RouteInventory": {
     "file": "apps/api/scripts/m2/route-inventory.json (writesExcluded, under the module's mount prefixes)",
-    "writesThere": 48,
-    "writesInThisWalk": 50,
+    "writesThere": 43,
+    "writesInThisWalk": 45,
     "onlyInM2": [],
     "onlyInWalk": []
   },
@@ -111,10 +111,6 @@
       "reason": "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills: sends a Unit's statement of unpaid bills)"
     },
     {
-      "key": "PUT /api/v1/admin/settings/company-profile",
-      "reason": "money, a later Phase 3 slice (#233: company-profile writes the Company's currency and time zone; CompanyProfile.Routes.ts; M14 company settings)"
-    },
-    {
       "key": "PUT /api/v1/utility/bills/:billId",
       "reason": "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills: amends a bill)"
     }
@@ -141,15 +137,11 @@
       "POST /api/v1/admin/sales/deals/:dealId/reserve",
       "POST /api/v1/admin/sales/deals/:dealId/start-closing",
       "POST /api/v1/admin/sales/deals/:dealId/withdraw",
-      "POST /api/v1/admin/settings/waafipay/test",
       "POST /api/v1/manager/pos/ledger/:tenantId/payments",
       "POST /api/v1/manager/pos/ledger/:tenantId/payments",
       "POST /api/v1/manager/pos/sales",
       "POST /api/v1/manager/pos/sales",
-      "POST /api/v1/manager/pos/sales/:saleId/void",
-      "PUT /api/v1/admin/settings/automation",
-      "PUT /api/v1/admin/settings/lease-terms",
-      "PUT /api/v1/admin/settings/waafipay"
+      "POST /api/v1/manager/pos/sales/:saleId/void"
     ]
   }
 }
