@@ -1198,14 +1198,35 @@ const also = [
       ].map((a) => (a.body!.data as { photoUrl: string | null }).photoUrl);
       const [inList] = (await ok(app.request(MANAGER, "GET", "/manager/tenants?search=Both"))).body!.data as { photoUrl: string | null }[];
       expect([...both, inList.photoUrl]).toEqual([file, file, file]);
-      await app.raw.$executeRawUnsafe(`DELETE FROM document WHERE id = '${hexId(0x6b02)}'`);
 
-      // The answer to a new portal login holds the tenant too.
-      const login = await ok(app.request(MANAGER, "POST", `/manager/tenants/${BOTH}/create-user`, { name: "Both", email: "both@example.test", password: "Stand-in-1234!" }), 201);
-      expect((login.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl).toBeNull();
-      await app.raw.$executeRawUnsafe(`UPDATE tenant SET user_id = NULL WHERE id = '${BOTH}'`);
-      const byAdmin = await ok(app.request(ADMIN, "POST", `/admin/tenants/${BOTH}/create-user`, { name: "Both", email: "both-2@example.test", password: "Stand-in-1234!" }), 201);
-      expect((byAdmin.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl).toBe(file);
+      // The answer to a new portal login holds the tenant too: with that document, without it, and to the admin.
+      const login = async (actor: typeof ADMIN, mount: string, email: string) => {
+        const made = await ok(app.request(actor, "POST", `/${mount}/tenants/${BOTH}/create-user`, { name: "Both", email, password: "Stand-in-1234!" }), 201);
+        await app.raw.$executeRawUnsafe(`UPDATE tenant SET user_id = NULL WHERE id = '${BOTH}'`);
+        return (made.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl;
+      };
+      expect(await login(MANAGER, "manager", "both@example.test")).toBe(file);
+      await app.raw.$executeRawUnsafe(`DELETE FROM document WHERE id = '${hexId(0x6b02)}'`);
+      expect(await login(MANAGER, "manager", "both-2@example.test")).toBeNull();
+      expect(await login(ADMIN, "admin", "both-3@example.test")).toBe(file);
+    },
+  },
+  {
+    title: "one file that is another Building's document and another tenant's own: a manager is not given it as the first tenant's picture, on the list as on his page",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const file = `https://files.example.test/tenants/${BOTH}/Shared-Picture.png`;
+      await app.raw.$executeRawUnsafe(`UPDATE tenant SET photo_url = '${file}' WHERE id = '${BOTH}'`);
+      const document = (id: string, extra: object) => app.insert("document", { id, company_id: C, name: "Paper", file_name: "p.png", type: "OTHER", url: file, file_size: 1, file_type: "image/png", uploaded_by_id: ADMIN.id, updated_at: NOW, ...extra });
+      await document(hexId(0x6b11), { tenant_id: BOTH, lease_id: hexId(0x1a02) }); // BAKARA's, of BOTH
+      await document(hexId(0x6b12), { tenant_id: TENANT.owned }); // the other tenant's own, tied to nothing
+      const seen: Record<string, unknown> = {};
+      for (const [actor, mount, whose] of [[MANAGER, "manager", "HODAN"], [ADMIN, "admin", "all"]] as const) {
+        const listed = (await ok(app.request(actor, "GET", `/${mount}/tenants?limit=100`))).body!.data as { id: string; photoUrl: string | null }[];
+        const page = (await ok(app.request(actor, "GET", `/${mount}/tenants/${BOTH}`))).body!.data as { photoUrl: string | null };
+        seen[whose] = { otherIsListed: listed.some((t) => t.id === TENANT.owned), list: listed.find((t) => t.id === BOTH)!.photoUrl, page: page.photoUrl };
+      }
+      expect(seen).toEqual({ HODAN: { otherIsListed: true, list: null, page: null }, all: { otherIsListed: true, list: file, page: file } });
     },
   },
   {
@@ -1246,6 +1267,10 @@ const also = [
           list: ["BAKARA, HODAN's Unit and lease", "HODAN", "HODAN, BAKARA's Unit", "newer"],
         },
       });
+      // The admin's answer, key by key and in its order: the newest first.
+      const adminUnit = (await ok(app.request(ADMIN, "GET", `/admin/units/${one}`))).body!.data as { documents: object[] };
+      expect(adminUnit.documents.map((d) => Object.values(d)[1])).toEqual(["BAKARA, HODAN's Unit and lease", "HODAN, BAKARA's lease", "HODAN"]);
+      expect(adminUnit.documents.map((d) => Object.keys(d))).toEqual(Array(3).fill(["id", "name", "fileName", "type", "url", "fileSize", "fileType", "uploadedAt"]));
       // The other manager, of BAKARA, on his own pages.
       const his = [
         await names(OTHER_MANAGER, `/manager/buildings/${BAKARA}`, page),
