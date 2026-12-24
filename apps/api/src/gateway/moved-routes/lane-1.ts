@@ -19,7 +19,7 @@ export const LANE_1_MOVED: readonly string[] = [
   "GET /api/v1/manager/financial/payments/:paymentId/receipt-context",
   "POST /api/v1/manager/financial/payments/:paymentId/send-receipt",
   "POST /api/v1/manager/financial/payments/:paymentId/refund-waafi",
-  // Invoices, the rest of them: every /invoices write that was still on Express, on both mounts. waafi-status stays there.
+  // Invoices, the rest of them: every /invoices write that was still on Express, on both mounts.
   "POST /api/v1/admin/financial/invoices/bulk-generate",
   "POST /api/v1/admin/financial/invoices/auto-generate",
   "POST /api/v1/admin/financial/invoices",
@@ -72,4 +72,7 @@ export const LANE_1_MOVED: readonly string[] = [
   "POST /api/v1/manager/financial/utility-charges/invoice-pending",
   "POST /api/v1/manager/financial/utility-charges",
   "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
+  // The status of a WaafiPay payment, the last /invoices route.
+  "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
+  "GET /api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
 ];

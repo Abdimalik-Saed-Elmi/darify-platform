@@ -1375,7 +1375,7 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/accounting/payments/",
-  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments/|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-cancel|waafi-settle)(/|$))",
+  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments/|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
   "(admin|manager)/settings/waafipay(/|$)",
@@ -1407,7 +1407,27 @@ const ONE_PAYMENT = [
   { why: "a manager of another Building", actor: OTHER_MANAGER, mounts: ["manager" as const], ...ofPayment(PAYMENT.cash) },
   ...[...OF_D, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN].map((a) => ({ ...a, ...ofPayment(PAYMENT.cash) })),
 ];
+const ofStatus = (invoiceId: string, referenceId: string) => ({ params: { invoiceId, referenceId } });
+/** The module gate stops saves only: a read passes it. */
+const OF_S = [
+  { why: "the admin of a Company whose Property Management is suspended", actor: S_ADMIN, mounts: ["admin" as const] },
+  { why: "the manager of a Company whose Property Management is suspended", actor: S_MANAGER, mounts: ["manager" as const] },
+];
 const reads: ReadRouteCase[] = [
+  {
+    // An attempt already settled, so no ask changes a table. What a read of an open attempt settles, and that nobody else's read does: `also`.
+    route: "GET /financial/invoices/:invoiceId/waafi-status/:referenceId",
+    asks: [
+      { why: "a payment WaafiPay took", ...ofStatus(INVOICE.waafi, REF.waafi) },
+      { why: "under another Invoice of the Company", ...ofStatus(INVOICE.due, REF.waafi) },
+      { why: "under an Invoice of a Building this manager has not", ...ofStatus(INVOICE.bakara, REF.waafi) },
+      { why: "under another Company's Invoice", ...ofStatus(INVOICE.foreign, REF.waafi) },
+      { why: "bad input: a reference that is none", ...ofStatus(INVOICE.waafi, "nonsense") },
+      { why: "bad input: an Invoice that is none", ...ofStatus("nonsense", REF.waafi) },
+      { why: "a manager of another Building", actor: OTHER_MANAGER, mounts: ["manager" as const], ...ofStatus(INVOICE.waafi, REF.waafi) },
+      ...[...OF_D, ...OF_S, MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN].map((a) => ({ ...a, ...ofStatus(INVOICE.waafi, REF.waafi) })),
+    ],
+  },
   {
     route: "GET /financial/payments",
     asks: [

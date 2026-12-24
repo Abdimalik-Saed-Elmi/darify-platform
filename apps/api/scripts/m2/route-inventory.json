@@ -1,7 +1,7 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-23T23:11:42.454Z",
+  "takenAt": "2026-12-23T23:27:23.663Z",
   "totals": {
     "registrations": 695,
     "byMethod": {
@@ -1753,6 +1753,11 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "POST /api/v1/admin/financial/invoices/auto-generate",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
@@ -3086,6 +3091,11 @@
       "route": "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-settle/:referenceId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "POST /api/v1/manager/financial/invoices/auto-generate",
