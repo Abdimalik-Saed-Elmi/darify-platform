@@ -772,6 +772,53 @@ const TIN = { tenantId: TENANT.h1, unitId: UNIT.h1, paymentStatus: "PAID", ...PA
 
 const also = [
   {
+    title: "a tenant who leases in two Buildings: a manager sells and names a Unit in his own Buildings only, and is given the tenant's whole Shop Account",
+    async run(app: SaveRouteApp) {
+      // h1's tenant also leases b1, in BAKARA, which MANAGER (of HODAN) does not manage. Bought at b1: 4.50, 2.50 of it on
+      // the Shop Account. Paid since: 1 for b1, 0.50 for h1, and 0.25 that names no Unit.
+      await app.insert("lease_tenant", { id: hexId(0x4699), company_id: C, lease_id: LEASE.b1, tenant_id: TENANT.h1, role: "CO_TENANT", updated_at: day("2026-11-20") });
+      const AT_B1 = { ...NEW_SALE, unitId: UNIT.b1 };
+      const pay = (unitId: string | undefined, amount: number) => ({ amount, ...PAID_INTO, unitId, paidAt: "2026-12-09" });
+      const account = `/pos/ledger/${TENANT.h1}`;
+      await ok(app.request(ADMIN, "POST", "/admin/pos/sales", AT_B1), 201);
+      for (const [unit, amount] of [[UNIT.b1, 1], [UNIT.h1, 0.5], [undefined, 0.25]] as const) {
+        await ok(app.request(ADMIN, "POST", `/admin${account}/payments`, pay(unit, amount)), 201);
+      }
+
+      // The Units a sale may be made at are his Buildings'; the Shop Account is one, the same for both managers and the admin.
+      const [units, accounts, listed]: [Record<string, string[]>, unknown[], unknown[]] = [{}, [], []];
+      for (const [who, mount, whose] of [[MANAGER, "manager", "HODAN"], [OTHER_MANAGER, "manager", "BAKARA"], [ADMIN, "admin", "all"]] as const) {
+        const get = async (of: string) => (await ok(app.request(who, "GET", `/${mount}${of}`))).body!.data;
+        units[whose] = ((await get(`/pos/tenant-units/${TENANT.h1}`)) as { unit: { id: string } }[]).map((u) => u.unit.id).sort();
+        accounts.push(await get(account));
+        listed.push(((await get("/pos/ledger")) as { tenant: { id: string } }[]).filter((row) => row.tenant.id === TENANT.h1));
+      }
+      expect(units).toEqual({ HODAN: [UNIT.h1], BAKARA: [UNIT.b1], all: [UNIT.h1, UNIT.b1].sort() });
+      const whole = accounts[2] as { outstandingBalance: number; summary: object; sales: unknown[]; payments: { amount: number; balanceAfter: number }[] };
+      expect([whole.sales.length, whole.summary, whole.outstandingBalance]).toEqual([3, { totalSales: 3, totalOwedOnSales: 4, totalPayments: 1.75 }, 2.25]);
+      expect(whole.payments.map((p) => [p.amount, p.balanceAfter]).sort()).toEqual([[0.25, 2.25], [0.5, 2.5], [1, 3]]);
+      expect([accounts[0], accounts[1]]).toEqual([whole, whole]);
+      expect(listed[2]).toHaveLength(1);
+      expect([listed[0], listed[1]]).toEqual([listed[2], listed[2]]);
+
+      // A sale at a Unit of the other Building, and a payment naming one, are refused, and no table changes.
+      const before = await app.rows();
+      const refused = [
+        await app.request(MANAGER, "POST", "/manager/pos/sales", AT_B1),
+        await app.request(MANAGER, "POST", `/manager${account}/payments`, pay(UNIT.b1, 0.1)),
+      ].map((a) => [a.status, said(a)]);
+      expect(refused).toEqual([[403, "Building not in your assignments"], [403, "Building not in your assignments"]]);
+      expect(changesOf(before, await app.rows())).toEqual({});
+
+      // Each manager still saves at his own Building's Unit, and with no Unit named; what is owed is of the whole account.
+      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(UNIT.h1, 0.1)), 201);
+      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(undefined, 0.1)), 201);
+      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(undefined, 2.06)), 400);
+      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(undefined, 2.05)), 201);
+      await ok(app.request(OTHER_MANAGER, "POST", "/manager/pos/sales", AT_B1), 201);
+    },
+  },
+  {
     title: "the last tin sold twice at once: one sale, none left, and the second is refused",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
