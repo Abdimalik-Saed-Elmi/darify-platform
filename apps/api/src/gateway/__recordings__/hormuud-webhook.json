@@ -1,0 +1,4610 @@
+{
+  "$comment": "Written by hormuud-webhook-handover.test.ts with RECORD_HORMUUD_WEBHOOK=1 while Express served the routes. Raw answers of the legacy app served directly; Date masked; bodies base64.",
+  "scenarios": [
+    {
+      "name": "200 delivered",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T08:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 the same, allowed Origin, behind a proxy",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "http://localhost:3000"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T08:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 delivered, with no time: now",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T09:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 delivered, with a time that is none: now",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T09:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered",
+            "DLRTime": "yesterday"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 failed",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "FAILED",
+          null,
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Rejected",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 the code of a delivery",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T08:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "1",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 the code of a failure",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "FAILED",
+          null,
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "2",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 a status nobody knows",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "queued",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 no status",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 the names in other letters",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T09:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "messageid": "sms-c",
+            "dlrstatus": "DELIVERED"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 a form",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T09:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 everything in the address",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T09:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 markup in the report is kept as sent",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T08:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered",
+            "DLRTime": "2026-12-06T08:00:00.000Z",
+            "Description": "<b>café</b> & more"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 the token twice, the first counts",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T08:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "403 the token twice, the first is nobody's",
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "9"
+          ],
+          [
+            "ETag",
+            "W/\"9-WFSoK8Q3M3PwjhG0ulLjc7w8zcc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "Zm9yYmlkZGVu"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "400 no token",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "13"
+          ],
+          [
+            "ETag",
+            "W/\"d-8fz4Ckd76n7c5AjDMf2wzroe1Zc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyB0b2tlbg=="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "400 an empty token",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "13"
+          ],
+          [
+            "ETag",
+            "W/\"d-8fz4Ckd76n7c5AjDMf2wzroe1Zc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyB0b2tlbg=="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "400 the token in the body only",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "13"
+          ],
+          [
+            "ETag",
+            "W/\"d-8fz4Ckd76n7c5AjDMf2wzroe1Zc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyB0b2tlbg=="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "400 the token as an object",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "13"
+          ],
+          [
+            "ETag",
+            "W/\"d-8fz4Ckd76n7c5AjDMf2wzroe1Zc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyB0b2tlbg=="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "403 a token nobody has",
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "9"
+          ],
+          [
+            "ETag",
+            "W/\"9-WFSoK8Q3M3PwjhG0ulLjc7w8zcc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "Zm9yYmlkZGVu"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "403 the word null, though a Company has no secret",
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "9"
+          ],
+          [
+            "ETag",
+            "W/\"9-WFSoK8Q3M3PwjhG0ulLjc7w8zcc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "Zm9yYmlkZGVu"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "404 one Company's token and another Company's message",
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "15"
+          ],
+          [
+            "ETag",
+            "W/\"f-R9E6UG2EuJwkVIaaYt3AGcv6gHQ\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "dW5rbm93biBtZXNzYWdl"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "404 a message nobody has",
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "15"
+          ],
+          [
+            "ETag",
+            "W/\"f-R9E6UG2EuJwkVIaaYt3AGcv6gHQ\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "dW5rbm93biBtZXNzYWdl"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "400 no message",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "17"
+          ],
+          [
+            "ETag",
+            "W/\"11-TU+HYY9ouqqDwMtScSyRL7LzAhc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyBNZXNzYWdlSUQ="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "400 plain text",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "17"
+          ],
+          [
+            "ETag",
+            "W/\"11-TU+HYY9ouqqDwMtScSyRL7LzAhc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyBNZXNzYWdlSUQ="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "400 no body at all",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "17"
+          ],
+          [
+            "ETag",
+            "W/\"11-TU+HYY9ouqqDwMtScSyRL7LzAhc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyBNZXNzYWdlSUQ="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "500 the settings cannot be read",
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "5"
+          ],
+          [
+            "ETag",
+            "W/\"5-EflXjQXm97tYo83QAQfp9OOIJnE\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "ZXJyb3I="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "500 the messages cannot be read",
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "5"
+          ],
+          [
+            "ETag",
+            "W/\"5-EflXjQXm97tYo83QAQfp9OOIJnE\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "ZXJyb3I="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "malformed JSON, answered by the legacy error middleware",
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "110"
+          ],
+          [
+            "ETag",
+            "W/\"6e-BhyRq7NJFK4GUPIb6VaumMxZi10\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJFeHBlY3RlZCAnLCcgb3IgJ30nIGFmdGVyIHByb3BlcnR5IHZhbHVlIGluIEpTT04gYXQgcG9zaXRpb24gMjEgKGxpbmUgMSBjb2x1bW4gMjIpIn0="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "a disallowed Origin, answered by the legacy error middleware",
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "47"
+          ],
+          [
+            "ETag",
+            "W/\"2f-C3DV1pKrFbU6jQZlt47uxMSW8+o\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJOb3QgYWxsb3dlZCBieSBDT1JTIn0="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "GET 400 with nothing",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "13"
+          ],
+          [
+            "ETag",
+            "W/\"d-8fz4Ckd76n7c5AjDMf2wzroe1Zc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyB0b2tlbg=="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "GET 403 a token nobody has",
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "9"
+          ],
+          [
+            "ETag",
+            "W/\"9-WFSoK8Q3M3PwjhG0ulLjc7w8zcc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "Zm9yYmlkZGVu"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "GET 400 the token and no message",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "17"
+          ],
+          [
+            "ETag",
+            "W/\"11-TU+HYY9ouqqDwMtScSyRL7LzAhc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "bWlzc2luZyBNZXNzYWdlSUQ="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "GET 200 delivered",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T09:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "HEAD with nothing",
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "13"
+          ],
+          [
+            "ETag",
+            "W/\"d-8fz4Ckd76n7c5AjDMf2wzroe1Zc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": ""
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "HEAD with a report",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": ""
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T09:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "200 trailing slash and upper case reach the same route",
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "99"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2"
+          ],
+          [
+            "ETag",
+            "W/\"2-nOO9QiTIwXgNtWtBJezz8kv3SLc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "T0s="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "DELIVERED",
+          "2026-12-06T08:00:00.000Z",
+          {
+            "token": "delivery-token-of-c",
+            "MessageID": "sms-c",
+            "DLRStatus": "Delivered",
+            "DLRTime": "2026-12-06T08:00:00.000Z"
+          }
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "preflight OPTIONS, allowed Origin",
+      "answer": {
+        "status": 204,
+        "statusMessage": "No Content",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "http://localhost:3000"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Allow-Methods",
+            "GET,POST,PUT,DELETE,PATCH,OPTIONS"
+          ],
+          [
+            "Access-Control-Allow-Headers",
+            "Content-Type,Authorization,X-Requested-With,Accept,Origin,Access-Control-Request-Method,Access-Control-Request-Headers,X-Utility-Company-Id"
+          ],
+          [
+            "Access-Control-Max-Age",
+            "86400"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Length",
+            "0"
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": ""
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "neighbour: PUT answers the legacy 404",
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "91"
+          ],
+          [
+            "ETag",
+            "W/\"5b-53YKzj03f23M/BT3TsIeLh8ik3I\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJlcnJvciI6IlJvdXRlIG5vdCBmb3VuZCIsInBhdGgiOiIvYXBpL3YxL3dlYmhvb2tzL2hvcm11dWQvZGxyP3Rva2VuPWRlbGl2ZXJ5LXRva2VuLW9mLWMifQ=="
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "neighbour: a path under it answers the legacy 404",
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "96"
+          ],
+          [
+            "ETag",
+            "W/\"60-7lubuZGmvB62XaCrrsc911IB+Xo\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJlcnJvciI6IlJvdXRlIG5vdCBmb3VuZCIsInBhdGgiOiIvYXBpL3YxL3dlYmhvb2tzL2hvcm11dWQvZGxyL21vcmU/dG9rZW49ZGVsaXZlcnktdG9rZW4tb2YtYyJ9"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "neighbour: the parent path answers the legacy 404",
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "87"
+          ],
+          [
+            "ETag",
+            "W/\"57-Vv3yW5u5LYXiE5kQ9ZeNhh6yYgI\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJlcnJvciI6IlJvdXRlIG5vdCBmb3VuZCIsInBhdGgiOiIvYXBpL3YxL3dlYmhvb2tzL2hvcm11dWQ/dG9rZW49ZGVsaXZlcnktdG9rZW4tb2YtYyJ9"
+      },
+      "messages": [
+        [
+          "sms-c",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-d",
+          "SENT",
+          null,
+          null
+        ],
+        [
+          "sms-n",
+          "SENT",
+          null,
+          null
+        ]
+      ]
+    }
+  ]
+}

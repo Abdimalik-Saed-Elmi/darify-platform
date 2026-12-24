@@ -2349,7 +2349,12 @@ proveSaveRoutes({
   reads: {
     recording: path.join(__dirname, "__recordings__", "auth-users-reads.json"),
     cases: reads,
-    named: { "GET /api/v1/auth/reservation-link/:token": "pm's reservation link: lease-save-routes.postgres.test.ts asks it." },
+    named: {
+      "GET /api/v1/auth/reservation-link/:token": "pm's reservation link: lease-save-routes.postgres.test.ts asks it.",
+      ...Object.fromEntries(
+        ["admin/messages", "admin/messages/:id", "global/notifications/messages", "global/notifications/messages/:threadId"].map((r) => [`GET /api/v1/${r}`, "asked on rows that hold messages: messaging-read-routes.postgres.test.ts."]),
+      ),
+    },
   },
   named: {
     "PATCH /api/v1/manager/users/:userId/reset-app": "a manager resets nobody's authenticator app: refused 403 before anything is read, for every login. Proved by its refusals in also",

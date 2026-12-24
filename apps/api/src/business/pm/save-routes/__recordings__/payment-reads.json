@@ -10985,6 +10985,34 @@
       }
     }
   },
+  "webhooks | GET /hormuud/dlr | a message delivered": {
+    "status": 200,
+    "body": "OK"
+  },
+  "webhooks | GET /hormuud/dlr | a message that does not exist": {
+    "status": 404,
+    "body": "unknown message"
+  },
+  "webhooks | GET /hormuud/dlr | an admin's sign-in opens nothing": {
+    "status": 400,
+    "body": "missing token"
+  },
+  "webhooks | GET /hormuud/dlr | another Company's token": {
+    "status": 404,
+    "body": "unknown message"
+  },
+  "webhooks | GET /hormuud/dlr | bad input: a token nobody has": {
+    "status": 403,
+    "body": "forbidden"
+  },
+  "webhooks | GET /hormuud/dlr | nobody signed in and no token": {
+    "status": 400,
+    "body": "missing token"
+  },
+  "webhooks | GET /hormuud/dlr | with the Company's token and no message": {
+    "status": 400,
+    "body": "missing MessageID"
+  },
   "webhooks | GET /waafipay/callback | an admin's sign-in opens nothing": {
     "status": 403,
     "body": "forbidden"
