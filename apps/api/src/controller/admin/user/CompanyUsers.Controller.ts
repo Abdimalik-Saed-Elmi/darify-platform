@@ -637,6 +637,10 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
     if (isActive !== undefined && typeof isActive !== "boolean") {
       return res.status(400).json({ success: false, error: "isActive must be true or false" });
     }
+    // And only a real true or false switches its second sign-in step on or off.
+    if (twoFactorEnabled !== undefined && typeof twoFactorEnabled !== "boolean") {
+      return res.status(400).json({ success: false, error: "twoFactorEnabled must be true or false" });
+    }
 
     if (role !== undefined && !rolesForRequest(req).includes(role as UserRole)) {
       return res.status(400).json({
@@ -844,9 +848,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
           }),
           ...(role !== undefined && { role: role as UserRole }),
           ...(isActive !== undefined && { isActive }),
-          ...(twoFactorEnabled !== undefined && {
-            twoFactorEnabled: Boolean(twoFactorEnabled),
-          }),
+          ...(twoFactorEnabled !== undefined && { twoFactorEnabled }),
           // No `email`. The refusal above means a changed address never reaches this point, and an
           // unchanged one has nothing to write. Writing it anyway would tell the next reader the
           // address is editable here, which is how this route stayed open while I reported it shut.
