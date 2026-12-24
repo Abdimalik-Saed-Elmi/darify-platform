@@ -2441,6 +2441,7 @@ proveSaveRoutes({
     cases: reads,
     named: {
       "GET /api/v1/auth/reservation-link/:token": "pm's reservation link: lease-save-routes.postgres.test.ts asks it.",
+      "GET /api/v1/global/company/branches/:id": "one of platform staff's Company routes: platform-save-routes.postgres.test.ts asks it.",
       ...Object.fromEntries(
         ["admin/messages", "admin/messages/:id", "global/notifications/messages", "global/notifications/messages/:threadId"].map((r) => [`GET /api/v1/${r}`, "asked on rows that hold messages: messaging-read-routes.postgres.test.ts."]),
       ),

@@ -2,25 +2,6 @@ import { Router } from "express";
 
 import { authenticate, authorize } from "../../middlewares/auth";
 import { UserRole } from "@prisma/client";
-import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
-import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
-import {
-  createCompany,
-  deleteCompany,
-  getAllCompanies,
-  getCompanyById,
-  makeUpdateCompany,
-  toggleCompanyActiveStatus,
-  getCompanyReport,
-  getCompanyAnalytics,
-  getAllCompaniesAnalytics,
-  getCompanyBranches,
-  updateCompanyBranches,
-  uploadCompanyLogo,
-  uploadCompanyDocument,
-} from "../../controller/global/company/CompanyController";
-import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
-import { COMPANY_TIME_ZONE_PORTS } from "@/routes/company-time-zone.ports";
 import { createUser, deleteUser, getAllUsers, getUserById, resetUserApp, unlockUser, updateUser } from "@/controller/global/user/UserController";
 // Phase 6: invite a login to set its own password (and re-invite when one has gone stale).
 import { inviteUserToSetPassword } from "@/controller/global/user/UserInvitationController";
@@ -42,21 +23,7 @@ globalRoutes.use(authenticate);
 // Apply authorization - only GLOBAL_ADMIN can access these routes
 globalRoutes.use(authorize(UserRole.GLOBAL_ADMIN));
 
-// Company setup routes
-globalRoutes.post("/company/setup", companyDocumentsUpload, validateUploadedFileContent, createCompany); // Create company with super admin
-globalRoutes.get("/company/timezones", getCompanyTimeZoneOptions); // Brief 15 A: the time zone list for the searchable select
-globalRoutes.get("/company/get", getAllCompanies); // Get all companies
-globalRoutes.get("/company/get-by-id/:id", getCompanyById); // Get company by ID
-globalRoutes.put("/company/update/:id", companyDocumentsUpload, validateUploadedFileContent, makeUpdateCompany(COMPANY_TIME_ZONE_PORTS)); // Update company (Brief 15 A: the zone guard)
-globalRoutes.post("/company/upload/:id/logo", companyDocumentsUpload, validateUploadedFileContent, uploadCompanyLogo); // Upload company logo
-globalRoutes.post("/company/upload/:id/document", companyDocumentsUpload, validateUploadedFileContent, uploadCompanyDocument); // Upload company document
-globalRoutes.delete("/company/delete/:id", deleteCompany); // Delete company
-globalRoutes.patch("/company/toggle-status/:id", toggleCompanyActiveStatus); // Toggle company active status
-globalRoutes.get("/company/report/:id", getCompanyReport); // Get company report
-globalRoutes.get("/company/analytics/:id", getCompanyAnalytics); // Get company analytics
-globalRoutes.get("/company/analytics", getAllCompaniesAnalytics); // Get all companies analytics
-globalRoutes.get("/company/branches/:id", getCompanyBranches); // Get company branches
-globalRoutes.put("/company/branches/:id", updateCompanyBranches); // Update company branches
+// ADR-060: /company, every route of it, is served by NestJS (src/platform/companies), behind this same chain.
 
 // User setup routes
 globalRoutes.post("/user/setup", createUser); // Create user
