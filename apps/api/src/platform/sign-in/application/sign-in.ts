@@ -17,6 +17,14 @@ export interface SignInHandlers {
   checkAuth: SignInHandler;
   appStatus: SignInHandler;
   checkInvitation: SignInHandler;
+  login: SignInHandler;
+  verifyOTP: SignInHandler;
+  logout: SignInHandler;
+  refreshToken: SignInHandler;
+  startApp: SignInHandler;
+  confirmAppSetup: SignInHandler;
+  switchAppOff: SignInHandler;
+  acceptInvitationRequest: SignInHandler;
 }
 
 export interface OwnPasswordHandlers {

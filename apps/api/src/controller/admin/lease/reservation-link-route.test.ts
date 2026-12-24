@@ -57,7 +57,7 @@ import { viewReservationLink } from "@/controller/public/ReservationLinkPageCont
 import { reservationHandlers } from "@/business/pm/reservation/reservations.module";
 import { hashReservationLinkToken } from "@/business/pm/reservation/reservation-link.service";
 import { defaultLinkDelivery, getReservationLinkUrl, reservationLinkUrlOff } from "@/business/pm/reservation/reservation-link-delivery";
-import authRouter, { RESERVATION_LINK_LIMIT, reservationLinkLimiter } from "@/routes/authRoutes";
+import authRouter, { authLimiter, RESERVATION_LINK_LIMIT, reservationLinkLimiter } from "@/routes/authRoutes";
 
 registerBooksModulePorts();
 
@@ -525,15 +525,22 @@ describe("the public route's own rate limit, over HTTP through the gateway that 
   it("PLANTED: the page is one GET behind its OWN limiter - not the one sign-in is behind - and nothing else answers on that path", async () => {
     // What the real binder puts in front of the page (ADR-060): its own limiter and nothing else.
     const { reservationsBinder } = await import("@/routes/nest/binders/reservations");
-    const bound: Array<{ path: string; method: number; guards: unknown }> = [];
-    const consumer = { apply: (guards: unknown) => ({ forRoutes: (...routes: Array<{ path: string; method: number }>) => routes.forEach((r) => bound.push({ ...r, guards })) }) };
-    reservationsBinder.bind({ adminChain: [], chains: {}, legacyChain: (guards: unknown) => guards, gateway: { use: () => undefined }, consumer } as never);
-    const mine = bound.filter((r) => r.path.includes("/reservation-link"));
+    const { signInBinder } = await import("@/routes/nest/binders/sign-in");
+    const boundBy = (binder: { bind(ctx: never): void }) => {
+      const bound: Array<{ path: string; method: number; guards: unknown }> = [];
+      const consumer = { apply: (guards: unknown) => ({ forRoutes: (...routes: Array<{ path: string; method: number }>) => routes.forEach((r) => bound.push({ ...r, guards })) }) };
+      binder.bind({ adminChain: [], chains: {}, legacyChain: (guards: unknown) => guards, gateway: { use: () => undefined }, consumer } as never);
+      return bound;
+    };
+    const mine = boundBy(reservationsBinder).filter((r) => r.path.includes("/reservation-link"));
     expect(mine).toEqual([{ path: "api/v1/auth/reservation-link/:token", method: RequestMethod.GET, guards: [reservationLinkLimiter] }]);
     expect(reservationHandlers.viewReservationLink).toBe(viewReservationLink);
     expect(express4.filter((r) => r.path.startsWith("/reservation-link"))).toEqual([]);
-    const login = express4.find((r) => r.path === "/login")!;
-    expect(login.stack.map((s) => s.handle)).not.toContain(reservationLinkLimiter);
+    // Sign-in, which NestJS serves too, is behind its own limiter, and that is another one.
+    const login = boundBy(signInBinder).filter((r) => r.path === "api/v1/auth/login");
+    expect(login).toEqual([{ path: "api/v1/auth/login", method: RequestMethod.POST, guards: [authLimiter] }]);
+    expect(login[0].guards).not.toContain(reservationLinkLimiter);
+    expect(authLimiter).not.toBe(reservationLinkLimiter);
     expect(RESERVATION_LINK_LIMIT).toEqual({ windowMs: 15 * 60 * 1000, max: 60, prefix: "rl:reslink:" });
   });
 
