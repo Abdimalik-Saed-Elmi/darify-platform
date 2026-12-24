@@ -173,7 +173,13 @@ describe("the PM write gate, on the router that ships", () => {
      */
     const BRANCH_STRUCTURE = ["/branches", "/branches/:branchId/users", "/branches/:branchId/reports", "/branches/:branchId/units"];
     const structure = listed.filter((r) => BRANCH_STRUCTURE.some((m) => under(r.path ?? "", m)) && !under(r.path ?? "", "/branches/:branchId/maintenance-requests"));
-    expect(structure.length, "the /branches writes he ruled on must still be there to be ungated").toBeGreaterThan(0);
+    // ADR-060: they left Express; the ruling is proved on NestJS now, by a Company without the Module (src/business/pm/save-routes/auth-users-save-routes.postgres.test.ts).
+    expect(structure.map((r) => `${r.method} ${r.path}`), "the /branches routes left Express").toEqual([]);
+    expect(movedAdminRoutes().filter((r) => !r.startsWith("GET ") && under(r.split(" ")[1], "/branches/:branchId/users")), "the /branches writes he ruled on, on NestJS").toEqual([
+      "POST /branches/:branchId/users",
+      "PUT /branches/:branchId/users/:userId",
+      "DELETE /branches/:branchId/users/:userId",
+    ]);
     expect(structure.filter((r) => r.gated).map((r) => `${r.method} ${r.path}`), "Leave all 16 writes ungated - the branch structure, at least").toEqual([]);
     const branchMaintenance = listed.filter((r) => under(r.path ?? "", "/branches/:branchId/maintenance-requests") && r.method.toUpperCase() !== "GET");
     console.log(`the collision: ${branchMaintenance.length} maintenance writes under a /branches path, gated as PM (his 18:45 ruling) rather than left open (his 20:30 count of 16)`);
