@@ -93,6 +93,12 @@ function redactQuery(query: unknown, depth: number = 0): unknown {
 const decoded = (text: string): string =>
   /[%+]/.test(text) ? text.replace(/\+/g, ' ').replace(/%([0-9a-f]{2})/gi, (_all, hex: string) => String.fromCharCode(parseInt(hex, 16))) : text;
 
+/** The addresses whose path carries a token: what follows each of these, up to the next `/`, is the token. Express reads a path in any case. */
+const TOKEN_IN_PATH = /(\/auth\/(?:invitation|reservation-link)\/)[^/?#]+/i;
+
+/** A path as it may be logged: `/auth/invitation/<token>/accept` is written `/auth/invitation/[redacted]/accept`. */
+export const redactPath = (path: string): string => path.replace(TOKEN_IN_PATH, `$1${HIDDEN_QUERY_VALUE}`);
+
 /** The most query parts of one address that are looked at one by one; what follows them is hidden whole. */
 const MAX_QUERY_PARTS = 100;
 /**
@@ -107,7 +113,7 @@ const ENTITY_LEAD = /^(?:amp|quot|lt|gt|apos|#x?[0-9a-f]+);/i;
  */
 export function redactUrl(url: string): string {
   const start = url.indexOf('?');
-  if (start === -1) return url;
+  if (start === -1) return redactPath(url);
   const parts = url.slice(start + 1).split('&', MAX_QUERY_PARTS + 1);
   const written: string[] = [];
   let hiding = false;
@@ -126,7 +132,7 @@ export function redactUrl(url: string): string {
     written.push(hiding ? `${lead}${name}=${HIDDEN_QUERY_VALUE}` : part);
   }
   if (parts.length > MAX_QUERY_PARTS) written.push(HIDDEN_QUERY_VALUE);
-  return `${url.slice(0, start)}?${written.join('&')}`;
+  return `${redactPath(url.slice(0, start))}?${written.join('&')}`;
 }
 
 /** A field of a logged body that holds an address by its name: `path`, `callbackUrl`, `redirect_uri`, `href`, `link`. */
@@ -142,8 +148,8 @@ type AddressBudget = { left: number };
  */
 function redactAddress(text: string, budget: AddressBudget): string {
   const start = text.indexOf('?');
-  if (start === -1) return text;
-  if (text.length > MAX_ADDRESS_LENGTH || budget.left <= 0) return `${text.slice(0, start)}?${HIDDEN_QUERY_VALUE}`;
+  if (start === -1) return redactPath(text);
+  if (text.length > MAX_ADDRESS_LENGTH || budget.left <= 0) return `${redactPath(text.slice(0, start))}?${HIDDEN_QUERY_VALUE}`;
   budget.left -= 1;
   return redactUrl(text);
 }
@@ -224,13 +230,16 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
     return next();
   }
 
+  // The path as the log lines write it. Read only when a line is written.
+  const loggedPath = (): string => redactPath(req.path);
+
   // Log request (only in development or if explicitly enabled). Nothing of the request is read for the log otherwise:
   // a body may be 50 MB, and walking it for a log that is not written is work a caller could make the server do.
   if (process.env.NODE_ENV === 'development' || process.env.ENABLE_API_LOGGING === 'true') {
     const requestLog: any = {
       requestId,
       method: req.method,
-      path: req.path,
+      path: loggedPath(),
       query: orUnreadable(() => redactQuery(req.query)),
       ip: req.ip || req.connection.remoteAddress,
       userAgent: req.headers['user-agent'],
@@ -247,7 +256,7 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
       requestLog.body = orUnreadable(() => redactSensitiveData(req.body));
     }
 
-    logger.debug(`[API Request] ${req.method} ${req.path}`, requestLog);
+    logger.debug(`[API Request] ${req.method} ${loggedPath()}`, requestLog);
   }
 
   // Store original json method to intercept response
@@ -263,7 +272,7 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
       const responseLog: any = {
         requestId,
         method: req.method,
-        path: req.path,
+        path: loggedPath(),
         statusCode: res.statusCode,
         duration: `${duration}ms`,
         timestamp: new Date().toISOString(),
@@ -276,11 +285,11 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
 
       // Log based on status code
       if (res.statusCode >= 500) {
-        logger.error(`[API Response] ${req.method} ${req.path} ${res.statusCode}`, responseLog);
+        logger.error(`[API Response] ${req.method} ${loggedPath()} ${res.statusCode}`, responseLog);
       } else if (res.statusCode >= 400) {
-        logger.warn(`[API Response] ${req.method} ${req.path} ${res.statusCode}`, responseLog);
+        logger.warn(`[API Response] ${req.method} ${loggedPath()} ${res.statusCode}`, responseLog);
       } else {
-        logger.debug(`[API Response] ${req.method} ${req.path} ${res.statusCode}`, responseLog);
+        logger.debug(`[API Response] ${req.method} ${loggedPath()} ${res.statusCode}`, responseLog);
       }
     }
 
@@ -295,16 +304,16 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
       const responseLog: any = {
         requestId,
         method: req.method,
-        path: req.path,
+        path: loggedPath(),
         statusCode: res.statusCode,
         duration: `${duration}ms`,
         timestamp: new Date().toISOString(),
       };
 
       if (res.statusCode >= 400) {
-        logger.warn(`[API Response] ${req.method} ${req.path} ${res.statusCode}`, responseLog);
+        logger.warn(`[API Response] ${req.method} ${loggedPath()} ${res.statusCode}`, responseLog);
       } else {
-        logger.debug(`[API Response] ${req.method} ${req.path} ${res.statusCode}`, responseLog);
+        logger.debug(`[API Response] ${req.method} ${loggedPath()} ${res.statusCode}`, responseLog);
       }
     }
 

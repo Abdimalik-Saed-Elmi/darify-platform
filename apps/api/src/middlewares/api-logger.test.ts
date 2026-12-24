@@ -8,8 +8,9 @@ import type { NextFunction, Request, Response } from "express";
  * [REDACTED], whatever the case of its name, at any depth.
  */
 const logged = vi.hoisted(() => [] as unknown[]);
+const lines = vi.hoisted(() => [] as string[]);
 vi.mock("../lib/logger", () => ({
-  default: { info: () => undefined, success: () => undefined, debug: (_m: string, o: unknown) => logged.push(o), warn: (_m: string, o: unknown) => logged.push(o), error: (_m: string, o: unknown) => logged.push(o) },
+  default: { info: () => undefined, success: () => undefined, debug: (m: string, o: unknown) => (lines.push(m), logged.push(o)), warn: (m: string, o: unknown) => (lines.push(m), logged.push(o)), error: (m: string, o: unknown) => (lines.push(m), logged.push(o)) },
 }));
 
 import { apiLogger, redactUrl } from "./api-logger";
@@ -177,7 +178,7 @@ describe("query values that are secrets", () => {
     try {
       await new Promise((done) => server.once("listening", done));
       const at = `http://127.0.0.1:${(server.address() as { port: number }).port}/no-such-route`;
-      for (const query of [`?${new URLSearchParams({ ...SECRET_QUERY, ...PLAIN_QUERY })}`, "?%74oken=tok-7&TOKEN=tok-8&token[]=tok-9", "?page=2&bad=%E0%A4%A", ""]) {
+      for (const query of [`?${new URLSearchParams({ ...SECRET_QUERY, ...PLAIN_QUERY })}`, "?%74oken=tok-7&TOKEN=tok-8&token[]=tok-9", "?page=2&bad=%E0%A4%A", "", "/auth/invitation/inv-tok-1/accept?page=2"]) {
         await (await fetch(at + query)).text();
       }
     } finally {
@@ -190,6 +191,38 @@ describe("query values that are secrets", () => {
       "/no-such-route?%74oken=[redacted]&TOKEN=[redacted]&token[]=[redacted]",
       "/no-such-route?page=2&bad=%E0%A4%A",
       "/no-such-route",
+      "/no-such-route/auth/invitation/[redacted]/accept?page=2",
     ]);
   }, 240_000); // it loads the whole app
+});
+
+describe("an address whose path carries a token: an invitation, a reservation link", () => {
+  beforeEach(() => {
+    logged.length = 0;
+    lines.length = 0;
+    vi.stubEnv("ENABLE_API_LOGGING", "true");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("redactUrl writes [redacted] in place of the token, and the rest of the address as it is", () => {
+    expect(redactUrl("/api/v1/auth/invitation/inv-tok-1")).toBe("/api/v1/auth/invitation/[redacted]");
+    expect(redactUrl("/api/v1/auth/invitation/inv-tok-1/accept?page=2&token=tok-1")).toBe("/api/v1/auth/invitation/[redacted]/accept?page=2&token=[redacted]");
+    expect(redactUrl("/API/v1/Auth/Reservation-Link/res-tok-2")).toBe("/API/v1/Auth/Reservation-Link/[redacted]"); // Express reads a path in any case
+    for (const plain of ["/api/v1/auth/invitation", "/api/v1/auth/invitation/", "/api/v1/auth/login", "/api/v1/admin/invitations/abc", "/x?back=/auth/invitation/abc"]) expect(redactUrl(plain)).toBe(plain);
+  });
+
+  it("apiLogger writes no token of a path: not in the request's line, the answer's lines, or an address the answer carries", () => {
+    const path = "/api/v1/auth/invitation/inv-tok-1/accept";
+    const req = { method: "POST", path, query: {}, ip: "127.0.0.1", headers: {}, body: { name: "Deqa" } } as unknown as Request;
+    const res = { statusCode: 404, json: (b: unknown) => b, send: (b: unknown) => b } as unknown as Response;
+    apiLogger(req, res, (() => undefined) as NextFunction);
+    res.json({ error: "Route not found", path });
+    res.send("Not found");
+    const text = JSON.stringify([lines, logged]);
+    expect(text).not.toContain("inv-tok-1");
+    expect(lines).toEqual(["[API Request] POST /api/v1/auth/invitation/[redacted]/accept", "[API Response] POST /api/v1/auth/invitation/[redacted]/accept 404", "[API Response] POST /api/v1/auth/invitation/[redacted]/accept 404"]);
+    expect(logged.map((line) => (line as { path: string }).path)).toEqual(Array(3).fill("/api/v1/auth/invitation/[redacted]/accept"));
+    expect((logged[1] as { response: unknown }).response).toEqual({ error: "Route not found", path: "/api/v1/auth/invitation/[redacted]/accept" });
+    expect(req.path).toBe(path); // the handler still reads the real one
+  });
 });
