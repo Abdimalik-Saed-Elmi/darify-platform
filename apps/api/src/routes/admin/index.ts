@@ -9,12 +9,8 @@ import { UserRole } from "@prisma/client";
 
 
 import financialRoutes from "./financial/Financial.Routes";
-import associationRoutes from "./association/Association.Routes";
-import assocLevyRoutes from "./assoc/Levy.Routes";
 // ----- brief 8 section E -----
-import associationStatementRoutes from "./association/AssociationStatement.Routes";
 // ----- brief 8 section D -----
-import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
 import salesDealRoutes from "./sales/Deal.Routes";
 
 
@@ -78,8 +74,8 @@ adminRoutes.use(authorize(UserRole.ADMIN));
 // #207 (P3 M05): /ownerships (PUT and DELETE /:ownershipId) is served by NestJS, every route of it; so is POST
 // /owners/:ownerId/ownerships/bulk.
 // ADR-060: /owners is served by NestJS (src/routes/nest/binders/owners.ts), every route of it.
-// ----- brief 8 section E ----- association owner statements and the three-way reconciliation
-adminRoutes.use("/associations", associationStatementRoutes);
+// ADR-060: /associations and /assoc (Association Management, behind its Module switch) are served by NestJS
+// (src/routes/nest/binders/associations.ts, and business-doors.ts for a Building's period), every route of them.
 
 // Tenants + leases + rent (specific paths before `/leases` and `/tenants`)
 // ADR-060: /tenants/:tenantId/leases is served by NestJS (src/business/pm/leases), behind the same pm write gate.
@@ -93,9 +89,6 @@ adminRoutes.use("/associations", associationStatementRoutes);
 // the same requirePmForWrites("/maintenance-requests").
 // ADR-060: /sms, /messages, /communication and /chat are served by NestJS (src/platform/messaging), every route of them.
 // #108: /units (UnitCompany.Routes.ts) is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
-
-// Association Management (brief 8 B), behind its Module switch (requireModule in the router).
-adminRoutes.use("/associations", associationRoutes);
 
 // ----- brief 16 PA -----
 // ADR-060: /buildings/:buildingId/businesses and every route of /pm/buildings/:buildingId (behind the same pm write gate)
@@ -124,10 +117,6 @@ adminRoutes.use("/associations", associationRoutes);
 adminRoutes.use("/financial", financialRoutes);
 // #214, ADR-060: /hrm is served by NestJS, every route of it (src/business/hr/people, salary-setup and payroll).
 // ADR-060: the books, /accounting (admins only), are served by NestJS, every route of them (src/business/books/accounting).
-// Association Management (brief 8 section C), behind the assoc module switch.
-adminRoutes.use("/assoc", assocLevyRoutes);
-// ----- brief 8 section D -----
-adminRoutes.use("/associations/:associationId", levyPaymentRoutes);
 // ADR-060: /utility-companies and /bulk-utility-bills are served by NestJS (src/business/utility), every route of them.
 // ADR-060: /supplier-accounts is served by NestJS (src/business/stock/supplier-accounts), every route of it.
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of them.

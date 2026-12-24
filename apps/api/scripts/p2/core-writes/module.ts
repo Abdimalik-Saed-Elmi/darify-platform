@@ -24,7 +24,6 @@ import express from "express";
 import adminRoutes from "@/routes/admin";
 import managerRoutes from "@/routes/manager/Manager.Routes";
 import globalRoutes from "@/routes/global";
-import associationRoutes from "@/routes/admin/association/Association.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import utilityRoutes from "@/routes/utility";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
@@ -51,9 +50,11 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // /global/selling on Express reddens the gate.
   // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
   // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
-  // other write on the association router are carved out below, each with its reason. ADR-060: Sales.Routes.ts is deleted, its
+  // other write on the two shared routers were carved out below, each with its reason. ADR-060: Sales.Routes.ts is deleted, its
   // writes are served by NestJS (src/business/sales/listings); sales-save-routes.postgres.test.ts proves them.
-  ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
+  // ADR-060: Association.Routes.ts is deleted - every association route is served by NestJS (src/business/assoc/associations and
+  // levies). Its six other writes (attach, end, create, amend, membership and the quota preview) were carved out below while
+  // it was walked; assoc-save-routes.postgres.test.ts and assoc-title-save-routes.postgres.test.ts prove them.
   // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
   // are deleted - every maintenance-request route is served by NestJS (src/business/pm/maintenance). Their fifteen writes
   // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
@@ -119,21 +120,12 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // Company's currency and time zone) was carved out below while it was walked; platform-save-routes.postgres.test.ts proves it.
 ];
 
-const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
-const NOT_A_DOOR = "on a door's router but not a building door: the business's own write, outside plan slice 12's glob";
-
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
 export const CARVED_OUT: Record<string, string> = {
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
   // that matches no registration is a failure of the gate.
-  // #110: the doors' money writes that stay on Express (classification.md rows 8, 12).
-  "POST /api/v1/admin/associations/buildings/:buildingId/attachment": `${DOOR_MONEY} row 8: writes the Participation Quota schedule levies are apportioned by)`,
-  "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end": `${DOOR_MONEY} row 12: closes the quota schedule)`,
-  // #110: the other writes on the shared router (Association.Routes.ts).
-  "POST /api/v1/admin/associations": `${NOT_A_DOOR} (Association.Routes.ts: create an Association)`,
-  "POST /api/v1/admin/associations/quota-preview": `${NOT_A_DOOR} (Association.Routes.ts: the quota tool's preview)`,
-  "PATCH /api/v1/admin/associations/:associationId": `${NOT_A_DOOR} (Association.Routes.ts: amend an Association)`,
-  "POST /api/v1/admin/associations/:associationId/membership": `${NOT_A_DOOR} (Association.Routes.ts: the membership and quota schedule, money)`,
+  // #110: the doors' money writes (classification.md rows 8, 12, 14, 15) and the other writes on the two shared routers were
+  // carved out here while Association.Routes.ts and Sales.Routes.ts were walked; NestJS serves them all now (ADR-060).
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */

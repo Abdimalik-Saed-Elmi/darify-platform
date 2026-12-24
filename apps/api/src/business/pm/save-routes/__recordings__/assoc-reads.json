@@ -1,0 +1,4834 @@
+{
+  "admin | GET /assoc/associations/:associationId/budgets | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | an Association removed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | another Company's Association": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | bad input: an Association that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | one with a budget cancelled": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 50000,
+          "memo": "From 2026-10-01",
+          "createdById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "cancellation": null
+        },
+        {
+          "id": "<id 2>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 5000,
+          "memo": "From 2026-11-01",
+          "createdById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "cancellation": {
+            "id": "<id 3>",
+            "companyId": "000000000000000000000c0d",
+            "associationId": "000000000000000000009602",
+            "budgetId": "<id 2>",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalMinor": 5000,
+            "reason": "Typed one zero too few",
+            "cancelledById": "00000000000000000000a301",
+            "cancelledAt": "<the real clock>"
+          }
+        },
+        {
+          "id": "<id 4>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-12-01T00:00:00.000Z",
+          "periodEnd": "2026-12-31T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 50000,
+          "memo": "From 2026-12-01",
+          "createdById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "cancellation": null
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 100000,
+          "memo": "From 2026-10-01",
+          "createdById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "cancellation": null
+        },
+        {
+          "id": "<id 2>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 100001,
+          "memo": "From 2026-11-01",
+          "createdById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "cancellation": null
+        },
+        {
+          "id": "<id 3>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "periodStart": "2026-12-01T00:00:00.000Z",
+          "periodEnd": "2026-12-31T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 90000,
+          "memo": "From 2026-12-01",
+          "createdById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "cancellation": null
+        },
+        {
+          "id": "<id 4>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "periodStart": "2027-01-01T00:00:00.000Z",
+          "periodEnd": "2027-03-31T00:00:00.000Z",
+          "periodMonths": 3,
+          "totalMinor": 300000,
+          "memo": "From 2027-01-01",
+          "createdById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "cancellation": null
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/budgets | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | an Association removed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | another Company's Association": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | bad input: a period that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "periodStart must be a date (YYYY-MM-DD)"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | bad input: an Association that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | of another Company's Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | of one Unit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003301",
+          "levyNumber": "LVY-2026-00001",
+          "amountMinor": 30000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 186000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 3>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003302",
+          "levyNumber": "LVY-2026-00002",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 124000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 4>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 5>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003301",
+          "levyNumber": "LVY-2026-00005",
+          "amountMinor": 30001,
+          "residualMinor": 1,
+          "basisPoints": 5000,
+          "ownerWeight": 180000,
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50001,
+          "unitResidualMinor": 1,
+          "ownerWeightTotal": 300000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 6>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 5>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003302",
+          "levyNumber": "LVY-2026-00006",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 120000,
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50001,
+          "unitResidualMinor": 1,
+          "ownerWeightTotal": 300000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | of one owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001303",
+          "personId": "000000000000000000003304",
+          "levyNumber": "LVY-2026-00004",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 2000,
+          "ownerWeight": 310000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 20000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": true,
+          "reopenedOn": "2026-12-10T09:00:00.000Z",
+          "reopenings": [
+            {
+              "reopenedAt": "2026-12-10T09:00:00.000Z",
+              "receiptNumber": "LRC-2026-00003",
+              "amountMinor": 20000,
+              "reason": "The cheque came back"
+            }
+          ]
+        },
+        {
+          "id": "<id 3>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 4>",
+          "unitId": "000000000000000000001303",
+          "personId": "000000000000000000003304",
+          "levyNumber": "LVY-2026-00008",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 2000,
+          "ownerWeight": 300000,
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 20000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 300000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | of one period": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003301",
+          "levyNumber": "LVY-2026-00001",
+          "amountMinor": 30000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 186000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 3>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003302",
+          "levyNumber": "LVY-2026-00002",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 124000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 4>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001302",
+          "personId": "000000000000000000003303",
+          "levyNumber": "LVY-2026-00003",
+          "amountMinor": 30000,
+          "residualMinor": 0,
+          "basisPoints": 3000,
+          "ownerWeight": 310000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 30000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 5>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001303",
+          "personId": "000000000000000000003304",
+          "levyNumber": "LVY-2026-00004",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 2000,
+          "ownerWeight": 310000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 20000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": true,
+          "reopenedOn": "2026-12-10T09:00:00.000Z",
+          "reopenings": [
+            {
+              "reopenedAt": "2026-12-10T09:00:00.000Z",
+              "receiptNumber": "LRC-2026-00003",
+              "amountMinor": 20000,
+              "reason": "The cheque came back"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003301",
+          "levyNumber": "LVY-2026-00001",
+          "amountMinor": 30000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 186000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 3>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003302",
+          "levyNumber": "LVY-2026-00002",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 124000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 4>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001302",
+          "personId": "000000000000000000003303",
+          "levyNumber": "LVY-2026-00003",
+          "amountMinor": 30000,
+          "residualMinor": 0,
+          "basisPoints": 3000,
+          "ownerWeight": 310000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 30000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 5>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 2>",
+          "unitId": "000000000000000000001303",
+          "personId": "000000000000000000003304",
+          "levyNumber": "LVY-2026-00004",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 2000,
+          "ownerWeight": 310000,
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 20000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 310000,
+          "reopened": true,
+          "reopenedOn": "2026-12-10T09:00:00.000Z",
+          "reopenings": [
+            {
+              "reopenedAt": "2026-12-10T09:00:00.000Z",
+              "receiptNumber": "LRC-2026-00003",
+              "amountMinor": 20000,
+              "reason": "The cheque came back"
+            }
+          ]
+        },
+        {
+          "id": "<id 6>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 7>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003301",
+          "levyNumber": "LVY-2026-00005",
+          "amountMinor": 30001,
+          "residualMinor": 1,
+          "basisPoints": 5000,
+          "ownerWeight": 180000,
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50001,
+          "unitResidualMinor": 1,
+          "ownerWeightTotal": 300000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 8>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 7>",
+          "unitId": "000000000000000000001301",
+          "personId": "000000000000000000003302",
+          "levyNumber": "LVY-2026-00006",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 5000,
+          "ownerWeight": 120000,
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 50001,
+          "unitResidualMinor": 1,
+          "ownerWeightTotal": 300000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 9>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 7>",
+          "unitId": "000000000000000000001302",
+          "personId": "000000000000000000003303",
+          "levyNumber": "LVY-2026-00007",
+          "amountMinor": 30000,
+          "residualMinor": 0,
+          "basisPoints": 3000,
+          "ownerWeight": 300000,
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 30000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 300000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        {
+          "id": "<id 10>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "levyRunId": "<id 7>",
+          "unitId": "000000000000000000001303",
+          "personId": "000000000000000000003304",
+          "levyNumber": "LVY-2026-00008",
+          "amountMinor": 20000,
+          "residualMinor": 0,
+          "basisPoints": 2000,
+          "ownerWeight": 300000,
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "createdAt": "<the real clock>",
+          "unitAmountMinor": 20000,
+          "unitResidualMinor": 0,
+          "ownerWeightTotal": 300000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | an Association removed": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | another Company's Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | bad input: a levy that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | bad input: a levy that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | bad input: an Association that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | of a levy paid": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "document": "LEVY_NOTICE",
+        "title": "Hodan Owners: Levy notice LVY-2026-00001",
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "company": {
+          "name": "Hamar Homes"
+        },
+        "issuer": "Issued by Hamar Homes for Hodan Owners",
+        "owner": {
+          "personId": "000000000000000000003301",
+          "name": "Yusuf Ali"
+        },
+        "currency": "USD",
+        "unit": {
+          "unitId": "000000000000000000001301",
+          "unitNumber": "H1"
+        },
+        "levy": {
+          "id": "<id 1>",
+          "levyNumber": "LVY-2026-00001",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "amountMinor": 30000,
+          "paidMinor": 30000,
+          "outstandingMinor": 0,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | of another Association's levy": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | of another Company's levy": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | of another Company's levy, in its own Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "document": "LEVY_NOTICE",
+        "title": "Hodan Owners: Levy notice LVY-2026-00003",
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "company": {
+          "name": "Hamar Homes"
+        },
+        "issuer": "Issued by Hamar Homes for Hodan Owners",
+        "owner": {
+          "personId": "000000000000000000003303",
+          "name": "Abdi Warsame"
+        },
+        "currency": "USD",
+        "unit": {
+          "unitId": "000000000000000000001302",
+          "unitNumber": "H2"
+        },
+        "levy": {
+          "id": "<id 1>",
+          "levyNumber": "LVY-2026-00003",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "amountMinor": 30000,
+          "paidMinor": 10000,
+          "outstandingMinor": 20000,
+          "reopened": false,
+          "reopenedOn": null,
+          "reopenings": []
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levies/:levyId/notice | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | an Association removed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | another Company's Association": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | bad input: a period that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "periodStart must be a valid date"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | bad input: an Association that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | of one period": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "unitId": "000000000000000000001306",
+          "periodStart": "2026-12-01T00:00:00.000Z",
+          "reason": "Not sold to anybody yet",
+          "excludedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>"
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | one with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "unitId": "000000000000000000001305",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "reason": "Not sold to anybody yet",
+          "excludedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>"
+        },
+        {
+          "id": "<id 2>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "unitId": "000000000000000000001306",
+          "periodStart": "2026-12-01T00:00:00.000Z",
+          "reason": "Not sold to anybody yet",
+          "excludedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>"
+        }
+      ]
+    }
+  },
+  "admin | GET /assoc/associations/:associationId/levy-exclusions | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009605",
+          "name": "Jaziira Owners",
+          "propertyId": null,
+          "periodApportionment": "WHOLE_PERIOD",
+          "moneyAccountId": "000000000000000000008024",
+          "unitCount": 1,
+          "quotaSum": 10000
+        }
+      ]
+    }
+  },
+  "admin | GET /associations | as of a day before the Units joined": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009602",
+          "name": "Bakara Owners",
+          "propertyId": null,
+          "periodApportionment": "PRO_RATA",
+          "moneyAccountId": null,
+          "unitCount": 0,
+          "quotaSum": 0
+        },
+        {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners",
+          "propertyId": null,
+          "periodApportionment": "WHOLE_PERIOD",
+          "moneyAccountId": "000000000000000000008021",
+          "unitCount": 0,
+          "quotaSum": 0
+        },
+        {
+          "id": "000000000000000000009603",
+          "name": "Lido Owners",
+          "propertyId": null,
+          "periodApportionment": "WHOLE_PERIOD",
+          "moneyAccountId": null,
+          "unitCount": 0,
+          "quotaSum": 0
+        }
+      ]
+    }
+  },
+  "admin | GET /associations | bad input: a day that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "asOf": [
+          "Invalid input: expected date, received Date"
+        ]
+      }
+    }
+  },
+  "admin | GET /associations | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009602",
+          "name": "Bakara Owners",
+          "propertyId": null,
+          "periodApportionment": "PRO_RATA",
+          "moneyAccountId": null,
+          "unitCount": 3,
+          "quotaSum": 10000
+        },
+        {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners",
+          "propertyId": null,
+          "periodApportionment": "WHOLE_PERIOD",
+          "moneyAccountId": "000000000000000000008021",
+          "unitCount": 3,
+          "quotaSum": 10000
+        },
+        {
+          "id": "000000000000000000009603",
+          "name": "Lido Owners",
+          "propertyId": null,
+          "periodApportionment": "WHOLE_PERIOD",
+          "moneyAccountId": null,
+          "unitCount": 2,
+          "quotaSum": 10000
+        }
+      ]
+    }
+  },
+  "admin | GET /associations | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId | an Association removed": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId | another Company's Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId | as of a day before the Units joined": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009603",
+        "name": "Lido Owners",
+        "propertyId": null,
+        "periodApportionment": "WHOLE_PERIOD",
+        "moneyAccountId": null,
+        "createdAt": "2026-01-04T00:00:00.000Z",
+        "asOf": "2025-12-31T00:00:00.000Z",
+        "quotaSum": 0,
+        "units": [],
+        "history": {
+          "units": [
+            {
+              "unitId": "000000000000000000001307",
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null
+            },
+            {
+              "unitId": "000000000000000000001308",
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null
+            }
+          ],
+          "quotaSchedules": [
+            {
+              "version": 1,
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null,
+              "sum": 10000,
+              "basis": null,
+              "quotas": [
+                {
+                  "unitId": "000000000000000000001307",
+                  "basisPoints": 5000,
+                  "basisInputThousandths": null,
+                  "tookRemainder": false
+                },
+                {
+                  "unitId": "000000000000000000001308",
+                  "basisPoints": 5000,
+                  "basisInputThousandths": null,
+                  "tookRemainder": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "admin | GET /associations/:associationId | bad input: a day that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "asOf": [
+          "Invalid input: expected date, received Date"
+        ]
+      }
+    }
+  },
+  "admin | GET /associations/:associationId | bad input: an Association that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId | one with a Unit that has no Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009602",
+        "name": "Bakara Owners",
+        "propertyId": null,
+        "periodApportionment": "PRO_RATA",
+        "moneyAccountId": null,
+        "createdAt": "2026-01-03T00:00:00.000Z",
+        "asOf": "2026-12-10T00:00:00.000Z",
+        "quotaSum": 10000,
+        "units": [
+          {
+            "unitId": "000000000000000000001304",
+            "unitNumber": "B1",
+            "floorNumber": 1,
+            "buildingId": "000000000000000000000b32",
+            "joinedOn": "2026-01-01T00:00:00.000Z",
+            "quotaBasisPoints": 4000,
+            "quotaBasis": null,
+            "quotaBasisInputThousandths": null,
+            "tookRemainder": false,
+            "owners": [
+              {
+                "ownershipId": "000000000000000000003405",
+                "personId": "000000000000000000003305",
+                "ownerShare": 10000,
+                "name": "Ilhan Farah",
+                "since": "2025-01-01T00:00:00.000Z"
+              }
+            ]
+          },
+          {
+            "unitId": "000000000000000000001305",
+            "unitNumber": "B2",
+            "floorNumber": 1,
+            "buildingId": "000000000000000000000b32",
+            "joinedOn": "2026-01-01T00:00:00.000Z",
+            "quotaBasisPoints": 3000,
+            "quotaBasis": null,
+            "quotaBasisInputThousandths": null,
+            "tookRemainder": false,
+            "owners": []
+          },
+          {
+            "unitId": "000000000000000000001306",
+            "unitNumber": "B3",
+            "floorNumber": 1,
+            "buildingId": "000000000000000000000b32",
+            "joinedOn": "2026-01-01T00:00:00.000Z",
+            "quotaBasisPoints": 3000,
+            "quotaBasis": null,
+            "quotaBasisInputThousandths": null,
+            "tookRemainder": false,
+            "owners": []
+          }
+        ],
+        "history": {
+          "units": [
+            {
+              "unitId": "000000000000000000001304",
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null
+            },
+            {
+              "unitId": "000000000000000000001305",
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null
+            },
+            {
+              "unitId": "000000000000000000001306",
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null
+            }
+          ],
+          "quotaSchedules": [
+            {
+              "version": 1,
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null,
+              "sum": 10000,
+              "basis": null,
+              "quotas": [
+                {
+                  "unitId": "000000000000000000001304",
+                  "basisPoints": 4000,
+                  "basisInputThousandths": null,
+                  "tookRemainder": false
+                },
+                {
+                  "unitId": "000000000000000000001305",
+                  "basisPoints": 3000,
+                  "basisInputThousandths": null,
+                  "tookRemainder": false
+                },
+                {
+                  "unitId": "000000000000000000001306",
+                  "basisPoints": 3000,
+                  "basisInputThousandths": null,
+                  "tookRemainder": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "admin | GET /associations/:associationId | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009603",
+        "name": "Lido Owners",
+        "propertyId": null,
+        "periodApportionment": "WHOLE_PERIOD",
+        "moneyAccountId": null,
+        "createdAt": "2026-01-04T00:00:00.000Z",
+        "asOf": "2026-12-10T00:00:00.000Z",
+        "quotaSum": 10000,
+        "units": [
+          {
+            "unitId": "000000000000000000001307",
+            "unitNumber": "L1",
+            "floorNumber": 1,
+            "buildingId": "000000000000000000000b33",
+            "joinedOn": "2026-01-01T00:00:00.000Z",
+            "quotaBasisPoints": 5000,
+            "quotaBasis": null,
+            "quotaBasisInputThousandths": null,
+            "tookRemainder": false,
+            "owners": [
+              {
+                "ownershipId": "000000000000000000003406",
+                "personId": "000000000000000000003306",
+                "ownerShare": 10000,
+                "name": "Khadra Jama",
+                "since": "2025-01-01T00:00:00.000Z"
+              }
+            ]
+          },
+          {
+            "unitId": "000000000000000000001308",
+            "unitNumber": "L2",
+            "floorNumber": 1,
+            "buildingId": "000000000000000000000b33",
+            "joinedOn": "2026-01-01T00:00:00.000Z",
+            "quotaBasisPoints": 5000,
+            "quotaBasis": null,
+            "quotaBasisInputThousandths": null,
+            "tookRemainder": false,
+            "owners": [
+              {
+                "ownershipId": "000000000000000000003407",
+                "personId": "000000000000000000003306",
+                "ownerShare": 10000,
+                "name": "Khadra Jama",
+                "since": "2025-01-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ],
+        "history": {
+          "units": [
+            {
+              "unitId": "000000000000000000001307",
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null
+            },
+            {
+              "unitId": "000000000000000000001308",
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null
+            }
+          ],
+          "quotaSchedules": [
+            {
+              "version": 1,
+              "effectiveFrom": "2026-01-01T00:00:00.000Z",
+              "effectiveTo": null,
+              "sum": 10000,
+              "basis": null,
+              "quotas": [
+                {
+                  "unitId": "000000000000000000001307",
+                  "basisPoints": 5000,
+                  "basisInputThousandths": null,
+                  "tookRemainder": false
+                },
+                {
+                  "unitId": "000000000000000000001308",
+                  "basisPoints": 5000,
+                  "basisInputThousandths": null,
+                  "tookRemainder": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "admin | GET /associations/:associationId | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | an Association removed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": "2026-12-10T09:00:00.000Z",
+        "rows": [],
+        "totals": {
+          "current": 0,
+          "d1_30": 0,
+          "d31_60": 0,
+          "d60plus": 0,
+          "total": 0,
+          "overdue": 0
+        },
+        "ownerCreditMinor": 0
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | another Company's Association": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": "2026-12-10T09:00:00.000Z",
+        "rows": [],
+        "totals": {
+          "current": 0,
+          "d1_30": 0,
+          "d31_60": 0,
+          "d60plus": 0,
+          "total": 0,
+          "overdue": 0
+        },
+        "ownerCreditMinor": 0
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": "2026-12-10T09:00:00.000Z",
+        "rows": [],
+        "totals": {
+          "current": 0,
+          "d1_30": 0,
+          "d31_60": 0,
+          "d60plus": 0,
+          "total": 0,
+          "overdue": 0
+        },
+        "ownerCreditMinor": 0
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | as of a day before the second was due": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": "2026-11-01T00:00:00.000Z",
+        "rows": [
+          {
+            "personId": "000000000000000000003303",
+            "name": "Abdi Warsame",
+            "phone": "+252615550203",
+            "openLevies": 2,
+            "oldestDue": "2026-10-05T00:00:00.000Z",
+            "daysPastDue": 27,
+            "buckets": {
+              "current": 30000,
+              "d1_30": 20000,
+              "d31_60": 0,
+              "d60plus": 0,
+              "total": 50000,
+              "overdue": 20000
+            },
+            "ownerCreditMinor": 0
+          },
+          {
+            "personId": "000000000000000000003304",
+            "name": "Gedi Nur",
+            "phone": null,
+            "openLevies": 2,
+            "oldestDue": "2026-10-05T00:00:00.000Z",
+            "daysPastDue": 27,
+            "buckets": {
+              "current": 20000,
+              "d1_30": 20000,
+              "d31_60": 0,
+              "d60plus": 0,
+              "total": 40000,
+              "overdue": 20000
+            },
+            "ownerCreditMinor": 0
+          },
+          {
+            "personId": "000000000000000000003301",
+            "name": "Yusuf Ali",
+            "phone": "+252615550201",
+            "openLevies": 1,
+            "oldestDue": "2026-11-05T00:00:00.000Z",
+            "daysPastDue": 0,
+            "buckets": {
+              "current": 30001,
+              "d1_30": 0,
+              "d31_60": 0,
+              "d60plus": 0,
+              "total": 30001,
+              "overdue": 0
+            },
+            "ownerCreditMinor": 0
+          },
+          {
+            "personId": "000000000000000000003302",
+            "name": "Sahra Omar",
+            "phone": "+252615550202",
+            "openLevies": 0,
+            "oldestDue": null,
+            "daysPastDue": 0,
+            "buckets": {
+              "current": 0,
+              "d1_30": 0,
+              "d31_60": 0,
+              "d60plus": 0,
+              "total": 0,
+              "overdue": 0
+            },
+            "ownerCreditMinor": 5000
+          }
+        ],
+        "totals": {
+          "current": 80001,
+          "d1_30": 40000,
+          "d31_60": 0,
+          "d60plus": 0,
+          "total": 120001,
+          "overdue": 40000
+        },
+        "ownerCreditMinor": 5000
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | bad input: a day that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "asOf is not a date"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | bad input: an Association that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": "2026-12-10T09:00:00.000Z",
+        "rows": [],
+        "totals": {
+          "current": 0,
+          "d1_30": 0,
+          "d31_60": 0,
+          "d60plus": 0,
+          "total": 0,
+          "overdue": 0
+        },
+        "ownerCreditMinor": 0
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | one whose two owners owe one levy each": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": "2026-12-10T09:00:00.000Z",
+        "rows": [
+          {
+            "personId": "000000000000000000003305",
+            "name": "Ilhan Farah",
+            "phone": "+252615550205",
+            "openLevies": 1,
+            "oldestDue": "2026-10-05T00:00:00.000Z",
+            "daysPastDue": 66,
+            "buckets": {
+              "current": 0,
+              "d1_30": 0,
+              "d31_60": 0,
+              "d60plus": 20000,
+              "total": 20000,
+              "overdue": 20000
+            },
+            "ownerCreditMinor": 0
+          },
+          {
+            "personId": "000000000000000000003304",
+            "name": "Gedi Nur",
+            "phone": null,
+            "openLevies": 1,
+            "oldestDue": "2026-10-05T00:00:00.000Z",
+            "daysPastDue": 66,
+            "buckets": {
+              "current": 0,
+              "d1_30": 0,
+              "d31_60": 0,
+              "d60plus": 15000,
+              "total": 15000,
+              "overdue": 15000
+            },
+            "ownerCreditMinor": 0
+          }
+        ],
+        "totals": {
+          "current": 0,
+          "d1_30": 0,
+          "d31_60": 0,
+          "d60plus": 35000,
+          "total": 35000,
+          "overdue": 35000
+        },
+        "ownerCreditMinor": 0
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": "2026-12-10T09:00:00.000Z",
+        "rows": [
+          {
+            "personId": "000000000000000000003303",
+            "name": "Abdi Warsame",
+            "phone": "+252615550203",
+            "openLevies": 2,
+            "oldestDue": "2026-10-05T00:00:00.000Z",
+            "daysPastDue": 66,
+            "buckets": {
+              "current": 0,
+              "d1_30": 0,
+              "d31_60": 30000,
+              "d60plus": 20000,
+              "total": 50000,
+              "overdue": 50000
+            },
+            "ownerCreditMinor": 0
+          },
+          {
+            "personId": "000000000000000000003304",
+            "name": "Gedi Nur",
+            "phone": null,
+            "openLevies": 2,
+            "oldestDue": "2026-10-05T00:00:00.000Z",
+            "daysPastDue": 66,
+            "buckets": {
+              "current": 0,
+              "d1_30": 0,
+              "d31_60": 20000,
+              "d60plus": 20000,
+              "total": 40000,
+              "overdue": 40000
+            },
+            "ownerCreditMinor": 0
+          },
+          {
+            "personId": "000000000000000000003301",
+            "name": "Yusuf Ali",
+            "phone": "+252615550201",
+            "openLevies": 1,
+            "oldestDue": "2026-11-05T00:00:00.000Z",
+            "daysPastDue": 35,
+            "buckets": {
+              "current": 0,
+              "d1_30": 0,
+              "d31_60": 30001,
+              "d60plus": 0,
+              "total": 30001,
+              "overdue": 30001
+            },
+            "ownerCreditMinor": 0
+          },
+          {
+            "personId": "000000000000000000003302",
+            "name": "Sahra Omar",
+            "phone": "+252615550202",
+            "openLevies": 0,
+            "oldestDue": null,
+            "daysPastDue": 0,
+            "buckets": {
+              "current": 0,
+              "d1_30": 0,
+              "d31_60": 0,
+              "d60plus": 0,
+              "total": 0,
+              "overdue": 0
+            },
+            "ownerCreditMinor": 5000
+          }
+        ],
+        "totals": {
+          "current": 0,
+          "d1_30": 0,
+          "d31_60": 80001,
+          "d60plus": 40000,
+          "total": 120001,
+          "overdue": 120001
+        },
+        "ownerCreditMinor": 5000
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/arrears | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | an Association removed": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found",
+      "code": "ASSOCIATION_NOT_FOUND"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | another Company's Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found",
+      "code": "ASSOCIATION_NOT_FOUND"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found",
+      "code": "ASSOCIATION_NOT_FOUND"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | bad input: an Association that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found",
+      "code": "ASSOCIATION_NOT_FOUND"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | one with no Building period": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "periods": []
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | one with shared parts and a committee": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "periods": [
+          {
+            "id": "000000000000000000009612",
+            "buildingId": "000000000000000000000b33",
+            "associationId": "000000000000000000009603",
+            "associationName": "Lido Owners",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "effectiveTo": null,
+            "foundedOn": null,
+            "bylawsDatedOn": null,
+            "bylawsDocumentId": null,
+            "votingRule": "ONE_PER_UNIT",
+            "quorumBasisPoints": null,
+            "unitCount": 2,
+            "sharedParts": [
+              {
+                "id": "000000000000000000009631",
+                "kind": "LIFT",
+                "name": "The lift",
+                "note": null,
+                "effectiveFrom": "2026-01-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "id": "000000000000000000009632",
+                "kind": "ROOF",
+                "name": "The roof",
+                "note": null,
+                "effectiveFrom": "2026-02-01T00:00:00.000Z",
+                "effectiveTo": "2026-06-01T00:00:00.000Z"
+              }
+            ],
+            "committee": [
+              {
+                "id": "000000000000000000009633",
+                "personId": "000000000000000000003306",
+                "name": "Khadra Jama",
+                "office": "CHAIR",
+                "effectiveFrom": "2026-01-01T00:00:00.000Z",
+                "effectiveTo": null
+              }
+            ],
+            "ownerPersonId": "000000000000000000003307",
+            "ownerName": "Hamar Homes",
+            "ownerIsCompanySelf": true,
+            "ownerOrigin": "RECORDED"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "periods": [
+          {
+            "id": "000000000000000000009611",
+            "buildingId": "000000000000000000000b31",
+            "associationId": "000000000000000000009601",
+            "associationName": "Hodan Owners",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "effectiveTo": null,
+            "foundedOn": "2025-12-01T00:00:00.000Z",
+            "bylawsDatedOn": null,
+            "bylawsDocumentId": null,
+            "votingRule": "BY_QUOTA",
+            "quorumBasisPoints": 5000,
+            "unitCount": 3,
+            "sharedParts": [],
+            "committee": [],
+            "ownerPersonId": "000000000000000000003301",
+            "ownerName": "Yusuf Ali",
+            "ownerIsCompanySelf": false,
+            "ownerOrigin": "RECORDED"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/building-attachments | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | an Association removed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | another Company's Association": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | bad input: an Association that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | of another Company's person": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | of one owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003301",
+          "amountMinor": 30000,
+          "appliedMinor": 30000,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00001",
+          "paidAt": "2026-10-20T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": "000000000000000000008031",
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": "At the office",
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 2>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 1>",
+              "levyId": "<id 3>",
+              "amountMinor": 30000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00001",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | one with no payment": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003302",
+          "amountMinor": 45000,
+          "appliedMinor": 40000,
+          "overpaymentMinor": 5000,
+          "receiptNumber": "LRC-2026-00004",
+          "paidAt": "2026-11-20T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": null,
+          "gatewayReference": "waafi-assoc-1",
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": null,
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 2>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 1>",
+              "levyId": "<id 3>",
+              "amountMinor": 20000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00002",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            },
+            {
+              "id": "<id 4>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 1>",
+              "levyId": "<id 5>",
+              "amountMinor": 20000,
+              "sequence": 2,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00006",
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "<id 6>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003304",
+          "amountMinor": 20000,
+          "appliedMinor": 20000,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00003",
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": null,
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "CANCELLED",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "cancelReason": "The cheque came back",
+          "cancelledById": "00000000000000000000a301",
+          "replacesLevyPaymentId": null,
+          "notes": null,
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 7>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 6>",
+              "levyId": "<id 8>",
+              "amountMinor": 20000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00004",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "<id 9>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003303",
+          "amountMinor": 10000,
+          "appliedMinor": 10000,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00002",
+          "paidAt": "2026-11-05T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": null,
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": null,
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 10>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 9>",
+              "levyId": "<id 11>",
+              "amountMinor": 10000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00003",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "<id 12>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003301",
+          "amountMinor": 30000,
+          "appliedMinor": 30000,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00001",
+          "paidAt": "2026-10-20T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": "000000000000000000008031",
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": "At the office",
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 13>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 12>",
+              "levyId": "<id 14>",
+              "amountMinor": 30000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00001",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments | the cancelled left out": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003302",
+          "amountMinor": 45000,
+          "appliedMinor": 40000,
+          "overpaymentMinor": 5000,
+          "receiptNumber": "LRC-2026-00004",
+          "paidAt": "2026-11-20T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": null,
+          "gatewayReference": "waafi-assoc-1",
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": null,
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 2>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 1>",
+              "levyId": "<id 3>",
+              "amountMinor": 20000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00002",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            },
+            {
+              "id": "<id 4>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 1>",
+              "levyId": "<id 5>",
+              "amountMinor": 20000,
+              "sequence": 2,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00006",
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "<id 6>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003303",
+          "amountMinor": 10000,
+          "appliedMinor": 10000,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00002",
+          "paidAt": "2026-11-05T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": null,
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": null,
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 7>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 6>",
+              "levyId": "<id 8>",
+              "amountMinor": 10000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00003",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "<id 9>",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009601",
+          "personId": "000000000000000000003301",
+          "amountMinor": 30000,
+          "appliedMinor": 30000,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00001",
+          "paidAt": "2026-10-20T00:00:00.000Z",
+          "accountId": "000000000000000000008021",
+          "paymentMethodId": "000000000000000000008031",
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": "At the office",
+          "recordedById": "00000000000000000000a301",
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "allocations": [
+            {
+              "id": "<id 10>",
+              "companyId": "000000000000000000000c0d",
+              "levyPaymentId": "<id 9>",
+              "levyId": "<id 11>",
+              "amountMinor": 30000,
+              "sequence": 1,
+              "createdAt": "<the real clock>",
+              "levyNumber": "LVY-2026-00001",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "periodStart": "2026-10-01T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | an Association removed": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | another Company's Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | bad input: a payment that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | bad input: a payment that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | bad input: an Association that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | of a payment cancelled": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "document": "LEVY_RECEIPT",
+        "title": "Hodan Owners: Receipt LRC-2026-00003",
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "company": {
+          "name": "Hamar Homes"
+        },
+        "issuer": "Issued by Hamar Homes for Hodan Owners",
+        "owner": {
+          "personId": "000000000000000000003304",
+          "name": "Gedi Nur"
+        },
+        "currency": "USD",
+        "receipt": {
+          "id": "<id 1>",
+          "receiptNumber": "LRC-2026-00003",
+          "paidAt": "2026-11-10T00:00:00.000Z",
+          "amountMinor": 20000,
+          "status": "CANCELLED",
+          "cancelledAt": "2026-12-10T09:00:00.000Z",
+          "cancelReason": "The cheque came back",
+          "allocations": [
+            {
+              "sequence": 1,
+              "levyNumber": "LVY-2026-00004",
+              "periodStart": "2026-10-01T00:00:00.000Z",
+              "amountMinor": 20000
+            }
+          ],
+          "unappliedMinor": 0
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | of a payment that was more than was owed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "document": "LEVY_RECEIPT",
+        "title": "Hodan Owners: Receipt LRC-2026-00004",
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "company": {
+          "name": "Hamar Homes"
+        },
+        "issuer": "Issued by Hamar Homes for Hodan Owners",
+        "owner": {
+          "personId": "000000000000000000003302",
+          "name": "Sahra Omar"
+        },
+        "currency": "USD",
+        "receipt": {
+          "id": "<id 1>",
+          "receiptNumber": "LRC-2026-00004",
+          "paidAt": "2026-11-20T00:00:00.000Z",
+          "amountMinor": 45000,
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "allocations": [
+            {
+              "sequence": 1,
+              "levyNumber": "LVY-2026-00002",
+              "periodStart": "2026-10-01T00:00:00.000Z",
+              "amountMinor": 20000
+            },
+            {
+              "sequence": 2,
+              "levyNumber": "LVY-2026-00006",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "amountMinor": 20000
+            }
+          ],
+          "unappliedMinor": 5000
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | of another Association's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | of another Company's payment": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | of another Company's payment, in its own Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found.",
+      "code": "RECORD_NOT_IN_SCOPE",
+      "layer": 4,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "document": "LEVY_RECEIPT",
+        "title": "Hodan Owners: Receipt LRC-2026-00001",
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "company": {
+          "name": "Hamar Homes"
+        },
+        "issuer": "Issued by Hamar Homes for Hodan Owners",
+        "owner": {
+          "personId": "000000000000000000003301",
+          "name": "Yusuf Ali"
+        },
+        "currency": "USD",
+        "receipt": {
+          "id": "<id 1>",
+          "receiptNumber": "LRC-2026-00001",
+          "paidAt": "2026-10-20T00:00:00.000Z",
+          "amountMinor": 30000,
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "allocations": [
+            {
+              "sequence": 1,
+              "levyNumber": "LVY-2026-00001",
+              "periodStart": "2026-10-01T00:00:00.000Z",
+              "amountMinor": 30000
+            }
+          ],
+          "unappliedMinor": 0
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/levy-payments/:levyPaymentId/receipt | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | an Association removed": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | another Company's Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | bad input: a period that ends before it starts": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "from and to are required (YYYY-MM-DD, from <= to)"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | bad input: a person that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | bad input: a person that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "associationId and personId must be ids"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | bad input: an Association that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "associationId and personId must be ids"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | bad input: no period": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "from and to are required (YYYY-MM-DD, from <= to)"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | of a person who owns nothing there": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "owner": {
+          "personId": "000000000000000000003305",
+          "name": "Ilhan Farah",
+          "email": "ilhan@example.test",
+          "phone": "+252615550205"
+        },
+        "period": {
+          "from": "2026-10-01T00:00:00.000Z",
+          "to": "2026-12-31T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "openingBalanceMinor": 0,
+        "closingBalanceMinor": 0,
+        "totalLeviedMinor": 0,
+        "totalPaidMinor": 0,
+        "lines": [],
+        "arrears": {
+          "totalMinor": 0,
+          "levies": []
+        },
+        "creditMinor": 0,
+        "ties": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | of an owner in credit": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "owner": {
+          "personId": "000000000000000000003302",
+          "name": "Sahra Omar",
+          "email": "sahra@example.test",
+          "phone": "+252615550202"
+        },
+        "period": {
+          "from": "2026-10-01T00:00:00.000Z",
+          "to": "2026-12-31T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "openingBalanceMinor": 0,
+        "closingBalanceMinor": -5000,
+        "totalLeviedMinor": 40000,
+        "totalPaidMinor": 45000,
+        "lines": [
+          {
+            "kind": "LEVY",
+            "description": "Levy 2026-10",
+            "reference": "LVY-2026-00002",
+            "levyId": "<id 1>",
+            "dueDate": "2026-10-05T00:00:00.000Z",
+            "date": "2026-10-01T00:00:00.000Z",
+            "debitMinor": 20000,
+            "creditMinor": 0,
+            "balanceMinor": 20000
+          },
+          {
+            "kind": "LEVY",
+            "description": "Levy 2026-11",
+            "reference": "LVY-2026-00006",
+            "levyId": "<id 2>",
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "date": "2026-11-01T00:00:00.000Z",
+            "debitMinor": 20000,
+            "creditMinor": 0,
+            "balanceMinor": 40000
+          },
+          {
+            "kind": "PAYMENT",
+            "description": "Payment received",
+            "reference": "LRC-2026-00004",
+            "paymentId": "<id 3>",
+            "allocations": [
+              {
+                "sequence": 1,
+                "levyId": "<id 1>",
+                "levyNumber": "LVY-2026-00002",
+                "levyPeriodStart": "2026-10-01T00:00:00.000Z",
+                "amountMinor": 20000
+              },
+              {
+                "sequence": 2,
+                "levyId": "<id 2>",
+                "levyNumber": "LVY-2026-00006",
+                "levyPeriodStart": "2026-11-01T00:00:00.000Z",
+                "amountMinor": 20000
+              }
+            ],
+            "unappliedMinor": 5000,
+            "date": "2026-11-20T00:00:00.000Z",
+            "debitMinor": 0,
+            "creditMinor": 45000,
+            "balanceMinor": -5000
+          }
+        ],
+        "arrears": {
+          "totalMinor": 0,
+          "levies": []
+        },
+        "creditMinor": 5000,
+        "ties": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | of an owner whose payment was cancelled": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "owner": {
+          "personId": "000000000000000000003304",
+          "name": "Gedi Nur",
+          "email": null,
+          "phone": null
+        },
+        "period": {
+          "from": "2026-10-01T00:00:00.000Z",
+          "to": "2026-12-31T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "openingBalanceMinor": 0,
+        "closingBalanceMinor": 40000,
+        "totalLeviedMinor": 60000,
+        "totalPaidMinor": 20000,
+        "lines": [
+          {
+            "kind": "LEVY",
+            "description": "Levy 2026-10",
+            "reference": "LVY-2026-00004",
+            "levyId": "<id 1>",
+            "dueDate": "2026-10-05T00:00:00.000Z",
+            "date": "2026-10-01T00:00:00.000Z",
+            "debitMinor": 20000,
+            "creditMinor": 0,
+            "balanceMinor": 20000
+          },
+          {
+            "kind": "LEVY",
+            "description": "Levy 2026-11",
+            "reference": "LVY-2026-00008",
+            "levyId": "<id 2>",
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "date": "2026-11-01T00:00:00.000Z",
+            "debitMinor": 20000,
+            "creditMinor": 0,
+            "balanceMinor": 40000
+          },
+          {
+            "kind": "PAYMENT",
+            "description": "Payment received",
+            "reference": "LRC-2026-00003",
+            "paymentId": "<id 3>",
+            "allocations": [
+              {
+                "sequence": 1,
+                "levyId": "<id 1>",
+                "levyNumber": "LVY-2026-00004",
+                "levyPeriodStart": "2026-10-01T00:00:00.000Z",
+                "amountMinor": 20000
+              }
+            ],
+            "unappliedMinor": 0,
+            "date": "2026-11-10T00:00:00.000Z",
+            "debitMinor": 0,
+            "creditMinor": 20000,
+            "balanceMinor": 20000
+          },
+          {
+            "kind": "PAYMENT_CANCELLED",
+            "description": "Payment LRC-2026-00003 cancelled",
+            "reference": "LRC-2026-00003",
+            "paymentId": "<id 3>",
+            "date": "2026-12-10T09:00:00.000Z",
+            "debitMinor": 20000,
+            "creditMinor": 0,
+            "balanceMinor": 40000
+          }
+        ],
+        "arrears": {
+          "totalMinor": 40000,
+          "levies": [
+            {
+              "levyId": "<id 1>",
+              "levyNumber": "LVY-2026-00004",
+              "periodStart": "2026-10-01T00:00:00.000Z",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "amountMinor": 20000,
+              "paidMinor": 0,
+              "outstandingMinor": 20000,
+              "reopened": true,
+              "reopenedOn": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "levyId": "<id 2>",
+              "levyNumber": "LVY-2026-00008",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "amountMinor": 20000,
+              "paidMinor": 0,
+              "outstandingMinor": 20000,
+              "reopened": false,
+              "reopenedOn": null
+            }
+          ]
+        },
+        "creditMinor": 0,
+        "ties": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | of another Company's person": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Owner not found"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | of another Company's person, in its own Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "owner": {
+          "personId": "000000000000000000003303",
+          "name": "Abdi Warsame",
+          "email": "abdi@example.test",
+          "phone": "+252615550203"
+        },
+        "period": {
+          "from": "2026-10-01T00:00:00.000Z",
+          "to": "2026-12-31T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "openingBalanceMinor": 0,
+        "closingBalanceMinor": 50000,
+        "totalLeviedMinor": 60000,
+        "totalPaidMinor": 10000,
+        "lines": [
+          {
+            "kind": "LEVY",
+            "description": "Levy 2026-10",
+            "reference": "LVY-2026-00003",
+            "levyId": "<id 1>",
+            "dueDate": "2026-10-05T00:00:00.000Z",
+            "date": "2026-10-01T00:00:00.000Z",
+            "debitMinor": 30000,
+            "creditMinor": 0,
+            "balanceMinor": 30000
+          },
+          {
+            "kind": "LEVY",
+            "description": "Levy 2026-11",
+            "reference": "LVY-2026-00007",
+            "levyId": "<id 2>",
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "date": "2026-11-01T00:00:00.000Z",
+            "debitMinor": 30000,
+            "creditMinor": 0,
+            "balanceMinor": 60000
+          },
+          {
+            "kind": "PAYMENT",
+            "description": "Payment received",
+            "reference": "LRC-2026-00002",
+            "paymentId": "<id 3>",
+            "allocations": [
+              {
+                "sequence": 1,
+                "levyId": "<id 1>",
+                "levyNumber": "LVY-2026-00003",
+                "levyPeriodStart": "2026-10-01T00:00:00.000Z",
+                "amountMinor": 10000
+              }
+            ],
+            "unappliedMinor": 0,
+            "date": "2026-11-05T00:00:00.000Z",
+            "debitMinor": 0,
+            "creditMinor": 10000,
+            "balanceMinor": 50000
+          }
+        ],
+        "arrears": {
+          "totalMinor": 50000,
+          "levies": [
+            {
+              "levyId": "<id 1>",
+              "levyNumber": "LVY-2026-00003",
+              "periodStart": "2026-10-01T00:00:00.000Z",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "amountMinor": 30000,
+              "paidMinor": 10000,
+              "outstandingMinor": 20000,
+              "reopened": false,
+              "reopenedOn": null
+            },
+            {
+              "levyId": "<id 2>",
+              "levyNumber": "LVY-2026-00007",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "amountMinor": 30000,
+              "paidMinor": 0,
+              "outstandingMinor": 30000,
+              "reopened": false,
+              "reopenedOn": null
+            }
+          ]
+        },
+        "creditMinor": 0,
+        "ties": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/owners/:personId/statement | with an opening balance": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "owner": {
+          "personId": "000000000000000000003303",
+          "name": "Abdi Warsame",
+          "email": "abdi@example.test",
+          "phone": "+252615550203"
+        },
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2026-11-30T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "openingBalanceMinor": 30000,
+        "closingBalanceMinor": 50000,
+        "totalLeviedMinor": 30000,
+        "totalPaidMinor": 10000,
+        "lines": [
+          {
+            "kind": "LEVY",
+            "description": "Levy 2026-11",
+            "reference": "LVY-2026-00007",
+            "levyId": "<id 1>",
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "date": "2026-11-01T00:00:00.000Z",
+            "debitMinor": 30000,
+            "creditMinor": 0,
+            "balanceMinor": 60000
+          },
+          {
+            "kind": "PAYMENT",
+            "description": "Payment received",
+            "reference": "LRC-2026-00002",
+            "paymentId": "<id 2>",
+            "allocations": [
+              {
+                "sequence": 1,
+                "levyId": "<id 3>",
+                "levyNumber": "LVY-2026-00003",
+                "levyPeriodStart": "2026-10-01T00:00:00.000Z",
+                "amountMinor": 10000
+              }
+            ],
+            "unappliedMinor": 0,
+            "date": "2026-11-05T00:00:00.000Z",
+            "debitMinor": 0,
+            "creditMinor": 10000,
+            "balanceMinor": 50000
+          }
+        ],
+        "arrears": {
+          "totalMinor": 50000,
+          "levies": [
+            {
+              "levyId": "<id 3>",
+              "levyNumber": "LVY-2026-00003",
+              "periodStart": "2026-10-01T00:00:00.000Z",
+              "dueDate": "2026-10-05T00:00:00.000Z",
+              "amountMinor": 30000,
+              "paidMinor": 10000,
+              "outstandingMinor": 20000,
+              "reopened": false,
+              "reopenedOn": null
+            },
+            {
+              "levyId": "<id 1>",
+              "levyNumber": "LVY-2026-00007",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "amountMinor": 30000,
+              "paidMinor": 0,
+              "outstandingMinor": 30000,
+              "reopened": false,
+              "reopenedOn": null
+            }
+          ]
+        },
+        "creditMinor": 0,
+        "ties": true,
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | an Association removed": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | another Company's Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | bad input: a period that ends before it starts": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "formErrors": [
+          "periodEnd must not be before periodStart"
+        ],
+        "fieldErrors": {}
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | bad input: an Association that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | bad input: no period": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "formErrors": [],
+        "fieldErrors": {
+          "periodStart": [
+            "Invalid input: expected date, received Date"
+          ],
+          "periodEnd": [
+            "Invalid input: expected date, received Date"
+          ]
+        }
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | one whose Units have no Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001304",
+          "quotaBasisPoints": 4000,
+          "result": {
+            "mode": "PRO_RATA",
+            "daysInPeriod": 31,
+            "denominator": 310000,
+            "owners": [
+              {
+                "personId": "000000000000000000003305",
+                "weight": 310000,
+                "days": 31,
+                "ownershipIds": [
+                  "000000000000000000003405"
+                ]
+              }
+            ],
+            "unassignedWeight": 0,
+            "issues": []
+          }
+        },
+        {
+          "unitId": "000000000000000000001305",
+          "quotaBasisPoints": 3000,
+          "result": {
+            "mode": "PRO_RATA",
+            "daysInPeriod": 31,
+            "denominator": 310000,
+            "owners": [],
+            "unassignedWeight": 310000,
+            "issues": [
+              {
+                "kind": "UNOWNED",
+                "fromDay": "2026-10-01",
+                "toDay": "2026-10-31",
+                "shareSum": 0,
+                "ownershipIds": []
+              }
+            ]
+          }
+        },
+        {
+          "unitId": "000000000000000000001306",
+          "quotaBasisPoints": 3000,
+          "result": {
+            "mode": "PRO_RATA",
+            "daysInPeriod": 31,
+            "denominator": 310000,
+            "owners": [
+              {
+                "personId": "000000000000000000003304",
+                "weight": 310000,
+                "days": 31,
+                "ownershipIds": [
+                  "00000000000000000000340a"
+                ]
+              }
+            ],
+            "unassignedWeight": 0,
+            "issues": []
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "unitId": "000000000000000000001301",
+          "quotaBasisPoints": 5000,
+          "result": {
+            "mode": "WHOLE_PERIOD",
+            "daysInPeriod": 31,
+            "denominator": 310000,
+            "owners": [
+              {
+                "personId": "000000000000000000003301",
+                "weight": 186000,
+                "days": 31,
+                "ownershipIds": [
+                  "000000000000000000003401"
+                ]
+              },
+              {
+                "personId": "000000000000000000003302",
+                "weight": 124000,
+                "days": 31,
+                "ownershipIds": [
+                  "000000000000000000003402"
+                ]
+              }
+            ],
+            "unassignedWeight": 0,
+            "issues": []
+          }
+        },
+        {
+          "unitId": "000000000000000000001302",
+          "quotaBasisPoints": 3000,
+          "result": {
+            "mode": "WHOLE_PERIOD",
+            "daysInPeriod": 31,
+            "denominator": 310000,
+            "owners": [
+              {
+                "personId": "000000000000000000003303",
+                "weight": 310000,
+                "days": 31,
+                "ownershipIds": [
+                  "000000000000000000003403"
+                ]
+              }
+            ],
+            "unassignedWeight": 0,
+            "issues": []
+          }
+        },
+        {
+          "unitId": "000000000000000000001303",
+          "quotaBasisPoints": 2000,
+          "result": {
+            "mode": "WHOLE_PERIOD",
+            "daysInPeriod": 31,
+            "denominator": 310000,
+            "owners": [
+              {
+                "personId": "000000000000000000003304",
+                "weight": 310000,
+                "days": 31,
+                "ownershipIds": [
+                  "000000000000000000003404"
+                ]
+              }
+            ],
+            "unassignedWeight": 0,
+            "issues": []
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /associations/:associationId/period-owners | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | an Association removed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | another Company's Association": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | bad input: an Association that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "associationId must be an id"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | one never reconciled": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009624",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T23:59:59.999Z",
+          "bankMinor": 0,
+          "fundMinor": 0,
+          "ownersMinor": 0,
+          "arrearsMinor": 0,
+          "ownerCreditMinor": 0,
+          "booksReceivableMinor": 0,
+          "booksOwnerCreditMinor": 0,
+          "bookRef": "assoc:000000000000000000009602",
+          "bookNetMinor": 0,
+          "differenceMinor": 0,
+          "status": "MATCHED",
+          "mismatches": [],
+          "createdAt": "2026-12-02T00:00:00.000Z",
+          "leviedMinor": null,
+          "receivedMinor": null,
+          "cashRecordMinor": null,
+          "booksBankNowMinor": null,
+          "foreignCashCount": null,
+          "overAppliedMinor": null,
+          "checks": null
+        },
+        {
+          "id": "000000000000000000009623",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T23:59:59.999Z",
+          "bankMinor": 500,
+          "fundMinor": 0,
+          "ownersMinor": 0,
+          "arrearsMinor": 0,
+          "ownerCreditMinor": 0,
+          "booksReceivableMinor": 0,
+          "booksOwnerCreditMinor": 0,
+          "bookRef": "assoc:000000000000000000009602",
+          "bookNetMinor": 0,
+          "differenceMinor": 500,
+          "status": "MISMATCH",
+          "mismatches": [
+            "THREE_WAY: 5.00 more in the bank than the owners' register says"
+          ],
+          "createdAt": "2026-11-02T00:00:00.000Z",
+          "leviedMinor": null,
+          "receivedMinor": null,
+          "cashRecordMinor": null,
+          "booksBankNowMinor": null,
+          "foreignCashCount": null,
+          "overAppliedMinor": null,
+          "checks": null
+        },
+        {
+          "id": "000000000000000000009622",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-09-01T00:00:00.000Z",
+          "periodEnd": "2026-09-30T23:59:59.999Z",
+          "bankMinor": 0,
+          "fundMinor": 0,
+          "ownersMinor": 0,
+          "arrearsMinor": 0,
+          "ownerCreditMinor": 0,
+          "booksReceivableMinor": 0,
+          "booksOwnerCreditMinor": 0,
+          "bookRef": "assoc:000000000000000000009602",
+          "bookNetMinor": 0,
+          "differenceMinor": 0,
+          "status": "MATCHED",
+          "mismatches": [],
+          "createdAt": "2026-10-05T00:00:00.000Z",
+          "leviedMinor": null,
+          "receivedMinor": null,
+          "cashRecordMinor": null,
+          "booksBankNowMinor": null,
+          "foreignCashCount": null,
+          "overAppliedMinor": null,
+          "checks": null
+        },
+        {
+          "id": "000000000000000000009621",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-09-01T00:00:00.000Z",
+          "periodEnd": "2026-09-30T23:59:59.999Z",
+          "bankMinor": 500,
+          "fundMinor": 0,
+          "ownersMinor": 0,
+          "arrearsMinor": 0,
+          "ownerCreditMinor": 0,
+          "booksReceivableMinor": 0,
+          "booksOwnerCreditMinor": 0,
+          "bookRef": "assoc:000000000000000000009602",
+          "bookNetMinor": 0,
+          "differenceMinor": 500,
+          "status": "MISMATCH",
+          "mismatches": [
+            "THREE_WAY: 5.00 more in the bank than the owners' register says"
+          ],
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "leviedMinor": null,
+          "receivedMinor": null,
+          "cashRecordMinor": null,
+          "booksBankNowMinor": null,
+          "foreignCashCount": null,
+          "overAppliedMinor": null,
+          "checks": null
+        }
+      ]
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | an Association removed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | another Company's Association": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | bad input: an Association that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "associationId must be an id"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | one never reconciled": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009623",
+          "companyId": "000000000000000000000c0d",
+          "associationId": "000000000000000000009602",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T23:59:59.999Z",
+          "bankMinor": 500,
+          "fundMinor": 0,
+          "ownersMinor": 0,
+          "arrearsMinor": 0,
+          "ownerCreditMinor": 0,
+          "booksReceivableMinor": 0,
+          "booksOwnerCreditMinor": 0,
+          "bookRef": "assoc:000000000000000000009602",
+          "bookNetMinor": 0,
+          "differenceMinor": 500,
+          "status": "MISMATCH",
+          "mismatches": [
+            "THREE_WAY: 5.00 more in the bank than the owners' register says"
+          ],
+          "createdAt": "2026-11-02T00:00:00.000Z",
+          "leviedMinor": null,
+          "receivedMinor": null,
+          "cashRecordMinor": null,
+          "booksBankNowMinor": null,
+          "foreignCashCount": null,
+          "overAppliedMinor": null,
+          "checks": null
+        }
+      ]
+    }
+  },
+  "admin | GET /associations/:associationId/reconciliations/unresolved | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | an Association removed": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | an admin whose access to the Module is taken away": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Ask your administrator for access to the Association Management module.",
+      "code": "MODULE_ACCESS_NOT_GRANTED",
+      "layer": 2,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | an id that cannot be decoded, asked without the Module": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | another Company's Association": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Association not found"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | bad input: a day that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "from and to are required (YYYY-MM-DD, from <= to)"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | bad input: an Association that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "associationId must be an id"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | bad input: no period": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "from and to are required (YYYY-MM-DD, from <= to)"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /associations/:associationId/statement | of a period with no levy": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "period": {
+          "from": "2026-01-01T00:00:00.000Z",
+          "to": "2026-01-31T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "runs": [],
+        "totals": {
+          "budgetedMinor": 0,
+          "leviedMinor": 0,
+          "shortfallMinor": 0,
+          "notYetIssuedMinor": 0,
+          "receivedMinor": 0
+        },
+        "shortfall": {
+          "totalMinor": 0,
+          "lines": [],
+          "note": null
+        },
+        "notYetIssued": {
+          "totalMinor": 0,
+          "lines": [],
+          "note": null
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/statement | one short of its budget by the Units with no Owner": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009602",
+          "name": "Bakara Owners"
+        },
+        "period": {
+          "from": "2026-10-01T00:00:00.000Z",
+          "to": "2026-12-31T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "runs": [
+          {
+            "runId": "<id 1>",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "status": "ISSUED",
+            "budgetMinor": 50000,
+            "leviedMinor": 35000,
+            "levyCount": 2,
+            "excludedMinor": 15000,
+            "unissuedMinor": 0,
+            "incomplete": false,
+            "shortfalls": [
+              {
+                "kind": "EXCLUSION_SHORTFALL",
+                "runId": "<id 1>",
+                "periodStart": "2026-10-01T00:00:00.000Z",
+                "unitId": "000000000000000000001305",
+                "unitNumber": "B2",
+                "reason": "Not sold to anybody yet",
+                "excludedById": "00000000000000000000a301",
+                "excludedAt": "<the real clock>",
+                "days": [
+                  {
+                    "toDay": "2026-10-31",
+                    "fromDay": "2026-10-01"
+                  }
+                ],
+                "amountMinor": 15000,
+                "description": "Unit B2 excluded from the 2026-10-01 levy run (no Owner 2026-10-01..2026-10-31): 150.00 USD levied on nobody. Reason: Not sold to anybody yet"
+              }
+            ]
+          }
+        ],
+        "totals": {
+          "budgetedMinor": 50000,
+          "leviedMinor": 35000,
+          "shortfallMinor": 15000,
+          "notYetIssuedMinor": 0,
+          "receivedMinor": 0
+        },
+        "shortfall": {
+          "totalMinor": 15000,
+          "lines": [
+            {
+              "kind": "EXCLUSION_SHORTFALL",
+              "runId": "<id 1>",
+              "periodStart": "2026-10-01T00:00:00.000Z",
+              "unitId": "000000000000000000001305",
+              "unitNumber": "B2",
+              "reason": "Not sold to anybody yet",
+              "excludedById": "00000000000000000000a301",
+              "excludedAt": "<the real clock>",
+              "days": [
+                {
+                  "toDay": "2026-10-31",
+                  "fromDay": "2026-10-01"
+                }
+              ],
+              "amountMinor": 15000,
+              "description": "Unit B2 excluded from the 2026-10-01 levy run (no Owner 2026-10-01..2026-10-31): 150.00 USD levied on nobody. Reason: Not sold to anybody yet"
+            }
+          ],
+          "note": "The fund is short of its budget by 150.00 USD: 1 exclusion of 1 Unit with no Owner, levied on nobody and borne by the association (round 7, R7-AS-1)."
+        },
+        "notYetIssued": {
+          "totalMinor": 0,
+          "lines": [],
+          "note": null
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/statement | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "association": {
+          "id": "000000000000000000009601",
+          "name": "Hodan Owners"
+        },
+        "period": {
+          "from": "2026-10-01T00:00:00.000Z",
+          "to": "2026-12-31T23:59:59.999Z"
+        },
+        "currency": "USD",
+        "runs": [
+          {
+            "runId": "<id 1>",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "status": "ISSUED",
+            "budgetMinor": 100000,
+            "leviedMinor": 100000,
+            "levyCount": 4,
+            "excludedMinor": 0,
+            "unissuedMinor": 0,
+            "incomplete": false,
+            "shortfalls": []
+          },
+          {
+            "runId": "<id 2>",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "status": "ISSUED",
+            "budgetMinor": 100001,
+            "leviedMinor": 100001,
+            "levyCount": 4,
+            "excludedMinor": 0,
+            "unissuedMinor": 0,
+            "incomplete": false,
+            "shortfalls": []
+          }
+        ],
+        "totals": {
+          "budgetedMinor": 200001,
+          "leviedMinor": 200001,
+          "shortfallMinor": 0,
+          "notYetIssuedMinor": 0,
+          "receivedMinor": 85000
+        },
+        "shortfall": {
+          "totalMinor": 0,
+          "lines": [],
+          "note": null
+        },
+        "notYetIssued": {
+          "totalMinor": 0,
+          "lines": [],
+          "note": null
+        },
+        "generatedAt": "2026-12-10T09:00:00.000Z"
+      }
+    }
+  },
+  "admin | GET /associations/:associationId/statement | the admin of a Company whose Association Management is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Association Management module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "assoc"
+    }
+  }
+}

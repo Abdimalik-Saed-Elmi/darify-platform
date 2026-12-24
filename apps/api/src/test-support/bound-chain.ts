@@ -6,7 +6,8 @@
 import { IncomingMessage, ServerResponse } from "http";
 import { Socket } from "net";
 import { RequestMethod } from "@nestjs/common";
-import type { Request, Response, Router } from "express";
+import { METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants";
+import express, { type Request, type RequestHandler, type Response, type Router } from "express";
 import type { AreaBinder } from "@/routes/nest/binders";
 import { legacyChain, type BoundRoute, type NodeMiddleware } from "@/routes/nest/binders/chain";
 
@@ -31,6 +32,32 @@ export function boundBy(binder: AreaBinder): Bound[] {
     consumer: { apply: (chain: NodeMiddleware) => ({ forRoutes: (...routes: BoundRoute[]) => bound.push(...routes.map((r) => ({ ...r, chain, guards: guardsOf.get(chain) ?? [] }))) }) },
   } as never);
   return bound;
+}
+
+/**
+ * An Express router of every route the binder binds, for a test that walks or mounts routers: each behind the guards the binder
+ * really puts in front of it (the mounts' own are left out), answered by the controllers' own methods. It throws unless the
+ * binder's routes and the controllers' are the same set. `mount` is what the paths are cut by, "api/v1/admin".
+ */
+export function boundRouter(binder: AreaBinder, controllers: readonly object[], mount: string): Router {
+  const served = new Map<string, RequestHandler>();
+  for (const controller of controllers) {
+    const proto = Object.getPrototypeOf(controller) as Record<string, unknown>;
+    for (const name of Object.getOwnPropertyNames(proto)) {
+      const method = Reflect.getMetadata(METHOD_METADATA, proto[name] as object) as number | undefined;
+      if (method === undefined) continue;
+      served.set(`${RequestMethod[method]} ${Reflect.getMetadata(PATH_METADATA, proto[name] as object)}`, (req, res) => void (proto[name] as (req: Request, res: Response) => unknown).call(controller, req, res));
+    }
+  }
+  const bound = boundBy(binder);
+  const names = bound.map((r) => `${RequestMethod[r.method]} ${r.path}`);
+  if (JSON.stringify([...names].sort()) !== JSON.stringify([...served.keys()].sort())) throw new Error(`${binder.area}: the routes it binds are not the routes its controllers serve`);
+  const router = express.Router();
+  bound.forEach((r, i) => {
+    if (!r.path.startsWith(`${mount}/`)) throw new Error(`${names[i]} is not under ${mount}`);
+    router[RequestMethod[r.method].toLowerCase() as "get" | "post" | "put" | "patch" | "delete"](r.path.slice(mount.length), ...r.guards, served.get(names[i])!);
+  });
+  return router;
 }
 
 /** `path` is the full one, "api/v1/manager/...", with its :params. The request and response are a unit test's own objects. */

@@ -10,7 +10,7 @@
  */
 import { afterAll, expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
-import { booked, day, proveSaveRoutes, type Actor, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+import { booked, changesOf, day, proveSaveRoutes, type Actor, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0e); // Hamar Homes
 const D = hexId(0xd0e); // another Company, with the same Modules
@@ -18,13 +18,15 @@ const person = (n: number, name: string, role: string, companyId: string): Actor
 const ADMIN = person(1, "Ahmed", "ADMIN", C);
 const MANAGER = person(2, "Hassan", "MANAGER", C);
 const D_ADMIN = person(3, "Farah", "ADMIN", D);
+const TENANT_USER = person(4, "Amina", "TENANT", C);
+const OWNER_USER = person(5, "Yusuf", "PROPERTY_OWNER", C); // of h1
 
 const PROPERTY = hexId(0xb51);
 /** The Hodan Owners hold HODAN's three Units; WARD is in no Association yet; SALE's one Unit is being sold. */
 const BUILDING = { hodan: hexId(0xb52), ward: hexId(0xb53), sale: hexId(0xb54), lido: hexId(0xb55) };
-const UNIT = { h1: hexId(0x1401), h2: hexId(0x1402), h3: hexId(0x1403), spare: hexId(0x1404), w1: hexId(0x1405), w2: hexId(0x1406), s1: hexId(0x1407), l1: hexId(0x1408) };
+const UNIT = { h1: hexId(0x1401), h2: hexId(0x1402), h3: hexId(0x1403), spare: hexId(0x1404), w1: hexId(0x1405), w2: hexId(0x1406), s1: hexId(0x1407), l1: hexId(0x1408), g1: hexId(0x1409), g2: hexId(0x140a) };
 const PERSON = { yusuf: hexId(0x3401), abdi: hexId(0x3402), ilhan: hexId(0x3403) };
-const ASSOC = { hodan: hexId(0x9701), ward: hexId(0x9702), lido: hexId(0x9703) };
+const ASSOC = { hodan: hexId(0x9701), ward: hexId(0x9702), lido: hexId(0x9703), gubta: hexId(0x9704) };
 const PERIOD = { hodan: hexId(0x9711), lido: hexId(0x9712) };
 const PART = { lift: hexId(0x9721), roof: hexId(0x9722) };
 const BANK = hexId(0x8041);
@@ -51,35 +53,38 @@ async function seed(app: SaveRouteApp) {
       await add("platform_entitlements", { id: hexId(0x6400 + n + (id === C ? 0 : 10)), company_id: id, capability, source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
     }
   }
-  for (const u of [ADMIN, MANAGER, D_ADMIN]) await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
+  for (const u of [ADMIN, MANAGER, D_ADMIN, TENANT_USER, OWNER_USER]) await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
 
   await add("core_properties", { id: PROPERTY, company_id: C, name: "Hodan land", ...at });
   for (const [key, name] of [["hodan", "Hodan Towers"], ["ward", "Wardhiigley House"], ["sale", "Sale House"], ["lido", "Lido House"]] as const) {
     await add("building", { id: BUILDING[key], company_id: C, name, ...at });
   }
   for (const [key, building, property_id] of [
-    ["h1", "hodan", PROPERTY], ["h2", "hodan", PROPERTY], ["h3", "hodan", PROPERTY], ["spare", "hodan", PROPERTY], ["w1", "ward", null], ["w2", "ward", null], ["s1", "sale", null], ["l1", "lido", null],
+    ["h1", "hodan", PROPERTY], ["h2", "hodan", PROPERTY], ["h3", "hodan", PROPERTY], ["spare", "hodan", PROPERTY], ["w1", "ward", null], ["w2", "ward", null], ["s1", "sale", null], ["l1", "lido", null], ["g1", "ward", null], ["g2", "ward", null],
   ] as const) {
     await add("unit", { id: UNIT[key], company_id: C, building_id: BUILDING[building], property_id, unit_number: key.toUpperCase(), floor_number: 1, size_sqm: 80, ...at });
   }
   for (const [key, name, phone] of [["yusuf", "Yusuf Ali", "+252615550301"], ["abdi", "Abdi Warsame", "+252615550302"], ["ilhan", "Ilhan Farah", "+252615550303"]] as const) {
     await add("core_persons", { id: PERSON[key], company_id: C, kind: "INDIVIDUAL", origin: "RECORDED", name, phone, ...at });
   }
-  for (const [n, unit, who] of [[1, "h1", "yusuf"], [2, "h2", "abdi"], [3, "h3", "ilhan"], [4, "s1", "yusuf"]] as const) {
-    const owner = hexId(0xa480 + n);
-    await add("user", { id: owner, company_id: C, email: `owner.${n}@example.test`, name: `Owner ${n}`, role: "PROPERTY_OWNER", is_active: true, ...at });
+  for (const [n, unit, who] of [[1, "h1", "yusuf"], [2, "h2", "abdi"], [3, "h3", "ilhan"], [4, "s1", "yusuf"], [5, "g1", "abdi"], [6, "g2", "ilhan"]] as const) {
+    const owner = n === 1 ? OWNER_USER.id : hexId(0xa480 + n);
+    if (n > 1) await add("user", { id: owner, company_id: C, email: `owner.${n}@example.test`, name: `Owner ${n}`, role: "PROPERTY_OWNER", is_active: true, ...at });
     await add("ownership", { id: hexId(0x3480 + n), company_id: C, unit_id: UNIT[unit], owner_id: owner, person_id: PERSON[who], owner_share: 10_000, start_date: day("2025-01-01"), is_active: true, ...at });
   }
 
-  // The Hodan Owners at 50, 30 and 20 per cent. The spare Unit left them in June, so its row is ended and no share is its own.
-  for (const [key, name] of [["hodan", "Hodan Owners"], ["ward", "Wardhiigley Owners"], ["lido", "Lido Owners"]] as const) await add("assoc_associations", { id: ASSOC[key], company_id: C, name, ...at });
-  for (const [n, association_id, unit_id, basis_points, effective_to] of [
-    [1, ASSOC.hodan, UNIT.h1, 5000, null], [2, ASSOC.hodan, UNIT.h2, 3000, null], [3, ASSOC.hodan, UNIT.h3, 2000, null], [4, ASSOC.hodan, UNIT.spare, 1000, day("2026-06-01")], [5, ASSOC.lido, UNIT.l1, 10_000, null],
-  ] as const) {
-    const row = { company_id: C, association_id, unit_id, effective_from: day("2026-01-01"), effective_to, ...at };
-    await add("assoc_units", { id: hexId(0x9750 + n), ...row, attached_by_id: ADMIN.id });
-    await add("assoc_quotas", { id: hexId(0x9760 + n), ...row, basis_points, version: 1, created_by_id: ADMIN.id });
-  }
+  // The Hodan Owners at 50, 30 and 20 per cent since the spare Unit left them in June: each Unit that stayed has the share it had
+  // before, ended, and the one it has now. The Gubta Owners lose g2 on 15 December, so in December's run both are still billed.
+  for (const [key, name] of [["hodan", "Hodan Owners"], ["ward", "Wardhiigley Owners"], ["lido", "Lido Owners"], ["gubta", "Gubta Owners"]] as const) await add("assoc_associations", { id: ASSOC[key], company_id: C, name, ...at });
+  const row = (association: keyof typeof ASSOC, unit: keyof typeof UNIT, from: string, to: string | null) => ({ company_id: C, association_id: ASSOC[association], unit_id: UNIT[unit], effective_from: day(from), effective_to: to ? day(to) : null, ...at });
+  for (const [n, association, unit, to] of [
+    [1, "hodan", "h1", null], [2, "hodan", "h2", null], [3, "hodan", "h3", null], [4, "hodan", "spare", "2026-06-01"], [5, "lido", "l1", null], [6, "gubta", "g1", null], [7, "gubta", "g2", "2026-12-15"],
+  ] as const) await add("assoc_units", { id: hexId(0x9750 + n), ...row(association, unit, "2026-01-01", to), attached_by_id: ADMIN.id });
+  for (const [n, association, unit, basis_points, version, from, to] of [
+    [1, "hodan", "h1", 4000, 1, "2026-01-01", "2026-06-01"], [2, "hodan", "h2", 3000, 1, "2026-01-01", "2026-06-01"], [3, "hodan", "h3", 2000, 1, "2026-01-01", "2026-06-01"], [4, "hodan", "spare", 1000, 1, "2026-01-01", "2026-06-01"],
+    [5, "hodan", "h1", 5000, 2, "2026-06-01", null], [6, "hodan", "h2", 3000, 2, "2026-06-01", null], [7, "hodan", "h3", 2000, 2, "2026-06-01", null], [8, "lido", "l1", 10_000, 1, "2026-01-01", null],
+    [9, "gubta", "g1", 6000, 1, "2026-01-01", "2026-12-15"], [10, "gubta", "g2", 4000, 1, "2026-01-01", "2026-12-15"], [11, "gubta", "g1", 10_000, 2, "2026-12-15", null],
+  ] as const) await add("assoc_quotas", { id: hexId(0x9760 + n), ...row(association, unit, from, to), basis_points, version, created_by_id: ADMIN.id });
   for (const key of ["hodan", "lido"] as const) {
     await add("assoc_building_attachments", { id: PERIOD[key], company_id: C, association_id: ASSOC[key], building_id: BUILDING[key], owner_person_id: PERSON.yusuf, owner_origin: "RECORDED", voting_rule: "BY_QUOTA", effective_from: day("2026-01-01"), open_slot: "OPEN", attached_by_id: ADMIN.id, ...at });
   }
@@ -87,6 +92,7 @@ async function seed(app: SaveRouteApp) {
   await add("assoc_shared_parts", { id: PART.lift, ...ofLido, building_id: BUILDING.lido, kind: "LIFT", name: "The lift" });
   await add("assoc_shared_parts", { id: PART.roof, ...ofLido, building_id: BUILDING.lido, kind: "ROOF", name: "The roof", effective_to: day("2026-06-01") });
   await add("assoc_committee_members", { id: hexId(0x9723), ...ofLido, person_id: PERSON.abdi, office: "CHAIR" });
+  await add("assoc_committee_members", { id: hexId(0x9724), ...ofLido, person_id: PERSON.yusuf, office: "TREASURER", effective_to: day("2026-06-01") });
 
   await add("account", { id: BANK, company_id: C, name: "Company bank", type: "BANK", balance: 0, ...at });
   const prisma = (await import("@/lib/prisma")).default;
@@ -94,6 +100,7 @@ async function seed(app: SaveRouteApp) {
   await ensureChartOfAccounts(prisma, C);
   const { createAssocBudget } = await import("@/business/assoc/levy-run.service");
   made.budget = (await createAssocBudget({ companyId: C, associationId: ASSOC.hodan, periodStart: day("2026-12-01"), periodMonths: 1, totalMinor: 100_001, createdById: ADMIN.id })).id;
+  await createAssocBudget({ companyId: C, associationId: ASSOC.gubta, periodStart: day("2026-12-01"), periodMonths: 1, totalMinor: 50_000, createdById: ADMIN.id });
 
   // A sale from Yusuf to Ilhan, one step before its close, with 500 of deposit held.
   const item = hexId(0x9742);
@@ -147,7 +154,7 @@ const cases: SaveRouteCase[] = [
     body: { effectiveFrom: "2026-12-01", attach: [UNIT.spare], detach: [UNIT.h3], quotas: [{ unitId: UNIT.h1, basisPoints: 5000 }, { unitId: UNIT.h2, basisPoints: 3000 }, { unitId: UNIT.spare, basisPoints: 2000 }] },
     status: 200,
     audit: { ...inMetadata, action: "UPDATE", entity_type: "ASSOCIATION", entity_id: ASSOC.hodan },
-    // The rows ended in June keep their day: three shares end, not four.
+    // The rows ended in June keep their day: three shares end, not seven.
     writes: { assoc_units: "+1 ~1", assoc_quotas: "+3 ~3", core_unit_events: "+2" },
     strangers: NOT_FOUND,
     saved({ changes }) {
@@ -156,7 +163,7 @@ const cases: SaveRouteCase[] = [
       expect(changes.assoc_units.added[0]).toMatchObject({ unit_id: UNIT.spare, association_id: ASSOC.hodan, effective_to: null });
       expect(changes.assoc_quotas.changed.map((q) => q.after.unit_id).sort()).toEqual([UNIT.h1, UNIT.h2, UNIT.h3]);
       for (const { before, after } of changes.assoc_quotas.changed) expect([before.effective_to, after.effective_to]).toEqual([null, from1December]);
-      expect(changes.assoc_quotas.added.map((q) => [q.unit_id, q.basis_points, q.version]).sort()).toEqual([[UNIT.h1, 5000, 2], [UNIT.h2, 3000, 2], [UNIT.spare, 2000, 2]]);
+      expect(changes.assoc_quotas.added.map((q) => [q.unit_id, q.basis_points, q.version]).sort()).toEqual([[UNIT.h1, 5000, 3], [UNIT.h2, 3000, 3], [UNIT.spare, 2000, 3]]);
     },
     refuses: [{ why: "a schedule that leaves a Unit out", body: { effectiveFrom: "2026-12-01", quotas: [{ unitId: UNIT.h1, basisPoints: 10_000 }] }, status: 400, error: /^Participation Quotas refused: / }],
   },
@@ -194,7 +201,7 @@ const cases: SaveRouteCase[] = [
         why: "an Association that holds Units of another Building",
         body: { effectiveFrom: "2026-12-01", ownerPersonId: PERSON.ilhan, associationId: ASSOC.hodan, votingRule: "BY_QUOTA", quotas: [{ unitId: UNIT.w1, basisPoints: 10_000 }] },
         status: 409,
-        error: /^This Association already holds Unit\(s\) H1, H2, H3 outside Wardhiigley House/,
+        error: /^This Association already holds Unit\(s\) (?=.*H1)(?=.*H2)(?=.*H3)H\d, H\d, H\d outside Wardhiigley House/,
       },
     ],
   },
@@ -205,7 +212,7 @@ const cases: SaveRouteCase[] = [
     body: { effectiveTo: "2026-12-01" },
     status: 200,
     audit: { ...inMetadata, action: "UPDATE", entity_type: "ASSOC_BUILDING_ATTACHMENT", entity_id: PERIOD.lido },
-    // The roof ended in June and is not touched.
+    // The roof and the treasurer's term ended in June and are not touched.
     writes: { assoc_building_attachments: "~1", assoc_shared_parts: "~1", assoc_committee_members: "~1", assoc_units: "~1", assoc_quotas: "~1", core_unit_events: "+1" },
     strangers: foreignSays(404, /Building not found/i),
     saved({ changes }) {
@@ -237,7 +244,22 @@ const cases: SaveRouteCase[] = [
       // 2050 Buyer Deposits Held, 2060 Owed to Sellers.
       expect(Object.values(await booked(app, changes))).toEqual([["2050 500", "2060 -500"]]);
     },
-    refuses: [{ why: "a day before its last step", body: { occurredAt: "2026-11-01" }, status: 400, error: /./ }],
+    refuses: [{ why: "a day before its last step", body: { occurredAt: "2026-11-01" }, status: 400, error: "A deal change cannot be dated before the deal's previous change" }],
+  },
+];
+
+const also = [
+  {
+    title: "a Unit and its share that end after the period's first day are still billed for the period",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const answer = await app.request(ADMIN, "POST", `/admin/assoc/associations/${ASSOC.gubta}/levy-runs`, { periodStart: "2026-12-01" });
+      expect(answer.status, answer.text).toBe(201);
+      const changes = changesOf(before, await app.rows());
+      // 500.00 at the shares of the first day, 60 and 40 per cent, not at the 100 per cent g1 has from the 15th.
+      expect(changes.assoc_levies.added.map((l) => [l.unit_id, l.person_id, l.amount_minor]).sort()).toEqual([[UNIT.g1, PERSON.abdi, 30_000], [UNIT.g2, PERSON.ilhan, 20_000]]);
+      expect(Object.values(await booked(app, changes)).map((l) => l.join(" | ")).sort()).toEqual(["200", "300"].map((n) => `Association Fund -${n} | Levies Receivable ${n}`));
+    },
   },
 ];
 
@@ -250,11 +272,14 @@ proveSaveRoutes({
       strangers: [
         { who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Not found." },
         { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." },
+        { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." },
+        { who: "an owner", actor: OWNER_USER, status: 403, error: "Access denied. Insufficient permissions." },
         { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." },
       ],
     },
   },
   seed,
   cases,
+  also,
   named: {},
 });

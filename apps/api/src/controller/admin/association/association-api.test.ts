@@ -5,8 +5,8 @@ import express from "express";
 
 /**
  * Brief 8 B "done when": an Association with its Units, Owners and quotas is created, read,
- * amended and listed THROUGH THE API: the real router (src/routes/admin/association), the real
- * module gate, validation, controller and service, on the in-memory client standing in for the
+ * amended and listed THROUGH THE API: the real NestJS controllers behind the guards their
+ * binder binds (src/routes/nest/binders/associations.ts), the real module gate, validation, controller and service, on the in-memory client standing in for the
  * global prisma. Authentication is replaced by a stub that sets req.user, as `authenticate` does.
  */
 
@@ -22,14 +22,19 @@ let server: http.Server;
 let asCompany = C;
 
 beforeAll(async () => {
-  const { default: associationRoutes } = await import("@/routes/admin/association/Association.Routes");
+  const { boundRouter } = await import("@/test-support/bound-chain");
+  const { associationsBinder } = await import("@/routes/nest/binders/associations");
+  const { associationsHandlers } = await import("@/business/assoc/associations/associations.module");
+  const { AssociationsController } = await import("@/business/assoc/associations/presentation/associations.controller");
+  const { leviesHandlers } = await import("@/business/assoc/levies/levies.module");
+  const { LeviesController } = await import("@/business/assoc/levies/presentation/levies.controller");
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {
     (req as unknown as { user: unknown }).user = { id: "665f0000000000000000a001", email: "admin@example.test", role: "ADMIN", name: "Admin", companyId: asCompany };
     next();
   });
-  app.use("/api/v1/admin/associations", associationRoutes);
+  app.use("/api/v1/admin", boundRouter(associationsBinder, [new AssociationsController(associationsHandlers), new LeviesController(leviesHandlers)], "api/v1/admin"));
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/admin/associations`;
 }, 120_000);

@@ -1,3 +1,4 @@
+import { associationsBinder } from "./associations";
 import type { AreaBinder } from "./index";
 import { salesBinder } from "./sales";
 import { utilityBinder } from "./utility";
@@ -11,4 +12,6 @@ export const LANE_6_BINDERS: readonly AreaBinder[] = [
   utilityBinder,
   // ADR-060: Real Estate sales: a Building in sales, the listings, the deals and the double-sale holds.
   salesBinder,
+  // ADR-060: Association Management.
+  associationsBinder,
 ];
