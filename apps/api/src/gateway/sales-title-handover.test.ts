@@ -25,8 +25,8 @@ import jwt from "jsonwebtoken";
  *
  * THE STARTING STATES. Each scenario starts from the same seed; one that needs a row first runs its `prelude` - each a
  * request on the same database, whose answer must be a 2xx and is not itself compared (the rows it leaves are, after
- * the scenario). The inventory attach and the chain are routes of this slice; the Listing is a money route and stays
- * on Express on both arms.
+ * the scenario). The inventory attach and the chain are routes of this slice; the Listing is a money route, moved after
+ * it (ADR-060).
  */
 const h = vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "sales-title-handover-secret-32chars-x";
@@ -76,6 +76,7 @@ vi.mock("child_process", async (importActual) => {
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { LANE_6_MOVED } from "@/gateway/moved-routes/lane-6";
 
 const RECORDING = path.join(__dirname, "__recordings__", "sales-title.json");
 const RECORD = process.env.P2_RECORD_SALES_TITLE === "1";
@@ -294,7 +295,7 @@ const SCENARIOS: Scenario[] = [
   { name: "evidence 404, no such chain", actor: "admin", method: "POST", path: `${T}/chains/${NONE}/evidence`, json: { kind: "OTHER" } },
   { name: "evidence, another company's chain", actor: "admin", method: "POST", path: `${T}/chains/${CHAIN_OFF}/evidence`, json: { kind: "OTHER" } },
   { name: "evidence 401, no token", actor: null, method: "POST", path: `${T}/chains/${NONE}/evidence`, json: { kind: "OTHER" } },
-  // ---- the edges and the neighbours that stay on Express (money: the holds and the listings)
+  // ---- the edges and the neighbours (the holds and the listings); ADR-060 moved these too, and the recording keeps their names
   { name: "preflight OPTIONS on the unit chain, allowed Origin", actor: null, method: "OPTIONS", path: `${T}/units/${U1}/chain`, headers: { origin: ORIGIN, "access-control-request-method": "POST" } },
   { name: "neighbour: GET /sales/title/holds stays on Express", actor: "admin", method: "GET", path: `${T}/holds` },
   { name: "neighbour: POST /sales/title/holds/:holdId/resolve stays on Express", actor: "admin", method: "POST", path: `${T}/holds/${NONE}/resolve`, json: { outcome: "CLEARED", note: "x", resolvedOn: "2026-12-01" } },
@@ -407,6 +408,10 @@ const MOVED = [
   "patch 200 a new address",
   "link 201 a Person by id",
   "evidence 201 an existing private document",
+  // ADR-060: moved after them
+  "neighbour: GET /sales/title/holds stays on Express",
+  "neighbour: POST /sales/title/holds/:holdId/resolve stays on Express",
+  "neighbour: GET /sales/listings stays on Express",
 ];
 
 describe("#194: every sales title-chain and inventory-item route through the gateway answers its Express recording, byte for byte", () => {
@@ -549,7 +554,7 @@ describe("#194: every sales title-chain and inventory-item route through the gat
     expect(status("evidence 404, no such chain")).toBe(404);
     expect(status("evidence, another company's chain")).toBe(404);
     expect(status("evidence 401, no token")).toBe(401);
-    // the neighbours still on Express
+    // the neighbours, which stayed on Express until ADR-060
     expect(status("preflight OPTIONS on the unit chain, allowed Origin")).toBe(204);
     expect(status("neighbour: GET /sales/title/holds stays on Express")).toBe(200);
     expect(status("neighbour: GET /sales/listings stays on Express")).toBe(200);
@@ -579,16 +584,12 @@ describe("#194: the routes left Express - nothing is live twice", () => {
         "post /api/v1/admin/sales/units/:unitId/inventory-item/detach",
       ]),
     );
-    // The money routes beside them were NOT taken: Nest binds none of them.
-    for (const money of [
-      "post /api/v1/admin/sales/title/deals/:dealId/double-sale",
-      "get /api/v1/admin/sales/title/deals/:dealId/double-sale",
-      "post /api/v1/admin/sales/title/holds/:holdId/resolve",
-      "get /api/v1/admin/sales/title/holds",
-      "post /api/v1/admin/sales/listings",
-    ]) {
-      expect(routes, money).not.toContain(money);
-    }
+    // ADR-060: the routes beside them left Express after them. Nest binds those, these eleven and the Building's door, nothing more.
+    const rest = LANE_6_MOVED.filter((r) => r.includes(" /api/v1/admin/sales/")).map((r) => r.replace(/^[A-Z]+/, (method) => method.toLowerCase()));
+    expect(rest).toEqual(expect.arrayContaining(["post /api/v1/admin/sales/title/deals/:dealId/double-sale", "post /api/v1/admin/sales/title/holds/:holdId/resolve", "post /api/v1/admin/sales/listings"]));
+    const ofSales = [...new Set(routes.filter((r) => r.includes(" /api/v1/admin/sales/")))].filter((r) => !/sales\/buildings\/:buildingId\/(attachments|attachment\/end|title-chain|title-chain\/evidence)$/.test(r));
+    expect(ofSales).toHaveLength(11 + rest.length);
+    expect(ofSales).toEqual(expect.arrayContaining(rest));
   });
 });
 

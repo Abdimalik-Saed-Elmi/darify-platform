@@ -5,11 +5,8 @@ import {
   attachSalesDealPaper,
   closeSalesDeal,
   correctSalesDealDeposit,
-  createSalesOffer,
   fallThroughSalesDeal,
   forfeitSalesDeal,
-  getSalesDeal,
-  listSalesDeals,
   reserveSalesDeal,
   startClosingSalesDeal,
   withdrawSalesDeal,
@@ -20,9 +17,7 @@ const router = Router({ mergeParams: true });
 
 router.use(requireModule("sales"));
 
-router.get("/", listSalesDeals);
-router.post("/", createSalesOffer);
-router.get("/:dealId", getSalesDeal);
+// ADR-060: the list, one deal and a new offer are served by NestJS (src/business/sales/deals).
 router.post("/:dealId/reserve", reserveSalesDeal);
 router.post("/:dealId/withdraw", withdrawSalesDeal);
 router.post("/:dealId/fall-through", fallThroughSalesDeal);

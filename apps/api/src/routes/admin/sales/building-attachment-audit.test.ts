@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Request, Response } from "express";
 
 /**
- * Brief 16 review fix F3, driven through the real wiring of Sales.Routes (as unit-two-roles.test.ts):
+ * Brief 16 review fix F3, driven through the real wiring of binders/sales.ts (as unit-two-roles.test.ts):
  *   - the PATCH of a Building's sales details keeps the before-image: its audit row carries `oldData`
  *     (the open row as it was) beside `newData`, so a changed cost or asking price has a history;
  *   - `currency` is never taken from a request body. It is the Company's currency (ADR-010), read the
@@ -17,7 +17,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { salesController } from "./Sales.Routes";
+import { salesController } from "@/routes/nest/binders/sales";
 import { AddBuildingTitleEvidence, CreateBuildingTitleChains, EndSalesBuilding, ReadSalesBuildingPeriods } from "@/business/sales/building-door/application/sales-building-door";
 import { PrismaSalesBuildingDoor } from "@/business/sales/building-door/infrastructure/prisma-sales-building-door";
 import { SalesBuildingDoorController } from "@/business/sales/building-door/presentation/sales-building-door.controller";

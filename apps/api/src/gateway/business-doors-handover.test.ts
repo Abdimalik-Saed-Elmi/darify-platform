@@ -552,10 +552,16 @@ describe("#110: the routes left Express - nothing is live twice", () => {
     // The money routes beside them were NOT taken: Nest binds none of them.
     for (const money of [
       "post /api/v1/admin/associations/buildings/:buildingId/attachment",
-      "post /api/v1/admin/sales/buildings/:buildingId/attachment",
-      "patch /api/v1/admin/sales/buildings/:buildingId/attachment",
     ]) {
       expect(routes, money).not.toContain(money);
+    }
+    // Moved by ADR-060 after them: a Building put into sales, and its terms.
+    for (const [method, json] of [["POST", PRELUDES.sales.json], ["PATCH", { costMinor: 1 }]] as const) {
+      expect(routes, method).toContain(`${method.toLowerCase()} /api/v1/admin/sales/buildings/:buildingId/attachment`);
+      fresh();
+      const alone = await send(arms.before, request({ name: method, actor: "admin", method, path: `${SA}/attachment`, json }));
+      expect(alone.status, method).toBe(404);
+      expect(JSON.parse(alone.body.toString("utf8")).error, method).toBe("Route not found");
     }
     // Moved by #319 (ADR-060): pm's period added and ended were left on Express here, as money. Now Nest has them.
     for (const path of ["attachment", "attachment/end"]) {
