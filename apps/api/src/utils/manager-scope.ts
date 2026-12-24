@@ -450,11 +450,18 @@ export function denyIfManagerStaffLogin(req: Request, res: Response, role: unkno
   return denyUnlessAdministrator(req, res, MANAGER_STAFF_LOGIN_REFUSAL);
 }
 
+/**
+ * The filter of a manager with no Buildings. No scope at all is an administrator, and has no filter; an empty list is a
+ * manager who may see nothing. In `AND`, so that an `id` the caller adds beside it does not replace it.
+ */
+const matchesNothing = () => ({ AND: [{ id: { in: [] as string[] } }] });
+
 export function managerLeaseUnitWhere(
   req: Request,
 ): Prisma.LeaseWhereInput | undefined {
   const ids = req.managerScope?.buildingIds;
-  if (!ids?.length) return undefined;
+  if (!ids) return undefined;
+  if (!ids.length) return matchesNothing();
   return {
     unit: {
       isDeleted: false,
@@ -467,7 +474,8 @@ export function managerTenantVisibleWhere(
   req: Request,
 ): Prisma.TenantWhereInput | undefined {
   const ids = req.managerScope?.buildingIds;
-  if (!ids?.length) return undefined;
+  if (!ids) return undefined;
+  if (!ids.length) return matchesNothing();
   const buildingId = ids.length === 1 ? ids[0] : { in: ids };
   // THE ORDER OF THE TWO ARMS IS LOAD-BEARING ON MongoDB (SECURITY #26 review, 6 Dec 2026). Prisma
   // 6.12's MongoDB connector emits one $lookup per arm into the SAME alias (`LeaseTenantToTenant`), and
@@ -619,7 +627,8 @@ export function managerVisibleUsersWhere(
   req: Request,
 ): Prisma.UserWhereInput | undefined {
   const ids = req.managerScope?.buildingIds;
-  if (!ids?.length) return undefined;
+  if (!ids) return undefined;
+  if (!ids.length) return matchesNothing();
   const buildingId = ids.length === 1 ? ids[0] : { in: ids };
   return {
     role: { in: [UserRole.MANAGER, UserRole.PROPERTY_OWNER, UserRole.TENANT] },
