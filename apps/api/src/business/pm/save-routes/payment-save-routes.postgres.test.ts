@@ -1189,10 +1189,23 @@ const also = [
         "a file of no document: all": [own, own, own],
       });
 
-      // The answer to a new portal login holds the tenant too.
+      // The same file is also a document he is given: then he is given the picture, on every answer alike.
       await store(file);
+      await app.insert("document", { id: hexId(0x6b02), company_id: C, tenant_id: BOTH, lease_id: hexId(0x1a01), name: "Copy", file_name: "p.png", type: "OTHER", url: file, file_size: 1, file_type: "image/png", uploaded_by_id: ADMIN.id, updated_at: NOW });
+      const both = [
+        await ok(app.request(MANAGER, "GET", `/manager/tenants/${BOTH}`)),
+        await ok(app.request(MANAGER, "PUT", `/manager/tenants/${BOTH}`, { occupation: "Trader" })),
+      ].map((a) => (a.body!.data as { photoUrl: string | null }).photoUrl);
+      const [inList] = (await ok(app.request(MANAGER, "GET", "/manager/tenants?search=Both"))).body!.data as { photoUrl: string | null }[];
+      expect([...both, inList.photoUrl]).toEqual([file, file, file]);
+      await app.raw.$executeRawUnsafe(`DELETE FROM document WHERE id = '${hexId(0x6b02)}'`);
+
+      // The answer to a new portal login holds the tenant too.
       const login = await ok(app.request(MANAGER, "POST", `/manager/tenants/${BOTH}/create-user`, { name: "Both", email: "both@example.test", password: "Stand-in-1234!" }), 201);
       expect((login.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl).toBeNull();
+      await app.raw.$executeRawUnsafe(`UPDATE tenant SET user_id = NULL WHERE id = '${BOTH}'`);
+      const byAdmin = await ok(app.request(ADMIN, "POST", `/admin/tenants/${BOTH}/create-user`, { name: "Both", email: "both-2@example.test", password: "Stand-in-1234!" }), 201);
+      expect((byAdmin.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl).toBe(file);
     },
   },
   {

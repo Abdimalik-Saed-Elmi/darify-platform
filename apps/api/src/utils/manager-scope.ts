@@ -8,6 +8,7 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import type { ReportScope } from "@/services/report/types";
 import { unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
 import { answerRequestFault } from "@/lib/request-fault";
+import { normalizeFileUrl } from "@/utils/tenant-identity-files";
 
 /**
  * Manager scope: company + one or more buildings from StaffAssignment.
@@ -316,13 +317,18 @@ function documentInBuildings(d: Prisma.DocumentGetPayload<{ select: typeof docum
   return (!d.buildingId || inside(d.buildingId)) && (!d.unitId || inside(d.unit?.buildingId)) && (!d.leaseId || inside(d.lease?.unit?.buildingId));
 }
 
-/** The files of the Company's live Documents tied to a Lease, a Unit or a Building outside these Buildings. */
-export async function fileUrlsOutsideBuildings(companyId: string, buildingIds: string[]): Promise<string[]> {
+/**
+ * The files (normalizeFileUrl) a manager of these Buildings is not given: of the Company's live Documents tied to a Lease, a
+ * Unit or a Building outside them. A file that is also a Document he is given - one tied inside them, or one of these
+ * Tenants' own that is tied to none - is not among them.
+ */
+export async function fileKeysOutsideBuildings(companyId: string, tenantIds: string[], buildingIds: string[]): Promise<Set<string>> {
   const documents = await prisma.document.findMany({
-    where: { companyId, isDeleted: false, OR: [{ leaseId: { not: null } }, { unitId: { not: null } }, { buildingId: { not: null } }] },
+    where: { companyId, isDeleted: false, OR: [{ tenantId: { in: tenantIds } }, { leaseId: { not: null } }, { unitId: { not: null } }, { buildingId: { not: null } }] },
     select: { url: true, ...documentPlaceSelect },
   });
-  return documents.filter((d) => !documentInBuildings(d, buildingIds)).map((d) => d.url);
+  const given = new Set(documents.filter((d) => documentInBuildings(d, buildingIds)).map((d) => normalizeFileUrl(d.url)));
+  return new Set(documents.map((d) => normalizeFileUrl(d.url)).filter((key) => !given.has(key)));
 }
 
 /**
