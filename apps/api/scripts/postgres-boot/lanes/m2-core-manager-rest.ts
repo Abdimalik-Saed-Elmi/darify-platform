@@ -12,8 +12,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
-import { getUnitBillingContext, getUnitPendingBills, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
-import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
 
 /*
  * #163: the two maintenance-request reads of /manager/buildings/:buildingId this lane compares are served by NestJS
@@ -37,6 +35,11 @@ export const ported = [
   "GET /api/v1/manager/owners/:ownerId",
   // #233: the utility portal's providers (src/business/utility/portal-settings).
   "GET /api/v1/utility/my-companies",
+  // ADR-060: the utility portal's Units (src/routes/nest/binders/utility.ts).
+  "GET /api/v1/utility/occupied-units",
+  "GET /api/v1/utility/units/:unitId/pending-bills",
+  "GET /api/v1/utility/units/:unitId/statement-reminder-context",
+  "GET /api/v1/utility/units/:unitId/billing-context",
   // ADR-060: the Owner's portal (src/routes/nest/binders/owner-portal.ts).
   "GET /api/v1/property-owner/units",
   "GET /api/v1/property-owner/units/:unitId",
@@ -56,14 +59,5 @@ export function mount(app: Express): void {
 
   // ADR-060: the Owner's portal is served by NestJS; see `ported`.
 
-  // ---- the utility portal: the five reads of these groups, at utility/index.ts's paths ------
-  const utility = Router();
-  utility.use(requireWritableCompany);
-  utility.use(checkRole([UserRole.UTILITY_ADMIN]));
-  // #233: /my-companies is served by NestJS; see `ported`.
-  utility.get("/occupied-units", listOccupiedUnitsForBilling);
-  utility.get("/units/:unitId/pending-bills", getUnitPendingBills);
-  utility.get("/units/:unitId/statement-reminder-context", getUnitStatementReminderContextHandler);
-  utility.get("/units/:unitId/billing-context", getUnitBillingContext);
-  app.use("/api/v1/utility", utility);
+  // #233, ADR-060: the utility portal is served by NestJS; see `ported`.
 }

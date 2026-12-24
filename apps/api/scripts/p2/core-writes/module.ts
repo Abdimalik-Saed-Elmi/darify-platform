@@ -115,32 +115,18 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #233 (P2-19, plan 03 slice 8): the notification, document (PDF) and job-demo settings routers of the admin mount and the
   // utility portal's settings routers were walked here at the pin. Their writes, the logo upload and the portal's active
   // provider are served by NestJS now (src/platform/company-settings, src/business/utility/portal-settings);
-  // observations.json keeps what each was observed to change (SB1-SB16, observe.ts set "settings-b"). The portal's
-  // router below keeps money writes, carved out.
+  // observations.json keeps what each was observed to change (SB1-SB16, observe.ts set "settings-b"). ADR-060: the
+  // portal's eight money writes, carved out below while its router was walked, are served by NestJS too
+  // (src/business/utility/portal-bills); utility-save-routes.postgres.test.ts proves them.
   // ADR-060: company-profile.Routes.ts is deleted - every /settings route of the admin mount is served by NestJS. Its PUT (the
   // Company's currency and time zone) was carved out below while it was walked; platform-save-routes.postgres.test.ts proves it.
-  ["routes/utility/index.ts#default", utilityRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
 const NOT_A_DOOR = "on a door's router but not a building door: the business's own write, outside plan slice 12's glob";
 
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
-/** #233 (P2-19): the writes beside the slice's own on the utility portal's router. */
-const UTILITY_BILLS = "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills";
-const U = MOUNTS.utility;
-const SETTINGS_B_CARVED: Record<string, string> = {
-  [`POST ${U}/bills/bulk`]: `${UTILITY_BILLS}: bills many Units)`,
-  [`POST ${U}/bills`]: `${UTILITY_BILLS}: bills a Unit)`,
-  [`PUT ${U}/bills/:billId`]: `${UTILITY_BILLS}: amends a bill)`,
-  [`POST ${U}/bills/:billId/send`]: `${UTILITY_BILLS}: sends a bill)`,
-  [`POST ${U}/bills/:billId/mark-paid`]: `${UTILITY_BILLS}: marks a bill paid)`,
-  [`POST ${U}/bills/:billId/send-reminder`]: `${UTILITY_BILLS}: reminds about a bill)`,
-  [`DELETE ${U}/bills/:billId`]: `${UTILITY_BILLS}: voids or deletes a bill)`,
-  [`POST ${U}/units/:unitId/send-pending-statement`]: `${UTILITY_BILLS}: sends a Unit's statement of unpaid bills)`,
-};
 export const CARVED_OUT: Record<string, string> = {
-  ...SETTINGS_B_CARVED,
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
   // that matches no registration is a failure of the gate.
   // #110: the doors' money writes that stay on Express (classification.md rows 8, 12, 14-15).
@@ -170,7 +156,7 @@ export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownersh
 /** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];
 
-/** A path under one of the module's mount prefixes, on any mount; the whole utility portal (#233), whose every write is a setting or a carved-out bill. */
+/** A path under one of the module's mount prefixes, on any mount; the whole utility portal (#233), every write of which NestJS serves. */
 export const MODULE_PREFIX_RE = new RegExp(
   `^((${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})|${MOUNTS.global}/(${GLOBAL_MOUNT_SEGMENTS.join("|")})|${MOUNTS.utility})(/|$)`,
 );

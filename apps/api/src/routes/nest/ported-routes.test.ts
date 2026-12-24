@@ -145,6 +145,17 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
     }
   });
 
+  /* ADR-060: both paths also match their router's /:id, of the same binding (utility.ts). */
+  it("GET and HEAD on /utility-companies/assignable-users and /bulk-utility-bills/context run the admin chain once", async () => {
+    for (const path of ["/api/v1/admin/utility-companies/assignable-users", "/api/v1/admin/bulk-utility-bills/context"]) {
+      for (const method of ["GET", "HEAD"]) {
+        const before = passing.order.length;
+        await fetch(`${passing.base}${path}`, { method });
+        expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+      }
+    }
+  });
+
   it("PUT and DELETE on /pos/products/categories are /pos/products/:productId and still meet the admin chain", async () => {
     for (const method of ["PUT", "DELETE"]) {
       const path = "/api/v1/admin/pos/products/categories";
