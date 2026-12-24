@@ -1,7 +1,18 @@
 import type { AreaBinder } from "./index";
+import { adminSettingsBinder } from "./admin-settings";
+import { alarmsBinder } from "./alarms";
+import { auditLogBinder } from "./audit-log";
+import { automationBinder } from "./automation";
+import { moduleAccessBinder } from "./module-access";
 
 /**
  * LANE 4 OF THE STACK CHANGE (ADR-060). The lane's worker appends each module's binder here, in merge order, and never
  * edits ./index.ts. Never insert, never reorder.
  */
-export const LANE_4_BINDERS: readonly AreaBinder[] = [];
+export const LANE_4_BINDERS: readonly AreaBinder[] = [
+  auditLogBinder, // the audit log: a Company's on the admin mount, everything on the global mount
+  alarmsBinder, // the alarm lists: a Company's on the admin mount, the platform's on the global mount
+  automationBinder, // the automation jobs, admin mount only
+  moduleAccessBinder, // the Company administrator's module access, admin mount only
+  adminSettingsBinder, // the last of /admin/settings: profile, automation, lease terms, WaafiPay
+];

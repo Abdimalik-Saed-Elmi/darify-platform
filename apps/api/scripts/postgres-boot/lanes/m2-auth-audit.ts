@@ -6,20 +6,24 @@
  * lane-mounts.ts at c7af2230, moved VERBATIM - its mounts, their order and their comments are unchanged.
  */
 import { Router, type Express } from "express";
-import { UserRole } from "@prisma/client";
-import { requireWritableCompany } from "@/middlewares/company-access";
-import { authorize } from "@/middlewares/auth";
 import { checkAuth, getProfile } from "@/controller/auth/AuthController";
 import { checkInvitation } from "@/controller/auth/InvitationController";
-import globalAuditRoutes from "@/routes/global/auditRoutes";
-import adminAuditRoutes from "@/routes/admin/audit/Audit.Routes";
 
 /**
  * ADR-060: the public reservation link is served by NestJS (src/business/pm/reservation). serve-aggregate.ts serves it
  * through the production composition root, so - unlike the reads mounted below - its own limiter is in front of it (60
- * requests in 15 minutes from one address).
+ * requests in 15 minutes from one address). So are the reads of the audit log, on both mounts (src/platform/audit-log).
  */
-export const ported = ["GET /api/v1/auth/reservation-link/:token"] as const;
+export const ported = [
+  "GET /api/v1/auth/reservation-link/:token",
+  "GET /api/v1/admin/audit-logs",
+  "GET /api/v1/admin/audit-logs/stats",
+  "GET /api/v1/global/audit-logs",
+  "GET /api/v1/global/audit-logs/stats",
+  "GET /api/v1/global/audit-logs/entity/:entityType/:entityId",
+  "GET /api/v1/global/audit-logs/user/:userId",
+  "GET /api/v1/global/audit-logs/:id",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -36,11 +40,7 @@ export function mount(app: Express): void {
    *   - the rate limiters of these reads (authLimiter, profileLimiter) are NOT
    *     mounted. A limiter reads no database and would answer the same on both sides; mounted, it
    *     would make run 2's answers depend on how soon after run 1 it ran (10 per 15 minutes).
-   * global: routes/global/index.ts:49 (authenticate: harness), :52 authorize(GLOBAL_ADMIN), then :84
-   * auditRoutes.ts IMPORTED WHOLE (its DELETE /:id is mounted too; the comparator issues and
-   * enumerates GETs only - the m2-settings precedent).
-   * admin: routes/admin/index.ts:100 (authenticate: harness), :101 requireWritableCompany,
-   * :104 authorize(ADMIN), then :238 Audit.Routes.ts imported whole (two GETs).
+   * ADR-060: global/audit-logs and admin/audit-logs are served by NestJS; see `ported`.
    */
   const auth = Router();
   auth.get("/invitation/:token", checkInvitation);
@@ -48,16 +48,5 @@ export function mount(app: Express): void {
   auth.get("/profile", getProfile);
   auth.get("/check", checkAuth);
   app.use("/api/v1/auth", auth);
-
-  const global = Router();
-  global.use(authorize(UserRole.GLOBAL_ADMIN));
-  global.use("/audit-logs", globalAuditRoutes);
-  app.use("/api/v1/global", global);
-
-  const admin = Router();
-  admin.use(requireWritableCompany);
-  admin.use(authorize(UserRole.ADMIN));
-  admin.use("/audit-logs", adminAuditRoutes);
-  app.use("/api/v1/admin", admin);
   return;
 }

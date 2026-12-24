@@ -4,8 +4,9 @@
  * exactly these paths, so a path cannot be served without its guards by being spelt twice.
  *
  * (src/routes/admin/setting/index.ts, mounted by src/routes/admin/index.ts as adminRoutes.use("/settings", ...) - admin
- * mount only, no pm write gate.) #233 (P2-19) added Company settings B at the end. Their neighbours stay on Express: the
- * rest of company-profile, automation, lease-terms and waafipay.
+ * mount only, no pm write gate.) #233 (P2-19) added Company settings B at the end, and ADR-060 the rest of company-profile and
+ * the automation settings (binders/admin-settings.ts), with lease-terms (src/business/pm/lease-terms) and waafipay
+ * (src/business/books/waafipay-settings) in modules of their own. No Express settings router is left on the admin mount.
  */
 const S = "api/v1/admin/settings";
 export const EMAIL_SETTINGS_ROUTE = `${S}/email`;
@@ -28,3 +29,7 @@ export const DOCUMENT_SETTINGS_ROUTE = `${S}/pdf`;
 export const DOCUMENT_CONTEXT_ROUTE = `${S}/pdf/context`;
 export const JOB_DEMO_ROUTE = `${S}/job-demo`;
 export const COMPANY_LOGO_ROUTE = `${S}/company-profile/logo`;
+/** ADR-060: the Company's profile, its time zone list and its automation settings. */
+export const COMPANY_PROFILE_ROUTE = `${S}/company-profile`;
+export const COMPANY_TIME_ZONES_ROUTE = `${S}/company-profile/timezones`;
+export const AUTOMATION_SETTINGS_ROUTE = `${S}/automation`;
