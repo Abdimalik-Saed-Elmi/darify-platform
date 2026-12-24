@@ -17,6 +17,7 @@ import {
   denyIfManagerLeaseDenied,
   denyIfManagerPaymentDenied,
   managerLeaseUnitWhere,
+  tenantMoneyInBuildings,
 } from "@/utils/manager-scope";
 import { isReceiptNumberTaken, resolveReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
@@ -1228,6 +1229,8 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
 
     const { tenantId } = req.params;
     const asked = askedRentPeriod(req.query);
+    // A manager is given the leases, Invoices and total of his own Buildings only; an administrator, all of them.
+    const managedBuildingIds = req.managerScope?.buildingIds;
     const tenant = await prisma.tenant.findFirst({
       where: { id: tenantId, companyId, isDeleted: false },
       include: {
@@ -1235,7 +1238,7 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
           where: {
             isActive: true,
             isDeleted: false,
-            lease: { isDeleted: false },
+            lease: { isDeleted: false, ...(managedBuildingIds && { unit: { buildingId: { in: managedBuildingIds } } }) },
           },
           include: {
             lease: {
@@ -1256,12 +1259,14 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
     // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
     if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
+    const managed = managedBuildingIds && (await tenantMoneyInBuildings(companyId, tenantId, managedBuildingIds));
     const openInvoices = await prisma.invoice.findMany({
       where: {
         companyId,
         tenantId,
         isDeleted: false,
         status: { in: ["PENDING", "PARTIALLY_PAID", "OVERDUE"] },
+        ...(managed && { id: { in: managed.invoiceIds } }),
       },
       select: {
         id: true,

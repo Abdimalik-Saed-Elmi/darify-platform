@@ -6,7 +6,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerTenantVisibleWhere } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerTenantVisibleWhere, tenantMoneyInBuildings } from "@/utils/manager-scope";
 import { assertTenantInCompany } from "@/utils/tenant-access";
 import { syncTenantPerson } from "@/business/pm/person-links";
 import {
@@ -233,6 +233,11 @@ export const getTenant = async (req: Request, res: Response) => {
     }
     if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
+    // A manager is given the leases, payments and totals of his own Buildings only; an administrator, all of them.
+    const managedBuildingIds = req.managerScope?.buildingIds;
+    const managed = managedBuildingIds && (await tenantMoneyInBuildings(companyId, tenantId, managedBuildingIds));
+    const paymentWhere = { companyId, tenantId, isDeleted: false, ...(managed && { id: { in: managed.paymentIds } }) };
+
     const [leaseTenants, recentPayments, documents, company, fileIndex] = await Promise.all([
       prisma.leaseTenant.findMany({
         where: {
@@ -241,6 +246,7 @@ export const getTenant = async (req: Request, res: Response) => {
           lease: {
             companyId,
             isDeleted: false,
+            ...(managedBuildingIds && { unit: { buildingId: { in: managedBuildingIds } } }),
           },
         },
         orderBy: [{ createdAt: "desc" }],
@@ -261,7 +267,7 @@ export const getTenant = async (req: Request, res: Response) => {
       }),
       prisma.financialPayment
         .findMany({
-          where: { companyId, tenantId, isDeleted: false },
+          where: paymentWhere,
           orderBy: { paidAt: "desc" },
           take: 10,
           select: {
@@ -323,19 +329,15 @@ export const getTenant = async (req: Request, res: Response) => {
       tenantId,
       isDeleted: false,
       status: { not: InvoiceStatus.CANCELLED },
-    } as const;
+      ...(managed && { id: { in: managed.invoiceIds } }),
+    };
 
     if (leaseIds.length > 0) {
       const [breakdownMap, paidAgg, scheduleAgg, invoiceAgg, depositInvoiceAgg] =
         await Promise.all([
           computeOutstandingBreakdownBulk(leaseIds),
           prisma.financialPayment.aggregate({
-            where: {
-              companyId,
-              tenantId,
-              isDeleted: false,
-              status: { not: FinancialPaymentStatus.REFUNDED },
-            },
+            where: { ...paymentWhere, status: { not: FinancialPaymentStatus.REFUNDED } },
             _sum: { amount: true },
           }),
           prisma.rentSchedule.aggregate({
