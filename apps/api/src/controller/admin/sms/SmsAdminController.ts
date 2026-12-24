@@ -1,6 +1,4 @@
 import { Request as ExpressRequest, Response } from "express";
-// ----- brief 9 SW -----
-// ----- end brief 9 SW -----
 import type { Prisma } from "@prisma/client";
 import { SmsMessageSource } from "@prisma/client";
 import prisma from "@/lib/prisma";

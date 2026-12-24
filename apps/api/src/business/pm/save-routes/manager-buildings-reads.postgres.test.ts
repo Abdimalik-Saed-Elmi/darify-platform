@@ -64,6 +64,22 @@ const REPORTS: Record<string, string> = {
   ].map((report) => [report, QUARTER])),
 };
 
+/** Where a report has one figure that adds up over the Buildings: that figure. */
+const AMOUNT: Record<string, (data: any) => number> = {
+  "utility-profit": (d) => d.rows.length,
+  "communication/sms-delivery": (d) => d.counts.total,
+  "communication/sms-failed": (d) => d.pagination.total,
+  "communication/sms-by-building": (d) => d.rows.length,
+  "rent-collection": (d) => d.kpis.totalRent,
+  expenses: (d) => d.grandTotal,
+  overdue: (d) => d.totalOutstanding,
+  "building-performance": (d) => d.length,
+};
+
+/** Hassan is made a manager of Bakara too. */
+const manageBoth = (app: SaveRouteApp) =>
+  app.insert("staff_assignment", { id: hexId(0x5f01), company_id: C, user_id: MANAGER.id, building_id: BAKARA, role: "MANAGER", is_active: true, updated_at: day("2026-11-20") });
+
 proveSaveRoutes({
   name: "manager_buildings",
   group: /^POST \/api\/v1\/admin\/sms\/bulk$/,
@@ -87,7 +103,12 @@ proveSaveRoutes({
     {
       title: "SMS as a manager: a message or a batch that names a Building is that Building's alone, whoever received it; one that names none is his by its recipient",
       async run(app) {
-        const messages = async (actor: Actor, batchId: string) => idsOf((await read(app, actor, `/manager/sms/messages?batchId=${batchId}`)).body?.data).sort();
+        const messages = async (actor: Actor, batchId: string) => {
+          const { body } = await read(app, actor, `/manager/sms/messages?batchId=${batchId}`);
+          const ids = idsOf(body?.data).sort();
+          expect(body?.pagination.total).toBe(ids.length);
+          return ids;
+        };
         expect(await messages(MANAGER, TO_BAKARA)).toEqual([]);
         expect(await messages(OTHER_MANAGER, TO_BAKARA)).toEqual([SMS.bakaraToAmina, SMS.bakaraToCali]);
         expect(await messages(MANAGER, TO_EVERYONE)).toEqual([SMS.everyoneToAmina]);
@@ -130,6 +151,33 @@ proveSaveRoutes({
         }
       },
     })),
+    // Hassan manages both Buildings here: his report holds the two, and one of them when he names it.
+    ...Object.entries(REPORTS).map(([report, dates]) => ({
+      title: `the report ${report}: a manager of two Buildings reads both, or the one he names`,
+      async run(app: SaveRouteApp) {
+        await manageBoth(app);
+        const ask = (actor: Actor, mount: string, more = "") => read(app, actor, `/${mount}/reports/${report}?${dates}${more}`);
+        const [both, hodan, bakara] = [await ask(MANAGER, "manager"), await ask(ADMIN, "admin", `&buildingId=${HODAN}`), await ask(ADMIN, "admin", `&buildingId=${BAKARA}`)];
+        expect((await ask(MANAGER, "manager", `&buildingId=${HODAN}`)).text).toBe(hodan.text);
+        expect((await ask(MANAGER, "manager", `&buildingId=${BAKARA}`)).text).toBe(bakara.text);
+        expect([hodan.text, bakara.text]).not.toContain(both.text);
+        const amount = AMOUNT[report];
+        if (amount) expect(amount(both.body?.data)).toBeCloseTo(amount(hodan.body?.data) + amount(bakara.body?.data), 2);
+      },
+    })),
+    {
+      title: "the report tenant-statement: another Company's Building is refused with 403, and a Building of his does not narrow it",
+      async run(app) {
+        const ask = (more: string) => app.request(MANAGER, "GET", `/manager/reports/tenant-statement?${QUARTER}&tenantId=${TENANT.h1}${more}`);
+        const foreign = await ask(`&buildingId=${D_BUILDING}`);
+        expect([foreign.status, foreign.body?.code]).toEqual([403, "BUILDING_ACCESS_DENIED"]);
+        await manageBoth(app);
+        const whole = await ask("");
+        expect(whole.status, whole.text).toBe(200);
+        // The Tenant is in Hodan and not in Bakara.
+        for (const his of [HODAN, BAKARA]) expect((await ask(`&buildingId=${his}`)).text).toBe(whole.text);
+      },
+    },
     ...["tenant-history", "tenant-statement"].map((report) => ({
       title: `the report ${report}: a manager's is of a Tenant of his Buildings, and a Building he does not manage is refused`,
       async run(app: SaveRouteApp) {
