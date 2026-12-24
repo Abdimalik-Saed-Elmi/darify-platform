@@ -876,20 +876,56 @@ const twice = (title: string, [table, rows]: [string, number], first: number, se
   }));
 
 const MADE_NONE = /"createdCount":0/;
+/** Nimco, of HODAN, owns a second Unit, in BAKARA, at 12 a month; her Owner Invoice of September is for that one only. */
+const SEPTEMBER = { ...OWNER_DECEMBER, month: "2026-09", invoiceDate: "2026-09-02", dueDate: "2026-09-20" };
+async function nimcoOwnsInBakara(app: SaveRouteApp): Promise<{ id: string; invoiceNumber: string }> {
+  const [id, at] = [hexId(0x1a01), { updated_at: day("2026-11-20") }];
+  await app.insert("unit", { id, company_id: C, building_id: BAKARA, unit_number: "second", floor_number: 1, status: "OCCUPIED", ...at });
+  await app.insert("pm_rental_profiles", { id, unit_id: id, company_id: C, status: "OCCUPIED", service_charge_override: 12, ...at });
+  await app.insert("ownership", { id, company_id: C, unit_id: id, owner_id: NIMCO.id, person_id: NIMCO.id, start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
+  const billed = await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...SEPTEMBER, lines: [{ unitId: id, rate: 12 }] }), 201);
+  const { id: invoiceId, invoiceNumber } = billed.body!.data as { id: string; invoiceNumber: string };
+  return { id: invoiceId, invoiceNumber };
+}
+
 const also = [
+  {
+    title: "the preview and the run of a month's Owner Invoices, for an Owner of two Buildings: a manager is given his own Building's Units and Owner Invoices, an admin all",
+    async run(app: SaveRouteApp) {
+      const september = await nimcoOwnsInBakara(app);
+      const november = (await app.rows()).owner_invoice.find((i) => i.id === made.ownerInvoice)!;
+      const NOVEMBER = { id: november.id, invoiceNumber: november.invoice_number };
+      const seen: Record<string, unknown> = {};
+      for (const [who, mount, whose] of [[MANAGER, "manager", "HODAN"], [OTHER_MANAGER, "manager", "BAKARA"], [ADMIN, "admin", "all"]] as const) {
+        for (const month of ["2026-09", "2026-11", "2026-12"]) {
+          const { rows } = (await ok(app.request(who, "GET", `/${mount}/financial/owner-invoices/generate/preview?month=${month}`))).body!.data as { rows: { owner: { id: string }; unitCount: number; totalAmount: number; status: string; existingInvoice: unknown }[] };
+          const row = rows.find((r) => r.owner.id === NIMCO.id)!;
+          seen[`${whose} ${month}`] = [row.unitCount, row.totalAmount, row.status, row.existingInvoice];
+        }
+        const run = (await ok(app.request(who, "POST", `/${mount}/financial/owner-invoices/generate`, { month: "2026-09", ownerIds: [NIMCO.id] }), 201)).body!.data as { created: unknown[]; skipped: { reason: string }[] };
+        seen[`${whose} run`] = [run.created.length, run.skipped.map((s) => s.reason)];
+      }
+      expect(seen).toEqual({
+        "HODAN 2026-09": [1, 35.5, "ALREADY_INVOICED", null],
+        "HODAN 2026-11": [1, 35.5, "ALREADY_INVOICED", NOVEMBER],
+        "HODAN 2026-12": [1, 35.5, "OUT_OF_SCOPE", null],
+        "HODAN run": [0, ["Already invoiced"]],
+        "BAKARA 2026-09": [1, 12, "ALREADY_INVOICED", september],
+        "BAKARA 2026-11": [1, 12, "ALREADY_INVOICED", null],
+        "BAKARA 2026-12": [1, 12, "OUT_OF_SCOPE", null],
+        "BAKARA run": [0, [`Already invoiced (${september.invoiceNumber})`]],
+        "all 2026-09": [2, 47.5, "ALREADY_INVOICED", september],
+        "all 2026-11": [2, 47.5, "ALREADY_INVOICED", NOVEMBER],
+        "all 2026-12": [2, 47.5, "READY", null],
+        "all run": [0, [`Already invoiced (${september.invoiceNumber})`]],
+      });
+    },
+  },
   {
     title: "an Owner Invoice asked for by a manager: his Buildings are checked before anything is said of the Owner or his Owner Invoice",
     async run(app: SaveRouteApp) {
       const OUTSIDE = "This owner invoice covers units outside your buildings";
-      // Nimco, of HODAN, also owns a second Unit, in BAKARA; her Owner Invoice of September is for that one only.
-      const second = hexId(0x1a01);
-      const at = { updated_at: day("2026-11-20") };
-      await app.insert("unit", { id: second, company_id: C, building_id: BAKARA, unit_number: "second", floor_number: 1, status: "OCCUPIED", ...at });
-      await app.insert("pm_rental_profiles", { id: second, unit_id: second, company_id: C, status: "OCCUPIED", service_charge_override: 12, ...at });
-      await app.insert("ownership", { id: second, company_id: C, unit_id: second, owner_id: NIMCO.id, person_id: NIMCO.id, start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
-      const september = { ...OWNER_DECEMBER, month: "2026-09", invoiceDate: "2026-09-02", dueDate: "2026-09-20" };
-      const billed = await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...september, lines: [{ unitId: second, rate: 12 }] }), 201);
-      const number = (billed.body!.data as { invoiceNumber: string }).invoiceNumber;
+      const { invoiceNumber: number } = await nimcoOwnsInBakara(app);
 
       const before = await app.rows();
       const luul = { ...OWNER_DECEMBER, ownerId: LUUL.id };
@@ -902,8 +938,8 @@ const also = [
         "the same Owner, a month billed already": await asked(MANAGER, { ...luul, month: "2026-11", lines: [{ unitId: UNIT.bakara, rate: 5 }] }),
         "the same Owner and month, with a Unit of his own Building": await asked(MANAGER, { ...luul, month: "2026-11" }),
         "the same Owner, a month not billed, with a Unit of his own Building": await asked(MANAGER, luul),
-        "his own Building's Owner, billed that month for the other Building": await asked(MANAGER, september),
-        "the admin, a month billed already": await asked(ADMIN, september),
+        "his own Building's Owner, billed that month for the other Building": await asked(MANAGER, SEPTEMBER),
+        "the admin, a month billed already": await asked(ADMIN, SEPTEMBER),
       };
       expect(seen).toEqual({
         "an Owner of the other Building, a month not billed": [403, OUTSIDE],

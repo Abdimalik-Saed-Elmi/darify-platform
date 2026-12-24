@@ -649,7 +649,8 @@ export type GeneratePreviewRow = {
 
 /**
  * One row per Owner holding Units on the period's first day (Owners with no
- * Units are left out). READY rows are what "Generate" creates.
+ * Units are left out). READY rows are what "Generate" creates. A manager's row counts the Units of his Buildings, and
+ * names the month's Owner Invoice only when he can see it (`ownerInvoiceVisibleWhere`).
  */
 export async function previewOwnerInvoiceGeneration(input: {
   companyId: string;
@@ -659,7 +660,7 @@ export async function previewOwnerInvoiceGeneration(input: {
   const period = monthPeriod(input.month);
   const held = await unitsHeldOnFirstDay(input.companyId, period);
   const ownerIds = [...held.keys()];
-  const [owners, existing, units] = await Promise.all([
+  const [owners, existing, units, visibleInvoices] = await Promise.all([
     prisma.user.findMany({
       where: { id: { in: ownerIds }, companyId: input.companyId },
       select: { id: true, name: true, email: true, phone: true },
@@ -669,22 +670,28 @@ export async function previewOwnerInvoiceGeneration(input: {
       select: { id: true, invoiceNumber: true, ownerId: true },
     }),
     loadDraftLines(input.companyId, [...held.values()].flat()),
+    input.scope
+      ? prisma.ownerInvoice.findMany({
+          where: { companyId: input.companyId, periodKey: period.key, ...ownerInvoiceVisibleWhere(input.scope) },
+          select: { id: true },
+        })
+      : null,
   ]);
+  const visibleIds = visibleInvoices && new Set(visibleInvoices.map((i) => i.id));
   const existingByOwner = new Map(existing.map((e) => [e.ownerId, e]));
   const lineByUnit = new Map(units.map((u) => [u.unitId, u]));
 
   const rows: GeneratePreviewRow[] = [];
   for (const owner of owners) {
-    const lines = (held.get(owner.id) ?? [])
+    const allLines = (held.get(owner.id) ?? [])
       .map((id) => lineByUnit.get(id))
       .filter((l): l is DraftLine => Boolean(l));
+    const lines = allLines.filter(
+      (l) => !input.scope || (l.buildingId != null && input.scope.includes(l.buildingId)),
+    );
     if (!lines.length) continue;
     const unitsWithoutRate = lines.filter((l) => l.rate == null).length;
-    const inScope =
-      !input.scope || lines.every((l) => l.buildingId != null && input.scope!.includes(l.buildingId));
-    const visible =
-      !input.scope || lines.some((l) => l.buildingId != null && input.scope!.includes(l.buildingId));
-    if (!visible) continue;
+    const inScope = lines.length === allLines.length;
     const ex = existingByOwner.get(owner.id) ?? null;
     rows.push({
       owner,
@@ -698,7 +705,7 @@ export async function previewOwnerInvoiceGeneration(input: {
           : unitsWithoutRate > 0
             ? "MISSING_RATES"
             : "READY",
-      existingInvoice: ex ? { id: ex.id, invoiceNumber: ex.invoiceNumber } : null,
+      existingInvoice: ex && (!visibleIds || visibleIds.has(ex.id)) ? { id: ex.id, invoiceNumber: ex.invoiceNumber } : null,
     });
   }
   rows.sort((a, b) => a.owner.name.localeCompare(b.owner.name));
@@ -743,7 +750,9 @@ export async function generateOwnerInvoices(input: {
         ownerName: row.owner.name,
         reason:
           row.status === "ALREADY_INVOICED"
-            ? `Already invoiced (${row.existingInvoice?.invoiceNumber})`
+            ? row.existingInvoice
+              ? `Already invoiced (${row.existingInvoice.invoiceNumber})`
+              : "Already invoiced"
             : row.status === "MISSING_RATES"
               ? `${row.unitsWithoutRate} unit(s) have no service charge rate — create this invoice manually`
               : "Has units outside your buildings",
