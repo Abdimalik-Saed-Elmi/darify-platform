@@ -101,6 +101,7 @@ export async function getSmsAnalyticsPayload(
   companyId: string,
   days: number,
   extraWhere: Prisma.SmsMessageWhereInput = {},
+  batchWhere: Prisma.SmsBatchWhereInput = {},
 ): Promise<{
   rangeDays: number;
   total: number;
@@ -137,6 +138,7 @@ export async function getSmsAnalyticsPayload(
       where: {
         companyId,
         createdAt: { gte: since, lte: until },
+        AND: [batchWhere],
       },
       orderBy: { createdAt: "desc" },
       take: 10,

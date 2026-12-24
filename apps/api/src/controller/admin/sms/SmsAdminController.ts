@@ -301,11 +301,13 @@ export const getSmsAnalytics = async (req: Request, res: Response) => {
     }
 
     const days = parsed.data.days ?? 7;
-    // Round 10 H2: a building manager sees the analytics of their Buildings only.
+    // Round 10 H2: a building manager sees the analytics of their Buildings only; the recent batches by the rule of listSmsBatches.
+    const ids = req.managerScope?.buildingIds;
     const data = await getSmsAnalyticsPayload(
       companyId,
       days,
-      req.managerScope ? managerScopedSmsWhere(req.managerScope.buildingIds) : {},
+      ids ? managerScopedSmsWhere(ids) : {},
+      ids ? managerScopedSmsBatchWhere(companyId, ids) : {},
     );
 
     return res.status(200).json({
