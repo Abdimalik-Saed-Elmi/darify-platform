@@ -284,6 +284,8 @@ const POSTGRES_SUITES = {
   // The messages of a Module that is switched off are left out of the communication monitor, the alerts, the admin dashboard's SMS
   // block, a manager's communication summary, the SMS messages, batches and analytics, and four SMS reports.
   "src/business/pm/save-routes/hidden-module-messages.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The whole answer of every route of sign-in and of a login's own password, headers and cookies too, and their limits. Likewise.
+  "src/business/pm/save-routes/sign-in-answers.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes and the reads of Real Estate sales: a Building in sales, listings, deals and double-sale holds. Likewise.
   "src/business/sales/save-routes/sales-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
