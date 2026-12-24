@@ -10,37 +10,10 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
-import { getBalanceSheet, getBooksSettings, getChart, getExpensesBreakdown, getHealthCheck, getJournalEntry, getLedgerAccountHistoryHandler, getLedgerAccounts, getManualJournals, getOpeningBalancesHandler, getProfitAndLoss, getSplitProblems, getSystemStartChangePreview, getSystemStartPreview, getTenantBalances, getTenantReceivable, getTrialBalance } from "@/controller/admin/accounting/AccountingController";
-
-/**
- * The 17 reads of `Accounting.Routes.ts`, at its own paths and in its own registration order, with
- * its 12 write registrations left out. `mergeParams: true` as the application's own Router has it.
- */
-function accountingReadRoutes(): Router {
-  const r = Router({ mergeParams: true });
-  r.get("/settings", getBooksSettings);
-  r.get("/system-start/preview", getSystemStartPreview);
-  r.get("/system-start/change-preview", getSystemStartChangePreview);
-  r.get("/chart", getChart);
-  r.get("/tenant-balances", getTenantBalances);
-  r.get("/tenant-receivable", getTenantReceivable);
-  r.get("/split-problems", getSplitProblems);
-  r.get("/ledger-accounts", getLedgerAccounts);
-  r.get("/ledger-accounts/:ledgerAccountId/history", getLedgerAccountHistoryHandler);
-  r.get("/journal-entries/:entryId", getJournalEntry);
-  r.get("/manual-journals", getManualJournals);
-  r.get("/opening-balances", getOpeningBalancesHandler);
-  r.get("/reports/balance-sheet", getBalanceSheet);
-  r.get("/reports/profit-and-loss", getProfitAndLoss);
-  r.get("/reports/expenses", getExpensesBreakdown);
-  r.get("/reports/trial-balance", getTrialBalance);
-  r.get("/reports/health-check", getHealthCheck);
-  return r;
-}
 
 /**
  * ADR-060: the 5 reads of expenses, on both mounts, are served by NestJS (src/business/pm/expenses); Expense.Routes.ts is
- * deleted. serve-aggregate.ts serves them through the production composition root and adds these claims to the route table.
+ * deleted. So are the 17 reads of /accounting (src/business/books/accounting). serve-aggregate.ts serves them through the production composition root and adds these claims to the route table.
  */
 export const ported = [
   "GET /api/v1/admin/expenses/categories",
@@ -53,6 +26,23 @@ export const ported = [
   "GET /api/v1/manager/expenses/summary-by-category",
   "GET /api/v1/manager/expenses",
   "GET /api/v1/manager/expenses/:expenseId",
+  "GET /api/v1/admin/accounting/settings",
+  "GET /api/v1/admin/accounting/system-start/preview",
+  "GET /api/v1/admin/accounting/system-start/change-preview",
+  "GET /api/v1/admin/accounting/chart",
+  "GET /api/v1/admin/accounting/tenant-balances",
+  "GET /api/v1/admin/accounting/tenant-receivable",
+  "GET /api/v1/admin/accounting/split-problems",
+  "GET /api/v1/admin/accounting/ledger-accounts",
+  "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history",
+  "GET /api/v1/admin/accounting/journal-entries/:entryId",
+  "GET /api/v1/admin/accounting/manual-journals",
+  "GET /api/v1/admin/accounting/opening-balances",
+  "GET /api/v1/admin/accounting/reports/balance-sheet",
+  "GET /api/v1/admin/accounting/reports/profit-and-loss",
+  "GET /api/v1/admin/accounting/reports/expenses",
+  "GET /api/v1/admin/accounting/reports/trial-balance",
+  "GET /api/v1/admin/accounting/reports/health-check",
 ] as const;
 
 export function mount(app: Express): void {
@@ -62,7 +52,7 @@ export function mount(app: Express): void {
    * the paths routes/admin/index.ts:216 and :228 and routes/manager/Manager.Routes.ts:102 mount
    * them (line numbers re-read on main at ticket 66; unchanged). Its block, unchanged:
    *
-   * ADR-060: the ten expenses reads are NestJS's now (`ported`, above); the 17 accounting reads stay here.
+   * ADR-060: all 27 are NestJS's now (`ported`, above), so nothing is mounted here.
    *
    * `authenticate` is replaced as in every lane; everything else is the application's own, in its
    * own order: requireWritableCompany + authorize(ADMIN). The router is BUILT from the application's
@@ -78,7 +68,7 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  admin.use("/accounting", accountingReadRoutes()); //                   admin/index.ts:228
+  // ADR-060: the reads this mounted at /accounting are `ported` claims above.
   app.use("/api/v1/admin", admin);
   return;
 }

@@ -136,6 +136,13 @@ beforeAll(async () => {
   const guards = [authn, writable, authz(UserRole.ADMIN)];
   app.get("/api/v1/admin/financial/accounts", ...guards, (req, res) => void cashAndBank.listAccounts(req, res));
   app.get("/api/v1/admin/financial/accounts/:accountId", ...guards, (req, res) => void cashAndBank.getAccountById(req, res));
+  // ADR-060: so are the reads of the books (src/business/books/accounting), behind the admin mount's guards alone
+  // (src/routes/nest/binders/accounting.ts).
+  const { accountingReadHandlers } = await import("@/business/books/accounting/accounting.module");
+  const { AccountingReadsController } = await import("@/business/books/accounting/presentation/accounting-reads.controller");
+  const books = new AccountingReadsController(accountingReadHandlers);
+  app.get("/api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history", ...guards, (req, res) => void books.ledgerAccountHistory(req, res));
+  app.get("/api/v1/admin/accounting/journal-entries/:entryId", ...guards, (req, res) => void books.journalEntry(req, res));
   app.use("/api/v1/admin", adminRoutes);
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: String(err) }));
   server = app.listen(0);

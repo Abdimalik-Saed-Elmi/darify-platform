@@ -1,4 +1,5 @@
 import type { AreaBinder } from "./index";
+import { accountingBinder } from "./accounting";
 import { managerFinancialsBinder } from "./manager-financials";
 import { ownerInvoicesBinder } from "./owner-invoices";
 import { ownerPaymentsBinder } from "./owner-payments";
@@ -15,4 +16,5 @@ export const LANE_1_BINDERS: readonly AreaBinder[] = [
   utilityChargesBinder, // Utility Charges: every /financial/utility-charges route
   ownerPaymentsBinder, // the Owners with their balances: GET /financial/owner-payments
   managerFinancialsBinder, // GET /manager/financials
+  accountingBinder, // the books: every read and report of /accounting, admin mount only
 ];
