@@ -1579,6 +1579,36 @@ const also = [
     },
   },
   {
+    title: "PUT of a Company's user: twoFactorEnabled is true or false; any other value answers 400 and changes no row; left out, it stays as it was",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        for (const twoFactorEnabled of ["false", "true", "", 0, 1, null, [], {}]) {
+          for (const [who, path] of [
+            [ADMIN, `/admin/users/${STAFF.id}`], // its second step is off
+            [ADMIN, `/admin/users/${TWO_FACTOR.id}`], // its second step is on
+            [ADMIN, `/admin/users/${ADMIN.id}`], // the sender's own login
+            [MANAGER, `/manager/users/${TENANT_USER.id}`],
+          ] as const) {
+            const answer = await app.request(who, "PUT", path, { name: "Another Name", twoFactorEnabled });
+            expect([answer.status, answer.body], `PUT ${path} ${JSON.stringify(twoFactorEnabled)}`).toEqual([400, { success: false, error: "twoFactorEnabled must be true or false" }]);
+          }
+        }
+      });
+      nothingChanged(changes);
+      // What is refused for who asks, or for whose login it is, is still said first.
+      await ok(app.request(MANAGER, "PUT", `/manager/users/${STAFF.id}`, { twoFactorEnabled: "false" }), 403);
+      expect(said(await ok(app.request(ADMIN, "PUT", `/admin/users/${D_STAFF.id}`, { twoFactorEnabled: "false" }), 404))).toBe(NOT_FOUND);
+      // A real true switches it on and a real false off, on both mounts; left out, a login keeps what it had.
+      const stepAfter = async (who: Actor, path: string, body: object) =>
+        (await changesOfRun(app, () => ok(app.request(who, "PUT", path, body)))).user.changed.map(({ after }) => [after.id, after.name, after.two_factor_enabled]);
+      for (const [who, path, login] of [[ADMIN, "/admin/users", STAFF], [MANAGER, "/manager/users", TENANT_USER]] as const) {
+        expect(await stepAfter(who, `${path}/${login.id}`, { twoFactorEnabled: true })).toEqual([[login.id, login.name, true]]);
+        expect(await stepAfter(who, `${path}/${login.id}`, { name: "Another Name" })).toEqual([[login.id, "Another Name", true]]);
+        expect(await stepAfter(who, `${path}/${login.id}`, { twoFactorEnabled: false })).toEqual([[login.id, "Another Name", false]]);
+      }
+    },
+  },
+  {
     title: "a manager reads a colleague who also manages another Building: of the colleague's Buildings, only his own; an administrator reads both",
     async run(app: SaveRouteApp) {
       // Mahad manages Hodan with Hassan, and now Bakara too, which Hassan does not manage.
