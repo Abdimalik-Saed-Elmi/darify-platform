@@ -69,11 +69,17 @@ function matchesSearch(row: OwnerInvoiceRow, q: string): boolean {
   );
 }
 
+/**
+ * What the rows bill, and what is paid and owed on them. A row whose paid amount or balance is left out (a manager's
+ * part of an Owner Invoice) leaves the card's figure out too: a sum without it would read as less than is paid or owed.
+ */
 function money(rows: OwnerInvoiceRow[]) {
+  const sum = (of: (r: OwnerInvoiceRow) => number | null) =>
+    rows.some((r) => of(r) == null) ? null : round2(rows.reduce((s, r) => s + (of(r) ?? 0), 0));
   return {
     billed: round2(rows.reduce((s, r) => s + r.totalAmount, 0)),
-    paid: round2(rows.reduce((s, r) => s + r.paidAmount, 0)),
-    outstanding: round2(rows.reduce((s, r) => s + r.balance, 0)),
+    paid: sum((r) => r.paidAmount),
+    outstanding: sum((r) => r.balance),
   };
 }
 

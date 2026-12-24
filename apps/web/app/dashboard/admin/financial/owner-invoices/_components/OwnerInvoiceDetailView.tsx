@@ -39,7 +39,9 @@ import {
   formatOwnerInvoiceDate,
   formatOwnerInvoicePeriod,
   formatPeriodMonth,
+  isPartOfOwnerInvoice,
   ownerInvoiceKeys,
+  ownerInvoiceMoney,
   unitCountLabel,
   type OwnerInvoiceDetail,
   type OwnerInvoiceLine,
@@ -392,8 +394,10 @@ export function OwnerInvoiceDetailView({
   const canSend = !readOnly && can.send;
   const canPay = !readOnly && can.pay;
   const canCancel = !readOnly && can.cancel;
+  // A manager's part of an invoice that also has units outside his buildings: its payments are not his to split.
+  const part = isPartOfOwnerInvoice(invoice);
   const paidPct =
-    invoice.totalAmount > 0 ? Math.min(100, (invoice.paidAmount / invoice.totalAmount) * 100) : 0;
+    invoice.totalAmount > 0 ? Math.min(100, ((invoice.paidAmount ?? 0) / invoice.totalAmount) * 100) : 0;
   const buildingCount = new Set(invoice.lines.map((l) => l.buildingId)).size;
   const payments = [...invoice.payments].sort(
     (a, b) => new Date(b.createdAt ?? b.paidAt).getTime() - new Date(a.createdAt ?? a.paidAt).getTime(),
@@ -514,11 +518,21 @@ export function OwnerInvoiceDetailView({
           </div>
         )}
 
+        {part && (
+          <div className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+            <Building2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              This invoice also covers units outside your buildings. Only your buildings&apos; units and what they are
+              billed are shown. Payments are for the whole invoice, so an administrator handles them.
+            </p>
+          </div>
+        )}
+
         {/* KPI cards */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard
             label="Amount due"
-            value={formatMoney(invoice.balance)}
+            value={ownerInvoiceMoney(invoice.balance)}
             sub={invoice.isOverdue ? "Past due date" : undefined}
             icon={CurrencyIcon}
             iconClass="bg-red-50 [&_svg]:text-red-600"
@@ -532,8 +546,8 @@ export function OwnerInvoiceDetailView({
           />
           <StatCard
             label="Paid"
-            value={formatMoney(invoice.paidAmount)}
-            sub={`${activePayments.length} payment${activePayments.length === 1 ? "" : "s"}`}
+            value={ownerInvoiceMoney(invoice.paidAmount)}
+            sub={part ? undefined : `${activePayments.length} payment${activePayments.length === 1 ? "" : "s"}`}
             icon={CurrencyIcon}
             iconClass="bg-emerald-50 [&_svg]:text-emerald-600"
           />
@@ -564,8 +578,8 @@ export function OwnerInvoiceDetailView({
                 <DetailRow
                   label="Owner ledger balance"
                   value={
-                    <span className={cn(invoice.ownerBalance < 0 && "text-red-700")}>
-                      {formatMoney(invoice.ownerBalance)}
+                    <span className={cn((invoice.ownerBalance ?? 0) < 0 && "text-red-700")}>
+                      {ownerInvoiceMoney(invoice.ownerBalance)}
                     </span>
                   }
                 />
@@ -673,7 +687,7 @@ export function OwnerInvoiceDetailView({
               {payments.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
                   <Wallet className="mb-2 h-6 w-6 text-slate-300" />
-                  <p className="text-sm font-medium text-slate-600">No payments yet</p>
+                  <p className="text-sm font-medium text-slate-600">{part ? "Payments are not shown" : "No payments yet"}</p>
                   {canPay && (
                     <Button size="sm" variant="outline" className="mt-3" onClick={() => setPayOpen(true)}>
                       <CreditCard className="mr-1.5 h-4 w-4" />
@@ -816,7 +830,7 @@ export function OwnerInvoiceDetailView({
 
             <Section
               title="Collection"
-              description={`${paidPct.toFixed(0)}% collected`}
+              description={part ? "Not shown for part of an invoice" : `${paidPct.toFixed(0)}% collected`}
               icon={CurrencyIcon}
               iconColor="text-emerald-600"
               iconBg="bg-emerald-50"
@@ -832,13 +846,13 @@ export function OwnerInvoiceDetailView({
                 <DetailRow label="Billed" value={formatMoney(invoice.totalAmount)} />
                 <DetailRow
                   label="Paid"
-                  value={<span className="text-emerald-700">{formatMoney(invoice.paidAmount)}</span>}
+                  value={<span className="text-emerald-700">{ownerInvoiceMoney(invoice.paidAmount)}</span>}
                 />
                 <DetailRow
                   label="Outstanding"
                   value={
-                    <span className={cn(invoice.balance > 0 && !cancelled ? "text-amber-700" : "text-slate-500")}>
-                      {formatMoney(invoice.balance)}
+                    <span className={cn((invoice.balance ?? 0) > 0 && !cancelled ? "text-amber-700" : "text-slate-500")}>
+                      {ownerInvoiceMoney(invoice.balance)}
                     </span>
                   }
                 />

@@ -21,6 +21,8 @@ import {
   OWNER_INVOICE_STATUS_TONES,
   formatOwnerInvoiceDate,
   formatPeriodMonth,
+  isPartOfOwnerInvoice,
+  ownerInvoiceMoney,
   unitCountLabel,
   type OwnerInvoiceRow,
 } from "@/lib/owner-invoices";
@@ -44,11 +46,12 @@ export function OwnerInvoiceStatusPill({ row }: { row: Pick<OwnerInvoiceRow, "st
 export type OwnerInvoiceRowAction = "preview" | "send" | "pay" | "cancel";
 
 export function ownerInvoiceCan(row: Pick<OwnerInvoiceRow, "status" | "balance">) {
-  const cancelled = row.status === "CANCELLED";
+  // Part of an invoice is only read: the server refuses its payment and cancelling, and its PDF would not be the invoice.
+  const closed = row.status === "CANCELLED" || isPartOfOwnerInvoice(row);
   return {
-    send: !cancelled,
-    pay: !cancelled && row.status !== "PAID" && row.balance > 0,
-    cancel: !cancelled && row.status !== "PAID",
+    send: !closed,
+    pay: !closed && row.status !== "PAID" && (row.balance ?? 0) > 0,
+    cancel: !closed && row.status !== "PAID",
   };
 }
 
@@ -172,7 +175,7 @@ export function getOwnerInvoiceColumns({
       cell: ({ row }) => (
         <MoneyPairCell
           primary={formatMoney(row.original.totalAmount)}
-          secondary={formatMoney(row.original.balance)}
+          secondary={ownerInvoiceMoney(row.original.balance)}
           className={cn(row.original.status === "CANCELLED" && "opacity-60")}
         />
       ),

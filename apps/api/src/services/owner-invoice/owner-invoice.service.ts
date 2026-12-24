@@ -95,6 +95,45 @@ export function ownerInvoiceVisibleWhere(
   return { lines: { some: { buildingId: { in: scope } } } };
 }
 
+/**
+ * An Owner Invoice as it is given to a manager: when it has lines outside his Buildings, the unit count and the amount
+ * billed are of his own lines, and what was paid and is owed are left out (null), because a payment is for the whole
+ * invoice and belongs to no Building. Unchanged for an administrator, and when every line is his.
+ */
+export function ownerInvoiceForScope<T extends { unitCount: number; totalAmount: number; paidAmount: number; balance: number }>(
+  scope: BuildingScope,
+  invoice: T,
+  lines: Array<{ buildingId: string | null; amount: number }>,
+): Omit<T, "paidAmount" | "balance"> & { paidAmount: number | null; balance: number | null } {
+  const his = linesInScope(scope, lines);
+  if (his.length === lines.length) return invoice;
+  return {
+    ...invoice,
+    unitCount: his.length,
+    totalAmount: roundMoney(his.reduce((s, l) => s + l.amount, 0)),
+    paidAmount: null,
+    balance: null,
+  };
+}
+
+function linesInScope<L extends { buildingId: string | null }>(scope: BuildingScope, lines: L[]): L[] {
+  return scope ? lines.filter((l) => !!l.buildingId && scope.includes(l.buildingId)) : lines;
+}
+
+/** `getOwnerInvoiceDetail` as it is given to a manager: his own lines and their summary, by the rule above. */
+export function ownerInvoiceDetailForScope<T extends Awaited<ReturnType<typeof getOwnerInvoiceDetail>>>(scope: BuildingScope, detail: T) {
+  const lines = linesInScope(scope, detail.lines);
+  if (lines.length === detail.lines.length) return detail;
+  return {
+    ...ownerInvoiceForScope(scope, detail, detail.lines),
+    lines,
+    summary: summarizeLines(lines),
+    payments: [],
+    ownerBalance: null,
+    maxFromBalance: null,
+  };
+}
+
 /** A manager may change an Owner Invoice only when every line is in their Buildings. */
 /** A Unit with no Building (null id) is outside every Building scope. */
 export function assertInScope(scope: BuildingScope, buildingIds: Array<string | null>) {
@@ -322,13 +361,15 @@ async function unitsHeldOnFirstDay(
   return byOwner;
 }
 
+/** For a manager, `scope` leaves out the Units of other Buildings before anything is asked of them. */
 async function loadDraftLines(
   companyId: string,
   unitIds: string[],
+  scope: BuildingScope = null,
 ): Promise<DraftLine[]> {
   if (!unitIds.length) return [];
   const units = await prisma.unit.findMany({
-    where: { id: { in: unitIds }, companyId, isDeleted: false },
+    where: { id: { in: unitIds }, companyId, isDeleted: false, ...(scope && { buildingId: { in: scope } }) },
     select: draftUnitSelect,
   });
   // Phase 0 step 9 (ADR-005): the per-Unit override comes from the pm RentalProfile. A live Unit
@@ -349,9 +390,9 @@ async function loadDraftLines(
   }
 }
 
-async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string) {
+async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string, visible: Prisma.OwnerInvoiceWhereInput = {}) {
   return prisma.ownerInvoice.findFirst({
-    where: { ownerId, periodKey },
+    where: { ownerId, periodKey, ...visible },
     select: { id: true, invoiceNumber: true, status: true },
   });
 }
@@ -381,10 +422,18 @@ export async function draftOwnerInvoice(input: {
   const period = monthPeriod(input.month);
   const owner = await loadOwner(input.companyId, input.ownerId);
   const held = await unitsHeldOnFirstDay(input.companyId, period, [owner.id]);
-  const lines = await loadDraftLines(input.companyId, held.get(owner.id) ?? []);
-  assertInScope(input.scope, lines.map((l) => l.buildingId));
+  const heldUnitIds = held.get(owner.id) ?? [];
+  if (input.scope) {
+    const units = await prisma.unit.findMany({
+      where: { id: { in: heldUnitIds }, companyId: input.companyId, isDeleted: false },
+      select: { buildingId: true },
+    });
+    assertInScope(input.scope, units.map((u) => u.buildingId));
+  }
+  const lines = await loadDraftLines(input.companyId, heldUnitIds);
   const [existing, ownerBalance] = await Promise.all([
-    findActiveInvoiceForPeriod(owner.id, period.key),
+    // A manager is told only of an Owner Invoice he can see.
+    findActiveInvoiceForPeriod(owner.id, period.key, ownerInvoiceVisibleWhere(input.scope)),
     getOwnerBalance(owner.id, input.companyId),
   ]);
   return {
@@ -669,7 +718,7 @@ export async function previewOwnerInvoiceGeneration(input: {
       where: { companyId: input.companyId, periodKey: period.key },
       select: { id: true, invoiceNumber: true, ownerId: true },
     }),
-    loadDraftLines(input.companyId, [...held.values()].flat()),
+    loadDraftLines(input.companyId, [...held.values()].flat(), input.scope),
     input.scope
       ? prisma.ownerInvoice.findMany({
           where: { companyId: input.companyId, periodKey: period.key, ...ownerInvoiceVisibleWhere(input.scope) },
@@ -683,15 +732,13 @@ export async function previewOwnerInvoiceGeneration(input: {
 
   const rows: GeneratePreviewRow[] = [];
   for (const owner of owners) {
-    const allLines = (held.get(owner.id) ?? [])
+    const heldUnitIds = held.get(owner.id) ?? [];
+    const lines = heldUnitIds
       .map((id) => lineByUnit.get(id))
       .filter((l): l is DraftLine => Boolean(l));
-    const lines = allLines.filter(
-      (l) => !input.scope || (l.buildingId != null && input.scope.includes(l.buildingId)),
-    );
     if (!lines.length) continue;
     const unitsWithoutRate = lines.filter((l) => l.rate == null).length;
-    const inScope = lines.length === allLines.length;
+    const inScope = !input.scope || lines.length === heldUnitIds.length;
     const ex = existingByOwner.get(owner.id) ?? null;
     rows.push({
       owner,

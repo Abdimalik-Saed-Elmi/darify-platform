@@ -922,6 +922,95 @@ const also = [
     },
   },
   {
+    title: "an Owner Invoice of an Owner's Units in two Buildings, read: a manager is given his own Building's lines and what they bill, an admin all",
+    async run(app: SaveRouteApp) {
+      await nimcoOwnsInBakara(app);
+      const both = [...OWNER_DECEMBER.lines, { unitId: hexId(0x1a01), rate: 12 }];
+      const { id } = (await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...OWNER_DECEMBER, lines: both }), 201)).body!.data as { id: string };
+      await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${id}/payments`, { amount: 10, source: "ACCOUNT", accountId: CASH.bank, paymentMethodId: METHOD }), 201);
+      type Read = { unitCount: number; totalAmount: number; paidAmount: number | null; balance: number | null; status: string; isOverdue: boolean };
+      type Detail = Read & { lines: { buildingId: string; amount: number }[]; summary: { totalUnits: number; totalAmount: number }; payments: unknown[]; ownerBalance: number | null; maxFromBalance: number | null };
+      const figures = (r: Read) => [r.unitCount, r.totalAmount, r.paidAmount, r.balance, r.status, r.isOverdue];
+      const seen: unknown[] = [];
+      for (const [who, mount] of [[MANAGER, "manager"], [OTHER_MANAGER, "manager"], [ADMIN, "admin"]] as const) {
+        const get = async (of: string) => (await ok(app.request(who, "GET", `/${mount}/financial/owner-invoices${of}`))).body!.data;
+        const [row] = (await get(`?month=2026-12&ownerId=${NIMCO.id}`)) as Read[];
+        const { count, billed, collected, outstanding } = (await get(`/kpis?month=2026-12&ownerId=${NIMCO.id}`)) as Record<string, number | null>;
+        const page = (await get(`/${id}`)) as Detail;
+        const { units, totalAmount, amount, remainingBalance, paidAmount } = ((await get(`/${id}/message-context`)) as { mergeVars: Record<string, string> }).mergeVars;
+        seen.push({
+          listed: [Object.keys(row).includes("lines"), ...figures(row)],
+          totals: [count, billed, collected, outstanding],
+          page: figures(page),
+          lines: page.lines.map((l) => [l.buildingId, l.amount]).sort(),
+          summary: [page.summary.totalUnits, page.summary.totalAmount],
+          payments: page.payments.length,
+          owner: [page.ownerBalance === null, page.maxFromBalance === null],
+          message: [units, totalAmount, amount, remainingBalance, paidAmount],
+        });
+      }
+      const his = (building: string, bills: number, inWords: string) => ({
+        listed: [false, 1, bills, null, null, "PARTIALLY_PAID", false],
+        totals: [1, bills, null, null],
+        page: [1, bills, null, null, "PARTIALLY_PAID", false],
+        lines: [[building, bills]],
+        summary: [1, bills],
+        payments: 0,
+        owner: [true, true],
+        message: ["1 unit", inWords, undefined, undefined, undefined],
+      });
+      expect(seen).toEqual([
+        his(HODAN, 62.75, "$62.75"),
+        his(BAKARA, 12, "$12.00"),
+        {
+          listed: [false, 2, 74.75, 10, 64.75, "PARTIALLY_PAID", false],
+          totals: [1, 74.75, 10, 64.75],
+          page: [2, 74.75, 10, 64.75, "PARTIALLY_PAID", false],
+          lines: [[HODAN, 62.75], [BAKARA, 12]].sort(),
+          summary: [2, 74.75],
+          payments: 1,
+          owner: [false, false],
+          message: ["2 units", "$74.75", "$64.75", "$64.75", "$10.00"],
+        },
+      ]);
+    },
+  },
+  {
+    title: "a Unit of another Building with no rental profile, and an Owner Invoice of another Building: a manager's preview, run and draft are not stopped by the one and do not name the other",
+    async run(app: SaveRouteApp) {
+      await nimcoOwnsInBakara(app);
+      const unit = hexId(0x1a01);
+      await app.raw.$executeRawUnsafe(`DELETE FROM pm_rental_profiles WHERE unit_id = '${unit}'`);
+      const ask = async (who: Actor, method: string, to: string, body?: object) => {
+        const answer = await app.request(who, method, `/${who === ADMIN ? "admin" : "manager"}/financial/owner-invoices${to}`, body);
+        return [answer.status, answer.status < 300 ? null : said(answer).includes(unit) ? "names the Unit" : said(answer)];
+      };
+      const OUTSIDE = "This owner invoice covers units outside your buildings";
+      const nimco = { month: "2026-12", ownerIds: [NIMCO.id] };
+      expect({
+        preview: await ask(MANAGER, "GET", "/generate/preview?month=2026-12"),
+        run: await ask(MANAGER, "POST", "/generate", nimco),
+        draft: await ask(MANAGER, "GET", `/draft?ownerId=${NIMCO.id}&month=2026-12`),
+        "the preview of the Unit's own manager": await ask(OTHER_MANAGER, "GET", "/generate/preview?month=2026-12"),
+        "the admin's preview": await ask(ADMIN, "GET", "/generate/preview?month=2026-12"),
+      }).toEqual({
+        preview: [200, null],
+        run: [201, null],
+        draft: [403, OUTSIDE],
+        "the preview of the Unit's own manager": [409, "names the Unit"],
+        "the admin's preview": [409, "names the Unit"],
+      });
+
+      // The Owner's Unit in BAKARA is taken off her record; her Owner Invoice of September, for that Unit only, stands.
+      await app.raw.$executeRawUnsafe(`UPDATE ownership SET is_deleted = true WHERE unit_id = '${unit}'`);
+      const existing = async (who: Actor) =>
+        ((await ok(app.request(who, "GET", `/${who === ADMIN ? "admin" : "manager"}/financial/owner-invoices/draft?ownerId=${NIMCO.id}&month=2026-09`))).body!.data as { lines: unknown[]; existingInvoice: object | null });
+      const [his, all] = [await existing(MANAGER), await existing(ADMIN)];
+      expect([his.lines.length, his.existingInvoice]).toEqual([1, null]);
+      expect(all.existingInvoice).toMatchObject({ invoiceNumber: expect.stringMatching(/^OSC-2026-/), status: expect.any(String) });
+    },
+  },
+  {
     title: "an Owner Invoice asked for by a manager: his Buildings are checked before anything is said of the Owner or his Owner Invoice",
     async run(app: SaveRouteApp) {
       const OUTSIDE = "This owner invoice covers units outside your buildings";
