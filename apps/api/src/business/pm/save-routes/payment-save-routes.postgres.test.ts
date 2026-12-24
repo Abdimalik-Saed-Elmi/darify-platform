@@ -1541,6 +1541,28 @@ const reads: ReadRouteCase[] = [
       { why: "an admin is refused the manager mount", actor: ADMIN },
     ],
   },
+  // The providers' addresses, opened with GET: nobody is signed in, and no message without a signature is believed.
+  {
+    route: "GET /waafipay/callback",
+    mounts: ["webhooks"],
+    asks: [
+      { why: "nobody signed in and no token" },
+      { why: "with the Company's token", query: `token=${CALLBACK.token}` },
+      { why: "bad input: a token nobody has", query: "token=none" },
+      { why: "an admin's sign-in opens nothing", actor: ADMIN },
+    ],
+  },
+  {
+    route: "GET /waafipay/platform",
+    mounts: ["webhooks"],
+    asks: [
+      { why: "nobody signed in and no token" },
+      { why: "with the platform's token and no reference", query: `token=${CALLBACK.platform}` },
+      { why: "a Company's token", query: `token=${CALLBACK.token}` },
+      { why: "bad input: a token nobody has", query: "token=none" },
+      { why: "the platform's own staff without the token", actor: PLATFORM },
+    ],
+  },
 ];
 
 /**
