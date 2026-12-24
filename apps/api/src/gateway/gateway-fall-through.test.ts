@@ -556,16 +556,17 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(a.status).toBe(403);
   });
 
-  it("an admin read through the real routers answers identically (and is a 200)", async () => {
-    // Re-aimed by ADR-060: GET /admin/buildings and GET /admin/leases are NestJS's now, and so is /admin/audit-logs; /admin/messages is still on Express.
-    const a = await identical({ method: "GET", path: "/api/v1/admin/messages", headers: { "x-test-user": JSON.stringify(ADMIN) } });
+  it("a read through the real routers answers identically (and is a 200)", async () => {
+    // Re-aimed by ADR-060: GET /admin/buildings and GET /admin/leases are NestJS's now, and so is /admin/audit-logs and /admin/messages; the platform's list of Companies is still on Express.
+    const a = await identical({ method: "GET", path: "/api/v1/global/company/get", headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) } });
     expect(a.status).toBe(200);
     const health = await identical({ method: "GET", path: "/health" });
     expect(json(health)).toEqual({ status: "OK", timestamp: "2026-12-06T09:00:00.000Z", uptime: 42 });
   });
 
   // Re-aimed by ADR-060: the WaafiPay callback is NestJS's now, so the gateway alone is asked; what Express answered, header for
-  // header, is recorded in waafipay-webhooks-handover.test.ts. The 50 MB limit of a fall-through is asked of Hormuud's webhook.
+  // header, is recorded in waafipay-webhooks-handover.test.ts. Hormuud's webhook is NestJS's too, so the 50 MB limit of a fall-through is
+  // asked of a webhook path nobody serves (the general limit leaves the webhooks out, so no RateLimit header differs): past the parser it is a 404.
   it("WaafiPay webhook: the signature check sees the IDENTICAL raw bytes through the gateway, and a tampered signature still fails", async () => {
     // Whitespace, key order and escapes a JSON.stringify of the parsed body would NOT reproduce.
     const body = Buffer.from('{ "event" : "payment.success",\n  "payment": {"amount": 10.50, "note": "caf\\u00e9 \\u2713"}, "z":1 }', "utf8");
@@ -582,16 +583,16 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(big.length).toBeGreaterThan(5 * 1024 * 1024);
     const { after: a } = await both({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(big), body: big });
     expect(json(a)).toMatchObject({ signature: { ok: true }, rawBodySha256: sha256(big), rawBodyLength: big.length });
-    const through = await identical({ method: "POST", path: "/api/v1/webhooks/hormuud/dlr", headers: { "content-type": "application/json", "content-length": big.length }, body: big });
-    expect([through.status, through.body.toString("utf8")]).toEqual([400, "missing token"]); // the route's own words, past the parser
+    const through = await identical({ method: "POST", path: "/api/v1/webhooks/no-such-json", headers: { "content-type": "application/json", "content-length": big.length }, body: big });
+    expect([through.status, json(through).error]).toEqual([404, "Route not found"]); // the 404 handler's own words, past the parser
     // The urlencoded parser's limit is the same 50 MB: a 2 MB form reaches the route (it answers 404 there, past the parser).
     const form = Buffer.from(`a=${"y".repeat(2 * 1024 * 1024)}`);
     const f = await identical({ method: "POST", path: "/api/v1/no-such-form", headers: { "content-type": "application/x-www-form-urlencoded", "content-length": form.length }, body: form });
     expect(f.status).toBe(404);
     const huge = Buffer.from(JSON.stringify({ event: "payment.success", filler: "x".repeat(51 * 1024 * 1024) }), "utf8");
-    const refused = await identical({ method: "POST", path: "/api/v1/webhooks/hormuud/dlr", headers: { "content-type": "application/json", "content-length": huge.length }, body: huge });
+    const refused = await identical({ method: "POST", path: "/api/v1/webhooks/no-such-json", headers: { "content-type": "application/json", "content-length": huge.length }, body: huge });
     expect(refused.status).toBeGreaterThanOrEqual(400);
-    expect(refused.body.toString("utf8")).not.toBe("missing token");
+    expect(refused.status).not.toBe(404);
     const { after: refusedByNest } = await both({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(huge), body: huge });
     expect(comparable(refusedByNest)).toEqual(comparable(refused)); // the same parser refuses it
   }, 120_000);

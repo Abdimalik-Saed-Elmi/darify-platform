@@ -273,6 +273,8 @@ const POSTGRES_SUITES = {
   "src/business/pm/save-routes/tenant-portal-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The Owner's portal: its reads, each Owner's own and nobody else's. Likewise.
   "src/business/pm/save-routes/owner-portal-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // ADR-060, lane 5: the messages a Company sent, the communication monitor and the platform's inbox, asked on Express and on NestJS.
+  "src/business/pm/save-routes/messaging-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

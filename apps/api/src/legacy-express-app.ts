@@ -21,7 +21,6 @@ import managerRoutes from "./routes/manager/Manager.Routes";
 import tenantPortalRoutes from "./routes/tenant/TenantPortal.Routes";
 import propertyOwnerRoutes from "./routes/property-owner/PropertyOwner.Routes";
 import utilityRoutes from "./routes/utility/index";
-import hormuudWebhookRoutes from "./routes/public/hormuudWebhook.routes";
 import { registerHandover, type LegacyErrorHandler } from "./gateway/handover";
 import { PortedRoutesModule } from "./routes/nest/ported-routes";
 import { createLegacyGlobalErrorHandler } from "./legacy-global-error-handler";
@@ -247,8 +246,7 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
   app.use(fileUploadErrorHandler);
 
   // Public webhooks (no auth)
-  app.use("/api/v1/webhooks/hormuud", hormuudWebhookRoutes);
-  // ADR-060: both WaafiPay webhooks are served by NestJS (src/routes/nest/binders/waafipay-webhooks.ts), behind the middleware above.
+  // ADR-060: Hormuud's and both WaafiPay webhooks are served by NestJS (src/routes/nest/binders/hormuud-webhook.ts, waafipay-webhooks.ts), behind the middleware above.
 
   // Global Routes
   app.use("/api/v1/auth", authRouter);

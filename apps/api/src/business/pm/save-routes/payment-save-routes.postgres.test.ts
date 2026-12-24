@@ -185,6 +185,7 @@ async function seed(app: SaveRouteApp) {
   await add("platform_payment", { id: PLATFORM_PAYMENT.checking, company_id: D, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platformChecking, ...at });
   await add("platform_waafipay_transactions", { id: hexId(0x7206), company_id: D, reference_id: REF.platformChecking, amount: 49.5, payment_id: PLATFORM_PAYMENT.checking, status: "PENDING", outcome_unknown_at: NOW, ...asked });
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "HAMAR", dlr_webhook_secret: CALLBACK.dlr, ...at });
+  await add("company_sms_settings", { id: D, company_id: D, username: "banadir", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "BANADIR", dlr_webhook_secret: "delivery-token-of-d", ...at });
   await add("sms_message", { id: hexId(0x9401), company_id: C, to_phone: "252615550101", body: "Rent is due", sender_id: "HAMAR", status: "SENT", provider_message_id: "sms-1", created_by_id: ADMIN.id });
 
   // Owner Invoices: 60 owed, and 45 paid into the bank.
@@ -1694,6 +1695,21 @@ const reads: ReadRouteCase[] = [
       { why: "a Company's token", query: `token=${CALLBACK.token}` },
       { why: "bad input: a token nobody has", query: "token=none" },
       { why: "the platform's own staff without the token", actor: PLATFORM },
+    ],
+  },
+  {
+    // Hormuud may report a delivery with GET as with POST: the last ask is one, and it is saved.
+    route: "GET /hormuud/dlr",
+    mounts: ["webhooks"],
+    writes: { sms_message: "~1" },
+    asks: [
+      { why: "nobody signed in and no token" },
+      { why: "bad input: a token nobody has", query: "token=none&MessageID=sms-1&DLRStatus=Delivered" },
+      { why: "an admin's sign-in opens nothing", actor: ADMIN, query: "MessageID=sms-1&DLRStatus=Delivered" },
+      { why: "with the Company's token and no message", query: `token=${CALLBACK.dlr}` },
+      { why: "another Company's token", query: "token=delivery-token-of-d&MessageID=sms-1&DLRStatus=Delivered" },
+      { why: "a message that does not exist", query: `token=${CALLBACK.dlr}&MessageID=sms-none&DLRStatus=Delivered` },
+      { why: "a message delivered", query: `token=${CALLBACK.dlr}&MessageID=sms-1&DLRStatus=Delivered&DLRTime=2026-12-09T08:00:00.000Z` },
     ],
   },
 ];

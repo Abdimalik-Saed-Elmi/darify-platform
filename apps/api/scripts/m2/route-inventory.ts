@@ -65,7 +65,7 @@ const MOUNTS: Array<[string, string | null]> = [
   ["/api/v1/tenant", "@/routes/tenant/TenantPortal.Routes"],
   ["/api/v1/property-owner", "@/routes/property-owner/PropertyOwner.Routes"],
   ["/api/v1/utility", "@/routes/utility/index"],
-  ["/api/v1/webhooks/hormuud", "@/routes/public/hormuudWebhook.routes"],
+  ["/api/v1/webhooks/hormuud", null],
   ["/api/v1/webhooks/waafipay", null],
   ["/api/v1/webhooks/waafipay/platform", null],
 ];

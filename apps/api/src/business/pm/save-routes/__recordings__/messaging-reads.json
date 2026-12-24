@@ -1,0 +1,3155 @@
+{
+  "admin | GET /communication/alerts | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /communication/alerts | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /communication/alerts | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "alerts": [
+          {
+            "id": "sms-credentials-stale",
+            "severity": "info",
+            "title": "Hormuud credentials not verified recently",
+            "detail": "Consider re-testing SMS credentials in company settings if delivery issues appear.",
+            "metric": 192
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /communication/alerts | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "alerts": []
+      }
+    }
+  },
+  "admin | GET /communication/alerts | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /communication/alerts | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "alerts": [
+          {
+            "id": "sms-credentials-stale",
+            "severity": "info",
+            "title": "Hormuud credentials not verified recently",
+            "detail": "Consider re-testing SMS credentials in company settings if delivery issues appear.",
+            "metric": 192
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /communication/monitor | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /communication/monitor | a limit of five": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "recent": [
+          {
+            "id": "000000000000000000009404",
+            "toPhone": "252615550108",
+            "status": "SENT",
+            "createdAt": "2026-12-10T01:22:00.000Z",
+            "failureReason": null,
+            "buildingId": null,
+            "batchId": null,
+            "source": null
+          },
+          {
+            "id": "000000000000000000009411",
+            "toPhone": "252615550102",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b12",
+            "batchId": "000000000000000000008903",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "status": "FAILED",
+            "createdAt": "2026-12-05T01:21:00.000Z",
+            "failureReason": "Wrong number",
+            "buildingId": "000000000000000000000b12",
+            "batchId": null,
+            "source": "AUTOMATION"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "status": "FAILED",
+            "createdAt": "2026-12-01T01:20:00.000Z",
+            "failureReason": "No route",
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009401",
+            "toPhone": "252615550100",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-01T01:19:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "failureReason": "Wrong number",
+            "createdAt": "2026-12-05T01:21:00.000Z"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "failureReason": "No route",
+            "createdAt": "2026-12-01T01:20:00.000Z"
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b12",
+            "messageRows": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z"
+          },
+          {
+            "id": "000000000000000000008901",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b11",
+            "messageRows": 2,
+            "createdAt": "2026-12-01T01:17:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /communication/monitor | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /communication/monitor | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "recent": [
+          {
+            "id": "000000000000000000009404",
+            "toPhone": "252615550108",
+            "status": "SENT",
+            "createdAt": "2026-12-10T01:22:00.000Z",
+            "failureReason": null,
+            "buildingId": null,
+            "batchId": null,
+            "source": null
+          },
+          {
+            "id": "000000000000000000009411",
+            "toPhone": "252615550102",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b12",
+            "batchId": "000000000000000000008903",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "status": "FAILED",
+            "createdAt": "2026-12-05T01:21:00.000Z",
+            "failureReason": "Wrong number",
+            "buildingId": "000000000000000000000b12",
+            "batchId": null,
+            "source": "AUTOMATION"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "status": "FAILED",
+            "createdAt": "2026-12-01T01:20:00.000Z",
+            "failureReason": "No route",
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009401",
+            "toPhone": "252615550100",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-01T01:19:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009406",
+            "toPhone": "252615550100",
+            "status": "DELIVERED",
+            "createdAt": "2026-11-04T01:24:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b11",
+            "batchId": null,
+            "source": "AUTOMATION"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "failureReason": "Wrong number",
+            "createdAt": "2026-12-05T01:21:00.000Z"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "failureReason": "No route",
+            "createdAt": "2026-12-01T01:20:00.000Z"
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b12",
+            "messageRows": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z"
+          },
+          {
+            "id": "000000000000000000008901",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b11",
+            "messageRows": 2,
+            "createdAt": "2026-12-01T01:17:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /communication/monitor | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "recent": [
+          {
+            "id": "000000000000000000009405",
+            "toPhone": "252615550103",
+            "status": "FAILED",
+            "createdAt": "2026-12-02T01:23:00.000Z",
+            "failureReason": "Blocked",
+            "buildingId": "000000000000000000000b13",
+            "batchId": "000000000000000000008902",
+            "source": "BULK"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009405",
+            "toPhone": "252615550103",
+            "failureReason": "Blocked",
+            "createdAt": "2026-12-02T01:23:00.000Z"
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008902",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b13",
+            "messageRows": 1,
+            "createdAt": "2026-12-01T01:18:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /communication/monitor | bad input: a limit that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "recent": [
+          {
+            "id": "000000000000000000009404",
+            "toPhone": "252615550108",
+            "status": "SENT",
+            "createdAt": "2026-12-10T01:22:00.000Z",
+            "failureReason": null,
+            "buildingId": null,
+            "batchId": null,
+            "source": null
+          },
+          {
+            "id": "000000000000000000009411",
+            "toPhone": "252615550102",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b12",
+            "batchId": "000000000000000000008903",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "status": "FAILED",
+            "createdAt": "2026-12-05T01:21:00.000Z",
+            "failureReason": "Wrong number",
+            "buildingId": "000000000000000000000b12",
+            "batchId": null,
+            "source": "AUTOMATION"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "status": "FAILED",
+            "createdAt": "2026-12-01T01:20:00.000Z",
+            "failureReason": "No route",
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009401",
+            "toPhone": "252615550100",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-01T01:19:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009406",
+            "toPhone": "252615550100",
+            "status": "DELIVERED",
+            "createdAt": "2026-11-04T01:24:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b11",
+            "batchId": null,
+            "source": "AUTOMATION"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "failureReason": "Wrong number",
+            "createdAt": "2026-12-05T01:21:00.000Z"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "failureReason": "No route",
+            "createdAt": "2026-12-01T01:20:00.000Z"
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b12",
+            "messageRows": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z"
+          },
+          {
+            "id": "000000000000000000008901",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b11",
+            "messageRows": 2,
+            "createdAt": "2026-12-01T01:17:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /communication/monitor | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /communication/monitor | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "recent": [
+          {
+            "id": "000000000000000000009404",
+            "toPhone": "252615550108",
+            "status": "SENT",
+            "createdAt": "2026-12-10T01:22:00.000Z",
+            "failureReason": null,
+            "buildingId": null,
+            "batchId": null,
+            "source": null
+          },
+          {
+            "id": "000000000000000000009411",
+            "toPhone": "252615550102",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b12",
+            "batchId": "000000000000000000008903",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "status": "FAILED",
+            "createdAt": "2026-12-05T01:21:00.000Z",
+            "failureReason": "Wrong number",
+            "buildingId": "000000000000000000000b12",
+            "batchId": null,
+            "source": "AUTOMATION"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "status": "FAILED",
+            "createdAt": "2026-12-01T01:20:00.000Z",
+            "failureReason": "No route",
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009401",
+            "toPhone": "252615550100",
+            "status": "DELIVERED",
+            "createdAt": "2026-12-01T01:19:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b11",
+            "batchId": "000000000000000000008901",
+            "source": "BULK"
+          },
+          {
+            "id": "000000000000000000009406",
+            "toPhone": "252615550100",
+            "status": "DELIVERED",
+            "createdAt": "2026-11-04T01:24:00.000Z",
+            "failureReason": null,
+            "buildingId": "000000000000000000000b11",
+            "batchId": null,
+            "source": "AUTOMATION"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "failureReason": "Wrong number",
+            "createdAt": "2026-12-05T01:21:00.000Z"
+          },
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "failureReason": "No route",
+            "createdAt": "2026-12-01T01:20:00.000Z"
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b12",
+            "messageRows": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z"
+          },
+          {
+            "id": "000000000000000000008901",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b11",
+            "messageRows": 2,
+            "createdAt": "2026-12-01T01:17:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /messages | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /messages | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /messages | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009503",
+          "channel": "SMS",
+          "to": "252615550100",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007103",
+          "providerMessageId": null,
+          "createdAt": "2026-12-06T01:27:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009502",
+          "channel": "SMS",
+          "to": "252615550102",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007105",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:26:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009501",
+          "channel": "SMS",
+          "to": "252615550101",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007104",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:25:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009504",
+          "channel": "SMS",
+          "to": "252615550103",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007106",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:28:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d1a",
+          "sentById": "00000000000000000000a104",
+          "sentBy": {
+            "id": "00000000000000000000a104",
+            "name": "Farah",
+            "email": "farah@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | another Company's number searched": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | bad input: a channel that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "channel": [
+          "Invalid option: expected one of \"EMAIL\"|\"SMS\"|\"WHATSAPP\""
+        ]
+      }
+    }
+  },
+  "admin | GET /messages | bad input: a page that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Invalid input: expected number, received NaN"
+        ]
+      }
+    }
+  },
+  "admin | GET /messages | between two days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009502",
+          "channel": "SMS",
+          "to": "252615550102",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007105",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:26:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009501",
+          "channel": "SMS",
+          "to": "252615550101",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007104",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:25:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | days that are none are left out": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009503",
+          "channel": "SMS",
+          "to": "252615550100",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007103",
+          "providerMessageId": null,
+          "createdAt": "2026-12-06T01:27:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009502",
+          "channel": "SMS",
+          "to": "252615550102",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007105",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:26:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009501",
+          "channel": "SMS",
+          "to": "252615550101",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007104",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:25:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /messages | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009502",
+          "channel": "SMS",
+          "to": "252615550102",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007105",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:26:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "total": 3,
+        "totalPages": 3
+      }
+    }
+  },
+  "admin | GET /messages | one channel": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009503",
+          "channel": "SMS",
+          "to": "252615550100",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007103",
+          "providerMessageId": null,
+          "createdAt": "2026-12-06T01:27:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009502",
+          "channel": "SMS",
+          "to": "252615550102",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007105",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:26:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009501",
+          "channel": "SMS",
+          "to": "252615550101",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007104",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:25:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | one status": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 0,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | searched by number": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009502",
+          "channel": "SMS",
+          "to": "252615550102",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007105",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:26:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009503",
+          "channel": "SMS",
+          "to": "252615550100",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007103",
+          "providerMessageId": null,
+          "createdAt": "2026-12-06T01:27:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009502",
+          "channel": "SMS",
+          "to": "252615550102",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007105",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:26:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009501",
+          "channel": "SMS",
+          "to": "252615550101",
+          "subject": null,
+          "body": "Rent is due",
+          "status": "SENT",
+          "error": null,
+          "relatedType": "INVOICE",
+          "relatedId": "000000000000000000007104",
+          "providerMessageId": null,
+          "createdAt": "2026-12-01T01:25:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "sentById": "00000000000000000000a101",
+          "sentBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "admin | GET /messages/:id | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /messages/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /messages/:id | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Message not found"
+    }
+  },
+  "admin | GET /messages/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /messages/:id | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Message not found"
+    }
+  },
+  "admin | GET /messages/:id | another Company's message": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Message not found"
+    }
+  },
+  "admin | GET /messages/:id | bad input: a blank id": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "id": [
+          "Too small: expected string to have >=1 characters"
+        ]
+      }
+    }
+  },
+  "admin | GET /messages/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /messages/:id | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Message not found"
+    }
+  },
+  "admin | GET /messages/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /messages/:id | one message": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009501",
+        "channel": "SMS",
+        "to": "252615550101",
+        "subject": null,
+        "body": "Rent is due",
+        "status": "SENT",
+        "error": null,
+        "relatedType": "INVOICE",
+        "relatedId": "000000000000000000007104",
+        "providerMessageId": null,
+        "createdAt": "2026-12-01T01:25:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c1a",
+        "sentById": "00000000000000000000a101",
+        "sentBy": {
+          "id": "00000000000000000000a101",
+          "name": "Ahmed",
+          "email": "ahmed@example.test"
+        }
+      }
+    }
+  },
+  "admin | GET /sms/analytics | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sms/analytics | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sms/analytics | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rangeDays": 7,
+        "total": 3,
+        "delivered": 1,
+        "failed": 1,
+        "pendingOrSent": 1,
+        "deliveryRatePct": 50,
+        "timeline": [
+          {
+            "date": "2026-12-04",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-05",
+            "total": 1,
+            "delivered": 0,
+            "failed": 1
+          },
+          {
+            "date": "2026-12-06",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-07",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-08",
+            "total": 1,
+            "delivered": 1,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-09",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-10",
+            "total": 1,
+            "delivered": 0,
+            "failed": 0
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "createdAt": "2026-12-08T00:00:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/analytics | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rangeDays": 7,
+        "total": 0,
+        "delivered": 0,
+        "failed": 0,
+        "pendingOrSent": 0,
+        "deliveryRatePct": null,
+        "timeline": [
+          {
+            "date": "2026-12-04",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-05",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-06",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-07",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-08",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-09",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-10",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          }
+        ],
+        "recentBatches": []
+      }
+    }
+  },
+  "admin | GET /sms/analytics | bad input: days that are none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "days": [
+          "Invalid input: expected number, received NaN"
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/analytics | bad input: no day": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "days": [
+          "Too small: expected number to be >=1"
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/analytics | forty days": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rangeDays": 40,
+        "total": 6,
+        "delivered": 3,
+        "failed": 2,
+        "pendingOrSent": 1,
+        "deliveryRatePct": 60,
+        "timeline": [
+          {
+            "date": "2026-11-01",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-02",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-03",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-04",
+            "total": 1,
+            "delivered": 1,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-05",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-06",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-07",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-08",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-09",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-10",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-11",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-12",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-13",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-14",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-15",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-16",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-17",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-18",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-19",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-20",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-21",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-22",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-23",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-24",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-25",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-26",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-27",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-28",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-29",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-11-30",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-01",
+            "total": 2,
+            "delivered": 1,
+            "failed": 1
+          },
+          {
+            "date": "2026-12-02",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-03",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-04",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-05",
+            "total": 1,
+            "delivered": 0,
+            "failed": 1
+          },
+          {
+            "date": "2026-12-06",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-07",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-08",
+            "total": 1,
+            "delivered": 1,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-09",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-10",
+            "total": 1,
+            "delivered": 0,
+            "failed": 0
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "createdAt": "2026-12-08T00:00:00.000Z"
+          },
+          {
+            "id": "000000000000000000008901",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "createdAt": "2026-12-01T01:17:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/analytics | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sms/analytics | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rangeDays": 7,
+        "total": 3,
+        "delivered": 1,
+        "failed": 1,
+        "pendingOrSent": 1,
+        "deliveryRatePct": 50,
+        "timeline": [
+          {
+            "date": "2026-12-04",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-05",
+            "total": 1,
+            "delivered": 0,
+            "failed": 1
+          },
+          {
+            "date": "2026-12-06",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-07",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-08",
+            "total": 1,
+            "delivered": 1,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-09",
+            "total": 0,
+            "delivered": 0,
+            "failed": 0
+          },
+          {
+            "date": "2026-12-10",
+            "total": 1,
+            "delivered": 0,
+            "failed": 0
+          }
+        ],
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "createdAt": "2026-12-08T00:00:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/batches | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sms/batches | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sms/batches | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008903",
+          "messageBody": "Water is off",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 7,
+          "buildingId": "000000000000000000000b12",
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b12",
+            "name": "Bakara Plaza"
+          }
+        },
+        {
+          "id": "000000000000000000008901",
+          "messageBody": "Rent is due",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 2,
+          "buildingId": "000000000000000000000b11",
+          "createdAt": "2026-12-01T01:17:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "total": 2
+      }
+    }
+  },
+  "admin | GET /sms/batches | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008902",
+          "messageBody": "Rent is due",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 2,
+          "buildingId": "000000000000000000000b13",
+          "createdAt": "2026-12-01T01:18:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a104",
+            "name": "Farah"
+          },
+          "building": {
+            "id": "000000000000000000000b13",
+            "name": "Lido House"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "total": 1
+      }
+    }
+  },
+  "admin | GET /sms/batches | bad input: a page size over the most": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008903",
+          "messageBody": "Water is off",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 7,
+          "buildingId": "000000000000000000000b12",
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b12",
+            "name": "Bakara Plaza"
+          }
+        },
+        {
+          "id": "000000000000000000008901",
+          "messageBody": "Rent is due",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 2,
+          "buildingId": "000000000000000000000b11",
+          "createdAt": "2026-12-01T01:17:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 2
+      }
+    }
+  },
+  "admin | GET /sms/batches | bad input: a page that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008903",
+          "messageBody": "Water is off",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 7,
+          "buildingId": "000000000000000000000b12",
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b12",
+            "name": "Bakara Plaza"
+          }
+        },
+        {
+          "id": "000000000000000000008901",
+          "messageBody": "Rent is due",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 2,
+          "buildingId": "000000000000000000000b11",
+          "createdAt": "2026-12-01T01:17:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "total": 2
+      }
+    }
+  },
+  "admin | GET /sms/batches | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sms/batches | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008901",
+          "messageBody": "Rent is due",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 2,
+          "buildingId": "000000000000000000000b11",
+          "createdAt": "2026-12-01T01:17:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "total": 2
+      }
+    }
+  },
+  "admin | GET /sms/batches | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008903",
+          "messageBody": "Water is off",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 7,
+          "buildingId": "000000000000000000000b12",
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b12",
+            "name": "Bakara Plaza"
+          }
+        },
+        {
+          "id": "000000000000000000008901",
+          "messageBody": "Rent is due",
+          "senderIdSnapshot": "HAMAR",
+          "recipientScope": "BUILDING_TENANTS",
+          "recipientCount": 2,
+          "buildingId": "000000000000000000000b11",
+          "createdAt": "2026-12-01T01:17:00.000Z",
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed"
+          },
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "total": 2
+      }
+    }
+  },
+  "admin | GET /sms/messages | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sms/messages | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sms/messages | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009404",
+          "toPhone": "252615550108",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "SENT",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-10T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-10T01:22:00.000Z",
+          "batchId": null,
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        },
+        {
+          "id": "000000000000000000009411",
+          "toPhone": "252615550102",
+          "body": "Water is off",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-08T00:00:00.000Z",
+          "deliveredAt": "2026-12-08T00:00:00.000Z",
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "batchId": "000000000000000000008903",
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        },
+        {
+          "id": "000000000000000000009403",
+          "toPhone": "252615550102",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "Wrong number",
+          "sentAt": "2026-12-05T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-05T01:21:00.000Z",
+          "batchId": null,
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        },
+        {
+          "id": "000000000000000000009402",
+          "toPhone": "252615550101",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "No route",
+          "sentAt": "2026-12-01T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-01T01:20:00.000Z",
+          "batchId": "000000000000000000008901",
+          "userId": "00000000000000000000a108",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a108",
+            "name": "Cali",
+            "email": "cali@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009401",
+          "toPhone": "252615550100",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-01T00:00:00.000Z",
+          "deliveredAt": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-01T01:19:00.000Z",
+          "batchId": "000000000000000000008901",
+          "userId": "00000000000000000000a107",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a107",
+            "name": "Amina",
+            "email": "amina@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009406",
+          "toPhone": "252615550100",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-11-04T00:00:00.000Z",
+          "deliveredAt": "2026-11-04T00:00:00.000Z",
+          "createdAt": "2026-11-04T01:24:00.000Z",
+          "batchId": null,
+          "userId": "00000000000000000000a107",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a107",
+            "name": "Amina",
+            "email": "amina@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 6
+      }
+    }
+  },
+  "admin | GET /sms/messages | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009405",
+          "toPhone": "252615550103",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "Blocked",
+          "sentAt": "2026-12-02T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-02T01:23:00.000Z",
+          "batchId": "000000000000000000008902",
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a104",
+            "name": "Farah",
+            "email": "farah@example.test"
+          },
+          "user": null
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 1
+      }
+    }
+  },
+  "admin | GET /sms/messages | another Company's batch": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 0
+      }
+    }
+  },
+  "admin | GET /sms/messages | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/messages | bad input: a page that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "page": [
+          "Invalid input: expected number, received NaN"
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/messages | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"PENDING\"|\"SENT\"|\"DELIVERED\"|\"FAILED\""
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/messages | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sms/messages | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009411",
+          "toPhone": "252615550102",
+          "body": "Water is off",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-08T00:00:00.000Z",
+          "deliveredAt": "2026-12-08T00:00:00.000Z",
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "batchId": "000000000000000000008903",
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "total": 6
+      }
+    }
+  },
+  "admin | GET /sms/messages | one batch": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009402",
+          "toPhone": "252615550101",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "No route",
+          "sentAt": "2026-12-01T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-01T01:20:00.000Z",
+          "batchId": "000000000000000000008901",
+          "userId": "00000000000000000000a108",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a108",
+            "name": "Cali",
+            "email": "cali@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009401",
+          "toPhone": "252615550100",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-01T00:00:00.000Z",
+          "deliveredAt": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-01T01:19:00.000Z",
+          "batchId": "000000000000000000008901",
+          "userId": "00000000000000000000a107",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a107",
+            "name": "Amina",
+            "email": "amina@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 2
+      }
+    }
+  },
+  "admin | GET /sms/messages | one status": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009403",
+          "toPhone": "252615550102",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "Wrong number",
+          "sentAt": "2026-12-05T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-05T01:21:00.000Z",
+          "batchId": null,
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        },
+        {
+          "id": "000000000000000000009402",
+          "toPhone": "252615550101",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "No route",
+          "sentAt": "2026-12-01T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-01T01:20:00.000Z",
+          "batchId": "000000000000000000008901",
+          "userId": "00000000000000000000a108",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a108",
+            "name": "Cali",
+            "email": "cali@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 2
+      }
+    }
+  },
+  "admin | GET /sms/messages | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009404",
+          "toPhone": "252615550108",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "SENT",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-10T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-10T01:22:00.000Z",
+          "batchId": null,
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        },
+        {
+          "id": "000000000000000000009411",
+          "toPhone": "252615550102",
+          "body": "Water is off",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-08T00:00:00.000Z",
+          "deliveredAt": "2026-12-08T00:00:00.000Z",
+          "createdAt": "2026-12-08T00:00:00.000Z",
+          "batchId": "000000000000000000008903",
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        },
+        {
+          "id": "000000000000000000009403",
+          "toPhone": "252615550102",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "Wrong number",
+          "sentAt": "2026-12-05T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-05T01:21:00.000Z",
+          "batchId": null,
+          "userId": null,
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": null
+        },
+        {
+          "id": "000000000000000000009402",
+          "toPhone": "252615550101",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "FAILED",
+          "providerMessageId": null,
+          "failureReason": "No route",
+          "sentAt": "2026-12-01T00:00:00.000Z",
+          "deliveredAt": null,
+          "createdAt": "2026-12-01T01:20:00.000Z",
+          "batchId": "000000000000000000008901",
+          "userId": "00000000000000000000a108",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a108",
+            "name": "Cali",
+            "email": "cali@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009401",
+          "toPhone": "252615550100",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-12-01T00:00:00.000Z",
+          "deliveredAt": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-01T01:19:00.000Z",
+          "batchId": "000000000000000000008901",
+          "userId": "00000000000000000000a107",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a107",
+            "name": "Amina",
+            "email": "amina@example.test"
+          }
+        },
+        {
+          "id": "000000000000000000009406",
+          "toPhone": "252615550100",
+          "body": "Rent is due",
+          "senderId": "HAMAR",
+          "status": "DELIVERED",
+          "providerMessageId": null,
+          "failureReason": null,
+          "sentAt": "2026-11-04T00:00:00.000Z",
+          "deliveredAt": "2026-11-04T00:00:00.000Z",
+          "createdAt": "2026-11-04T01:24:00.000Z",
+          "batchId": null,
+          "userId": "00000000000000000000a107",
+          "notificationId": null,
+          "createdBy": {
+            "id": "00000000000000000000a101",
+            "name": "Ahmed",
+            "email": "ahmed@example.test"
+          },
+          "user": {
+            "id": "00000000000000000000a107",
+            "name": "Amina",
+            "email": "amina@example.test"
+          }
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 25,
+        "total": 6
+      }
+    }
+  },
+  "admin | GET /sms/recipients | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sms/recipients | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sms/recipients | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a101",
+          "name": "Ahmed",
+          "email": "ahmed@example.test",
+          "role": "ADMIN"
+        },
+        {
+          "id": "00000000000000000000a107",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT"
+        },
+        {
+          "id": "00000000000000000000a108",
+          "name": "Cali",
+          "email": "cali@example.test",
+          "role": "TENANT"
+        },
+        {
+          "id": "00000000000000000000a102",
+          "name": "Hassan",
+          "email": "hassan@example.test",
+          "role": "MANAGER"
+        },
+        {
+          "id": "00000000000000000000a10b",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "role": "PROPERTY_OWNER"
+        },
+        {
+          "id": "00000000000000000000a10a",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "role": "PROPERTY_OWNER"
+        },
+        {
+          "id": "00000000000000000000a10d",
+          "name": "Warsame",
+          "email": "warsame@example.test",
+          "role": "UTILITY_ADMIN"
+        },
+        {
+          "id": "00000000000000000000a103",
+          "name": "Yusuf",
+          "email": "yusuf@example.test",
+          "role": "MANAGER"
+        }
+      ]
+    }
+  },
+  "admin | GET /sms/recipients | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a109",
+          "name": "Deeqa",
+          "email": "deeqa@example.test",
+          "role": "TENANT"
+        },
+        {
+          "id": "00000000000000000000a104",
+          "name": "Farah",
+          "email": "farah@example.test",
+          "role": "ADMIN"
+        },
+        {
+          "id": "00000000000000000000a10c",
+          "name": "Fartun",
+          "email": "fartun@example.test",
+          "role": "PROPERTY_OWNER"
+        },
+        {
+          "id": "00000000000000000000a105",
+          "name": "Liban",
+          "email": "liban@example.test",
+          "role": "MANAGER"
+        },
+        {
+          "id": "00000000000000000000a10e",
+          "name": "Sagal",
+          "email": "sagal@example.test",
+          "role": "UTILITY_ADMIN"
+        }
+      ]
+    }
+  },
+  "admin | GET /sms/recipients | another Company's person searched": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /sms/recipients | bad input: a page size over the most": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=200"
+        ]
+      }
+    }
+  },
+  "admin | GET /sms/recipients | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sms/recipients | searched by e-mail": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a108",
+          "name": "Cali",
+          "email": "cali@example.test",
+          "role": "TENANT"
+        }
+      ]
+    }
+  },
+  "admin | GET /sms/recipients | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a107",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT"
+        }
+      ]
+    }
+  },
+  "admin | GET /sms/recipients | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a101",
+          "name": "Ahmed",
+          "email": "ahmed@example.test",
+          "role": "ADMIN"
+        },
+        {
+          "id": "00000000000000000000a107",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT"
+        },
+        {
+          "id": "00000000000000000000a108",
+          "name": "Cali",
+          "email": "cali@example.test",
+          "role": "TENANT"
+        },
+        {
+          "id": "00000000000000000000a102",
+          "name": "Hassan",
+          "email": "hassan@example.test",
+          "role": "MANAGER"
+        },
+        {
+          "id": "00000000000000000000a10b",
+          "name": "Luul",
+          "email": "luul@example.test",
+          "role": "PROPERTY_OWNER"
+        },
+        {
+          "id": "00000000000000000000a10a",
+          "name": "Nimco",
+          "email": "nimco@example.test",
+          "role": "PROPERTY_OWNER"
+        },
+        {
+          "id": "00000000000000000000a10d",
+          "name": "Warsame",
+          "email": "warsame@example.test",
+          "role": "UTILITY_ADMIN"
+        },
+        {
+          "id": "00000000000000000000a103",
+          "name": "Yusuf",
+          "email": "yusuf@example.test",
+          "role": "MANAGER"
+        }
+      ]
+    }
+  },
+  "admin | GET /sms/recipients | the first two": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a101",
+          "name": "Ahmed",
+          "email": "ahmed@example.test",
+          "role": "ADMIN"
+        },
+        {
+          "id": "00000000000000000000a107",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT"
+        }
+      ]
+    }
+  },
+  "global | GET /notifications/messages | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /notifications/messages | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /notifications/messages | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /notifications/messages | bad input: a page that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "global | GET /notifications/messages | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /notifications/messages | the platform": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "global | GET /notifications/messages/:threadId | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /notifications/messages/:threadId | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /notifications/messages/:threadId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /notifications/messages/:threadId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /notifications/messages/:threadId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /notifications/messages/:threadId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /notifications/messages/:threadId | the platform": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "manager | GET /communication | a Building he does not have": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /communication | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /communication | a manager of another Building sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "today": {
+          "total": 0,
+          "delivered": 0,
+          "failed": 0,
+          "pendingOrSent": 0,
+          "deliveryRatePct": null
+        },
+        "monthToDate": {
+          "total": 2,
+          "delivered": 1,
+          "failed": 1,
+          "pendingOrSent": 0,
+          "deliveryRatePct": 50
+        },
+        "recentBatches": [
+          {
+            "id": "000000000000000000008903",
+            "recipientCount": 7,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b12",
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "createdByName": "Ahmed"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009403",
+            "toPhone": "252615550102",
+            "failureReason": "Wrong number",
+            "createdAt": "2026-12-05T01:21:00.000Z",
+            "buildingId": "000000000000000000000b12"
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /communication | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "manager | GET /communication | another Company's Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /communication | another Company's manager sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "today": {
+          "total": 0,
+          "delivered": 0,
+          "failed": 0,
+          "pendingOrSent": 0,
+          "deliveryRatePct": null
+        },
+        "monthToDate": {
+          "total": 1,
+          "delivered": 0,
+          "failed": 1,
+          "pendingOrSent": 0,
+          "deliveryRatePct": 0
+        },
+        "recentBatches": [
+          {
+            "id": "000000000000000000008902",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b13",
+            "createdAt": "2026-12-01T01:18:00.000Z",
+            "createdByName": "Farah"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009405",
+            "toPhone": "252615550103",
+            "failureReason": "Blocked",
+            "createdAt": "2026-12-02T01:23:00.000Z",
+            "buildingId": "000000000000000000000b13"
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /communication | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /communication | one of his Buildings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "today": {
+          "total": 0,
+          "delivered": 0,
+          "failed": 0,
+          "pendingOrSent": 0,
+          "deliveryRatePct": null
+        },
+        "monthToDate": {
+          "total": 2,
+          "delivered": 1,
+          "failed": 1,
+          "pendingOrSent": 0,
+          "deliveryRatePct": 50
+        },
+        "recentBatches": [
+          {
+            "id": "000000000000000000008901",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b11",
+            "createdAt": "2026-12-01T01:17:00.000Z",
+            "createdByName": "Ahmed"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "failureReason": "No route",
+            "createdAt": "2026-12-01T01:20:00.000Z",
+            "buildingId": "000000000000000000000b11"
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /communication | the manager's Buildings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "today": {
+          "total": 0,
+          "delivered": 0,
+          "failed": 0,
+          "pendingOrSent": 0,
+          "deliveryRatePct": null
+        },
+        "monthToDate": {
+          "total": 2,
+          "delivered": 1,
+          "failed": 1,
+          "pendingOrSent": 0,
+          "deliveryRatePct": 50
+        },
+        "recentBatches": [
+          {
+            "id": "000000000000000000008901",
+            "recipientCount": 2,
+            "recipientScope": "BUILDING_TENANTS",
+            "buildingId": "000000000000000000000b11",
+            "createdAt": "2026-12-01T01:17:00.000Z",
+            "createdByName": "Ahmed"
+          }
+        ],
+        "recentFailures": [
+          {
+            "id": "000000000000000000009402",
+            "toPhone": "252615550101",
+            "failureReason": "No route",
+            "createdAt": "2026-12-01T01:20:00.000Z",
+            "buildingId": "000000000000000000000b11"
+          }
+        ]
+      }
+    }
+  }
+}
