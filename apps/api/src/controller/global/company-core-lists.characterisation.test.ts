@@ -49,6 +49,9 @@ import type { Request, Response } from "express";
  * value. Every web use went in the same stretch, so no screen reads the key these responses used to
  * carry. The re-record was surgical - only that key was deleted from each file, and each file was
  * re-parsed as JSON afterwards - so nothing else could slip into a baseline under cover of it.
+ *
+ * A SECOND ONE, 24 December 2026, approved by the owner: a login's `password` field is no longer part of the answers of
+ * GET /company/get and GET /company/get-by-id/:id (sites 3 and 4). Only that key was deleted from the three files.
  */
 
 const holder = vi.hoisted(() => ({ db: null as unknown as { asGlobalClient: Record<string | symbol, unknown> } }));

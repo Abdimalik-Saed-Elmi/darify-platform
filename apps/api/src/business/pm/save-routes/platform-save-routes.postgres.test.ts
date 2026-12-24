@@ -736,6 +736,22 @@ const oneActive = async (app: SaveRouteApp, answers: Answer[]) => {
 
 const also = [
   {
+    title: "GET /global/company/get and /get-by-id/:id: a Company's logins are listed, and a login's password field is not part of the answer",
+    async run(app: SaveRouteApp) {
+      const list = await app.request(PLATFORM, "GET", "/global/company/get");
+      const one = await app.request(PLATFORM, "GET", `/global/company/get-by-id/${C}`);
+      expect([list.status, one.status]).toEqual([200, 200]);
+      const listed = list.body?.data.find((company: { id: string }) => company.id === C);
+      for (const { users } of [listed, one.body?.data]) {
+        expect(users.map((u: { id: string }) => u.id)).toEqual(expect.arrayContaining([ADMIN.id]));
+        for (const user of users) {
+          expect(user).toMatchObject({ companyId: C, email: expect.any(String), name: expect.any(String), role: expect.any(String), isActive: true });
+          expect(Object.keys(user)).not.toContain("password");
+        }
+      }
+    },
+  },
+  {
     title: "another Company's admin saves a profile and lease terms: its own rows change, and no row of the first Company",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {

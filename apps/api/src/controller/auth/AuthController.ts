@@ -278,7 +278,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     // This reduces 3-5 separate queries to just 1 query
     const user = await prisma.user.findUnique({
       where: { email },
-      omit: { sessionVersion: false, appSecret: false, appEnabledAt: false },
+      omit: { password: false, sessionVersion: false, appSecret: false, appEnabledAt: false },
       include: {
         company: {
           select: COMPANY_AUTH_SELECT,

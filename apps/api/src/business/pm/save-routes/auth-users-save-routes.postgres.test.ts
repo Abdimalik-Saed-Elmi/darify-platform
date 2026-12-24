@@ -469,9 +469,10 @@ const cases: SaveRouteCase[] = [
       expect(after.password).not.toBe(before.password);
       // A new password ends every session the login had.
       expect(after.session_version).toBe(Number(before.session_version) + 1);
-      // The row it writes in the audit log names the old row, with the password hidden.
+      // The row it writes in the audit log names the old row, without the password field.
       expect(JSON.stringify(changes.audit_log.added[0])).not.toMatch(/\$2[aby]\$/);
-      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { password: "<redacted>" } });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, email: STAFF.email } });
+      expect(changes.audit_log.added[0].old_data).not.toHaveProperty("password");
     },
     refuses: [
       { why: "another address", body: { email: "mahad.ali@example.test" }, status: 409, error: EMAIL_IS_LOGIN },
@@ -664,7 +665,8 @@ const cases: SaveRouteCase[] = [
       expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_deleted: true });
       // The Buildings it was given end with it.
       expect(changes.staff_assignment.changed[0].after).toMatchObject({ user_id: STAFF.id, building_id: HODAN, is_active: false, is_deleted: true, ended_at: expect.any(String) });
-      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, password: "<redacted>" } });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, email: STAFF.email } });
+      expect(changes.audit_log.added[0].old_data).not.toHaveProperty("password");
     },
     refuses: [
       { why: "itself", params: { userId: ADMIN.id }, status: 400, error: "You cannot delete your own account" },
@@ -725,7 +727,8 @@ const cases: SaveRouteCase[] = [
     strangers: foreignSays(404, "Branch not found"),
     saved({ changes }) {
       expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, name: "Mahad Ali", phone: "+252615550133", role: "MANAGER", email: STAFF.email });
-      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, password: "<redacted>" } });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, email: STAFF.email } });
+      expect(changes.audit_log.added[0].old_data).not.toHaveProperty("password");
     },
     refuses: [
       { why: "a flag that is neither true nor false", body: { isActive: "maybe" }, status: 400, error: "isActive must be true or false" },
@@ -1409,6 +1412,11 @@ const appAlso = [
         for (const who of [APP_MANAGER, STAFF, TENANT_USER, ADMIN_TWO]) {
           const refused = await ok(app.request(MANAGER, "PATCH", `/manager/users/${who.id}/reset-app`), 403);
           expect(said(refused)).toBe("A manager does not reset anybody's authenticator app. An administrator of the Company does.");
+        }
+        // Nobody signed in, and a login that is not a manager, are refused by the mount's guards.
+        for (const [actor, status] of [[null, 401], [TENANT_USER, 403], [OWNER_USER, 403]] as const) {
+          const path = `/manager/users/${STAFF.id}/reset-app`;
+          expect((await ok(app.request(actor, "PATCH", path), status)).body).toMatchObject({ success: false });
         }
       });
       nothingChanged(changes);
