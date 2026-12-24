@@ -32,6 +32,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { SIGN_IN_REFUSED } from "@/lib/sign-in-lock";
 import { changesOf, day, JWT_SECRET, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 import { base32Decode, base32Encode, codeAt, stepAt } from "@/platform/authenticator-app/app-code";
@@ -159,7 +160,8 @@ async function seed(app: SaveRouteApp) {
     // Every administrator but NO_APP_ADMIN has an authenticator app, as every administrator must; so has APP_MANAGER.
     const app = key && { app_secret: sealAppSecret(u.id, key), app_enabled_at: day("2026-12-01"), app_last_step: LAST_STEP, app_recovery_codes: RECOVERY.map(recoveryCodeHash) };
     await add("user", {
-      id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155502${String(n).padStart(2, "0")}`, is_active: true,
+      // Each login has its own day of creation: the list of a Building's logins is in that order.
+      created_at: day(`2026-10-${String(n + 1).padStart(2, "0")}`), id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155502${String(n).padStart(2, "0")}`, is_active: true,
       two_factor_enabled: u === TWO_FACTOR, ...(u === TENANT_USER && LOCKED), ...app, ...(u === SETTING_UP && { app_pending_secret: sealAppSecret(u.id, PENDING_KEY) }), ...at,
     });
   }
@@ -1533,6 +1535,17 @@ const also = [
   ...appAlso,
   ...lockAlso,
   {
+    title: "a Building's logins are not behind the Property Management gate: without that Module a Company still adds, changes and removes them",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`DELETE FROM platform_entitlements WHERE company_id = '${C}' AND capability = 'pm'`);
+      // The Module is off: a save that is behind the gate is refused.
+      expect((await ok(app.request(ADMIN, "POST", "/admin/maintenance-requests", {}), 403)).body?.code).toBe("MODULE_DISABLED");
+      const added = await ok(app.request(ADMIN, "POST", `/admin/branches/${HODAN}/users`, NEW_BRANCH_USER), 201);
+      await ok(app.request(ADMIN, "PUT", `/admin/branches/${HODAN}/users/${added.body?.data.id}`, { name: "Deeqa Omar" }));
+      await ok(app.request(ADMIN, "DELETE", `/admin/branches/${HODAN}/users/${added.body?.data.id}`));
+    },
+  },
+  {
     title: "five wrong passwords lock a login for 15 minutes: a right one then is refused in the same words as an unknown address; the lock is not lengthened, and runs out",
     async run(app: SaveRouteApp) {
       try {
@@ -2176,6 +2189,47 @@ const also = [
   },
 ];
 
+// ------------------------------------------------------------------ the reads of a Building's logins (ADR-060; pg-read-routes.ts)
+
+const REFUSED_ASKS: ReadAsk[] = [
+  { why: "a manager is refused", actor: MANAGER },
+  { why: "a tenant is refused", actor: TENANT_USER },
+  { why: "an Owner is refused", actor: OWNER_USER },
+  { why: "nobody signed in", actor: null },
+];
+const reads: ReadRouteCase[] = [
+  {
+    route: "GET /branches/:branchId/users",
+    mounts: ["admin"],
+    asks: [
+      { why: "the logins of a Building", params: { branchId: HODAN } },
+      { why: "the logins of the other Building", params: { branchId: BAKARA } },
+      { why: "another Company's Building is not found", params: { branchId: D_BUILDING } },
+      { why: "another Company's admin", actor: D_ADMIN, params: { branchId: HODAN } },
+      { why: "an id nobody has", params: { branchId: hexId(0xb3f) } },
+      { why: "bad input: an id that is not an id", params: { branchId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { branchId: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { branchId: "%E0%A4%A" } },
+      ...REFUSED_ASKS.map((ask) => ({ ...ask, params: { branchId: HODAN } })),
+    ],
+  },
+  {
+    route: "GET /branches/:branchId/users/:userId",
+    mounts: ["admin"],
+    asks: [
+      { why: "one login of the Building", params: { branchId: HODAN, userId: STAFF.id } },
+      { why: "a login of the other Building", params: { branchId: HODAN, userId: BAKARA_STAFF.id } },
+      { why: "a login with no Building", params: { branchId: HODAN, userId: OWNER_USER.id } },
+      { why: "another Company's login of its own Building", params: { branchId: D_BUILDING, userId: D_STAFF.id } },
+      { why: "another Company's login", params: { branchId: HODAN, userId: D_STAFF.id } },
+      { why: "another Company's admin", actor: D_ADMIN, params: { branchId: HODAN, userId: STAFF.id } },
+      { why: "bad input: an id that is not an id", params: { branchId: HODAN, userId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { branchId: HODAN, userId: "%E0%A4%A" } },
+      ...REFUSED_ASKS.map((ask) => ({ ...ask, params: { branchId: HODAN, userId: STAFF.id } })),
+    ],
+  },
+];
+
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "auth/",
   "(admin|manager)/users(/|$)",
@@ -2201,6 +2255,11 @@ proveSaveRoutes({
   scan: noSecrets,
   cases,
   also,
+  reads: {
+    recording: path.join(__dirname, "__recordings__", "auth-users-reads.json"),
+    cases: reads,
+    named: { "GET /api/v1/auth/reservation-link/:token": "pm's reservation link: lease-save-routes.postgres.test.ts asks it." },
+  },
   named: {
     "PATCH /api/v1/manager/users/:userId/reset-app": "a manager resets nobody's authenticator app: refused 403 before anything is read, for every login. Proved by its refusals in also",
     "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long. The Building in the request's context is used only after the provider answers, so it is not proved here",

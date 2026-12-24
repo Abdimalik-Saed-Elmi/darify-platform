@@ -1,0 +1,335 @@
+{
+  "admin | GET /branches/:branchId/users | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /branches/:branchId/users | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /branches/:branchId/users | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /branches/:branchId/users | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches/:branchId/users | another Company's Building is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /branches/:branchId/users | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Branch not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches/:branchId/users | the logins of a Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "branch": {
+          "id": "000000000000000000000b31",
+          "name": "Hodan Towers"
+        },
+        "users": [
+          {
+            "id": "00000000000000000000a307",
+            "name": "Mahad",
+            "email": "mahad@example.test",
+            "role": "MANAGER",
+            "phone": "+252615550206",
+            "isActive": true,
+            "lastLogin": null,
+            "createdAt": "2026-10-07T00:00:00.000Z",
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          },
+          {
+            "id": "00000000000000000000a302",
+            "name": "Hassan",
+            "email": "hassan@example.test",
+            "role": "MANAGER",
+            "phone": "+252615550201",
+            "isActive": true,
+            "lastLogin": null,
+            "createdAt": "2026-10-02T00:00:00.000Z",
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          }
+        ],
+        "summary": {
+          "total": 2,
+          "active": 2,
+          "byRole": {
+            "admin": [],
+            "manager": [
+              {
+                "id": "00000000000000000000a307",
+                "name": "Mahad",
+                "email": "mahad@example.test",
+                "role": "MANAGER",
+                "phone": "+252615550206",
+                "isActive": true,
+                "lastLogin": null,
+                "createdAt": "2026-10-07T00:00:00.000Z",
+                "updatedAt": "2026-11-20T00:00:00.000Z"
+              },
+              {
+                "id": "00000000000000000000a302",
+                "name": "Hassan",
+                "email": "hassan@example.test",
+                "role": "MANAGER",
+                "phone": "+252615550201",
+                "isActive": true,
+                "lastLogin": null,
+                "createdAt": "2026-10-02T00:00:00.000Z",
+                "updatedAt": "2026-11-20T00:00:00.000Z"
+              }
+            ],
+            "propertyOwner": []
+          }
+        }
+      }
+    }
+  },
+  "admin | GET /branches/:branchId/users | the logins of the other Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "branch": {
+          "id": "000000000000000000000b32",
+          "name": "Bakara Plaza"
+        },
+        "users": [
+          {
+            "id": "00000000000000000000a30d",
+            "name": "Warsame",
+            "email": "warsame@example.test",
+            "role": "MANAGER",
+            "phone": "+252615550212",
+            "isActive": true,
+            "lastLogin": null,
+            "createdAt": "2026-10-13T00:00:00.000Z",
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          },
+          {
+            "id": "00000000000000000000a303",
+            "name": "Yusuf",
+            "email": "yusuf@example.test",
+            "role": "MANAGER",
+            "phone": "+252615550202",
+            "isActive": true,
+            "lastLogin": null,
+            "createdAt": "2026-10-03T00:00:00.000Z",
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          }
+        ],
+        "summary": {
+          "total": 2,
+          "active": 2,
+          "byRole": {
+            "admin": [],
+            "manager": [
+              {
+                "id": "00000000000000000000a30d",
+                "name": "Warsame",
+                "email": "warsame@example.test",
+                "role": "MANAGER",
+                "phone": "+252615550212",
+                "isActive": true,
+                "lastLogin": null,
+                "createdAt": "2026-10-13T00:00:00.000Z",
+                "updatedAt": "2026-11-20T00:00:00.000Z"
+              },
+              {
+                "id": "00000000000000000000a303",
+                "name": "Yusuf",
+                "email": "yusuf@example.test",
+                "role": "MANAGER",
+                "phone": "+252615550202",
+                "isActive": true,
+                "lastLogin": null,
+                "createdAt": "2026-10-03T00:00:00.000Z",
+                "updatedAt": "2026-11-20T00:00:00.000Z"
+              }
+            ],
+            "propertyOwner": []
+          }
+        }
+      }
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | a login of the other Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | a login with no Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | another Company's login": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | another Company's login of its own Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /branches/:branchId/users/:userId | one login of the Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a307",
+        "name": "Mahad",
+        "email": "mahad@example.test",
+        "role": "MANAGER",
+        "phone": "+252615550206",
+        "isActive": true,
+        "lastLogin": null,
+        "createdAt": "2026-10-07T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  }
+}

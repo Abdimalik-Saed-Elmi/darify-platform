@@ -46,8 +46,8 @@ const UOM = { pcs: hexId(0x8261), box: hexId(0x8262), litre: hexId(0x8263), fore
 const SHOP_CATEGORY = { own: hexId(0x8361), foreign: hexId(0x8362) };
 const SUPPLY_CATEGORY = { own: hexId(0x8363), foreign: hexId(0x8364) };
 const EXPENSE_CATEGORY = { own: hexId(0x8365), foreign: hexId(0x8366) };
-/** Juba Wholesale is owed 210.60 of utility share; Hiiraan Hardware is owed nothing. */
-const SUPPLIER = { own: hexId(0x8461), foreign: hexId(0x8462), idle: hexId(0x8463) };
+/** Juba Wholesale is owed 210.60 of utility share; Hiiraan Hardware is owed nothing; Old Port Traders is switched off. */
+const SUPPLIER = { own: hexId(0x8461), foreign: hexId(0x8462), idle: hexId(0x8463), inactive: hexId(0x8464) };
 /** Still water: 10 at 0.80 on 1 December (2 sold, 1 on credit): 7 left. Last: one tin left. Legacy: 5, cost not known (2 sold). */
 const PRODUCT = { water: hexId(0x5601), last: hexId(0x5602), legacy: hexId(0x5603), spare: hexId(0x5604), foreign: hexId(0x5605) };
 /** Gloves: 40 at 0.50 on 1 December, 3 used. Bleach: 2 litres left. Legacy: 6, cost not known. */
@@ -106,6 +106,7 @@ async function seed(app: SaveRouteApp) {
   await add("supplier", { id: SUPPLIER.own, company_id: C, name: "Juba Wholesale", ...at });
   await add("supplier", { id: SUPPLIER.foreign, company_id: D, name: "Lido Wholesale", ...at });
   await add("supplier", { id: SUPPLIER.idle, company_id: C, name: "Hiiraan Hardware", ...at });
+  await add("supplier", { id: SUPPLIER.inactive, company_id: C, name: "Old Port Traders", is_active: false, ...at });
 
   const prisma = (await import("@/lib/prisma")).default;
   const { ensureChartOfAccounts } = await import("@/services/books/books.service");
@@ -957,9 +958,10 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/(inventory/items|pos/products|pos/sales)(/|$)",
+  "admin/supplier-accounts(/:supplierId)?$",
   "admin/supplier-accounts/(:supplierId/(bills|payouts)|bills/:billId/cancel)$",
 ].join("|")})`);
-// ------------------------------------------------------------------ the reads of Supplies (ADR-060: the first module moved)
+// ------------------------------------------------------------------ the reads of Supplies and Supplier accounts (ADR-060)
 
 const WRONG_ROLE = { why: "a tenant is refused", actor: TENANT_USER };
 const NOBODY = { why: "nobody signed in", actor: null };
@@ -1009,6 +1011,39 @@ const reads: ReadRouteCase[] = [
       { why: "bad input: an id that is not an id", params: { itemId: "not-an-id" } },
       FOREIGN_ITEM,
       { ...WRONG_ROLE, params: { itemId: SUPPLY.gloves } },
+    ],
+  },
+  // Supplier accounts, on the admin mount only.
+  {
+    route: "GET /supplier-accounts",
+    mounts: ["admin"],
+    asks: [
+      { why: "the active Suppliers and what each is owed" },
+      { why: "the inactive ones too", query: "includeInactive=true" },
+      { why: "the inactive ones too, asked with 1", query: "includeInactive=1" },
+      { why: "bad input: includeInactive that is neither", query: "includeInactive=yes" },
+      { why: "another Company's admin sees its own Suppliers only", actor: D_ADMIN },
+      { why: "a manager is refused", actor: MANAGER },
+      WRONG_ROLE,
+      NOBODY,
+    ],
+  },
+  {
+    route: "GET /supplier-accounts/:supplierId",
+    mounts: ["admin"],
+    asks: [
+      { why: "a Supplier with bills, payments and a utility share", params: { supplierId: SUPPLIER.own } },
+      { why: "a Supplier with nothing", params: { supplierId: SUPPLIER.idle } },
+      { why: "an inactive Supplier", params: { supplierId: SUPPLIER.inactive } },
+      { why: "another Company's Supplier is not found", params: { supplierId: SUPPLIER.foreign } },
+      { why: "another Company's admin", actor: D_ADMIN, params: { supplierId: SUPPLIER.own } },
+      { why: "an id nobody has", params: { supplierId: hexId(0x84ff) } },
+      { why: "bad input: an id that is not an id", params: { supplierId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { supplierId: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { supplierId: "%E0%A4%A" } },
+      { why: "a manager is refused", actor: MANAGER, params: { supplierId: SUPPLIER.own } },
+      { ...WRONG_ROLE, params: { supplierId: SUPPLIER.own } },
+      { ...NOBODY, params: { supplierId: SUPPLIER.own } },
     ],
   },
 ];

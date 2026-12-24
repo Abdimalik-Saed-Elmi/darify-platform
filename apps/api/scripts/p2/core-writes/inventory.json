@@ -4,7 +4,7 @@
     "classes.json": "b2db1ece29daae0c7ed3ac89677847c06045d010ad530d94d3e97b85a7e5309e",
     "observations.json": "ec119adda9697467920a1ed1ff1dc14becec8a5d553be13e52dc5fd39f8055f1",
     "docs/scripts/money-verdicts/verdicts.json": "9f5f2a95b84233ed4732708ac80084378dbcd1ac4f9f553c6fc50a2960f83833",
-    "apps/api/scripts/m2/route-inventory.json": "958fac450fffbe64567edd214865c24224c2c851508afcb9afddbd1225fc769c"
+    "apps/api/scripts/m2/route-inventory.json": "855cca6f59bb2b865e0bb277c355f91cc8b2eb9e47457fcfac2bd2785e0469d5"
   },
   "totals": {
     "registrations": 0,
@@ -24,8 +24,8 @@
   "routes": [],
   "agreesWithM2RouteInventory": {
     "file": "apps/api/scripts/m2/route-inventory.json (writesExcluded, under the module's mount prefixes)",
-    "writesThere": 84,
-    "writesInThisWalk": 86,
+    "writesThere": 81,
+    "writesInThisWalk": 83,
     "onlyInM2": [],
     "onlyInWalk": []
   },
@@ -254,7 +254,6 @@
   "neighboursOutsideModule": {
     "$comment": "write registrations under the module's mount prefixes that are NOT on a module router (pm, platform, users). Pinned so a write added beside the module changes this file.",
     "routes": [
-      "DELETE /api/v1/admin/branches/:branchId/users/:userId",
       "DELETE /api/v1/admin/pos/sales/:saleId",
       "DELETE /api/v1/manager/pos/sales/:saleId",
       "POST /api/v1/admin/associations/:associationId/arrears/send-reminders",
@@ -262,7 +261,6 @@
       "POST /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/correct",
       "POST /api/v1/admin/associations/:associationId/reconciliations",
       "POST /api/v1/admin/associations/:associationId/reconciliations/:reconciliationId/resolve",
-      "POST /api/v1/admin/branches/:branchId/users",
       "POST /api/v1/admin/pos/ledger/:tenantId/payments",
       "POST /api/v1/admin/pos/sales",
       "POST /api/v1/admin/pos/sales/:saleId/void",
@@ -281,7 +279,6 @@
       "POST /api/v1/manager/pos/sales",
       "POST /api/v1/manager/pos/sales",
       "POST /api/v1/manager/pos/sales/:saleId/void",
-      "PUT /api/v1/admin/branches/:branchId/users/:userId",
       "PUT /api/v1/admin/settings/automation",
       "PUT /api/v1/admin/settings/lease-terms",
       "PUT /api/v1/admin/settings/waafipay"

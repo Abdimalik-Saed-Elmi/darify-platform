@@ -1,4 +1,6 @@
+import { branchUsersBinder } from "./branch-users";
 import { inventoryBinder } from "./inventory";
+import { supplierAccountsBinder } from "./supplier-accounts";
 import type { AreaBinder } from "./index";
 
 /**
@@ -8,4 +10,6 @@ import type { AreaBinder } from "./index";
 export const LANE_3_BINDERS: readonly AreaBinder[] = [
   // The day-1 example: the Supplies (inventory items).
   inventoryBinder,
+  supplierAccountsBinder,
+  branchUsersBinder,
 ];

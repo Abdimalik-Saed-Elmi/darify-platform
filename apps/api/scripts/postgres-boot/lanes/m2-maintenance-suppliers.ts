@@ -12,7 +12,6 @@ import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import supplierAccountRoutes from "@/routes/admin/supplier/SupplierAccount.Routes";
 import { listTenantMaintenanceRequests } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerMaintenanceById, listPropertyOwnerMaintenanceRequests } from "@/controller/property-owner/PropertyOwnerController";
 
@@ -37,6 +36,9 @@ export const ported = [
   // ADR-060: the Reservations reads (Reservation.Routes.ts is deleted).
   "GET /api/v1/admin/reservations",
   "GET /api/v1/admin/reservations/:reservationId",
+  // ADR-060: the Supplier accounts reads (SupplierAccount.Routes.ts is deleted).
+  "GET /api/v1/admin/supplier-accounts",
+  "GET /api/v1/admin/supplier-accounts/:supplierId",
 ] as const;
 
 export function mount(app: Express): void {
@@ -59,7 +61,7 @@ export function mount(app: Express): void {
   // #163: /maintenance-requests is served by NestJS; see `ported`.
   // ADR-060: /pm/buildings/:buildingId is served by NestJS, every route of it (its four writes were its last here).
   // #189: /suppliers is served by NestJS; see `ported`.
-  admin.use("/supplier-accounts", supplierAccountRoutes);
+  // ADR-060: /supplier-accounts is served by NestJS; see `ported`.
   app.use("/api/v1/admin", admin);
 
   // manager: Manager.Routes.ts:59-62 then :90 and :105 - the same two routers, under the manager scope.
