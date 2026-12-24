@@ -5,7 +5,6 @@ import { checkRole } from "@/middlewares/roles";
 import { UserRole } from "@prisma/client";
 import { requireManagerScope } from "@/utils/manager-scope";
 
-import reportRoutes from "@/routes/admin/report/Report.Routes";
 
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 
@@ -52,6 +51,6 @@ router.use(requireManagerScope);
 // src/routes/nest/binders/till.ts's TILL_MANAGER_GUARDS.
 // ADR-060: GET /financial/owner-payments is served by NestJS (src/business/pm/owner-payments).
 router.use("/financial", financialRoutes);
-router.use("/reports", reportRoutes);
+// ADR-060: /reports is served by NestJS, every route of it (src/routes/nest/binders/reports.ts).
 
 export default router;

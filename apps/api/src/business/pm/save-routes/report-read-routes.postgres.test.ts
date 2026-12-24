@@ -4,7 +4,7 @@
  *
  * How it works is in src/test-support/pg-read-routes.ts; the rows are ./reports-and-portals-seed.ts. Every report is asked
  * for the whole Company, for one Building, for a Building of another Company, with bad input, as another Company's admin, as
- * a manager and as nobody. The manager mount's reports stay on Express and are not asked here.
+ * a manager and as nobody; and the manager mount's the same, as each of three managers.
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
@@ -93,6 +93,25 @@ const reports: ReadRouteCase[] = [
   report("communication/sms-export", [{ why: "failed only", query: "status=FAILED" }]),
 ];
 
+/**
+ * The same reports as a manager: everything the administrator is asked, as the manager of HODAN (BAKARA is a
+ * Building he does not manage), then as a manager of BAKARA and of another Company. The Account Statement and the stock valuation
+ * carry no Building: a manager gets the whole Company's, as the administrator does.
+ */
+const managerReports: ReadRouteCase[] = reports.map(({ route, asks }) => {
+  const own = asks.filter((ask) => !("actor" in ask)).map((ask) => ({ ...ask, why: ask.why.replace("the whole Company", "all his Buildings").replace("the other Building", "a Building he does not manage") }));
+  const { query } = own[0];
+  const as = (why: string, actor: ReadAsk["actor"]): ReadAsk => ({ why, actor, query });
+  return {
+    route,
+    mounts: ["manager"],
+    asks: [
+      ...own, as("a manager of another Building", OTHER_MANAGER), as("another Company's manager", D_MANAGER),
+      as("an administrator is refused", ADMIN), as("a tenant is refused", AMINA), as("nobody signed in", null),
+    ],
+  };
+});
+
 const platformOnly: ReadAsk[] = [{ why: "an administrator is refused", actor: ADMIN }, { why: "a tenant is refused", actor: AMINA }, NOBODY];
 const others: ReadRouteCase[] = [
   { route: "GET /reports/platform-summary", mounts: ["global"], asks: [{ why: "the usual sender" }, ...platformOnly] },
@@ -127,8 +146,8 @@ const others: ReadRouteCase[] = [
 
 proveReadRoutes({
   name: "reports and dashboards",
-  group: /^GET \/api\/v1\/((admin|global)\/(reports|dashboard)|(manager|utility)\/dashboard)(\/|$)/,
+  group: /^GET \/api\/v1\/((admin|global)\/(reports|dashboard)|manager\/(reports|dashboard)|utility\/dashboard)(\/|$)/,
   mounts: { admin: { actor: ADMIN }, manager: { actor: MANAGER }, global: { actor: PLATFORM }, utility: { actor: UTIL } },
   seed,
-  reads: { recording: path.join(__dirname, "__recordings__", "report-reads.json"), cases: [...reports, ...others] },
+  reads: { recording: path.join(__dirname, "__recordings__", "report-reads.json"), cases: [...reports, ...managerReports, ...others] },
 });
