@@ -45,7 +45,7 @@ export const JWT_SECRET = "save-routes-test-secret-32-characters-min";
 export const NOW = new Date("2026-12-10T09:00:00.000Z");
 export const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
-export type Mount = "admin" | "manager" | "tenant" | "global" | "webhooks" | "utility" | "auth" | "settings";
+export type Mount = "admin" | "manager" | "tenant" | "property-owner" | "global" | "webhooks" | "utility" | "auth" | "settings";
 export type Actor = { id: string; email: string; name: string; role: string; companyId: string | null };
 export type Row = Record<string, unknown>;
 /** Every row of every table that has one. */

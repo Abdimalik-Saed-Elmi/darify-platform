@@ -9,12 +9,18 @@ import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
-import { getTenantInvoice, getTenantWaafiPaymentStatus, listTenantInvoices, listTenantPayments } from "@/controller/tenant/TenantInvoiceController";
 import { getPropertyOwnerFinancialsOverview } from "@/controller/property-owner/PropertyOwnerFinancialsController";
 import { getMyOwnerInvoice, getMyOwnerInvoicePayment, getOwnerPortalPdfContext, listMyOwnerInvoicePayments, listMyOwnerInvoices } from "@/controller/property-owner/PropertyOwnerInvoiceController";
 
 // ADR-060: GET /manager/financials is served by NestJS (src/business/pm/manager-financials).
-export const ported = ["GET /api/v1/manager/financials"] as const;
+export const ported = [
+  "GET /api/v1/manager/financials",
+  // ADR-060: the Tenant's portal (src/routes/nest/binders/tenant-portal.ts).
+  "GET /api/v1/tenant/invoices",
+  "GET /api/v1/tenant/payments",
+  "GET /api/v1/tenant/invoices/:invoiceId",
+  "GET /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -27,15 +33,7 @@ export function mount(app: Express): void {
    * middleware in its own order ((authenticate: harness), requireWritableCompany, checkRole, and for
    * the manager requireManagerScope). What is harness is the subset. Only GETs are registered.
    */
-  // tenant: TenantPortal.Routes.ts:27-29 then :39-46, in that file's registration order.
-  const tenant = Router();
-  tenant.use(requireWritableCompany);
-  tenant.use(checkRole([UserRole.TENANT]));
-  tenant.get("/invoices", listTenantInvoices);
-  tenant.get("/payments", listTenantPayments);
-  tenant.get("/invoices/:invoiceId", getTenantInvoice);
-  tenant.get("/invoices/:invoiceId/waafi-status/:referenceId", getTenantWaafiPaymentStatus);
-  app.use("/api/v1/tenant", tenant);
+  // ADR-060: the Tenant's portal is served by NestJS; see `ported`.
 
   // property-owner: PropertyOwner.Routes.ts:24-26 then :29 and :37-41, in that file's order.
   const propertyOwner = Router();

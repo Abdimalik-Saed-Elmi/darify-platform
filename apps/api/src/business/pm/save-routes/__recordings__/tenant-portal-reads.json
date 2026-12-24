@@ -1,0 +1,2114 @@
+{
+  "tenant | GET /dashboard | a Tenant of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "hasProfile": true,
+        "tenant": {
+          "id": "000000000000000000002104",
+          "displayName": "Tenant of foreign",
+          "contactEmail": "foreign@example.test",
+          "contactPhone": "+252615550103",
+          "companyId": "000000000000000000000d1a",
+          "isActive": true,
+          "user": {
+            "id": "00000000000000000000a109",
+            "name": "Deeqa",
+            "email": "deeqa@example.test",
+            "phone": null,
+            "role": "TENANT",
+            "isActive": true
+          }
+        },
+        "leasesActive": 1,
+        "leases": [
+          {
+            "id": "000000000000000000004104",
+            "status": "ACTIVE",
+            "contractNumber": "L-foreign",
+            "rentAmount": 260,
+            "startDate": "2026-01-01T00:00:00.000Z",
+            "endDate": "2026-12-31T00:00:00.000Z",
+            "unit": {
+              "unitNumber": "FOREIGN",
+              "building": {
+                "id": "000000000000000000000b13",
+                "name": "Lido House"
+              }
+            }
+          }
+        ],
+        "upcomingDue": [],
+        "recentPayments": [
+          {
+            "id": "000000000000000000007205",
+            "amount": 60,
+            "paidAt": "2026-12-04T00:00:00.000Z",
+            "leaseId": "000000000000000000004104",
+            "receiptNumber": "R-7205",
+            "method": "Bank transfer"
+          }
+        ]
+      }
+    }
+  },
+  "tenant | GET /dashboard | a login with no Tenant behind it": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "hasProfile": false,
+        "tenant": null,
+        "leasesActive": 0,
+        "upcomingDue": [],
+        "recentPayments": []
+      }
+    }
+  },
+  "tenant | GET /dashboard | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /dashboard | another Tenant of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "hasProfile": true,
+        "tenant": {
+          "id": "000000000000000000002102",
+          "displayName": "Tenant of h2",
+          "contactEmail": "h2@example.test",
+          "contactPhone": "+252615550101",
+          "companyId": "000000000000000000000c1a",
+          "isActive": true,
+          "user": {
+            "id": "00000000000000000000a108",
+            "name": "Cali",
+            "email": "cali@example.test",
+            "phone": null,
+            "role": "TENANT",
+            "isActive": true
+          }
+        },
+        "leasesActive": 1,
+        "leases": [
+          {
+            "id": "000000000000000000004102",
+            "status": "ACTIVE",
+            "contractNumber": "L-h2",
+            "rentAmount": 250.5,
+            "startDate": "2026-11-01T00:00:00.000Z",
+            "endDate": "2027-10-31T00:00:00.000Z",
+            "unit": {
+              "unitNumber": "H2",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            }
+          }
+        ],
+        "upcomingDue": [],
+        "recentPayments": [
+          {
+            "id": "000000000000000000007203",
+            "amount": 100.5,
+            "paidAt": "2026-12-02T00:00:00.000Z",
+            "leaseId": "000000000000000000004102",
+            "receiptNumber": "R-7203",
+            "method": "Bank transfer"
+          }
+        ]
+      }
+    }
+  },
+  "tenant | GET /dashboard | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /dashboard | the Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "hasProfile": true,
+        "tenant": {
+          "id": "000000000000000000002101",
+          "displayName": "Tenant of h1",
+          "contactEmail": "h1@example.test",
+          "contactPhone": "+252615550100",
+          "companyId": "000000000000000000000c1a",
+          "isActive": true,
+          "user": {
+            "id": "00000000000000000000a107",
+            "name": "Amina",
+            "email": "amina@example.test",
+            "phone": null,
+            "role": "TENANT",
+            "isActive": true
+          }
+        },
+        "leasesActive": 1,
+        "leases": [
+          {
+            "id": "000000000000000000004101",
+            "status": "ACTIVE",
+            "contractNumber": "L-h1",
+            "rentAmount": 400,
+            "startDate": "2026-01-01T00:00:00.000Z",
+            "endDate": "2026-12-31T00:00:00.000Z",
+            "unit": {
+              "unitNumber": "H1",
+              "building": {
+                "id": "000000000000000000000b11",
+                "name": "Hodan Towers"
+              }
+            }
+          }
+        ],
+        "upcomingDue": [],
+        "recentPayments": [
+          {
+            "id": "000000000000000000007202",
+            "amount": 150.5,
+            "paidAt": "2026-11-06T00:00:00.000Z",
+            "leaseId": "000000000000000000004101",
+            "receiptNumber": "R-7202",
+            "method": "Bank transfer"
+          },
+          {
+            "id": "000000000000000000007201",
+            "amount": 400,
+            "paidAt": "2026-10-04T00:00:00.000Z",
+            "leaseId": "000000000000000000004101",
+            "receiptNumber": "R-7201",
+            "method": "Bank transfer"
+          }
+        ]
+      }
+    }
+  },
+  "tenant | GET /invoices | a Tenant of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000007106",
+          "invoiceNumber": "T-7106",
+          "totalAmount": 260,
+          "paidAmount": 60,
+          "balance": 200,
+          "status": "PARTIALLY_PAID",
+          "rentPeriod": "MONTHLY",
+          "dueDate": "2026-12-05T00:00:00.000Z",
+          "periodStartDate": "2026-12-01T00:00:00.000Z",
+          "periodEndDate": "2026-12-28T00:00:00.000Z",
+          "rentPeriods": null,
+          "invoiceDate": "2026-12-01T00:00:00.000Z",
+          "notes": null,
+          "allowWaafiPay": true,
+          "isUtilityOnly": false,
+          "rentAmount": 260,
+          "securityDepositAmount": null,
+          "includesSecurityDeposit": false,
+          "waterAmount": null,
+          "electricityAmount": null,
+          "wasteAmount": null,
+          "unit": {
+            "id": "000000000000000000001104",
+            "unitNumber": "FOREIGN",
+            "building": {
+              "id": "000000000000000000000b13",
+              "name": "Lido House"
+            }
+          },
+          "lease": {
+            "id": "000000000000000000004104",
+            "contractNumber": "L-foreign"
+          },
+          "tenant": {
+            "id": "000000000000000000002104",
+            "displayName": "Tenant of foreign",
+            "contactPhone": "+252615550103"
+          }
+        }
+      ],
+      "waafiPayAvailable": false
+    }
+  },
+  "tenant | GET /invoices | a login with no Tenant behind it": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "waafiPayAvailable": false
+    }
+  },
+  "tenant | GET /invoices | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /invoices | another Tenant of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000007104",
+          "invoiceNumber": "T-7104",
+          "totalAmount": 250.5,
+          "paidAmount": 100.5,
+          "balance": 150,
+          "status": "PARTIALLY_PAID",
+          "rentPeriod": "MONTHLY",
+          "dueDate": "2026-12-05T00:00:00.000Z",
+          "periodStartDate": "2026-12-01T00:00:00.000Z",
+          "periodEndDate": "2026-12-28T00:00:00.000Z",
+          "rentPeriods": null,
+          "invoiceDate": "2026-12-01T00:00:00.000Z",
+          "notes": null,
+          "allowWaafiPay": true,
+          "isUtilityOnly": false,
+          "rentAmount": 250.5,
+          "securityDepositAmount": null,
+          "includesSecurityDeposit": false,
+          "waterAmount": null,
+          "electricityAmount": null,
+          "wasteAmount": null,
+          "unit": {
+            "id": "000000000000000000001102",
+            "unitNumber": "H2",
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            }
+          },
+          "lease": {
+            "id": "000000000000000000004102",
+            "contractNumber": "L-h2"
+          },
+          "tenant": {
+            "id": "000000000000000000002102",
+            "displayName": "Tenant of h2",
+            "contactPhone": "+252615550101"
+          }
+        }
+      ],
+      "waafiPayAvailable": false
+    }
+  },
+  "tenant | GET /invoices | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /invoices | the Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000007103",
+          "invoiceNumber": "T-7103",
+          "totalAmount": 409,
+          "paidAmount": 0,
+          "balance": 409,
+          "status": "OVERDUE",
+          "rentPeriod": "MONTHLY",
+          "dueDate": "2026-12-05T00:00:00.000Z",
+          "periodStartDate": "2026-12-01T00:00:00.000Z",
+          "periodEndDate": "2026-12-28T00:00:00.000Z",
+          "rentPeriods": null,
+          "invoiceDate": "2026-12-01T00:00:00.000Z",
+          "notes": null,
+          "allowWaafiPay": true,
+          "isUtilityOnly": false,
+          "rentAmount": 400,
+          "securityDepositAmount": null,
+          "includesSecurityDeposit": false,
+          "waterAmount": 9,
+          "electricityAmount": null,
+          "wasteAmount": null,
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            }
+          },
+          "lease": {
+            "id": "000000000000000000004101",
+            "contractNumber": "L-h1"
+          },
+          "tenant": {
+            "id": "000000000000000000002101",
+            "displayName": "Tenant of h1",
+            "contactPhone": "+252615550100"
+          }
+        },
+        {
+          "id": "000000000000000000007102",
+          "invoiceNumber": "T-7102",
+          "totalAmount": 400,
+          "paidAmount": 150.5,
+          "balance": 249.5,
+          "status": "PARTIALLY_PAID",
+          "rentPeriod": "MONTHLY",
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "periodStartDate": "2026-11-01T00:00:00.000Z",
+          "periodEndDate": "2026-11-28T00:00:00.000Z",
+          "rentPeriods": null,
+          "invoiceDate": "2026-11-01T00:00:00.000Z",
+          "notes": null,
+          "allowWaafiPay": true,
+          "isUtilityOnly": false,
+          "rentAmount": 400,
+          "securityDepositAmount": null,
+          "includesSecurityDeposit": false,
+          "waterAmount": null,
+          "electricityAmount": null,
+          "wasteAmount": null,
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            }
+          },
+          "lease": {
+            "id": "000000000000000000004101",
+            "contractNumber": "L-h1"
+          },
+          "tenant": {
+            "id": "000000000000000000002101",
+            "displayName": "Tenant of h1",
+            "contactPhone": "+252615550100"
+          }
+        },
+        {
+          "id": "000000000000000000007101",
+          "invoiceNumber": "T-7101",
+          "totalAmount": 400,
+          "paidAmount": 400,
+          "balance": 0,
+          "status": "PAID",
+          "rentPeriod": "MONTHLY",
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "periodStartDate": "2026-10-01T00:00:00.000Z",
+          "periodEndDate": "2026-10-28T00:00:00.000Z",
+          "rentPeriods": null,
+          "invoiceDate": "2026-10-01T00:00:00.000Z",
+          "notes": null,
+          "allowWaafiPay": true,
+          "isUtilityOnly": false,
+          "rentAmount": 400,
+          "securityDepositAmount": null,
+          "includesSecurityDeposit": false,
+          "waterAmount": null,
+          "electricityAmount": null,
+          "wasteAmount": null,
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            }
+          },
+          "lease": {
+            "id": "000000000000000000004101",
+            "contractNumber": "L-h1"
+          },
+          "tenant": {
+            "id": "000000000000000000002101",
+            "displayName": "Tenant of h1",
+            "contactPhone": "+252615550100"
+          }
+        },
+        {
+          "id": "000000000000000000007107",
+          "invoiceNumber": "T-7107",
+          "totalAmount": 400,
+          "paidAmount": 0,
+          "balance": 400,
+          "status": "CANCELLED",
+          "rentPeriod": "MONTHLY",
+          "dueDate": "2026-09-05T00:00:00.000Z",
+          "periodStartDate": "2026-09-01T00:00:00.000Z",
+          "periodEndDate": "2026-09-28T00:00:00.000Z",
+          "rentPeriods": null,
+          "invoiceDate": "2026-09-01T00:00:00.000Z",
+          "notes": null,
+          "allowWaafiPay": true,
+          "isUtilityOnly": false,
+          "rentAmount": 400,
+          "securityDepositAmount": null,
+          "includesSecurityDeposit": false,
+          "waterAmount": null,
+          "electricityAmount": null,
+          "wasteAmount": null,
+          "unit": {
+            "id": "000000000000000000001101",
+            "unitNumber": "H1",
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            }
+          },
+          "lease": {
+            "id": "000000000000000000004101",
+            "contractNumber": "L-h1"
+          },
+          "tenant": {
+            "id": "000000000000000000002101",
+            "displayName": "Tenant of h1",
+            "contactPhone": "+252615550100"
+          }
+        }
+      ],
+      "waafiPayAvailable": false
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | a Tenant of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Invoice not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | a cancelled one": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000007107",
+        "invoiceNumber": "T-7107",
+        "totalAmount": 400,
+        "paidAmount": 0,
+        "balance": 400,
+        "status": "CANCELLED",
+        "rentPeriod": "MONTHLY",
+        "dueDate": "2026-09-05T00:00:00.000Z",
+        "periodStartDate": "2026-09-01T00:00:00.000Z",
+        "periodEndDate": "2026-09-28T00:00:00.000Z",
+        "rentPeriods": null,
+        "invoiceDate": "2026-09-01T00:00:00.000Z",
+        "notes": null,
+        "allowWaafiPay": true,
+        "isUtilityOnly": false,
+        "rentAmount": 400,
+        "securityDepositAmount": null,
+        "includesSecurityDeposit": false,
+        "waterAmount": null,
+        "electricityAmount": null,
+        "wasteAmount": null,
+        "unit": {
+          "id": "000000000000000000001101",
+          "unitNumber": "H1",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        },
+        "lease": {
+          "id": "000000000000000000004101",
+          "contractNumber": "L-h1"
+        },
+        "utilityCharges": [],
+        "payments": [],
+        "charges": {
+          "SECURITY_DEPOSIT": 0,
+          "RENT": 400,
+          "WATER": 0,
+          "ELECTRICITY": 0,
+          "WASTE": 0
+        },
+        "collected": {
+          "SECURITY_DEPOSIT": 0,
+          "RENT": 0,
+          "WATER": 0,
+          "ELECTRICITY": 0,
+          "WASTE": 0
+        },
+        "tenant": {
+          "id": "000000000000000000002101",
+          "displayName": "Tenant of h1",
+          "contactPhone": "+252615550100"
+        }
+      },
+      "waafiPayAvailable": false
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | a login with no Tenant behind it": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant profile not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | another Company's Invoice": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Invoice not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | another Tenant of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Invoice not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | another Tenant's Invoice": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Invoice not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | bad input: an Invoice that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Invoice not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | one with a utility charge": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000007103",
+        "invoiceNumber": "T-7103",
+        "totalAmount": 409,
+        "paidAmount": 0,
+        "balance": 409,
+        "status": "OVERDUE",
+        "rentPeriod": "MONTHLY",
+        "dueDate": "2026-12-05T00:00:00.000Z",
+        "periodStartDate": "2026-12-01T00:00:00.000Z",
+        "periodEndDate": "2026-12-28T00:00:00.000Z",
+        "rentPeriods": null,
+        "invoiceDate": "2026-12-01T00:00:00.000Z",
+        "notes": null,
+        "allowWaafiPay": true,
+        "isUtilityOnly": false,
+        "rentAmount": 400,
+        "securityDepositAmount": null,
+        "includesSecurityDeposit": false,
+        "waterAmount": 9,
+        "electricityAmount": null,
+        "wasteAmount": null,
+        "unit": {
+          "id": "000000000000000000001101",
+          "unitNumber": "H1",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        },
+        "lease": {
+          "id": "000000000000000000004101",
+          "contractNumber": "L-h1"
+        },
+        "utilityCharges": [
+          {
+            "type": "ELECTRICITY",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-28T00:00:00.000Z",
+            "previousReading": 0,
+            "currentReading": 500,
+            "unitsUsed": 500,
+            "amount": 200
+          }
+        ],
+        "payments": [],
+        "charges": {
+          "SECURITY_DEPOSIT": 0,
+          "RENT": 400,
+          "WATER": 9,
+          "ELECTRICITY": 0,
+          "WASTE": 0
+        },
+        "collected": {
+          "SECURITY_DEPOSIT": 0,
+          "RENT": 0,
+          "WATER": 0,
+          "ELECTRICITY": 0,
+          "WASTE": 0
+        },
+        "tenant": {
+          "id": "000000000000000000002101",
+          "displayName": "Tenant of h1",
+          "contactPhone": "+252615550100"
+        }
+      },
+      "waafiPayAvailable": false
+    }
+  },
+  "tenant | GET /invoices/:invoiceId | the Tenant's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000007102",
+        "invoiceNumber": "T-7102",
+        "totalAmount": 400,
+        "paidAmount": 150.5,
+        "balance": 249.5,
+        "status": "PARTIALLY_PAID",
+        "rentPeriod": "MONTHLY",
+        "dueDate": "2026-11-05T00:00:00.000Z",
+        "periodStartDate": "2026-11-01T00:00:00.000Z",
+        "periodEndDate": "2026-11-28T00:00:00.000Z",
+        "rentPeriods": null,
+        "invoiceDate": "2026-11-01T00:00:00.000Z",
+        "notes": null,
+        "allowWaafiPay": true,
+        "isUtilityOnly": false,
+        "rentAmount": 400,
+        "securityDepositAmount": null,
+        "includesSecurityDeposit": false,
+        "waterAmount": null,
+        "electricityAmount": null,
+        "wasteAmount": null,
+        "unit": {
+          "id": "000000000000000000001101",
+          "unitNumber": "H1",
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers"
+          }
+        },
+        "lease": {
+          "id": "000000000000000000004101",
+          "contractNumber": "L-h1"
+        },
+        "utilityCharges": [],
+        "payments": [
+          {
+            "id": "000000000000000000007202",
+            "amount": 150.5,
+            "receiptNumber": "R-7202",
+            "paidAt": "2026-11-06T00:00:00.000Z",
+            "status": "PAID",
+            "gatewayReference": null,
+            "notes": null,
+            "allocatedRent": 150.5,
+            "allocatedDeposit": null,
+            "allocatedWater": null,
+            "allocatedElectricity": null,
+            "allocatedWaste": null,
+            "paymentMethod": {
+              "name": "Bank transfer"
+            },
+            "chargeAllocations": {
+              "SECURITY_DEPOSIT": 0,
+              "RENT": 150.5,
+              "WATER": 0,
+              "ELECTRICITY": 0,
+              "WASTE": 0
+            }
+          }
+        ],
+        "charges": {
+          "SECURITY_DEPOSIT": 0,
+          "RENT": 400,
+          "WATER": 0,
+          "ELECTRICITY": 0,
+          "WASTE": 0
+        },
+        "collected": {
+          "SECURITY_DEPOSIT": 0,
+          "RENT": 150.5,
+          "WATER": 0,
+          "ELECTRICITY": 0,
+          "WASTE": 0
+        },
+        "tenant": {
+          "id": "000000000000000000002101",
+          "displayName": "Tenant of h1",
+          "contactPhone": "+252615550100"
+        }
+      },
+      "waafiPayAvailable": false
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | a Tenant of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | a login with no Tenant behind it": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant profile not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | another Tenant of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | another Tenant's attempt": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | another Tenant's attempt under one's own Invoice": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | bad input: a reference that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | the Tenant's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000009601",
+        "referenceId": "waafi-ref-amina",
+        "amount": 400,
+        "currency": "USD",
+        "phone": "252615550100",
+        "status": "COMPLETED",
+        "responseCode": "2001",
+        "responseMsg": null,
+        "waafiRequestId": null,
+        "rawResponse": {
+          "params": {
+            "state": "APPROVED"
+          },
+          "responseCode": "2001"
+        },
+        "completedAt": "2026-10-04T00:00:00.000Z",
+        "outcomeUnknownAt": null,
+        "createdAt": "2026-10-04T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c1a",
+        "invoiceId": "000000000000000000007101",
+        "tenantId": "000000000000000000002101",
+        "financialPaymentId": "000000000000000000007201",
+        "initiatedByUserId": null,
+        "invoice": {
+          "id": "000000000000000000007101",
+          "invoiceNumber": "T-7101",
+          "balance": 0,
+          "status": "PAID",
+          "totalAmount": 400,
+          "paidAmount": 400
+        }
+      }
+    }
+  },
+  "tenant | GET /invoices/:invoiceId/waafi-status/:referenceId | under another Invoice of the Tenant": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payment not found"
+    }
+  },
+  "tenant | GET /leases | a Tenant of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000004104",
+          "contractNumber": "L-foreign",
+          "startDate": "2026-01-01T00:00:00.000Z",
+          "endDate": "2026-12-31T00:00:00.000Z",
+          "rentAmount": 260,
+          "paymentFrequency": "MONTHLY",
+          "billingPeriodMonths": 1,
+          "billingDay": null,
+          "securityDeposit": null,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "occupantType": "TENANT",
+          "isHistorical": false,
+          "isArchived": false,
+          "notes": null,
+          "termsAndConditions": null,
+          "additionalNotes": null,
+          "autoRenew": false,
+          "leasePeriodMonths": null,
+          "numberOfMonths": null,
+          "discountType": null,
+          "discountAmount": null,
+          "terminatedAt": null,
+          "terminationReason": null,
+          "moveOutDate": null,
+          "terminationNotes": null,
+          "depositDeductionCleaning": null,
+          "depositDeductionDamages": null,
+          "depositDeductionUnpaidRent": null,
+          "depositDeductionOther": null,
+          "deductionNotes": null,
+          "refundStatus": null,
+          "refundDate": null,
+          "refundAmount": null,
+          "forwardingAddress": null,
+          "forwardingPhone": null,
+          "forwardingEmail": null,
+          "isDeleted": false,
+          "createdAt": "2026-01-06T00:34:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d1a",
+          "unitId": "000000000000000000001104",
+          "unit": {
+            "unitNumber": "FOREIGN",
+            "building": {
+              "id": "000000000000000000000b13",
+              "name": "Lido House"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /leases | a login with no Tenant behind it": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "tenant | GET /leases | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /leases | another Tenant of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000004102",
+          "contractNumber": "L-h2",
+          "startDate": "2026-11-01T00:00:00.000Z",
+          "endDate": "2027-10-31T00:00:00.000Z",
+          "rentAmount": 250.5,
+          "paymentFrequency": "MONTHLY",
+          "billingPeriodMonths": 1,
+          "billingDay": null,
+          "securityDeposit": null,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "occupantType": "TENANT",
+          "isHistorical": false,
+          "isArchived": false,
+          "notes": null,
+          "termsAndConditions": null,
+          "additionalNotes": null,
+          "autoRenew": false,
+          "leasePeriodMonths": null,
+          "numberOfMonths": null,
+          "discountType": null,
+          "discountAmount": null,
+          "terminatedAt": null,
+          "terminationReason": null,
+          "moveOutDate": null,
+          "terminationNotes": null,
+          "depositDeductionCleaning": null,
+          "depositDeductionDamages": null,
+          "depositDeductionUnpaidRent": null,
+          "depositDeductionOther": null,
+          "deductionNotes": null,
+          "refundStatus": null,
+          "refundDate": null,
+          "refundAmount": null,
+          "forwardingAddress": null,
+          "forwardingPhone": null,
+          "forwardingEmail": null,
+          "isDeleted": false,
+          "createdAt": "2026-01-06T00:27:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "unitId": "000000000000000000001102",
+          "unit": {
+            "unitNumber": "H2",
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /leases | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /leases | the Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000004101",
+          "contractNumber": "L-h1",
+          "startDate": "2026-01-01T00:00:00.000Z",
+          "endDate": "2026-12-31T00:00:00.000Z",
+          "rentAmount": 400,
+          "paymentFrequency": "MONTHLY",
+          "billingPeriodMonths": 1,
+          "billingDay": null,
+          "securityDeposit": null,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "occupantType": "TENANT",
+          "isHistorical": false,
+          "isArchived": false,
+          "notes": null,
+          "termsAndConditions": null,
+          "additionalNotes": null,
+          "autoRenew": false,
+          "leasePeriodMonths": null,
+          "numberOfMonths": null,
+          "discountType": null,
+          "discountAmount": null,
+          "terminatedAt": null,
+          "terminationReason": null,
+          "moveOutDate": null,
+          "terminationNotes": null,
+          "depositDeductionCleaning": null,
+          "depositDeductionDamages": null,
+          "depositDeductionUnpaidRent": null,
+          "depositDeductionOther": null,
+          "deductionNotes": null,
+          "refundStatus": null,
+          "refundDate": null,
+          "refundAmount": null,
+          "forwardingAddress": null,
+          "forwardingPhone": null,
+          "forwardingEmail": null,
+          "isDeleted": false,
+          "createdAt": "2026-01-06T00:23:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "unitId": "000000000000000000001101",
+          "unit": {
+            "unitNumber": "H1",
+            "building": {
+              "id": "000000000000000000000b11",
+              "name": "Hodan Towers"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /leases/:leaseId | a Lease in another Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId | a Tenant of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId | a login with no Tenant behind it": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /leases/:leaseId | another Company's Lease": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId | another Tenant of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId | another Tenant's Lease": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId | bad input: a Lease that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /leases/:leaseId | the Tenant's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000004101",
+        "contractNumber": "L-h1",
+        "startDate": "2026-01-01T00:00:00.000Z",
+        "endDate": "2026-12-31T00:00:00.000Z",
+        "rentAmount": 400,
+        "paymentFrequency": "MONTHLY",
+        "billingPeriodMonths": 1,
+        "billingDay": null,
+        "securityDeposit": null,
+        "currency": "USD",
+        "status": "ACTIVE",
+        "occupantType": "TENANT",
+        "isHistorical": false,
+        "isArchived": false,
+        "notes": null,
+        "termsAndConditions": null,
+        "additionalNotes": null,
+        "autoRenew": false,
+        "leasePeriodMonths": null,
+        "numberOfMonths": null,
+        "discountType": null,
+        "discountAmount": null,
+        "terminatedAt": null,
+        "terminationReason": null,
+        "moveOutDate": null,
+        "terminationNotes": null,
+        "depositDeductionCleaning": null,
+        "depositDeductionDamages": null,
+        "depositDeductionUnpaidRent": null,
+        "depositDeductionOther": null,
+        "deductionNotes": null,
+        "refundStatus": null,
+        "refundDate": null,
+        "refundAmount": null,
+        "forwardingAddress": null,
+        "forwardingPhone": null,
+        "forwardingEmail": null,
+        "isDeleted": false,
+        "createdAt": "2026-01-06T00:23:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c1a",
+        "unitId": "000000000000000000001101",
+        "unit": {
+          "unitNumber": "H1",
+          "floorNumber": 1,
+          "building": {
+            "id": "000000000000000000000b11",
+            "name": "Hodan Towers",
+            "address": null
+          }
+        }
+      }
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | a Lease in another Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | a Tenant of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | a login with no Tenant behind it": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | another Company's Lease": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | another Tenant of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | another Tenant's Lease": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | bad input: a Lease that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /leases/:leaseId/payments | the Tenant's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000007202",
+          "amount": 150.5,
+          "billedAmount": 150.5,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 150.5,
+          "allocatedDeposit": null,
+          "allocatedWater": null,
+          "allocatedElectricity": null,
+          "allocatedWaste": null,
+          "receiptNumber": "R-7202",
+          "paymentMonth": "2026-11",
+          "paymentPeriod": null,
+          "paidAt": "2026-11-06T00:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-11-06T00:51:00.000Z",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c1a",
+          "invoiceId": "000000000000000000007102",
+          "tenantId": "000000000000000000002101",
+          "unitId": "000000000000000000001101",
+          "leaseId": "000000000000000000004101",
+          "accountId": "000000000000000000008102",
+          "paymentMethodId": "000000000000000000008201",
+          "recordedById": null,
+          "paymentMethod": {
+            "name": "Bank transfer"
+          },
+          "invoice": {
+            "id": "000000000000000000007102",
+            "invoiceNumber": "T-7102"
+          }
+        },
+        {
+          "id": "000000000000000000007201",
+          "amount": 400,
+          "billedAmount": 400,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 400,
+          "allocatedDeposit": null,
+          "allocatedWater": null,
+          "allocatedElectricity": null,
+          "allocatedWaste": null,
+          "receiptNumber": "R-7201",
+          "paymentMonth": "2026-10",
+          "paymentPeriod": null,
+          "paidAt": "2026-10-04T00:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-10-04T00:50:00.000Z",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c1a",
+          "invoiceId": "000000000000000000007101",
+          "tenantId": "000000000000000000002101",
+          "unitId": "000000000000000000001101",
+          "leaseId": "000000000000000000004101",
+          "accountId": "000000000000000000008101",
+          "paymentMethodId": "000000000000000000008201",
+          "recordedById": null,
+          "paymentMethod": {
+            "name": "Bank transfer"
+          },
+          "invoice": {
+            "id": "000000000000000000007101",
+            "invoiceNumber": "T-7101"
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | a Lease in another Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | a Tenant of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | a login with no Tenant behind it": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | another Company's Lease": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | another Tenant of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | another Tenant's Lease": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | bad input: a Lease that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Lease not found"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /leases/:leaseId/schedules | the Tenant's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000006101",
+          "periodStartDate": "2026-10-01T00:00:00.000Z",
+          "periodEndDate": "2026-10-28T00:00:00.000Z",
+          "dueDate": "2026-10-05T00:00:00.000Z",
+          "expectedAmount": 400,
+          "paidAmount": 400,
+          "status": "PAID",
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "leaseId": "000000000000000000004101",
+          "invoice": {
+            "id": "000000000000000000007101",
+            "invoiceNumber": "T-7101",
+            "status": "PAID",
+            "balance": 0
+          }
+        },
+        {
+          "id": "000000000000000000006102",
+          "periodStartDate": "2026-11-01T00:00:00.000Z",
+          "periodEndDate": "2026-11-28T00:00:00.000Z",
+          "dueDate": "2026-11-05T00:00:00.000Z",
+          "expectedAmount": 400,
+          "paidAmount": 150.5,
+          "status": "PARTIALLY_PAID",
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "leaseId": "000000000000000000004101",
+          "invoice": {
+            "id": "000000000000000000007102",
+            "invoiceNumber": "T-7102",
+            "status": "PARTIALLY_PAID",
+            "balance": 249.5
+          }
+        },
+        {
+          "id": "000000000000000000006103",
+          "periodStartDate": "2026-12-01T00:00:00.000Z",
+          "periodEndDate": "2026-12-28T00:00:00.000Z",
+          "dueDate": "2026-12-05T00:00:00.000Z",
+          "expectedAmount": 400,
+          "paidAmount": 0,
+          "status": "OVERDUE",
+          "notes": null,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c1a",
+          "leaseId": "000000000000000000004101",
+          "invoice": {
+            "id": "000000000000000000007103",
+            "invoiceNumber": "T-7103",
+            "status": "OVERDUE",
+            "balance": 409
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /maintenance-requests | a Tenant of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "tenant | GET /maintenance-requests | a login with no Tenant behind it": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "tenant | GET /maintenance-requests | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /maintenance-requests | another Tenant of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009703",
+          "title": "No water",
+          "status": "OPEN",
+          "priority": "LOW",
+          "createdAt": "2026-12-03T00:00:00.000Z",
+          "building": {
+            "name": "Hodan Towers"
+          },
+          "unit": {
+            "unitNumber": "H2"
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /maintenance-requests | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /maintenance-requests | the Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000009702",
+          "title": "Broken lock",
+          "status": "OPEN",
+          "priority": "LOW",
+          "createdAt": "2026-12-04T00:00:00.000Z",
+          "building": {
+            "name": "Hodan Towers"
+          },
+          "unit": {
+            "unitNumber": "H1"
+          }
+        },
+        {
+          "id": "000000000000000000009701",
+          "title": "Kitchen light",
+          "status": "OPEN",
+          "priority": "LOW",
+          "createdAt": "2026-12-01T00:00:00.000Z",
+          "building": {
+            "name": "Hodan Towers"
+          },
+          "unit": {
+            "unitNumber": "H1"
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /payments | a Tenant of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000007205",
+          "amount": 60,
+          "receiptNumber": "R-7205",
+          "paidAt": "2026-12-04T00:00:00.000Z",
+          "status": "PAID",
+          "gatewayReference": null,
+          "notes": null,
+          "paymentMethod": {
+            "name": "Bank transfer"
+          },
+          "invoice": {
+            "id": "000000000000000000007106",
+            "invoiceNumber": "T-7106"
+          },
+          "unit": {
+            "unitNumber": "FOREIGN",
+            "building": {
+              "name": "Lido House"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /payments | a login with no Tenant behind it": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "tenant | GET /payments | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /payments | another Tenant of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000007203",
+          "amount": 100.5,
+          "receiptNumber": "R-7203",
+          "paidAt": "2026-12-02T00:00:00.000Z",
+          "status": "PAID",
+          "gatewayReference": null,
+          "notes": null,
+          "paymentMethod": {
+            "name": "Bank transfer"
+          },
+          "invoice": {
+            "id": "000000000000000000007104",
+            "invoiceNumber": "T-7104"
+          },
+          "unit": {
+            "unitNumber": "H2",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /payments | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /payments | the Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000007202",
+          "amount": 150.5,
+          "receiptNumber": "R-7202",
+          "paidAt": "2026-11-06T00:00:00.000Z",
+          "status": "PAID",
+          "gatewayReference": null,
+          "notes": null,
+          "paymentMethod": {
+            "name": "Bank transfer"
+          },
+          "invoice": {
+            "id": "000000000000000000007102",
+            "invoiceNumber": "T-7102"
+          },
+          "unit": {
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          }
+        },
+        {
+          "id": "000000000000000000007201",
+          "amount": 400,
+          "receiptNumber": "R-7201",
+          "paidAt": "2026-10-04T00:00:00.000Z",
+          "status": "PAID",
+          "gatewayReference": null,
+          "notes": null,
+          "paymentMethod": {
+            "name": "Bank transfer"
+          },
+          "invoice": {
+            "id": "000000000000000000007101",
+            "invoiceNumber": "T-7101"
+          },
+          "unit": {
+            "unitNumber": "H1",
+            "building": {
+              "name": "Hodan Towers"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /utility-bills | a Tenant of another Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008805",
+          "billNumber": "Bill-26-0005",
+          "issueDate": "2026-11-28T00:00:00.000Z",
+          "dueDate": "2026-11-28T00:00:00.000Z",
+          "previousReading": 40,
+          "currentReading": 52.625,
+          "unitsUsed": 12.625,
+          "ratePerUnit": 2,
+          "unitLabel": "m³",
+          "usageCost": 25.25,
+          "previousBalance": 0,
+          "totalAmount": 25.25,
+          "status": "SENT",
+          "sentAt": "2026-11-30T00:00:00.000Z",
+          "paidAt": null,
+          "paidAmount": null,
+          "paidMethod": null,
+          "paidReference": null,
+          "utilityCompany": {
+            "id": "000000000000000000008603",
+            "name": "Lido Water",
+            "type": "WATER",
+            "paymentInstructions": null
+          },
+          "utilityCustomer": {
+            "houseNo": "foreign",
+            "customerName": "Tenant of foreign",
+            "area": "Hodan"
+          },
+          "unit": {
+            "unitNumber": "FOREIGN",
+            "floorNumber": 1,
+            "building": {
+              "name": "Lido House"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /utility-bills | a login with no Tenant behind it": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "tenant | GET /utility-bills | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /utility-bills | another Tenant of the Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008804",
+          "billNumber": "Bill-26-0004",
+          "issueDate": "2026-11-28T00:00:00.000Z",
+          "dueDate": "2026-11-28T00:00:00.000Z",
+          "previousReading": 40,
+          "currentReading": 52,
+          "unitsUsed": 12,
+          "ratePerUnit": 2,
+          "unitLabel": "m³",
+          "usageCost": 24,
+          "previousBalance": 0,
+          "totalAmount": 24,
+          "status": "SENT",
+          "sentAt": "2026-11-30T00:00:00.000Z",
+          "paidAt": null,
+          "paidAmount": null,
+          "paidMethod": null,
+          "paidReference": null,
+          "utilityCompany": {
+            "id": "000000000000000000008602",
+            "name": "Hodan Water",
+            "type": "WATER",
+            "paymentInstructions": null
+          },
+          "utilityCustomer": {
+            "houseNo": "h2",
+            "customerName": "Tenant of h2",
+            "area": "Hodan"
+          },
+          "unit": {
+            "unitNumber": "H2",
+            "floorNumber": 1,
+            "building": {
+              "name": "Hodan Towers"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /utility-bills | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /utility-bills | the Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000008801",
+          "billNumber": "Bill-26-0002",
+          "issueDate": "2026-11-28T00:00:00.000Z",
+          "dueDate": "2026-11-28T00:00:00.000Z",
+          "previousReading": 40,
+          "currentReading": 51.25,
+          "unitsUsed": 11.25,
+          "ratePerUnit": 2,
+          "unitLabel": "m³",
+          "usageCost": 22.5,
+          "previousBalance": 0,
+          "totalAmount": 22.5,
+          "status": "SENT",
+          "sentAt": "2026-11-30T00:00:00.000Z",
+          "paidAt": null,
+          "paidAmount": null,
+          "paidMethod": null,
+          "paidReference": null,
+          "utilityCompany": {
+            "id": "000000000000000000008602",
+            "name": "Hodan Water",
+            "type": "WATER",
+            "paymentInstructions": null
+          },
+          "utilityCustomer": {
+            "houseNo": "h1",
+            "customerName": "Tenant of h1",
+            "area": "Hodan"
+          },
+          "unit": {
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "name": "Hodan Towers"
+            }
+          }
+        },
+        {
+          "id": "000000000000000000008802",
+          "billNumber": "Bill-26-0001",
+          "issueDate": "2026-10-28T00:00:00.000Z",
+          "dueDate": "2026-10-28T00:00:00.000Z",
+          "previousReading": 40,
+          "currentReading": 50.5,
+          "unitsUsed": 10.5,
+          "ratePerUnit": 2,
+          "unitLabel": "m³",
+          "usageCost": 21,
+          "previousBalance": 0,
+          "totalAmount": 21,
+          "status": "PAID",
+          "sentAt": null,
+          "paidAt": "2026-10-20T00:00:00.000Z",
+          "paidAmount": 21,
+          "paidMethod": "CASH",
+          "paidReference": null,
+          "utilityCompany": {
+            "id": "000000000000000000008602",
+            "name": "Hodan Water",
+            "type": "WATER",
+            "paymentInstructions": null
+          },
+          "utilityCustomer": {
+            "houseNo": "h1",
+            "customerName": "Tenant of h1",
+            "area": "Hodan"
+          },
+          "unit": {
+            "unitNumber": "H1",
+            "floorNumber": 1,
+            "building": {
+              "name": "Hodan Towers"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tenant | GET /utility-bills/:billId | a Tenant of another Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Bill not found"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | a draft is not shown": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Bill not found"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | a login with no Tenant behind it": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant profile not found"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "TENANT"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | another Company's bill": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Bill not found"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | another Tenant of the Company": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Bill not found"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | another Tenant's bill": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Bill not found"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | bad input: a bill that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Bill not found"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "tenant | GET /utility-bills/:billId | one already paid": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008802",
+        "billNumber": "Bill-26-0001",
+        "issueDate": "2026-10-28T00:00:00.000Z",
+        "dueDate": "2026-10-28T00:00:00.000Z",
+        "previousReading": 40,
+        "currentReading": 50.5,
+        "unitsUsed": 10.5,
+        "ratePerUnit": 2,
+        "unitLabel": "m³",
+        "usageCost": 21,
+        "previousBalance": 0,
+        "totalAmount": 21,
+        "status": "PAID",
+        "sentAt": null,
+        "paidAt": "2026-10-20T00:00:00.000Z",
+        "paidAmount": 21,
+        "paidMethod": "CASH",
+        "paidReference": null,
+        "utilityCompany": {
+          "id": "000000000000000000008602",
+          "name": "Hodan Water",
+          "type": "WATER",
+          "paymentInstructions": null
+        },
+        "utilityCustomer": {
+          "houseNo": "h1",
+          "customerName": "Tenant of h1",
+          "area": "Hodan"
+        },
+        "unit": {
+          "unitNumber": "H1",
+          "floorNumber": 1,
+          "building": {
+            "name": "Hodan Towers"
+          }
+        }
+      }
+    }
+  },
+  "tenant | GET /utility-bills/:billId | the Tenant's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000008801",
+        "billNumber": "Bill-26-0002",
+        "issueDate": "2026-11-28T00:00:00.000Z",
+        "dueDate": "2026-11-28T00:00:00.000Z",
+        "previousReading": 40,
+        "currentReading": 51.25,
+        "unitsUsed": 11.25,
+        "ratePerUnit": 2,
+        "unitLabel": "m³",
+        "usageCost": 22.5,
+        "previousBalance": 0,
+        "totalAmount": 22.5,
+        "status": "SENT",
+        "sentAt": "2026-11-30T00:00:00.000Z",
+        "paidAt": null,
+        "paidAmount": null,
+        "paidMethod": null,
+        "paidReference": null,
+        "utilityCompany": {
+          "id": "000000000000000000008602",
+          "name": "Hodan Water",
+          "type": "WATER",
+          "paymentInstructions": null
+        },
+        "utilityCustomer": {
+          "houseNo": "h1",
+          "customerName": "Tenant of h1",
+          "area": "Hodan"
+        },
+        "unit": {
+          "unitNumber": "H1",
+          "floorNumber": 1,
+          "building": {
+            "name": "Hodan Towers"
+          }
+        }
+      }
+    }
+  }
+}

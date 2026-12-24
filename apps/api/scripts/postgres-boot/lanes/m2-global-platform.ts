@@ -13,7 +13,6 @@ import { authorize } from "@/middlewares/auth";
 import globalEntitlementRoutes from "@/routes/global/entitlementRoutes";
 import { getAllUsers, getUserById } from "@/controller/global/user/UserController";
 import paymentsRoutes from "@/routes/global/paymentsRoutes";
-import { getTenantDashboard } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerDashboard } from "@/controller/property-owner/PropertyOwnerController";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
@@ -43,6 +42,8 @@ export const ported = [
   "GET /api/v1/global/reports/companies-financials",
   "GET /api/v1/admin/dashboard",
   "GET /api/v1/manager/dashboard",
+  // ADR-060: the Tenant's portal (src/routes/nest/binders/tenant-portal.ts).
+  "GET /api/v1/tenant/dashboard",
 ] as const;
 
 export function mount(app: Express): void {
@@ -92,12 +93,7 @@ export function mount(app: Express): void {
 
   // ADR-060: GET /manager/dashboard is served by NestJS; see `ported`.
 
-  // tenant: TenantPortal.Routes.ts:27-29 then :31.
-  const tenant = Router();
-  tenant.use(requireWritableCompany);
-  tenant.use(checkRole([UserRole.TENANT]));
-  tenant.get("/dashboard", getTenantDashboard);
-  app.use("/api/v1/tenant", tenant);
+  // ADR-060: the Tenant's portal is served by NestJS; see `ported`.
 
   // property-owner: PropertyOwner.Routes.ts:24-26 then :28.
   const propertyOwner = Router();

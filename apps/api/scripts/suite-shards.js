@@ -267,6 +267,10 @@ const POSTGRES_SUITES = {
   // The save routes of the platform and settings: the Company's profile and lease terms, platform staff's Companies, plans,
   // memberships, Module switches, e-mail templates and system settings, an audit row hidden, and a login's own password. Likewise.
   "src/business/pm/save-routes/platform-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The reports of the administrator and of the platform, and the dashboards: reads only, each compared with Express's recorded answer. Likewise.
+  "src/business/pm/save-routes/report-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The Tenant's portal: its reads, each Tenant's own and nobody else's. Likewise.
+  "src/business/pm/save-routes/tenant-portal-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
