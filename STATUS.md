@@ -24,15 +24,11 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 
 - Three workers, never more here: lane 4 (`C:/dev/dl1`, `darify_lane_4`), lane 5 (`dl2`, `_5`), fixes and `/pos` (`dfix`, `_6`).
 - Open pull requests of all lanes are stacked, "Generated lists" redone on each, and merged in order after one CI round.
-- "Generated lists" holds the two generated files only. A binder that leaves a GET path out of a chain names HEAD too.
-- No worker touches `deploy/`, `Dockerfile*`, `docker-compose*` or `.dockerignore`.
 
 ## Decided by the owner on 24 December
 
 - Shop: a manager sees and sells only in his own Buildings. A tenant's Shop Account is one account and is shown whole.
-- The manager mount's 23 reports show only the manager's own Buildings. A report whose data carries no Building stays on
-  Express until the owner has said what it shows.
-- A manager's reads of tenants, documents, Owner Invoices and SMS follow his Buildings; each change is its own pull request.
+- The manager mount's 23 reports show only his own Buildings; one whose data carries no Building stays on Express for now.
 
 ## Bugs found during moves (in today's code, not fixed, the move keeps them)
 
@@ -56,11 +52,9 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 
 - The manager gate; the new go-live cut-off; reports whose data carries no Building, once they are named.
 - May a tenant pay online an Invoice marked as not payable online? On a Lease with two Tenants, each sees the Lease's payments.
-- Owner's portal: rent for the year so far ignores the start and the share of an ownership.
 - Non-English sorting (closed #61, branch `fix/64-text-collation` kept). #296 to #304 wait for the move; #228, #225 for go-live.
 
 ## Known, not yet done
 
 - Most money columns are still `Float`. They become `Decimal(18,2)` after the move (ADR-060).
-- Old one-off scripts name deleted routers (`plant-delete-module-routers.mjs`, `observe.ts`, `prove-gate.sh`, three in `m2/`).
-  Pictures for PDFs come only from DigitalOcean storage; another provider's host goes in `proxy-image/route.ts`.
+- Old one-off scripts name deleted routers. Pictures for PDFs come only from DigitalOcean storage (`proxy-image/route.ts`).
