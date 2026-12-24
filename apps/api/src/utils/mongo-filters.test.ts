@@ -247,6 +247,10 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/report/occupancy.service.ts nullOrUnset("endDate", "Lease")',
         // An invitation not yet accepted: issued, closed by a new one, and accepted once.
         'platform/onboarding/user-invitation.service.ts nullOrUnset("acceptedAt", "UserInvitation")',
+        // What a manager reads under SMS: a message, or a batch, that names no Building.
+        'services/sms/sms-manager-scope.ts nullOrUnsetArms("batchId", "SmsMessage")',
+        'services/sms/sms-manager-scope.ts nullOrUnsetArms("buildingId", "SmsBatch")',
+        'services/sms/sms-manager-scope.ts nullOrUnsetArms("buildingId", "SmsMessage")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
@@ -261,7 +265,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // -1: the discount history reads a lease's Invoices through invoicesOfLeaseOrParty (invoice.service.ts).
     // +1: a deposit billed by an Invoice that names no Lease.
     // -1: the deposit reads it through invoicesOfLeaseOrParty; +1: the part-billed alarm's rent Invoices.
-    expect(found.length).toBe(49);
+    // +4: a message, or a batch, that names no Building (sms-manager-scope; the batch's is asked in both rules).
+    expect(found.length).toBe(53);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {
