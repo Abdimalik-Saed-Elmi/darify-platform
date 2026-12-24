@@ -152,6 +152,8 @@ export const listTenants = async (req: Request, res: Response) => {
       return;
     }
 
+    // A manager is given each tenant's leases of his own Buildings only; an administrator, all of them.
+    const managedBuildingIds = req.managerScope?.buildingIds;
     const [tenants, fileIndex] = await Promise.all([
       prisma.tenant.findMany({
         where,
@@ -172,7 +174,7 @@ export const listTenants = async (req: Request, res: Response) => {
           leaseTenants: {
             where: {
               isDeleted: false,
-              lease: { isDeleted: false },
+              lease: { isDeleted: false, ...(managedBuildingIds && { unit: { buildingId: { in: managedBuildingIds } } }) },
             },
             orderBy: { createdAt: "desc" },
             include: {
