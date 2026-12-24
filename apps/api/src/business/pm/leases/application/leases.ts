@@ -3,7 +3,7 @@
  *
  * The handlers are the functions the Express routers called, UNCHANGED and where they were
  * (src/controller/admin/lease/LeaseController.ts, LeaseTenantController.ts and LeaseDocumentController.ts, and
- * src/controller/admin/rent/RentScheduleController.ts; the routers of the saves of /leases, still on Express, share them). Each reads the request and writes
+ * src/controller/admin/rent/RentScheduleController.ts). Each reads the request and writes
  * the response itself, so every check runs in the same order, with the same transactions, audit rows and answers. The
  * controller is given them by token and never imports infrastructure (ADR-057's layer rule); the guard chains are the
  * composition root's (src/routes/nest/binders/property.ts, reservations.ts and leases.ts), as the router files owned them.
@@ -25,4 +25,15 @@ export interface LeaseHandlers {
   listLeaseDocuments: LeaseHandler;
   updateRentSchedule: LeaseHandler;
   deleteRentSchedule: LeaseHandler;
+  swapLeaseUnitsHandler: LeaseHandler;
+  changeLeaseUnitHandler: LeaseHandler;
+  processLeaseTermination: LeaseHandler;
+  archiveLease: LeaseHandler;
+  unarchiveLease: LeaseHandler;
+  updateLease: LeaseHandler;
+  deleteLease: LeaseHandler;
+  addLeaseTenant: LeaseHandler;
+  createScheduleForLease: LeaseHandler;
+  regenerateSchedules: LeaseHandler;
+  uploadLeaseDocument: LeaseHandler;
 }

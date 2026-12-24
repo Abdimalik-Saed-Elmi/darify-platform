@@ -14,12 +14,6 @@ import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
-import leaseRoutes from "@/routes/admin/lease/Lease.Routes";
-import { leaseTenantsUnderLeaseRouter } from "@/routes/admin/lease/LeaseTenant.Routes";
-import leaseDocumentsRoutes from "@/routes/admin/lease/LeaseDocuments.Routes";
-import {
-  rentScheduleUnderLeaseRouter,
-} from "@/routes/admin/rent/RentSchedule.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import { smsManagerRoutes } from "@/routes/admin/sms/SmsAdmin.Routes";
 
@@ -45,12 +39,8 @@ router.use("/users", companyUsersRoutes);
 
 // ADR-060: /tenants/:tenantId/leases is served by NestJS (src/business/pm/leases).
 // #203: /tenants/:tenantId/documents is served by NestJS (src/routes/nest/binders/tenants.ts).
-router.use("/leases/:leaseId/lease-tenants", leaseTenantsUnderLeaseRouter);
-router.use("/leases/:leaseId/schedules", rentScheduleUnderLeaseRouter);
-router.use("/leases/:leaseId/documents", leaseDocumentsRoutes);
 // ADR-060: /lease-tenants is served by NestJS (src/routes/nest/binders/reservations.ts).
-// ADR-060: /rent-schedules and the reads of /leases are served by NestJS (src/routes/nest/binders/leases.ts).
-router.use("/leases", leaseRoutes);
+// ADR-060: /leases and /rent-schedules are served by NestJS (src/routes/nest/binders/leases.ts).
 // #203: /tenants is served by NestJS (src/routes/nest/binders/tenants.ts), every route of it.
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.

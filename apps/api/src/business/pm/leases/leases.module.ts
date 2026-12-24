@@ -1,8 +1,21 @@
 import { Module, type DynamicModule } from "@nestjs/common";
-import { createLeaseForUnit, getLease, listLeases, listLeasesForTenant, listLeasesForUnit } from "@/controller/admin/lease/LeaseController";
-import { listLeaseDocuments } from "@/controller/admin/lease/LeaseDocumentController";
-import { deleteLeaseTenant, listLeaseTenantsForLease, updateLeaseTenant } from "@/controller/admin/lease/LeaseTenantController";
-import { deleteRentSchedule, listSchedulesForLease, updateRentSchedule } from "@/controller/admin/rent/RentScheduleController";
+import {
+  archiveLease,
+  changeLeaseUnitHandler,
+  createLeaseForUnit,
+  deleteLease,
+  getLease,
+  listLeases,
+  listLeasesForTenant,
+  listLeasesForUnit,
+  processLeaseTermination,
+  swapLeaseUnitsHandler,
+  unarchiveLease,
+  updateLease,
+} from "@/controller/admin/lease/LeaseController";
+import { listLeaseDocuments, uploadLeaseDocument } from "@/controller/admin/lease/LeaseDocumentController";
+import { addLeaseTenant, deleteLeaseTenant, listLeaseTenantsForLease, updateLeaseTenant } from "@/controller/admin/lease/LeaseTenantController";
+import { createScheduleForLease, deleteRentSchedule, listSchedulesForLease, regenerateSchedules, updateRentSchedule } from "@/controller/admin/rent/RentScheduleController";
 import { LEASE_HANDLERS, type LeaseHandlers } from "./application/leases";
 import { LeaseTenantsController } from "./presentation/lease-tenants.controller";
 import { LeasesController } from "./presentation/leases.controller";
@@ -22,6 +35,17 @@ export const leaseHandlers: LeaseHandlers = {
   listLeaseDocuments,
   updateRentSchedule,
   deleteRentSchedule,
+  swapLeaseUnitsHandler,
+  changeLeaseUnitHandler,
+  processLeaseTermination,
+  archiveLease,
+  unarchiveLease,
+  updateLease,
+  deleteLease,
+  addLeaseTenant,
+  createScheduleForLease,
+  regenerateSchedules,
+  uploadLeaseDocument,
 } as unknown as LeaseHandlers;
 
 /**

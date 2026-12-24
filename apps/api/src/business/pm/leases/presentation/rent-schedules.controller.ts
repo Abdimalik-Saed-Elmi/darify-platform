@@ -1,9 +1,9 @@
-import { Controller, Delete, Get, Inject, Put, Req, Res } from "@nestjs/common";
+import { Controller, Delete, Get, Inject, Post, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Input } from "@/gateway/api-docs/input";
-import { rentScheduleUpdateSchema } from "@/validation/admin/rent/RentScheduleValidation";
+import { rentScheduleCreateSchema, rentScheduleRegenerateSchema, rentScheduleUpdateSchema } from "@/validation/admin/rent/RentScheduleValidation";
 import { LEASE_HANDLERS, type LeaseHandlers } from "../application/leases";
-import { LEASE_SCHEDULES_ROUTES, RENT_SCHEDULE_BY_ID_ROUTES } from "./leases.routes";
+import { LEASE_SCHEDULES_REGENERATE_ROUTES, LEASE_SCHEDULES_ROUTES, RENT_SCHEDULE_BY_ID_ROUTES } from "./leases.routes";
 
 /**
  * THE RENT PERIODS OF A LEASE, ON NESTJS (ADR-060), on both mounts, through the handlers their Express router called
@@ -30,5 +30,19 @@ export class RentSchedulesController {
   @Delete([RENT_SCHEDULE_BY_ID_ROUTES.admin, RENT_SCHEDULE_BY_ID_ROUTES.manager])
   remove(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.deleteRentSchedule(req as never, res as never);
+  }
+
+  /** POST /leases/:leaseId/schedules (createScheduleForLease). */
+  @Input({ body: rentScheduleCreateSchema })
+  @Post([LEASE_SCHEDULES_ROUTES.admin, LEASE_SCHEDULES_ROUTES.manager])
+  create(@Req() req: Request, @Res() res: Response): Promise<unknown> {
+    return this.handlers.createScheduleForLease(req as never, res as never);
+  }
+
+  /** POST /leases/:leaseId/schedules/regenerate (regenerateSchedules). */
+  @Input({ body: rentScheduleRegenerateSchema })
+  @Post([LEASE_SCHEDULES_REGENERATE_ROUTES.admin, LEASE_SCHEDULES_REGENERATE_ROUTES.manager])
+  regenerate(@Req() req: Request, @Res() res: Response): Promise<unknown> {
+    return this.handlers.regenerateSchedules(req as never, res as never);
   }
 }

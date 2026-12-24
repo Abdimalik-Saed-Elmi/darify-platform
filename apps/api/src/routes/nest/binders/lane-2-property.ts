@@ -18,6 +18,6 @@ export const LANE_2_BINDERS: readonly AreaBinder[] = [
   reservationsBinder,
   // Owners: their record, ledger, Units, top-ups and payouts (26 routes).
   ownersBinder,
-  // The reads of leases, and rent schedules by id (14 routes).
+  // Leases, with their tenants, rent schedules and documents, and rent schedules by id (36 routes).
   leasesBinder,
 ];

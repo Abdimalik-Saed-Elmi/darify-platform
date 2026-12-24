@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -26,6 +28,7 @@ vi.mock("@/middleware/authenticate", () => ({
   default: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
+import { movedAdminRoutes } from "@/gateway/moved-routes";
 import { listRoutes } from "@/test-support/express-routes";
 import { judgePmGating, NEVER_GATED_MOUNTS, PM_GATED_MOUNTS, under } from "@/platform/access/pm-write-gate";
 
@@ -133,7 +136,22 @@ describe("the PM write gate, on the router that ships", () => {
     const gated = listed.filter((r) => r.gated);
     const gatedWrites = gated.filter((r) => r.method.toUpperCase() !== "GET");
     console.log(`the gate covers ${gated.length} routes (${gatedWrites.length} write) across ${PM_GATED_MOUNTS.length} mounts; ${NEVER_GATED_MOUNTS.length} mounts are asserted never gated`);
-    expect(gatedWrites.length).toBeGreaterThan(0);
+    // ADR-060 moved the last gated write to NestJS (the saves of /leases), so none may stand on Express: one that comes
+    // back is a failure even when it is gated. The gate itself is proved on NestJS by the save-route groups, which send
+    // every save as the admin of a Company without Property Management (src/business/pm/save-routes).
+    expect(gatedWrites.map((r) => `${r.method} ${r.path}`)).toEqual([]);
+    // That the walk found none is not that there are none. Every gated mount that ever had a write has one on NestJS today:
+    // the route inventory (scripts/m2/route-inventory.json, kept current by CI) names what NestJS serves, whichever pull
+    // request moved it. The two mounts left over only ever had reads.
+    const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../scripts/m2/route-inventory.json"), "utf8")) as { nestServed: Array<{ route: string }> };
+    const nestWrites = inventory.nestServed
+      .map((r) => r.route.split(" "))
+      .filter(([method, to]) => method !== "GET" && to.startsWith("/api/v1/admin/"))
+      .map(([, to]) => to.slice("/api/v1/admin".length));
+    expect(PM_GATED_MOUNTS.filter((m) => !nestWrites.some((to) => under(to, m)))).toEqual(["/unit-assignments", "/tenants/:tenantId/leases"]);
+    // And the lanes' own lists (ADR-060) name a write under each mount whose writes the lanes moved.
+    const movedWrites = movedAdminRoutes().filter((r) => !r.startsWith("GET ")).map((r) => r.split(" ")[1]);
+    expect(movedWrites.filter((to) => PM_GATED_MOUNTS.some((m) => under(to, m))).length).toBeGreaterThan(0);
 
     /*
      * /branches BY NAME, because it is his ruling of this evening and not an inference - and because
