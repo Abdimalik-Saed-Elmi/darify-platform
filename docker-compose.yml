@@ -27,6 +27,8 @@ x-api: &api
     DATABASE_URL_POSTGRES: ${DATABASE_URL_POSTGRES:-postgresql://darify:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the .env file}@localhost/darify?host=/var/run/postgresql}
   volumes:
     - db-socket:/var/run/postgresql
+    - backups:/backups
+    - backup-key:/home/node/.ssh
 
 services:
   db:
@@ -62,6 +64,20 @@ services:
       db:
         condition: service_healthy
 
+  # The API's own commands (backup, restore, the first administrator) while the API is stopped or running:
+  #   docker compose run --rm tools node scripts/install/backup.js --to /backups
+  # It is not started by "docker compose up".
+  tools:
+    <<: *api
+    profiles: ["tools"]
+    restart: "no"
+    command: ["node", "scripts/install/migrate.js", "--status"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     <<: *api
     restart: unless-stopped
@@ -72,9 +88,9 @@ services:
       - "${WEB_BIND:-127.0.0.1:3000}:3000"
     volumes:
       - db-socket:/var/run/postgresql
-      - whatsapp-sessions:/app/apps/api/.wwebjs_auth
       - backups:/backups
       - backup-key:/home/node/.ssh
+      - whatsapp-sessions:/app/apps/api/.wwebjs_auth
     depends_on:
       migrate:
         condition: service_completed_successfully

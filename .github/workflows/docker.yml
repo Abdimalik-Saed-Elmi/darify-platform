@@ -1,0 +1,28 @@
+# The Docker handover, proved on a clean machine: both images build, "docker compose up" brings up PostgreSQL 16,
+# the database step, the API and the website, and an administrator signs in. deploy/DEPLOYMENT.md is the guide.
+name: Docker
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    name: docker compose up - a clean checkout to signed in
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build, start, migrate, sign in, back up, restart
+        run: bash deploy/docker/prove-compose.sh

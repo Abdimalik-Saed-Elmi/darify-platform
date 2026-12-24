@@ -29,7 +29,8 @@ RUN NODE_ENV=production \
     NEXT_PUBLIC_APP_URL="$NEXT_PUBLIC_APP_URL" \
     NEXT_PUBLIC_MAP_TILE_URL="$NEXT_PUBLIC_MAP_TILE_URL" \
     SKIP_TS_BUILD_CHECK="$SKIP_TS_BUILD_CHECK" \
-    node node_modules/next/dist/bin/next build
+    node node_modules/next/dist/bin/next build \
+ && rm -rf .next/cache
 
 FROM ${NODE_IMAGE} AS runtime
 # 1 brings Chromium, which the two PDF routes (tickets, booking confirmation) need. 0 leaves it out.

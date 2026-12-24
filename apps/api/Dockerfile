@@ -8,7 +8,7 @@ ARG NODE_IMAGE=node:22-bookworm-slim
 
 FROM ${NODE_IMAGE} AS base
 # Chrome is not downloaded during the install: the runtime stage brings the system's own.
-ENV CI=1 PUPPETEER_SKIP_DOWNLOAD=1
+ENV CI=1 PUPPETEER_SKIP_DOWNLOAD=1 CHECKPOINT_DISABLE=1
 # Prisma generates its engine for the OpenSSL it finds.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl \
@@ -47,6 +47,7 @@ RUN apt-get update \
 ENV NODE_ENV=production \
     SUKAAN_DB=postgres \
     PORT=4000 \
+    CHECKPOINT_DISABLE=1 \
     PUPPETEER_SKIP_DOWNLOAD=1 \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 WORKDIR /app
