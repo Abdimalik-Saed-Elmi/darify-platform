@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextFunction, Request, Response } from "express";
 
@@ -8,7 +9,7 @@ import type { NextFunction, Request, Response } from "express";
  */
 const logged = vi.hoisted(() => [] as unknown[]);
 vi.mock("../lib/logger", () => ({
-  default: { debug: (_m: string, o: unknown) => logged.push(o), warn: (_m: string, o: unknown) => logged.push(o), error: (_m: string, o: unknown) => logged.push(o) },
+  default: { info: () => undefined, success: () => undefined, debug: (_m: string, o: unknown) => logged.push(o), warn: (_m: string, o: unknown) => logged.push(o), error: (_m: string, o: unknown) => logged.push(o) },
 }));
 
 import { apiLogger } from "./api-logger";
@@ -56,4 +57,52 @@ describe("apiLogger redaction of the authenticator app's fields", () => {
     const text = run({ outer: [{ AppCode: "112233", RECOVERYCODES: CODES, OtpAuthUrl: URL }] }, { success: false }, 400);
     for (const hidden of ["112233", ...CODES, "otpauth://"]) expect(text).not.toContain(hidden);
   });
+});
+
+/** Query values that are secrets, by the names they are sent under. Invented values. */
+const SECRET_QUERY = { token: "tok-1", secret: "sec-2", key: "key-3", password: "pas-4", signature: "sig-5" };
+const PLAIN_QUERY = { page: "2", search: "token", keyword: "water", reference: "plat-1" };
+
+describe("query values that are secrets", () => {
+  beforeEach(() => {
+    logged.length = 0;
+    vi.stubEnv("ENABLE_API_LOGGING", "true");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("apiLogger writes [redacted] in their place, and every other value as it is", () => {
+    const req = { method: "GET", path: "/api/v1/webhooks/waafipay/platform", query: { ...PLAIN_QUERY, ...SECRET_QUERY, list: { token: ["tok-6"] } }, headers: {} } as unknown as Request;
+    apiLogger({ ...req, ip: "127.0.0.1" } as Request, { json: vi.fn(), send: vi.fn() } as unknown as Response, (() => undefined) as NextFunction);
+    expect((logged[0] as { query: unknown }).query).toEqual({
+      ...PLAIN_QUERY,
+      ...Object.fromEntries(Object.keys(SECRET_QUERY).map((name) => [name, "[redacted]"])),
+      list: { token: "[redacted]" },
+    });
+    expect(req.query).toMatchObject(SECRET_QUERY); // the handler still reads the real ones
+  });
+
+  it("the request line of the whole app (morgan) writes [redacted] in their place, and the rest of the address as it is", async () => {
+    const lines: string[] = [];
+    const out = vi.spyOn(process.stdout, "write").mockImplementation((text) => (lines.push(String(text)), true));
+    vi.stubEnv("JWT_SECRET_KEY", "harness-only-not-a-secret-at-least-32-characters-long");
+    const { createLegacyExpressApp } = await import("@/legacy-express-app");
+    const server = createLegacyExpressApp().app.listen(0, "127.0.0.1");
+    try {
+      await new Promise((done) => server.once("listening", done));
+      const at = `http://127.0.0.1:${(server.address() as { port: number }).port}/no-such-route`;
+      for (const query of [`?${new URLSearchParams({ ...SECRET_QUERY, ...PLAIN_QUERY })}`, "?%74oken=tok-7&TOKEN=tok-8&token[]=tok-9", "?page=2&bad=%E0%A4%A", ""]) {
+        await (await fetch(at + query)).text();
+      }
+    } finally {
+      await new Promise((done) => server.close(done));
+      out.mockRestore();
+    }
+    const urls = stripVTControlCharacters(lines.join("")).split("\n").flatMap((line) => line.match(/\/no-such-route\S*/) ?? []);
+    expect(urls).toEqual([
+      "/no-such-route?token=[redacted]&secret=[redacted]&key=[redacted]&password=[redacted]&signature=[redacted]&page=2&search=token&keyword=water&reference=plat-1",
+      "/no-such-route?%74oken=[redacted]&TOKEN=[redacted]&token[]=[redacted]",
+      "/no-such-route?page=2&bad=%E0%A4%A",
+      "/no-such-route",
+    ]);
+  }, 240_000); // it loads the whole app
 });

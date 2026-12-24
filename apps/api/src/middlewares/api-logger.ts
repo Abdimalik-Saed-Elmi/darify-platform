@@ -34,6 +34,49 @@ const SENSITIVE_FIELDS = [
 const isOneTimeCode = (lowerKey: string, value: unknown): boolean =>
   lowerKey === 'otp' || (lowerKey === 'code' && /^\s*\d[\d\s-]*$/.test(String(value)));
 
+const isSensitiveField = (lowerKey: string, value: unknown): boolean =>
+  SENSITIVE_FIELDS.some(field => lowerKey.includes(field.toLowerCase())) || isOneTimeCode(lowerKey, value);
+
+/** What a request log writes in place of a query value that is a secret. */
+const HIDDEN_QUERY_VALUE = '[redacted]';
+
+/** A query value that is a secret by its name: the body's names above, a signature, and `key` as the whole name. */
+const isSecretQueryName = (name: string, value: unknown): boolean => {
+  const lower = name.toLowerCase();
+  return isSensitiveField(lower, value) || lower.includes('signature') || lower.split(/[[\]]+/).includes('key');
+};
+
+/** `req.query` as it may be logged: the secrets hidden, all else as it is. */
+function redactQuery(query: unknown, depth: number = 0): unknown {
+  if (query === null || typeof query !== 'object') return query;
+  if (depth > 5) return '[Max Depth Reached]';
+  if (Array.isArray(query)) return query.map(item => redactQuery(item, depth + 1));
+  return Object.fromEntries(
+    Object.entries(query).map(([name, value]) => [name, isSecretQueryName(name, value) ? HIDDEN_QUERY_VALUE : redactQuery(value, depth + 1)]),
+  );
+}
+
+const decoded = (text: string): string => {
+  try {
+    return decodeURIComponent(text.replace(/\+/g, ' '));
+  } catch {
+    return text;
+  }
+};
+
+/** A request's address as it may be logged: `?token=abc&page=2` is written `?token=[redacted]&page=2`. */
+export function redactUrl(url: string): string {
+  const start = url.indexOf('?');
+  if (start === -1) return url;
+  const parts = url.slice(start + 1).split('&').map(part => {
+    const equals = part.indexOf('=');
+    if (equals === -1) return part;
+    const name = part.slice(0, equals);
+    return isSecretQueryName(decoded(name), decoded(part.slice(equals + 1))) ? `${name}=${HIDDEN_QUERY_VALUE}` : part;
+  });
+  return `${url.slice(0, start)}?${parts.join('&')}`;
+}
+
 /**
  * Redact sensitive data from object
  */
@@ -58,7 +101,7 @@ function redactSensitiveData(obj: any, depth: number = 0): any {
     const lowerKey = key.toLowerCase();
     
     // Check if this field should be redacted
-    if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field.toLowerCase())) || isOneTimeCode(lowerKey, value)) {
+    if (isSensitiveField(lowerKey, value)) {
       redacted[key] = '[REDACTED]';
     } else if (typeof value === 'object' && value !== null) {
       redacted[key] = redactSensitiveData(value, depth + 1);
@@ -106,7 +149,7 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
     requestId,
     method: req.method,
     path: req.path,
-    query: req.query,
+    query: redactQuery(req.query),
     ip: req.ip || req.connection.remoteAddress,
     userAgent: req.headers['user-agent'],
     timestamp: new Date().toISOString(),
