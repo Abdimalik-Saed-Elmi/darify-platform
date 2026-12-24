@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T01:41:12.607Z",
+  "takenAt": "2026-12-24T02:32:10.653Z",
   "totals": {
-    "registrations": 649,
+    "registrations": 641,
     "byMethod": {
       "GET": 453,
-      "POST": 129,
-      "PUT": 31,
-      "DELETE": 20,
+      "POST": 123,
+      "PUT": 30,
+      "DELETE": 19,
       "PATCH": 16
     },
     "reads": 453,
-    "writes": 196,
+    "writes": 188,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1078,7 +1078,6 @@
     }
   ],
   "writesExcluded": [
-    "DELETE /api/v1/admin/branches/:branchId/users/:userId",
     "DELETE /api/v1/admin/hrm/advances/:advanceId",
     "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
     "DELETE /api/v1/admin/hrm/deductions/:deductionId",
@@ -1138,7 +1137,6 @@
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
     "POST /api/v1/admin/associations/quota-preview",
     "POST /api/v1/admin/automation/run/:jobName",
-    "POST /api/v1/admin/branches/:branchId/users",
     "POST /api/v1/admin/bulk-utility-bills",
     "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
@@ -1177,11 +1175,6 @@
     "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
     "POST /api/v1/admin/settings/waafipay/test",
     "POST /api/v1/admin/sms/bulk",
-    "POST /api/v1/admin/supplier-accounts/:supplierId/bills",
-    "POST /api/v1/admin/supplier-accounts/:supplierId/payouts",
-    "POST /api/v1/admin/supplier-accounts/bills/:billId/cancel",
-    "POST /api/v1/admin/supplier-accounts/bills/:billId/payments",
-    "POST /api/v1/admin/supplier-accounts/payments/:paymentId/cancel",
     "POST /api/v1/admin/users",
     "POST /api/v1/admin/utility-companies",
     "POST /api/v1/admin/utility-companies/:utilityCompanyId/users",
@@ -1245,7 +1238,6 @@
     "POST /api/v1/webhooks/waafipay/platform",
     "PUT /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
     "PUT /api/v1/admin/accounting/settings",
-    "PUT /api/v1/admin/branches/:branchId/users/:userId",
     "PUT /api/v1/admin/hrm/allowances/:allowanceId",
     "PUT /api/v1/admin/hrm/deductions/:deductionId",
     "PUT /api/v1/admin/hrm/payrolls/:payrollId",
@@ -1473,6 +1465,31 @@
     },
     {
       "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/branches/:branchId/users",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/branches/:branchId/users",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/branches/:branchId/users/:userId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/branches/:branchId/users/:userId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/branches/:branchId/users/:userId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -2678,6 +2695,41 @@
     },
     {
       "route": "POST /api/v1/admin/settings/whatsapp/web/disconnect",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/supplier-accounts",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/supplier-accounts/:supplierId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/supplier-accounts/:supplierId/bills",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/supplier-accounts/:supplierId/payouts",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/supplier-accounts/bills/:billId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/supplier-accounts/bills/:billId/payments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/supplier-accounts/payments/:paymentId/cancel",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
