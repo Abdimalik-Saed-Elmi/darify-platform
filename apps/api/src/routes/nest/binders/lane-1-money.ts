@@ -16,5 +16,5 @@ export const LANE_1_BINDERS: readonly AreaBinder[] = [
   utilityChargesBinder, // Utility Charges: every /financial/utility-charges route
   ownerPaymentsBinder, // the Owners with their balances: GET /financial/owner-payments
   managerFinancialsBinder, // GET /manager/financials
-  accountingBinder, // the books: every read and report of /accounting, admin mount only
+  accountingBinder, // the books: every route of /accounting, admin mount only
 ];

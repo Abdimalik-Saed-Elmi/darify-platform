@@ -110,4 +110,16 @@ export const LANE_1_MOVED: readonly string[] = [
   "GET /api/v1/admin/accounting/reports/expenses",
   "GET /api/v1/admin/accounting/reports/trial-balance",
   "GET /api/v1/admin/accounting/reports/health-check",
+  // The saves of the books, the rest of /accounting.
+  "PUT /api/v1/admin/accounting/settings",
+  "POST /api/v1/admin/accounting/catch-up",
+  "POST /api/v1/admin/accounting/system-start/change",
+  "POST /api/v1/admin/accounting/payments/:paymentId/split",
+  "POST /api/v1/admin/accounting/ledger-accounts",
+  "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
+  "PUT /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
+  "POST /api/v1/admin/accounting/manual-journals",
+  "POST /api/v1/admin/accounting/manual-journals/:entryId/reverse",
+  "POST /api/v1/admin/accounting/opening-balances/confirm",
+  "POST /api/v1/admin/accounting/opening-balances/reopen",
 ];

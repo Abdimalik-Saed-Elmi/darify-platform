@@ -1,8 +1,8 @@
 /**
  * THE READS OF THE BOOKS ON NESTJS: the port the controller is given.
  *
- * The handlers are AccountingController.ts's, which stays where it is: it also holds the handlers of the saves, still on
- * Express. Each reads the request and writes the response itself, exactly as it did behind the Express router. The
+ * The handlers are AccountingController.ts's, which stays where it is: it also holds the handlers of the saves
+ * (./accounting-writes.ts). Each reads the request and writes the response itself, exactly as it did behind the Express router. The
  * controller is given them by token; the guard chain is the composition root's (src/routes/nest/binders/accounting.ts).
  *
  * The request and response are the Express objects Nest hands the controller (`@Req()`, `@Res()`); this layer names no
