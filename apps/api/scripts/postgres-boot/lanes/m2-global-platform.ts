@@ -9,16 +9,10 @@ import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
-import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
 import globalEntitlementRoutes from "@/routes/global/entitlementRoutes";
 import { getAllUsers, getUserById } from "@/controller/global/user/UserController";
-import { getGlobalDashboardOverview } from "@/controller/global/dashboard/DashboardController";
-import { getPlatformDashboard } from "@/controller/global/dashboard/PlatformDashboardController";
-import globalReportRoutes from "@/routes/global/report/Report.Routes";
 import paymentsRoutes from "@/routes/global/paymentsRoutes";
-import { getAdminPropertyDashboard } from "@/controller/admin/dashboard/DashboardController";
-import { getManagerDashboard } from "@/controller/manager/ManagerController";
 import { getTenantDashboard } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerDashboard } from "@/controller/property-owner/PropertyOwnerController";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
@@ -42,6 +36,13 @@ export const ported = [
   "GET /api/v1/global/alarms",
   "GET /api/v1/admin/alarms",
   "GET /api/v1/admin/module-access",
+  // ADR-060: the dashboards and the platform's reports (src/routes/nest/binders/reports.ts).
+  "GET /api/v1/global/dashboard/overview",
+  "GET /api/v1/global/dashboard/platform",
+  "GET /api/v1/global/reports/platform-summary",
+  "GET /api/v1/global/reports/companies-financials",
+  "GET /api/v1/admin/dashboard",
+  "GET /api/v1/manager/dashboard",
 ] as const;
 
 export function mount(app: Express): void {
@@ -52,7 +53,7 @@ export function mount(app: Express): void {
    * and property-owner dashboards.
    *
    * The APPLICATION'S OWN ROUTERS are imported whole where they do not call the real `authenticate`
-   * themselves (report/Report.Routes, plansRoutes, overridesRoutes, paymentsRoutes,
+   * themselves (plansRoutes, overridesRoutes, paymentsRoutes,
    * promoCodesRoutes, entitlementRoutes); their write
    * registrations are mounted too and the comparator issues and enumerates GETs only. The two
    * dashboard routers that DO call `authenticate` on their own router (global dashboardRoutes.ts,
@@ -73,14 +74,8 @@ export function mount(app: Express): void {
   global.use(authorize(UserRole.GLOBAL_ADMIN));
   global.get("/user/get", getAllUsers);
   global.get("/user/get-by-id/:id", getUserById);
-  // dashboardRoutes.ts:10-21 - its own authenticate (harness), then checkRole(["GLOBAL_ADMIN"]).
-  const globalDashboard = Router();
-  globalDashboard.use(checkRole(["GLOBAL_ADMIN"]));
-  globalDashboard.get("/overview", getGlobalDashboardOverview);
-  globalDashboard.get("/platform", getPlatformDashboard);
-  global.use("/dashboard", globalDashboard);
+  // ADR-060: /dashboard and /reports are served by NestJS; see `ported`.
   // ADR-060: /alarms is NestJS's now (`ported` above).
-  global.use("/reports", globalReportRoutes);
   // #153: /selling is NestJS's now (`ported` above); #204: and /plans and /promo-codes.
   global.use("/payments", paymentsRoutes);
   global.use("/entitlements", globalEntitlementRoutes);
@@ -91,21 +86,11 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  // admin/dashboard/DashboardRoutes.ts - its own authenticate (harness), then checkRole([ADMIN]).
-  const adminDashboard = Router();
-  adminDashboard.use(checkRole([UserRole.ADMIN]));
-  adminDashboard.get("/", getAdminPropertyDashboard);
-  admin.use("/dashboard", adminDashboard);
+  // ADR-060: /dashboard is served by NestJS; see `ported`.
   // ADR-060: /alarms and /module-access are NestJS's now (`ported` above).
   app.use("/api/v1/admin", admin);
 
-  // manager: Manager.Routes.ts:59-62 then :64.
-  const manager = Router();
-  manager.use(requireWritableCompany);
-  manager.use(checkRole([UserRole.MANAGER]));
-  manager.use(requireManagerScope);
-  manager.get("/dashboard", getManagerDashboard);
-  app.use("/api/v1/manager", manager);
+  // ADR-060: GET /manager/dashboard is served by NestJS; see `ported`.
 
   // tenant: TenantPortal.Routes.ts:27-29 then :31.
   const tenant = Router();

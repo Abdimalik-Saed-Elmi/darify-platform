@@ -6,9 +6,7 @@ import { UserRole } from "@prisma/client";
 
 // Import the route modules
 import companyUsersRoutes from "./user/CompanyUsers.Routes";
-import dashboardRoutes from "./dashboard/DashboardRoutes";
 import posRoutes from "./pos/Pos.Routes";
-import reportRoutes from "./report/Report.Routes";
 
 
 import chatRoutes from "./chat/Chat.Routes";
@@ -40,7 +38,7 @@ adminRoutes.use(requireWritableCompany);
 adminRoutes.use(authorize(UserRole.ADMIN));
 
 // Mount sub-routes
-adminRoutes.use("/dashboard", dashboardRoutes);
+// ADR-060: /dashboard is served by NestJS (src/routes/nest/binders/reports.ts).
 adminRoutes.use("/users", companyUsersRoutes);
 
 // Units (company-wide read) + ownership — mount specific paths before generic `/units`
@@ -149,7 +147,7 @@ adminRoutes.use("/utility-companies", utilityCompanyRoutes);
 adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);
 // ADR-060: /supplier-accounts is served by NestJS (src/business/stock/supplier-accounts), every route of it.
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of them.
-adminRoutes.use("/reports", reportRoutes);
+// ADR-060: /reports is served by NestJS, every route of it (src/routes/nest/binders/reports.ts).
 // ADR-060: /automation is served by NestJS (src/platform/automation), every route of it.
 // Real Estate sales (brief 8 F), behind the sales module switch (Sales.Routes.ts)
 adminRoutes.use("/sales", salesRoutes);

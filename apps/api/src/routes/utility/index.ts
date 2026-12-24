@@ -4,7 +4,6 @@ import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { UserRole } from "@prisma/client";
 import {
-  getUtilityDashboard,
   listPropertyBuildings,
   listOccupiedUnitsForBilling,
   getUnitBillingContext,
@@ -38,7 +37,7 @@ router.use(checkRole([UserRole.UTILITY_ADMIN]));
 
 // /my-companies, /active-company and every /settings route: #233 (P2-19) - on NestJS (src/business/utility/portal-settings, bound
 // by src/routes/nest/binders/portal-settings.ts behind these same three guards).
-router.get("/dashboard", getUtilityDashboard);
+// ADR-060: GET /dashboard is served by NestJS (src/routes/nest/binders/reports.ts).
 
 router.get("/property/buildings", listPropertyBuildings);
 router.get("/occupied-units", listOccupiedUnitsForBilling);

@@ -12,10 +12,13 @@ import { checkRole } from "@/middlewares/roles";
 import { authorize } from "@/middlewares/auth";
 import utilityCompanyRoutes from "@/routes/admin/utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "@/routes/admin/utility/BulkUtilityBill.Routes";
-import { getUtilityDashboard, listPropertyBuildings } from "@/controller/utility/UtilityPortalController";
+import { listPropertyBuildings } from "@/controller/utility/UtilityPortalController";
 import { getUtilityBill, listUtilityBills } from "@/controller/utility/UtilityBillController";
 import { getUtilityBillReminderContextHandler, getUtilityBillSendContextHandler } from "@/controller/utility/UtilityBillReminderController";
 import { getTenantUtilityBill, listTenantUtilityBills } from "@/controller/tenant/TenantPortalController";
+
+/** ADR-060: served by NestJS (src/routes/nest/binders/reports.ts). */
+export const ported = ["GET /api/v1/utility/dashboard"] as const;
 
 export function mount(app: Express): void {
   /*
@@ -45,7 +48,7 @@ export function mount(app: Express): void {
   const utility = Router();
   utility.use(requireWritableCompany);
   utility.use(checkRole([UserRole.UTILITY_ADMIN]));
-  utility.get("/dashboard", getUtilityDashboard);
+  // ADR-060: /dashboard is served by NestJS; see `ported`.
   utility.get("/property/buildings", listPropertyBuildings);
   utility.get("/bills", listUtilityBills);
   utility.get("/bills/:billId", getUtilityBill);

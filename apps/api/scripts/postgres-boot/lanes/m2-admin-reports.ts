@@ -10,7 +10,33 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
-import reportRoutes from "@/routes/admin/report/Report.Routes";
+
+/** ADR-060: the 23 reads are served by NestJS on the admin mount (src/routes/nest/binders/reports.ts). */
+export const ported = [
+  "GET /api/v1/admin/reports/dashboard-financials",
+  "GET /api/v1/admin/reports/maintenance-summary",
+  "GET /api/v1/admin/reports/rent-collection",
+  "GET /api/v1/admin/reports/expenses",
+  "GET /api/v1/admin/reports/occupancy-vacancy",
+  "GET /api/v1/admin/reports/maintenance-costs",
+  "GET /api/v1/admin/reports/tenant-history",
+  "GET /api/v1/admin/reports/tenant-statement",
+  "GET /api/v1/admin/reports/account-statement",
+  "GET /api/v1/admin/reports/monthly-income",
+  "GET /api/v1/admin/reports/overdue",
+  "GET /api/v1/admin/reports/outstanding",
+  "GET /api/v1/admin/reports/occupancy",
+  "GET /api/v1/admin/reports/lease-analytics",
+  "GET /api/v1/admin/reports/expense-analysis",
+  "GET /api/v1/admin/reports/building-performance",
+  "GET /api/v1/admin/reports/stock-valuation",
+  "GET /api/v1/admin/reports/utility-profit",
+  "GET /api/v1/admin/reports/communication/sms-delivery",
+  "GET /api/v1/admin/reports/communication/sms-failed",
+  "GET /api/v1/admin/reports/communication/sms-by-building",
+  "GET /api/v1/admin/reports/communication/rent-reminder-effectiveness",
+  "GET /api/v1/admin/reports/communication/sms-export",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -25,7 +51,7 @@ export function mount(app: Express): void {
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
   // TICKET 66 follow-up: GET /communication/sms-by-building is mounted again - OWNER-RULED #32 (a) (scripts/owner-ruled-differences.json); its 500-vs-200 is declared, needsReviewer.
-  admin.use("/reports", reportRoutes); // admin/index.ts:241
+  // ADR-060: /reports is served by NestJS; see `ported`.
   app.use("/api/v1/admin", admin);
   return;
 }
