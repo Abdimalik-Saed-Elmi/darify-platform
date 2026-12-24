@@ -1,15 +1,15 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T21:57:07.617Z",
+  "takenAt": "2026-12-24T22:04:31.024Z",
   "totals": {
-    "registrations": 462,
+    "registrations": 454,
     "byMethod": {
       "GET": 453,
-      "POST": 9
+      "POST": 1
     },
     "reads": 453,
-    "writes": 9,
+    "writes": 1,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1075,14 +1075,6 @@
     }
   ],
   "writesExcluded": [
-    "POST /api/v1/auth/app/confirm",
-    "POST /api/v1/auth/app/off",
-    "POST /api/v1/auth/app/start",
-    "POST /api/v1/auth/invitation/:token/accept",
-    "POST /api/v1/auth/login",
-    "POST /api/v1/auth/logout",
-    "POST /api/v1/auth/refresh",
-    "POST /api/v1/auth/verify-otp",
     "POST /api/v1/settings/password/confirm"
   ],
   "nestServed": [
@@ -3767,6 +3759,21 @@
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/auth/app/confirm",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/auth/app/off",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/auth/app/start",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/auth/check",
       "servedBy": "nest",
       "counted": "reads"
@@ -3777,14 +3784,39 @@
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/auth/invitation/:token/accept",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/auth/login",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/auth/logout",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/auth/profile",
       "servedBy": "nest",
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/auth/refresh",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/auth/reservation-link/:token",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/auth/verify-otp",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/global/alarms",

@@ -1,15 +1,4 @@
 import { Router } from 'express';
-import { 
-  login, 
-  logout, 
-  refreshToken,
-  verifyOTP
-} from '../controller/auth/AuthController';
-import { authenticate, authenticateForAppEnrolment } from '../middlewares/auth';
-// The owner, 21 December 2026: administrators sign in with an authenticator app; anybody else may.
-import { confirmAppSetup, startApp, switchAppOff } from '../controller/auth/AppController';
-// Phase 6 (the owner, 15 November 2026): the invitation by which a new login sets its own password.
-import { acceptInvitationRequest } from '../controller/auth/InvitationController';
 import rateLimit from 'express-rate-limit';
 import { getRedisClient, isRedisConnected } from '../lib/redis';
 import RedisStore from 'rate-limit-redis';
@@ -94,15 +83,9 @@ export const profileLimiter = rateLimit({
   }
 });
 
-// Public routes (no authentication required)
-authRouter.post('/login', authLimiter, login);
-authRouter.post('/verify-otp', authLimiter, verifyOTP);
-authRouter.post('/logout', logout); // Logout can be called without auth for client cleanup
-
-// Phase 6: both are public - the person holding the link has no login yet - and both are behind the
-// same rate limit as sign-in, because a token in a URL is exactly what a guesser would hammer.
-// ADR-060: GET /invitation/:token is served by NestJS (src/platform/sign-in).
-authRouter.post('/invitation/:token/accept', authLimiter, acceptInvitationRequest);
+// ADR-060: every route of sign-in is served by NestJS (src/platform/sign-in), and this router holds none. The two of an
+// invitation are public - the person holding the link has no login yet - and stand behind the same limit as sign-in,
+// because a token in a URL is exactly what a guesser would hammer.
 
 /*
  * THE NAMED RESERVATION LINK'S PUBLIC PAGE (the owner, 18 November 2026, 15:25 section 1).
@@ -148,14 +131,5 @@ export const reservationLinkLimiter = rateLimit({
 });
 
 // ADR-060: GET /reservation-link/:token is served by NestJS, behind this limiter (src/routes/nest/binders/reservations.ts).
-
-// Protected routes (authentication required)
-// ADR-060: GET /profile, GET /app and GET /check are served by NestJS (src/platform/sign-in).
-authRouter.post('/refresh', authenticate, refreshToken);
-
-// The login's own authenticator app. The first two also take the token that may only set the app up.
-authRouter.post('/app/start', authenticateForAppEnrolment, startApp);
-authRouter.post('/app/confirm', authenticateForAppEnrolment, confirmAppSetup);
-authRouter.post('/app/off', authenticate, switchAppOff);
 
 export default authRouter;
