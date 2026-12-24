@@ -55,7 +55,7 @@ function tenantRoutesOf(mount: Mount) {
 }
 
 /**
- * Each of the routes with its one guard, which stands on the route as in Manager.Routes.ts: a chain is built with `use`, which
+ * Each of the routes with its one guard, which stands on a route of its own: a chain is built with `use`, which
  * gives a bare guard no req.params. A route with no guard would be served with no chain at all, so it stops the start-up.
  */
 export function guardedRoutesOf<On extends string>(routes: Record<On, BoundRoute>, guards: ReadonlyArray<RouteGuard<On>>) {
