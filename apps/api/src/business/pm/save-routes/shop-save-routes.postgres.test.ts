@@ -770,52 +770,92 @@ async function reversals(app: SaveRouteApp, changes: Changes) {
 }
 const TIN = { tenantId: TENANT.h1, unitId: UNIT.h1, paymentStatus: "PAID", ...PAID_INTO, lineItems: [{ productId: PRODUCT.last, quantity: 1 }] };
 
+const AT_B1 = { ...NEW_SALE, unitId: UNIT.b1 };
+const ACCOUNT = `/pos/ledger/${TENANT.h1}`;
+const payFor = (unitId: string | undefined, amount: number) => ({ amount, ...PAID_INTO, unitId, paidAt: "2026-12-09" });
+/**
+ * h1's tenant also leases b1, in BAKARA, which MANAGER (of HODAN) does not manage. Bought at b1: 4.50, 2.50 of it on the Shop
+ * Account. Paid since: 1 for b1, 0.50 for h1, and 0.25 that names no Unit. The id of the sale at b1.
+ */
+async function buysInBothBuildings(app: SaveRouteApp): Promise<string> {
+  await app.insert("lease_tenant", { id: hexId(0x4699), company_id: C, lease_id: LEASE.b1, tenant_id: TENANT.h1, role: "CO_TENANT", updated_at: day("2026-11-20") });
+  const sale = await ok(app.request(ADMIN, "POST", "/admin/pos/sales", AT_B1), 201);
+  for (const [unit, amount] of [[UNIT.b1, 1], [UNIT.h1, 0.5], [undefined, 0.25]] as const) {
+    await ok(app.request(ADMIN, "POST", `/admin${ACCOUNT}/payments`, payFor(unit, amount)), 201);
+  }
+  return (sale.body!.data as { id: string }).id;
+}
+
 const also = [
   {
-    title: "a tenant who leases in two Buildings: a manager sells and names a Unit in his own Buildings only, and is given the tenant's whole Shop Account",
+    title: "a tenant who buys in two Buildings, read: a manager is given his own Buildings' Units and sales, and the tenant's whole Shop Account",
     async run(app: SaveRouteApp) {
-      // h1's tenant also leases b1, in BAKARA, which MANAGER (of HODAN) does not manage. Bought at b1: 4.50, 2.50 of it on
-      // the Shop Account. Paid since: 1 for b1, 0.50 for h1, and 0.25 that names no Unit.
-      await app.insert("lease_tenant", { id: hexId(0x4699), company_id: C, lease_id: LEASE.b1, tenant_id: TENANT.h1, role: "CO_TENANT", updated_at: day("2026-11-20") });
-      const AT_B1 = { ...NEW_SALE, unitId: UNIT.b1 };
-      const pay = (unitId: string | undefined, amount: number) => ({ amount, ...PAID_INTO, unitId, paidAt: "2026-12-09" });
-      const account = `/pos/ledger/${TENANT.h1}`;
-      await ok(app.request(ADMIN, "POST", "/admin/pos/sales", AT_B1), 201);
-      for (const [unit, amount] of [[UNIT.b1, 1], [UNIT.h1, 0.5], [undefined, 0.25]] as const) {
-        await ok(app.request(ADMIN, "POST", `/admin${account}/payments`, pay(unit, amount)), 201);
-      }
-
-      // The Units a sale may be made at are his Buildings'; the Shop Account is one, the same for both managers and the admin.
-      const [units, accounts, listed]: [Record<string, string[]>, unknown[], unknown[]] = [{}, [], []];
+      const sale = await buysInBothBuildings(app);
+      const [units, sales, byId, accounts, listed]: [Record<string, string[]>, Record<string, string[]>, Record<string, unknown>, unknown[], unknown[]] = [{}, {}, {}, [], []];
       for (const [who, mount, whose] of [[MANAGER, "manager", "HODAN"], [OTHER_MANAGER, "manager", "BAKARA"], [ADMIN, "admin", "all"]] as const) {
         const get = async (of: string) => (await ok(app.request(who, "GET", `/${mount}${of}`))).body!.data;
         units[whose] = ((await get(`/pos/tenant-units/${TENANT.h1}`)) as { unit: { id: string } }[]).map((u) => u.unit.id).sort();
-        accounts.push(await get(account));
+        sales[whose] = ((await get(`/pos/sales?tenantId=${TENANT.h1}`)) as { sales: { unit: { id: string } }[] }).sales.map((s) => s.unit.id).sort();
+        const one = await app.request(who, "GET", `/${mount}/pos/sales/${sale}`);
+        byId[whose] = one.status === 200 ? 200 : [one.status, said(one)];
+        accounts.push(await get(ACCOUNT));
         listed.push(((await get("/pos/ledger")) as { tenant: { id: string } }[]).filter((row) => row.tenant.id === TENANT.h1));
       }
       expect(units).toEqual({ HODAN: [UNIT.h1], BAKARA: [UNIT.b1], all: [UNIT.h1, UNIT.b1].sort() });
-      const whole = accounts[2] as { outstandingBalance: number; summary: object; sales: unknown[]; payments: { amount: number; balanceAfter: number }[] };
+      expect(sales).toEqual({ HODAN: [UNIT.h1, UNIT.h1], BAKARA: [UNIT.b1], all: [UNIT.h1, UNIT.h1, UNIT.b1].sort() });
+      // The sale at b1 is on the Shop Account HODAN's manager is given, and is refused to him by its id.
+      expect(byId).toEqual({ HODAN: [403, "Building not in your assignments"], BAKARA: 200, all: 200 });
+      // The Shop Account is one: the same for both managers and the admin.
+      const whole = accounts[2] as { outstandingBalance: number; summary: object; sales: { id: string }[]; payments: { amount: number; balanceAfter: number }[] };
       expect([whole.sales.length, whole.summary, whole.outstandingBalance]).toEqual([3, { totalSales: 3, totalOwedOnSales: 4, totalPayments: 1.75 }, 2.25]);
+      expect(whole.sales.map((s) => s.id)).toContain(sale);
       expect(whole.payments.map((p) => [p.amount, p.balanceAfter]).sort()).toEqual([[0.25, 2.25], [0.5, 2.5], [1, 3]]);
       expect([accounts[0], accounts[1]]).toEqual([whole, whole]);
       expect(listed[2]).toHaveLength(1);
       expect([listed[0], listed[1]]).toEqual([listed[2], listed[2]]);
-
-      // A sale at a Unit of the other Building, and a payment naming one, are refused, and no table changes.
-      const before = await app.rows();
-      const refused = [
-        await app.request(MANAGER, "POST", "/manager/pos/sales", AT_B1),
-        await app.request(MANAGER, "POST", `/manager${account}/payments`, pay(UNIT.b1, 0.1)),
-      ].map((a) => [a.status, said(a)]);
-      expect(refused).toEqual([[403, "Building not in your assignments"], [403, "Building not in your assignments"]]);
-      expect(changesOf(before, await app.rows())).toEqual({});
-
-      // Each manager still saves at his own Building's Unit, and with no Unit named; what is owed is of the whole account.
-      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(UNIT.h1, 0.1)), 201);
-      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(undefined, 0.1)), 201);
-      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(undefined, 2.06)), 400);
-      await ok(app.request(MANAGER, "POST", `/manager${account}/payments`, pay(undefined, 2.05)), 201);
+    },
+  },
+  {
+    title: "a tenant who leases in two Buildings: a manager's sale at a Unit of the other Building is refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      await buysInBothBuildings(app);
+      const changes = await changesOfRun(app, async () => {
+        expect(said(await ok(app.request(MANAGER, "POST", "/manager/pos/sales", AT_B1), 403))).toBe("Building not in your assignments");
+      });
+      expect(changes).toEqual({});
       await ok(app.request(OTHER_MANAGER, "POST", "/manager/pos/sales", AT_B1), 201);
+    },
+  },
+  {
+    title: "a tenant who leases in two Buildings: a manager's payment that names a Unit of the other Building is refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      await buysInBothBuildings(app);
+      const changes = await changesOfRun(app, async () => {
+        expect(said(await ok(app.request(MANAGER, "POST", `/manager${ACCOUNT}/payments`, payFor(UNIT.b1, 0.1)), 403))).toBe("Building not in your assignments");
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "a Shop Account payment that names another Company's Unit is refused on both mounts, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        for (const [who, mount] of [[MANAGER, "manager"], [ADMIN, "admin"]] as const) {
+          expect(said(await ok(app.request(who, "POST", `/${mount}${ACCOUNT}/payments`, payFor(UNIT.foreign, 0.1)), 400))).toBe("Invalid unit");
+        }
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "a tenant who buys in two Buildings: a manager takes a payment for his own Building's Unit or for none named, up to what the whole Shop Account owes",
+    async run(app: SaveRouteApp) {
+      await buysInBothBuildings(app);
+      const pay = (unitId: string | undefined, amount: number, status: number) => ok(app.request(MANAGER, "POST", `/manager${ACCOUNT}/payments`, payFor(unitId, amount)), status);
+      await pay(UNIT.h1, 0.1, 201);
+      await pay(undefined, 0.1, 201);
+      await pay(undefined, 2.06, 400);
+      await pay(undefined, 2.05, 201);
     },
   },
   {
@@ -894,6 +934,26 @@ const also = [
       const changes = await changesOfRun(app, async () => {
         expect(said(await ok(app.request(MANAGER, "POST", `/manager/pos/sales/${made.salePaid}/void`, REASON), 403))).toBe("Only an admin can void a sale");
         expect(said(await ok(app.request(MANAGER, "DELETE", `/manager/pos/sales/${made.salePaid}`, REASON), 403))).toBe("Only an admin can remove a sale");
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "the shop's saves, asked by a tenant and with nobody signed in: each is refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const saves = [
+        ["POST", "/pos/sales", NEW_SALE],
+        ["POST", `/pos/sales/${made.salePaid}/void`, REASON],
+        ["DELETE", `/pos/sales/${made.salePaid}`, REASON],
+        ["POST", `/pos/ledger/${TENANT.h1}/payments`, { amount: 0.5, ...PAID_INTO, paidAt: "2026-12-09" }],
+      ] as const;
+      const changes = await changesOfRun(app, async () => {
+        for (const mount of ["admin", "manager"]) {
+          for (const [method, to, body] of saves) {
+            expect(said(await ok(app.request(TENANT_USER, method, `/${mount}${to}`, body), 403))).toBe("Access denied. Insufficient permissions.");
+            expect(said(await ok(app.request(null, method, `/${mount}${to}`, body), 401))).toBe("Access denied. No token provided.");
+          }
+        }
       });
       expect(changes).toEqual({});
     },
@@ -1005,6 +1065,7 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/(inventory/items|pos/products|pos/sales)(/|$)",
+  "(admin|manager)/pos/(catalog|tenant-units/:tenantId|ledger|ledger/:tenantId)$",
   "admin/supplier-accounts(/:supplierId)?$",
   "admin/supplier-accounts/(:supplierId/(bills|payouts)|bills/:billId/cancel)$",
 ].join("|")})`);
@@ -1028,6 +1089,33 @@ const oneProduct = (): ReadAsk[] => [
   { why: "another Company's manager", actor: D_MANAGER, params: { productId: PRODUCT.water }, mounts: ["manager"] },
   { ...WRONG_ROLE, params: { productId: PRODUCT.water } },
   { ...NOBODY, params: { productId: PRODUCT.water } },
+];
+/** The asks every shop read of one Tenant shares: h1 and h2 are of HODAN, b1 of BAKARA. */
+const oneTenant = (): ReadAsk[] => [
+  { why: "a tenant who buys", params: { tenantId: TENANT.h1 } },
+  { why: "a tenant who paid off his account, one of his sales voided", params: { tenantId: TENANT.h2 } },
+  { why: "a tenant of the other Building, who has bought nothing", params: { tenantId: TENANT.b1 } },
+  { why: "the manager of the other Building", actor: OTHER_MANAGER, params: { tenantId: TENANT.h1 }, mounts: ["manager"] },
+  { why: "the manager of the other Building, his own tenant", actor: OTHER_MANAGER, params: { tenantId: TENANT.b1 }, mounts: ["manager"] },
+  { why: "another Company's tenant is not found", params: { tenantId: TENANT.foreign } },
+  { why: "an id nobody has", params: { tenantId: hexId(0x26ff) } },
+  { why: "bad input: an id that is not an id", params: { tenantId: "not-an-id" } },
+  { why: "bad input: an id that cannot be decoded", params: { tenantId: UNDECODABLE } },
+  { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { tenantId: UNDECODABLE } },
+  { why: "another Company's admin", actor: D_ADMIN, params: { tenantId: TENANT.h1 }, mounts: ["admin"] },
+  { why: "another Company's manager", actor: D_MANAGER, params: { tenantId: TENANT.h1 }, mounts: ["manager"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, params: { tenantId: TENANT.h1 }, mounts: ["admin"] },
+  { ...WRONG_ROLE, params: { tenantId: TENANT.h1 } },
+  { ...NOBODY, params: { tenantId: TENANT.h1 } },
+];
+/** Who else asks a list of the shop. */
+const listAskers = (what: string): ReadAsk[] => [
+  { why: `the manager of the other Building: ${what}`, actor: OTHER_MANAGER, mounts: ["manager"] },
+  { why: "another Company's admin sees its own only", actor: D_ADMIN, mounts: ["admin"] },
+  { why: "another Company's manager sees its own only", actor: D_MANAGER, mounts: ["manager"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin"] },
+  WRONG_ROLE,
+  NOBODY,
 ];
 const reads: ReadRouteCase[] = [
   { route: "GET /inventory/items/low-stock", asks: [{ why: "the items at or under their minimum" }, WRONG_ROLE, NOBODY] },
@@ -1100,6 +1188,71 @@ const reads: ReadRouteCase[] = [
   { route: "GET /pos/products/:productId/batches", asks: oneProduct() },
   { route: "GET /pos/products/:productId/history", asks: oneProduct() },
   { route: "GET /pos/products/:productId", asks: oneProduct() },
+  // The till, its sales and the Shop Accounts.
+  {
+    route: "GET /pos/catalog",
+    asks: [
+      { why: "every category with something to sell" },
+      { why: "searched by name", query: "search=WATER" },
+      { why: "searched by a name nothing has", query: "search=nothing" },
+      { why: "of one category", query: `categoryId=${SHOP_CATEGORY.own}` },
+      { why: "bad input: another Company's category", query: `categoryId=${SHOP_CATEGORY.foreign}` },
+      ...listAskers("the Company's stock is the same"),
+    ],
+  },
+  { route: "GET /pos/tenant-units/:tenantId", asks: oneTenant() },
+  {
+    route: "GET /pos/sales",
+    asks: [
+      { why: "the first page" },
+      { why: "searched by an item's name", query: "search=WATER" },
+      { why: "searched by a tenant's name", query: "search=tenant%20of%20h2" },
+      { why: "of one tenant", query: `tenantId=${TENANT.h1}` },
+      { why: "of one Unit", query: `unitId=${UNIT.h2}` },
+      { why: "of a Unit of the other Building, where nothing was sold", query: `unitId=${UNIT.b1}` },
+      { why: "the voided ones", query: "status=VOIDED" },
+      { why: "the ones not voided", query: "status=COMPLETED" },
+      { why: "on the Shop Account", query: "paymentStatus=CUSTOMER_ACCOUNT" },
+      { why: "of one category", query: `categoryId=${SHOP_CATEGORY.own}` },
+      { why: "of one day", query: "dateFrom=2026-12-05&dateTo=2026-12-05" },
+      { why: "sorted by total, least first", query: "sortBy=grandTotal&sortOrder=asc" },
+      { why: "one a page, the second page", query: "skip=1&take=1" },
+      { why: "bad input: a status and a payment status that are none", query: "status=nonsense&paymentStatus=nonsense" },
+      { why: "bad input: a date that is not a date", query: "dateFrom=nonsense" },
+      { why: "bad input: a page size that is not a number", query: "take=abc" },
+      ...listAskers("no sale was made there"),
+    ],
+  },
+  {
+    route: "GET /pos/sales/:saleId",
+    asks: [
+      { why: "a sale paid in full", params: madeId("saleId", "salePaid") },
+      { why: "a sale on the Shop Account", params: madeId("saleId", "saleCredit") },
+      { why: "a voided sale", params: madeId("saleId", "saleVoided") },
+      { why: "the manager of the other Building", actor: OTHER_MANAGER, params: madeId("saleId", "salePaid"), mounts: ["manager"] },
+      { why: "another Company's sale is not found", params: madeId("saleId", "saleForeign") },
+      { why: "an id nobody has", params: { saleId: hexId(0x66ff) } },
+      { why: "bad input: an id that is not an id", params: { saleId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { saleId: UNDECODABLE } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { saleId: UNDECODABLE } },
+      { why: "another Company's admin", actor: D_ADMIN, params: madeId("saleId", "salePaid"), mounts: ["admin"] },
+      { why: "another Company's manager", actor: D_MANAGER, params: madeId("saleId", "salePaid"), mounts: ["manager"] },
+      { why: "a manager is refused the admin mount", actor: MANAGER, params: madeId("saleId", "salePaid"), mounts: ["admin"] },
+      { ...WRONG_ROLE, params: madeId("saleId", "salePaid") },
+      { ...NOBODY, params: madeId("saleId", "salePaid") },
+    ],
+  },
+  {
+    route: "GET /pos/ledger",
+    asks: [
+      { why: "every tenant who has bought" },
+      { why: "searched by name", query: "search=OF%20H2" },
+      { why: "the ones who owe", query: "hasBalance=true" },
+      { why: "bad input: hasBalance that is neither", query: "hasBalance=yes" },
+      ...listAskers("none of his tenants has bought"),
+    ],
+  },
+  { route: "GET /pos/ledger/:tenantId", asks: oneTenant() },
   // Supplier accounts, on the admin mount only.
   {
     route: "GET /supplier-accounts",
