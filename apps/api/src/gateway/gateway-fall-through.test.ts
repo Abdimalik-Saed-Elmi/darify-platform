@@ -565,13 +565,15 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(json(health)).toEqual({ status: "OK", timestamp: "2026-12-06T09:00:00.000Z", uptime: 42 });
   });
 
+  // Re-aimed by ADR-060: the WaafiPay callback is NestJS's now, so the gateway alone is asked; what Express answered, header for
+  // header, is recorded in waafipay-webhooks-handover.test.ts. The 50 MB limit of a fall-through is asked of Hormuud's webhook.
   it("WaafiPay webhook: the signature check sees the IDENTICAL raw bytes through the gateway, and a tampered signature still fails", async () => {
     // Whitespace, key order and escapes a JSON.stringify of the parsed body would NOT reproduce.
     const body = Buffer.from('{ "event" : "payment.success",\n  "payment": {"amount": 10.50, "note": "caf\\u00e9 \\u2713"}, "z":1 }', "utf8");
     expect(JSON.stringify(JSON.parse(body.toString("utf8")))).not.toBe(body.toString("utf8"));
-    const ok = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(body), body });
+    const { after: ok } = await both({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(body), body });
     expect(json(ok)).toEqual({ signature: { ok: true }, rawBodyIsBuffer: true, rawBodySha256: sha256(body), rawBodyLength: body.length, parsedEvent: "payment.success" });
-    const tampered = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(body, "the-wrong-secret"), body });
+    const { after: tampered } = await both({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(body, "the-wrong-secret"), body });
     expect(json(tampered).signature).toEqual({ ok: false, reason: "invalid webhook signature" });
   });
 
@@ -579,15 +581,20 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     const filler = "x".repeat(5 * 1024 * 1024);
     const big = Buffer.from(JSON.stringify({ event: "payment.success", filler }), "utf8");
     expect(big.length).toBeGreaterThan(5 * 1024 * 1024);
-    const a = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(big), body: big });
+    const { after: a } = await both({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(big), body: big });
     expect(json(a)).toMatchObject({ signature: { ok: true }, rawBodySha256: sha256(big), rawBodyLength: big.length });
+    const through = await identical({ method: "POST", path: "/api/v1/webhooks/hormuud/dlr", headers: { "content-type": "application/json", "content-length": big.length }, body: big });
+    expect([through.status, through.body.toString("utf8")]).toEqual([400, "missing token"]); // the route's own words, past the parser
     // The urlencoded parser's limit is the same 50 MB: a 2 MB form reaches the route (it answers 404 there, past the parser).
     const form = Buffer.from(`a=${"y".repeat(2 * 1024 * 1024)}`);
     const f = await identical({ method: "POST", path: "/api/v1/no-such-form", headers: { "content-type": "application/x-www-form-urlencoded", "content-length": form.length }, body: form });
     expect(f.status).toBe(404);
     const huge = Buffer.from(JSON.stringify({ event: "payment.success", filler: "x".repeat(51 * 1024 * 1024) }), "utf8");
-    const refused = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(huge), body: huge });
+    const refused = await identical({ method: "POST", path: "/api/v1/webhooks/hormuud/dlr", headers: { "content-type": "application/json", "content-length": huge.length }, body: huge });
     expect(refused.status).toBeGreaterThanOrEqual(400);
+    expect(refused.body.toString("utf8")).not.toBe("missing token");
+    const { after: refusedByNest } = await both({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(huge), body: huge });
+    expect(comparable(refusedByNest)).toEqual(comparable(refused)); // the same parser refuses it
   }, 120_000);
 
   // Re-aimed by #107 (B2/B3): the building cover upload is NestJS's now (building-pictures-handover.test.ts); again by

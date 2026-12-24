@@ -10910,5 +10910,56 @@
         "incomeLast12Total": 790
       }
     }
+  },
+  "webhooks | GET /waafipay/callback | an admin's sign-in opens nothing": {
+    "status": 403,
+    "body": "forbidden"
+  },
+  "webhooks | GET /waafipay/callback | bad input: a token nobody has": {
+    "status": 403,
+    "body": "forbidden"
+  },
+  "webhooks | GET /waafipay/callback | nobody signed in and no token": {
+    "status": 403,
+    "body": "forbidden"
+  },
+  "webhooks | GET /waafipay/callback | with the Company's token": {
+    "status": 403,
+    "body": "forbidden"
+  },
+  "webhooks | GET /waafipay/platform | a Company's token": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Invalid webhook token"
+    }
+  },
+  "webhooks | GET /waafipay/platform | bad input: a token nobody has": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Invalid webhook token"
+    }
+  },
+  "webhooks | GET /waafipay/platform | nobody signed in and no token": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Invalid webhook token"
+    }
+  },
+  "webhooks | GET /waafipay/platform | the platform's own staff without the token": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Invalid webhook token"
+    }
+  },
+  "webhooks | GET /waafipay/platform | with the platform's token and no reference": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "Missing referenceId"
+    }
   }
 }

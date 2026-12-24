@@ -1,5 +1,5 @@
 /**
- * THE SAVE ROUTES THAT TAKE, SPLIT, CANCEL OR REFUND A PAYMENT, AND THE PAYMENT SETTINGS AND CALLBACKS, STILL ON EXPRESS,
+ * THE SAVE ROUTES THAT TAKE, SPLIT, CANCEL OR REFUND A PAYMENT, AND THE PAYMENT SETTINGS AND CALLBACKS,
  * ON A REAL POSTGRESQL.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
@@ -1539,6 +1539,28 @@ const reads: ReadRouteCase[] = [
       { why: "bad input: a month that is none", query: "periodMode=month&month=nonsense" },
       ...ANYONE_ELSE.filter((a) => !("mounts" in a) || a.mounts[0] === "manager"),
       { why: "an admin is refused the manager mount", actor: ADMIN },
+    ],
+  },
+  // The providers' addresses, opened with GET: nobody is signed in, and no message without a signature is believed.
+  {
+    route: "GET /waafipay/callback",
+    mounts: ["webhooks"],
+    asks: [
+      { why: "nobody signed in and no token" },
+      { why: "with the Company's token", query: `token=${CALLBACK.token}` },
+      { why: "bad input: a token nobody has", query: "token=none" },
+      { why: "an admin's sign-in opens nothing", actor: ADMIN },
+    ],
+  },
+  {
+    route: "GET /waafipay/platform",
+    mounts: ["webhooks"],
+    asks: [
+      { why: "nobody signed in and no token" },
+      { why: "with the platform's token and no reference", query: `token=${CALLBACK.platform}` },
+      { why: "a Company's token", query: `token=${CALLBACK.token}` },
+      { why: "bad input: a token nobody has", query: "token=none" },
+      { why: "the platform's own staff without the token", actor: PLATFORM },
     ],
   },
 ];

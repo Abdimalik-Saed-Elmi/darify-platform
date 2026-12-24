@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T02:43:29.897Z",
+  "takenAt": "2026-12-24T03:02:59.649Z",
   "totals": {
-    "registrations": 630,
+    "registrations": 628,
     "byMethod": {
       "GET": 453,
-      "POST": 115,
+      "POST": 113,
       "PUT": 28,
       "DELETE": 19,
       "PATCH": 15
     },
     "reads": 453,
-    "writes": 177,
+    "writes": 175,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1225,8 +1225,6 @@
     "POST /api/v1/utility/bills/bulk",
     "POST /api/v1/utility/units/:unitId/send-pending-statement",
     "POST /api/v1/webhooks/hormuud/dlr",
-    "POST /api/v1/webhooks/waafipay/callback",
-    "POST /api/v1/webhooks/waafipay/platform",
     "PUT /api/v1/admin/hrm/allowances/:allowanceId",
     "PUT /api/v1/admin/hrm/deductions/:deductionId",
     "PUT /api/v1/admin/hrm/payrolls/:payrollId",
@@ -4244,6 +4242,26 @@
     },
     {
       "route": "POST /api/v1/utility/settings/whatsapp/web/disconnect",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/webhooks/waafipay/callback",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/webhooks/waafipay/callback",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/webhooks/waafipay/platform",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/webhooks/waafipay/platform",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     }

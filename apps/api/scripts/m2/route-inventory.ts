@@ -52,8 +52,11 @@ function die(why: string, detail: unknown = null): never {
  * The mounts, copied from src/index.ts's own `app.use` calls rather than guessed. If index.ts gains
  * a router and this list does not, the inventory under-reports — so the count is checked against a
  * grep of index.ts at the end, and a mismatch is a refusal, not a warning.
+ *
+ * null in place of the router file: the mount has no Express router left (ADR-060). It is not walked on Express, and the
+ * routes NestJS serves are still placed under its path. A file that is named and does not load is still a failure.
  */
-const MOUNTS: Array<[string, string]> = [
+const MOUNTS: Array<[string, string | null]> = [
   ["/api/v1/auth", "@/routes/authRoutes"],
   ["/api/v1/settings", "@/routes/settings/settings.Routes"],
   ["/api/v1/global", "@/routes/global"],
@@ -63,8 +66,8 @@ const MOUNTS: Array<[string, string]> = [
   ["/api/v1/property-owner", "@/routes/property-owner/PropertyOwner.Routes"],
   ["/api/v1/utility", "@/routes/utility/index"],
   ["/api/v1/webhooks/hormuud", "@/routes/public/hormuudWebhook.routes"],
-  ["/api/v1/webhooks/waafipay", "@/routes/public/waafipayWebhook.routes"],
-  ["/api/v1/webhooks/waafipay/platform", "@/routes/public/waafipayPlatformWebhook.routes"],
+  ["/api/v1/webhooks/waafipay", null],
+  ["/api/v1/webhooks/waafipay/platform", null],
 ];
 
 /**
@@ -103,6 +106,7 @@ async function main(): Promise<void> {
   const failures: Array<{ mount: string; module: string; why: string }> = [];
 
   for (const [mount, mod] of MOUNTS) {
+    if (mod === null) continue;
     let router: unknown;
     try {
       const imported = (await import(mod)) as { default?: unknown };
