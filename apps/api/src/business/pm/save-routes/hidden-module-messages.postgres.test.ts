@@ -1,6 +1,7 @@
 /**
  * THE MESSAGES OF A MODULE THAT IS SWITCHED OFF ARE IN NO LIST OF A COMPANY'S SMS, ON A REAL POSTGRESQL, through the real gateway:
- * the communication monitor and the list of batches, as the list of messages has it. Switched on again, they are all there.
+ * the communication monitor, the list of batches, the analytics, a manager's summary, the alerts and the reports, as the list
+ * of messages has it. Switched on again, they are all there.
  *
  * The rows are src/test-support/reports-and-portals-seed.ts and, of the association Module, a levy reminder that failed, a batch of
  * two reminders to Hodan, and a batch of Hodan that holds one reminder and one message of property management.
@@ -23,16 +24,28 @@ const LEVIES = Object.values(LEVY);
 async function withLevyReminders(app: SaveRouteApp): Promise<void> {
   await seed(app);
   const by = { company_id: C, building_id: HODAN, created_by_id: ADMIN.id };
-  for (const [id, date] of [[OF_LEVIES, "2026-12-11"], [MIXED, "2026-12-12"], [EMPTY, "2026-12-13"]] as const) {
+  for (const [id, date] of [[OF_LEVIES, "2026-12-06"], [MIXED, "2026-12-07"], [EMPTY, "2026-12-08"]] as const) {
     await app.insert("sms_batch", { ...by, id, message_body: "Your levy is due", sender_id_snapshot: "HAMAR", recipient_scope: "BUILDING_TENANTS", recipient_count: 2, created_at: day(date) });
   }
   for (const [id, batch_id, related_entity_type, status, date] of [
-    [LEVY.alone, null, "ASSOC_ASSOCIATION", "FAILED", "2026-12-14"], [LEVY.first, OF_LEVIES, "ASSOC_ASSOCIATION", "DELIVERED", "2026-12-11"],
-    [LEVY.second, OF_LEVIES, "ASSOC_ASSOCIATION", "FAILED", "2026-12-11"], [LEVY.mixed, MIXED, "ASSOC_ASSOCIATION", "DELIVERED", "2026-12-12"], [RENT, MIXED, "INVOICE", "DELIVERED", "2026-12-12"],
+    [LEVY.alone, null, "ASSOC_ASSOCIATION", "FAILED", "2026-12-09"], [LEVY.first, OF_LEVIES, "ASSOC_ASSOCIATION", "DELIVERED", "2026-12-06"],
+    [LEVY.second, OF_LEVIES, "ASSOC_ASSOCIATION", "FAILED", "2026-12-06"], [LEVY.mixed, MIXED, "ASSOC_ASSOCIATION", "DELIVERED", "2026-12-07"], [RENT, MIXED, "INVOICE", "DELIVERED", "2026-12-07"],
   ] as const) {
     await app.insert("sms_message", { ...by, id, batch_id, related_entity_type, status, to_phone: "252615550100", body: "Your levy is due", sender_id: "HAMAR", source: "AUTOMATION", created_at: day(date) });
   }
 }
+
+/** Every other read that lists or counts the messages of a Company, the last quarter where it takes days. */
+const QUARTER = "from=2026-10-01&to=2026-12-31";
+const REPORTS = ["sms-delivery", "sms-failed", "sms-by-building", "sms-export"];
+const READS: Array<[string, Actor]> = [
+  ["/admin/sms/analytics?days=40", ADMIN],
+  ["/manager/sms/analytics?days=40", MANAGER],
+  ["/manager/communication", MANAGER],
+  ["/admin/communication/alerts", ADMIN],
+  ...REPORTS.map((report): [string, Actor] => [`/admin/reports/communication/${report}?${QUARTER}`, ADMIN]),
+  ...REPORTS.map((report): [string, Actor] => [`/manager/reports/communication/${report}?${QUARTER}`, MANAGER]),
+];
 
 const read = async (app: SaveRouteApp, actor: Actor, path: string) => {
   const answer = await app.request(actor, "GET", path);
@@ -48,6 +61,11 @@ afterEach(() => {
   if (released === undefined) delete process.env.ENABLED_MODULES;
   else process.env.ENABLED_MODULES = released;
 });
+
+async function switchOn(app: SaveRouteApp): Promise<void> {
+  process.env.ENABLED_MODULES = "assoc";
+  await app.insert("platform_entitlements", { id: hexId(0x8909), company_id: C, capability: "assoc", source: "plan", status: "active", starts_on: day("2026-01-01"), updated_at: day("2026-11-20") });
+}
 
 proveSaveRoutes({
   name: "hidden_module_messages",
@@ -80,8 +98,7 @@ proveSaveRoutes({
     {
       title: "with the Module switched on, both hold every message and every batch",
       async run(app) {
-        process.env.ENABLED_MODULES = "assoc";
-        await app.insert("platform_entitlements", { id: hexId(0x8909), company_id: C, capability: "assoc", source: "plan", status: "active", starts_on: day("2026-01-01"), updated_at: day("2026-11-20") });
+        await switchOn(app);
         const { recent, recentFailures, recentBatches } = (await read(app, ADMIN, "/admin/communication/monitor")).data;
         expect(levies(recent)).toEqual([...LEVIES].sort());
         expect(levies(recentFailures)).toEqual([LEVY.alone, LEVY.second]);
@@ -89,5 +106,24 @@ proveSaveRoutes({
         expect(idsOf((await read(app, ADMIN, "/admin/sms/batches")).data)).toEqual([EMPTY, MIXED, OF_LEVIES, BATCH.rent]);
       },
     },
+    ...READS.map(([path, actor]) => ({
+      title: `GET ${path}: with the Module off, the answer is that of a Company that never sent its messages`,
+      async run(app: SaveRouteApp) {
+        // Five more reminders that failed this week: enough for the alert on failures.
+        for (let n = 0; n < 5; n++) {
+          await app.insert("sms_message", { id: hexId(0x9440 + n), company_id: C, building_id: HODAN, created_by_id: ADMIN.id, related_entity_type: "ASSOC_ASSOCIATION", status: "FAILED", to_phone: "252615550100", body: "Your levy is due", sender_id: "HAMAR", source: "AUTOMATION", created_at: day("2026-12-08") });
+        }
+        const answer = async () => (await app.request(actor, "GET", path)).text;
+        const off = await answer();
+        await switchOn(app);
+        const on = await answer();
+        await app.raw.$executeRawUnsafe(`DELETE FROM sms_message WHERE related_entity_type = 'ASSOC_ASSOCIATION'`);
+        await app.raw.$executeRawUnsafe(`DELETE FROM sms_batch WHERE id = '${OF_LEVIES}'`);
+        const never = await answer();
+        expect((await app.request(actor, "GET", path)).status).toBe(200);
+        expect(on).not.toBe(never);
+        expect(off).toBe(never);
+      },
+    })),
   ],
 });

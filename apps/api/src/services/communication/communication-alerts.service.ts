@@ -30,31 +30,32 @@ export async function getCommunicationAlertsForCompany(
   const prevStart = new Date(curStart);
   prevStart.setDate(prevStart.getDate() - periodDays);
 
+  const { messages: visible } = await visibleSmsWhere(companyId);
   const [curFail, curDeliv, prevFail, prevDeliv] = await Promise.all([
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: curStart, lte: curEnd },
         status: "FAILED",
       },
     }),
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: curStart, lte: curEnd },
         status: "DELIVERED",
       },
     }),
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: prevStart, lt: prevEnd },
         status: "FAILED",
       },
     }),
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: prevStart, lt: prevEnd },
         status: "DELIVERED",
       },
