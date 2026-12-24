@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T02:32:10.653Z",
+  "takenAt": "2026-12-24T02:43:29.897Z",
   "totals": {
-    "registrations": 641,
+    "registrations": 630,
     "byMethod": {
       "GET": 453,
-      "POST": 123,
-      "PUT": 30,
+      "POST": 115,
+      "PUT": 28,
       "DELETE": 19,
-      "PATCH": 16
+      "PATCH": 15
     },
     "reads": 453,
-    "writes": 188,
+    "writes": 177,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1097,7 +1097,6 @@
     "DELETE /api/v1/manager/pos/sales/:saleId",
     "DELETE /api/v1/manager/users/:userId",
     "DELETE /api/v1/utility/bills/:billId",
-    "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
     "PATCH /api/v1/admin/associations/:associationId",
     "PATCH /api/v1/admin/pos/products/:productId/batches/:batchId/cost",
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
@@ -1113,14 +1112,6 @@
     "PATCH /api/v1/manager/users/:userId/status",
     "PATCH /api/v1/manager/users/:userId/two-factor",
     "PATCH /api/v1/manager/users/:userId/unlock",
-    "POST /api/v1/admin/accounting/catch-up",
-    "POST /api/v1/admin/accounting/ledger-accounts",
-    "POST /api/v1/admin/accounting/manual-journals",
-    "POST /api/v1/admin/accounting/manual-journals/:entryId/reverse",
-    "POST /api/v1/admin/accounting/opening-balances/confirm",
-    "POST /api/v1/admin/accounting/opening-balances/reopen",
-    "POST /api/v1/admin/accounting/payments/:paymentId/split",
-    "POST /api/v1/admin/accounting/system-start/change",
     "POST /api/v1/admin/alarms/:id/seen",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
@@ -1236,8 +1227,6 @@
     "POST /api/v1/webhooks/hormuud/dlr",
     "POST /api/v1/webhooks/waafipay/callback",
     "POST /api/v1/webhooks/waafipay/platform",
-    "PUT /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
-    "PUT /api/v1/admin/accounting/settings",
     "PUT /api/v1/admin/hrm/allowances/:allowanceId",
     "PUT /api/v1/admin/hrm/deductions/:deductionId",
     "PUT /api/v1/admin/hrm/payrolls/:payrollId",
@@ -1269,6 +1258,11 @@
   ],
   "nestServed": [
     {
+      "route": "POST /api/v1/admin/accounting/catch-up",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/accounting/chart",
       "servedBy": "nest",
       "counted": "reads"
@@ -1284,9 +1278,24 @@
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/admin/accounting/ledger-accounts",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/accounting/manual-journals",
@@ -1294,9 +1303,34 @@
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/admin/accounting/manual-journals",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/accounting/manual-journals/:entryId/reverse",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/accounting/opening-balances",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/accounting/opening-balances/confirm",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/accounting/opening-balances/reopen",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/accounting/payments/:paymentId/split",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/accounting/reports/balance-sheet",
@@ -1329,9 +1363,19 @@
       "counted": "reads"
     },
     {
+      "route": "PUT /api/v1/admin/accounting/settings",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/accounting/split-problems",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/accounting/system-start/change",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/accounting/system-start/change-preview",

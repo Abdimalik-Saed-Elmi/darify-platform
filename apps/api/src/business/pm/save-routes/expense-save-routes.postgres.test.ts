@@ -1,5 +1,5 @@
 /**
- * THE SAVE ROUTES OF EXPENSES, INVOICES, OWNER INVOICES AND ACCOUNTING STILL ON EXPRESS, ON A REAL POSTGRESQL.
+ * THE SAVE ROUTES OF EXPENSES, INVOICES, OWNER INVOICES AND ACCOUNTING ON A REAL POSTGRESQL.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
  * mount that serves it. After the cases, `also` proves what takes more than one request: an edit undoes the old figures

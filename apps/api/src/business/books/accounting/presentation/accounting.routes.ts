@@ -2,8 +2,7 @@
  * The paths NestJS serves for the books, written ONCE. The controller registers them and the composition root
  * (src/routes/nest/binders/accounting.ts) puts the admin mount's legacy guard chain in front of exactly these paths.
  *
- * The admin mount only: building managers have no access to accounting. The saves of /accounting are still Express's
- * (src/routes/admin/accounting/Accounting.Routes.ts).
+ * The admin mount only: building managers have no access to accounting.
  */
 export const ACCOUNTING_READ_ROUTES = {
   SETTINGS: "api/v1/admin/accounting/settings",
@@ -23,4 +22,19 @@ export const ACCOUNTING_READ_ROUTES = {
   EXPENSES_BREAKDOWN: "api/v1/admin/accounting/reports/expenses",
   TRIAL_BALANCE: "api/v1/admin/accounting/reports/trial-balance",
   HEALTH_CHECK: "api/v1/admin/accounting/reports/health-check",
+} as const;
+
+/** The saves, each with its method in ./accounting-writes.controller.ts and in the binder. */
+export const ACCOUNTING_WRITE_ROUTES = {
+  SETTINGS: "api/v1/admin/accounting/settings",
+  CATCH_UP: "api/v1/admin/accounting/catch-up",
+  SYSTEM_START_CHANGE: "api/v1/admin/accounting/system-start/change",
+  PAYMENT_SPLIT: "api/v1/admin/accounting/payments/:paymentId/split",
+  LEDGER_ACCOUNTS: "api/v1/admin/accounting/ledger-accounts",
+  LEDGER_ACCOUNT_BY_ID: "api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
+  LEDGER_ACCOUNT_OPENING: "api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
+  MANUAL_JOURNALS: "api/v1/admin/accounting/manual-journals",
+  MANUAL_JOURNAL_REVERSE: "api/v1/admin/accounting/manual-journals/:entryId/reverse",
+  OPENING_BALANCES_CONFIRM: "api/v1/admin/accounting/opening-balances/confirm",
+  OPENING_BALANCES_REOPEN: "api/v1/admin/accounting/opening-balances/reopen",
 } as const;

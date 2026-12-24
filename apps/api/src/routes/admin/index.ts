@@ -22,7 +22,6 @@ import financialRoutes from "./financial/Financial.Routes";
 import hrmRoutes from "./hrm/Hrm.Routes";
 import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
-import accountingRoutes from "./accounting/Accounting.Routes";
 import salesRoutes from "./sales/Sales.Routes";
 import associationRoutes from "./association/Association.Routes";
 import assocLevyRoutes from "./assoc/Levy.Routes";
@@ -152,8 +151,7 @@ adminRoutes.use("/pos", posRoutes);
 // ADR-060: GET /financial/owner-payments is served by NestJS (src/business/pm/owner-payments).
 adminRoutes.use("/financial", financialRoutes);
 adminRoutes.use("/hrm", hrmRoutes);
-// The books (Chart of Accounts, Manual Journals, Books Start Date) — admins only
-adminRoutes.use("/accounting", accountingRoutes);
+// ADR-060: the books, /accounting (admins only), are served by NestJS, every route of them (src/business/books/accounting).
 // Association Management (brief 8 section C), behind the assoc module switch.
 adminRoutes.use("/assoc", assocLevyRoutes);
 // ----- brief 8 section D -----
