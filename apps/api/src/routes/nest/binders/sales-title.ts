@@ -23,8 +23,7 @@ export const salesTitleModule = () => SalesTitleModule.register();
  * #194 (P2-15): sales' title chain and inventory items - the six no-money writes and the five reads of Sales.Routes.ts
  * (a Unit's inventory periods, its attach and detach) and Title.Routes.ts (the rules, a Unit's chain, a chain, its
  * completeness, and the chain's create, edit, owner and evidence). Each pair bound EXACTLY ONCE, HEAD not of its own.
- * The listings and the title holds (the double-sale check, its resolution and the holds' reads) decide money and stay
- * on Express.
+ * The listings and the title holds (the double-sale check, its resolution and the holds' reads) are ./sales.ts's (ADR-060).
  */
 export const SALES_INVENTORY_ROUTES: BoundRoute[] = [
   { path: SALES_INVENTORY_ITEMS_ROUTE, method: RequestMethod.GET },

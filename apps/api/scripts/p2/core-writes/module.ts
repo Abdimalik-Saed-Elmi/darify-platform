@@ -25,8 +25,6 @@ import adminRoutes from "@/routes/admin";
 import managerRoutes from "@/routes/manager/Manager.Routes";
 import globalRoutes from "@/routes/global";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
-import salesRoutes from "@/routes/admin/sales/Sales.Routes";
-import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import utilityRoutes from "@/routes/utility";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
@@ -53,9 +51,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // /global/selling on Express reddens the gate.
   // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
   // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
-  // other write on the two shared routers are carved out below, each with its reason.
+  // other write on the association router are carved out below, each with its reason. ADR-060: Sales.Routes.ts is deleted, its
+  // writes are served by NestJS (src/business/sales/listings); sales-save-routes.postgres.test.ts proves them.
   ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
-  ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
   // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
   // are deleted - every maintenance-request route is served by NestJS (src/business/pm/maintenance). Their fifteen writes
   // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
@@ -71,9 +69,8 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #194 (P2-15, plan 03 slice 4): sales' title chain router (/sales/title). Its four no-money writes (a Unit's chain,
   // its location, an owner, a piece of evidence) and the inventory-item attach and detach on Sales.Routes.ts were walked
   // here at the pin, and observations.json keeps what each was observed to change (SI1, SI2, ST1-ST4); all six are
-  // served by NestJS now (src/business/sales/title-chain). The router stays walked: the two holds that decide whether a sale
-  // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
-  ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
+  // served by NestJS now (src/business/sales/title-chain). ADR-060: Title.Routes.ts is deleted too, the double-sale check and
+  // the holds that decide whether a sale may close are served by NestJS (src/business/sales/title-holds).
   // #205 (P3 M01, cash and bank core): the /financial router, on both mounts (src/routes/admin/index.ts `/financial`,
   // Manager.Routes.ts `/financial`). Books', not core's - walked here at the pin because the write comparator takes every
   // route's declared model set from this inventory (run.ts INVENTORY), as #153 walked `/selling`. Its nine Cash & Bank
@@ -129,25 +126,14 @@ const NOT_A_DOOR = "on a door's router but not a building door: the business's o
 export const CARVED_OUT: Record<string, string> = {
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
   // that matches no registration is a failure of the gate.
-  // #110: the doors' money writes that stay on Express (classification.md rows 8, 12, 14-15).
+  // #110: the doors' money writes that stay on Express (classification.md rows 8, 12).
   "POST /api/v1/admin/associations/buildings/:buildingId/attachment": `${DOOR_MONEY} row 8: writes the Participation Quota schedule levies are apportioned by)`,
   "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end": `${DOOR_MONEY} row 12: closes the quota schedule)`,
-  "POST /api/v1/admin/sales/buildings/:buildingId/attachment": `${DOOR_MONEY} row 14, TERM: writes costMinor, askingPriceMinor and currency)`,
-  "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment": `${DOOR_MONEY} row 15, TERM: amends costMinor and askingPriceMinor)`,
-  // #110: the other writes on the two shared routers (Association.Routes.ts, Sales.Routes.ts).
+  // #110: the other writes on the shared router (Association.Routes.ts).
   "POST /api/v1/admin/associations": `${NOT_A_DOOR} (Association.Routes.ts: create an Association)`,
   "POST /api/v1/admin/associations/quota-preview": `${NOT_A_DOOR} (Association.Routes.ts: the quota tool's preview)`,
   "PATCH /api/v1/admin/associations/:associationId": `${NOT_A_DOOR} (Association.Routes.ts: amend an Association)`,
   "POST /api/v1/admin/associations/:associationId/membership": `${NOT_A_DOOR} (Association.Routes.ts: the membership and quota schedule, money)`,
-  "POST /api/v1/admin/sales/listings": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing, with its price)`,
-  "PATCH /api/v1/admin/sales/listings/:listingId": `${NOT_A_DOOR} (Sales.Routes.ts: amend a Listing)`,
-  "POST /api/v1/admin/sales/listings/:listingId/state": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing's state)`,
-  // #194 (P2-15): the two title holds decide whether a sale may close: doubtful, so money (plan 03 section 2, "Sales,
-  // outside the doors"). Phase 3.
-  "POST /api/v1/admin/sales/title/deals/:dealId/double-sale":
-    "money, Phase 3 (plan 03 section 2): a Deal's closing check, which raises the hold that decides whether the sale may close (Title.Routes.ts)",
-  "POST /api/v1/admin/sales/title/holds/:holdId/resolve":
-    "money, Phase 3 (plan 03 section 2): clears or upholds the hold that decides whether a sale may close (Title.Routes.ts)",
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */

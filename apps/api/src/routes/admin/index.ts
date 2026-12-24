@@ -2,13 +2,13 @@ import { Router } from "express";
 
 import { authenticate, authorize } from "../../middlewares/auth";
 import { requireWritableCompany } from "../../middlewares/company-access";
+import { requireModule } from "../../middlewares/module-switch";
 import { UserRole } from "@prisma/client";
 
 // Import the route modules
 
 
 import financialRoutes from "./financial/Financial.Routes";
-import salesRoutes from "./sales/Sales.Routes";
 import associationRoutes from "./association/Association.Routes";
 import assocLevyRoutes from "./assoc/Levy.Routes";
 // ----- brief 8 section E -----
@@ -16,8 +16,6 @@ import associationStatementRoutes from "./association/AssociationStatement.Route
 // ----- brief 8 section D -----
 import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
 import salesDealRoutes from "./sales/Deal.Routes";
-// ----- brief 8 section H -----
-import salesTitleRoutes from "./sales/Title.Routes";
 
 
 const adminRoutes = Router();
@@ -135,13 +133,11 @@ adminRoutes.use("/associations/:associationId", levyPaymentRoutes);
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of them.
 // ADR-060: /reports is served by NestJS, every route of it (src/routes/nest/binders/reports.ts).
 // ADR-060: /automation is served by NestJS (src/platform/automation), every route of it.
-// Real Estate sales (brief 8 F), behind the sales module switch (Sales.Routes.ts)
-adminRoutes.use("/sales", salesRoutes);
+// ADR-060: Real Estate sales is served by NestJS (src/routes/nest/binders/sales.ts) but for what a Deal does with its deposit and
+// its end, below. The sales module switch stays in front of every /sales path, so an unknown one answers 403 before the 404, as before.
+adminRoutes.use("/sales", requireModule("sales"));
 // Real Estate: sale Deals (brief 8 G), behind the sales module switch
 adminRoutes.use("/sales/deals", salesDealRoutes);
-// ----- brief 8 section H -----
-// Title evidence and double-sale holds, behind the sales module switch (requireModule in the router).
-adminRoutes.use("/sales/title", salesTitleRoutes);
 // ----- brief 9 SW -----
 // Layer 2: the Company administrator grants Modules to its own users, within its Entitlement.
 // ADR-060: /module-access is served by NestJS (src/platform/entitlements), every route of it.
