@@ -8,7 +8,6 @@ import {
   getManagerCommunication,
   getManagerDashboard,
 } from "@/controller/manager/ManagerController";
-import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinancialsController";
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
@@ -26,7 +25,7 @@ router.use(requireManagerScope);
 
 router.get("/dashboard", getManagerDashboard);
 router.get("/communication", getManagerCommunication);
-router.get("/financials", getManagerFinancialsOverview);
+// ADR-060: GET /financials is served by NestJS (src/business/pm/manager-financials).
 
 router.use("/users", companyUsersRoutes);
 

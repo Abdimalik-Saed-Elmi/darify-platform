@@ -9,11 +9,12 @@ import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
-import { requireManagerScope } from "@/utils/manager-scope";
 import { getTenantInvoice, getTenantWaafiPaymentStatus, listTenantInvoices, listTenantPayments } from "@/controller/tenant/TenantInvoiceController";
 import { getPropertyOwnerFinancialsOverview } from "@/controller/property-owner/PropertyOwnerFinancialsController";
 import { getMyOwnerInvoice, getMyOwnerInvoicePayment, getOwnerPortalPdfContext, listMyOwnerInvoicePayments, listMyOwnerInvoices } from "@/controller/property-owner/PropertyOwnerInvoiceController";
-import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinancialsController";
+
+// ADR-060: GET /manager/financials is served by NestJS (src/business/pm/manager-financials).
+export const ported = ["GET /api/v1/manager/financials"] as const;
 
 export function mount(app: Express): void {
   /*
@@ -47,13 +48,5 @@ export function mount(app: Express): void {
   propertyOwner.get("/owner-invoice-payments/:paymentId", getMyOwnerInvoicePayment);
   propertyOwner.get("/pdf-context", getOwnerPortalPdfContext);
   app.use("/api/v1/property-owner", propertyOwner);
-
-  // manager: Manager.Routes.ts:59-62 then :66.
-  const manager = Router();
-  manager.use(requireWritableCompany);
-  manager.use(checkRole([UserRole.MANAGER]));
-  manager.use(requireManagerScope);
-  manager.get("/financials", getManagerFinancialsOverview);
-  app.use("/api/v1/manager", manager);
   return;
 }

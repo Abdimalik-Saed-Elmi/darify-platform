@@ -1,11 +1,12 @@
 import { Module, type DynamicModule } from "@nestjs/common";
-import { adminCancelWaafiPayment, adminGetWaafiPaymentStatus, adminPayInvoiceWaafi, adminSettleWaafiPayment } from "@/controller/admin/financial/WaafiPayInvoiceController";
+import { adminCancelWaafiPayment, adminGetWaafiPaymentStatus, adminPayInvoiceWaafi, adminSettleWaafiPayment, getWaafiPayAvailability } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { INVOICE_REGISTER } from "./application/invoice-register";
 import { INVOICE_WRITE_HANDLERS, type InvoiceWriteHandlers } from "./application/invoice-writes";
 import { autoGenerateInvoices, bulkInvoiceGenerate, createInvoice, updateInvoice } from "./infrastructure/invoice-write-handlers";
 import { ServiceInvoiceRegister } from "./infrastructure/service.invoice-register";
 import { InvoiceWritesController } from "./presentation/invoice-writes.controller";
 import { InvoicesController } from "./presentation/invoices.controller";
+import { WaafiPayAvailabilityController } from "./presentation/waafipay-availability.controller";
 
 /** The handlers of the writes, bound to the port by token. */
 export const invoiceWriteHandlers: InvoiceWriteHandlers = {
@@ -17,6 +18,7 @@ export const invoiceWriteHandlers: InvoiceWriteHandlers = {
   adminGetWaafiPaymentStatus,
   adminCancelWaafiPayment,
   adminSettleWaafiPayment,
+  getWaafiPayAvailability,
 } as unknown as InvoiceWriteHandlers;
 
 /**
@@ -28,7 +30,7 @@ export class InvoicesModule {
   static register(): DynamicModule {
     return {
       module: InvoicesModule,
-      controllers: [InvoicesController, InvoiceWritesController],
+      controllers: [InvoicesController, InvoiceWritesController, WaafiPayAvailabilityController],
       providers: [
         { provide: INVOICE_REGISTER, useClass: ServiceInvoiceRegister },
         { provide: INVOICE_WRITE_HANDLERS, useValue: invoiceWriteHandlers },

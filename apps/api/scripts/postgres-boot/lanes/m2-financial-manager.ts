@@ -35,6 +35,8 @@ export const ported = [
   "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId",
   "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
   "GET /api/v1/manager/financial/owner-payments",
+  // and whether WaafiPay is set up (src/business/pm/invoices)
+  "GET /api/v1/manager/financial/waafipay/availability",
 ] as const;
 
 export function mount(app: Express): void {
