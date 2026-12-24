@@ -8,7 +8,6 @@
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import type { Express } from "express";
-import globalBillingRoutes from "@/routes/global/billingRoutes";
 
 /*
  * #163: the two maintenance-request reads of /admin/buildings/:buildingId this lane compares are served by NestJS
@@ -40,9 +39,13 @@ export const ported = [
   "GET /api/v1/global/company/analytics/:id",
   "GET /api/v1/global/company/analytics",
   "GET /api/v1/global/company/branches/:id",
+  // ADR-060: the reads of what the platform bills a Company (src/platform/billing/company-billing).
+  "GET /api/v1/global/companies/billing",
+  "GET /api/v1/global/companies/billing/settings",
+  "GET /api/v1/global/companies/:id/memberships",
 ] as const;
 
-export function mount(app: Express): void {
+export function mount(_app: Express): void {
   /*
    * M2 lane `m2-core-admin`, PORTED BY TICKET 66 from origin/m2-core-admin-retake-0735 (6002c6a3): each
    * router mounted DIRECTLY on the app, with no portal-level middleware (only `authenticate` is
@@ -58,7 +61,7 @@ export function mount(app: Express): void {
 
   // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.
 
-  app.use("/api/v1/global/companies", globalBillingRoutes);
+  // ADR-060: /global/companies is served by NestJS; see `ported`.
 
   // ADR-060: /global/company is served by NestJS; see `ported`.
 }

@@ -4,6 +4,7 @@ import { alarmsBinder } from "./alarms";
 import { auditLogBinder } from "./audit-log";
 import { automationBinder } from "./automation";
 import { companiesBinder } from "./companies";
+import { companyBillingBinder } from "./company-billing";
 import { platformSettingsBinder } from "./platform-settings";
 import { platformUsersBinder } from "./platform-users";
 import { companyUsersBinder } from "./company-users";
@@ -23,4 +24,5 @@ export const LANE_4_BINDERS: readonly AreaBinder[] = [
   companiesBinder, // platform staff's Companies, global mount only
   platformUsersBinder, // platform staff's logins, global mount only
   platformSettingsBinder, // Module switches, system settings and e-mail templates, global mount only
+  companyBillingBinder, // what the platform bills a Company, global mount only
 ];

@@ -156,6 +156,16 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
     }
   });
 
+  /* ADR-060: GET /global/payments/export also matches GET /global/payments/:id, of the same binder (company-billing.ts). */
+  it("GET and HEAD on /global/payments/export run the global chain once, though /global/payments/:id matches it too", async () => {
+    for (const method of ["GET", "HEAD"]) {
+      const path = "/api/v1/global/payments/export";
+      const before = passing.order.length;
+      await fetch(`${passing.base}${path}`, { method });
+      expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+    }
+  });
+
   it("PUT and DELETE on /pos/products/categories are /pos/products/:productId and still meet the admin chain", async () => {
     for (const method of ["PUT", "DELETE"]) {
       const path = "/api/v1/admin/pos/products/categories";
