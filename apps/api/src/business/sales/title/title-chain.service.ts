@@ -24,6 +24,7 @@ import { signDocumentUrls } from "@/business/core/document/document.service";
 // ----- end brief 9 AC -----
 import { appendUnitEvent } from "@/business/core/unit-history.service";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/utils/errors";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { scoreTitleChain, type ChainForScore, type CompletenessResult } from "./title-completeness";
 import { assertSalesRecordInScope, type SalesRecordScope } from "../record-scope";
 import { countryBox, MAX_COORDINATE_DECIMALS, typedDecimals, validCoordinates, withinCountry } from "./title-match-rules";
@@ -372,7 +373,7 @@ export async function recordSaleOnTitleChain(
   if (!last) throw new ConflictError("The unit's title chain has no owner, so the sale cannot be recorded on it; the sale is not closed");
   if (!last.relinquishedOn) {
     const ended = await db.titleLink.updateMany({
-      where: { id: last.id, OR: [{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }] },
+      where: { id: last.id, OR: nullOrUnsetArms("relinquishedOn", "TitleLink") },
       data: { relinquishedOn: input.closedOn, relinquishedOnPrecision: "DAY" },
     });
     if (ended.count === 1) {
