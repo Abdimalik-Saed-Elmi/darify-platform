@@ -1046,7 +1046,7 @@ export const deleteTenant = async (req: Request, res: Response) => {
     }
     if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
-    const activeBinding = await prisma.leaseTenant.findFirst({
+    const activeBindings = await prisma.leaseTenant.findMany({
       where: {
         tenantId,
         isDeleted: false,
@@ -1057,9 +1057,15 @@ export const deleteTenant = async (req: Request, res: Response) => {
           companyId,
         },
       },
+      select: { lease: { select: { unit: { select: { buildingId: true } } } } },
     });
 
-    if (activeBinding) {
+    if (activeBindings.length) {
+      // A manager is told of an active lease only when one is in his own Buildings.
+      const managedBuildingIds = req.managerScope?.buildingIds;
+      if (managedBuildingIds && !activeBindings.some(({ lease }) => !!lease.unit.buildingId && managedBuildingIds.includes(lease.unit.buildingId))) {
+        return res.status(403).json({ success: false, error: "You cannot delete this tenant" });
+      }
       return res.status(400).json({
         success: false,
         error: "Cannot delete tenant with an active lease",
