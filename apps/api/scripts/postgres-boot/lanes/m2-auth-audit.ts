@@ -9,10 +9,9 @@ import type { Express } from "express";
 
 /**
  * ADR-060: the public reservation link is served by NestJS (src/business/pm/reservation). serve-aggregate.ts serves it
- * through the production composition root, so - unlike the reads mounted below - its own limiter is in front of it (60
- * requests in 15 minutes from one address). So are the reads of the audit log, on both mounts (src/platform/audit-log), and
- * the reads of sign-in (src/platform/sign-in). Of these, /profile takes the harness's header step for its JWT check; /check has
- * its own optionalAuth, which the root gives no other step for, so it answers there that nobody is signed in.
+ * through the production composition root, so its own limiter is in front of it; the harness gives each read an address of
+ * its own, so no run meets it. So are the reads of the audit log, on both mounts (src/platform/audit-log), and
+ * the reads of sign-in (src/platform/sign-in). Who asks is read from the harness's headers for each of them, as before.
  */
 export const ported = [
   "GET /api/v1/auth/check",
