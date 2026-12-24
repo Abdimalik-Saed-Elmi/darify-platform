@@ -1,0 +1,3269 @@
+{
+  "admin | GET /sales/deals | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000160e",
+          "companyId": "000000000000000000000d1c",
+          "listingId": "00000000000000000000150e",
+          "unitId": "00000000000000000000130e",
+          "buyerPersonId": "000000000000000000003308",
+          "sellerPersonId": "000000000000000000003307",
+          "state": "OFFER",
+          "offerPriceMinor": 9500000,
+          "agreedPriceMinor": null,
+          "currency": "USD",
+          "depositMinor": 0,
+          "depositAccountId": null,
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": null,
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-06T00:00:00.000Z",
+          "version": 0,
+          "createdById": "00000000000000000000a306",
+          "createdAt": "2026-11-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/deals | another Company's listing's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /sales/deals | bad input: a state that is none": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Failed to list deals"
+    }
+  },
+  "admin | GET /sales/deals | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/deals | one Unit's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001609",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001509",
+          "unitId": "000000000000000000001309",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "CLOSED",
+          "offerPriceMinor": 9600000,
+          "agreedPriceMinor": null,
+          "currency": "USD",
+          "depositMinor": 0,
+          "depositAccountId": null,
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": null,
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-07T00:00:00.000Z",
+          "version": 0,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-07T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/deals | one listing's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001604",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001504",
+          "unitId": "000000000000000000001304",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "OFFER",
+          "offerPriceMinor": 9000000,
+          "agreedPriceMinor": null,
+          "currency": "USD",
+          "depositMinor": 0,
+          "depositAccountId": null,
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": null,
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-01T00:00:00.000Z",
+          "version": 0,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/deals | one state": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001608",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001508",
+          "unitId": "000000000000000000001308",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "CLOSING",
+          "offerPriceMinor": 9400000,
+          "agreedPriceMinor": 9400000,
+          "currency": "USD",
+          "depositMinor": 300000,
+          "depositAccountId": "000000000000000000008311",
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": "2026-11-15T00:00:00.000Z",
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-25T00:00:00.000Z",
+          "version": 2,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-05T00:00:00.000Z",
+          "updatedAt": "<the real clock>"
+        },
+        {
+          "id": "000000000000000000001606",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001506",
+          "unitId": "000000000000000000001306",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "CLOSING",
+          "offerPriceMinor": 9200000,
+          "agreedPriceMinor": 9200000,
+          "currency": "USD",
+          "depositMinor": 800000,
+          "depositAccountId": "000000000000000000008311",
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": "2026-11-15T00:00:00.000Z",
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-25T00:00:00.000Z",
+          "version": 2,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-03T00:00:00.000Z",
+          "updatedAt": "<the real clock>"
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/deals | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001609",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001509",
+          "unitId": "000000000000000000001309",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "CLOSED",
+          "offerPriceMinor": 9600000,
+          "agreedPriceMinor": null,
+          "currency": "USD",
+          "depositMinor": 0,
+          "depositAccountId": null,
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": null,
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-07T00:00:00.000Z",
+          "version": 0,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-07T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000001608",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001508",
+          "unitId": "000000000000000000001308",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "CLOSING",
+          "offerPriceMinor": 9400000,
+          "agreedPriceMinor": 9400000,
+          "currency": "USD",
+          "depositMinor": 300000,
+          "depositAccountId": "000000000000000000008311",
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": "2026-11-15T00:00:00.000Z",
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-25T00:00:00.000Z",
+          "version": 2,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-05T00:00:00.000Z",
+          "updatedAt": "<the real clock>"
+        },
+        {
+          "id": "000000000000000000001607",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001507",
+          "unitId": "000000000000000000001307",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "OFFER",
+          "offerPriceMinor": 9300000,
+          "agreedPriceMinor": null,
+          "currency": "USD",
+          "depositMinor": 0,
+          "depositAccountId": null,
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": null,
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-04T00:00:00.000Z",
+          "version": 0,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-04T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "000000000000000000001606",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001506",
+          "unitId": "000000000000000000001306",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "CLOSING",
+          "offerPriceMinor": 9200000,
+          "agreedPriceMinor": 9200000,
+          "currency": "USD",
+          "depositMinor": 800000,
+          "depositAccountId": "000000000000000000008311",
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": "2026-11-15T00:00:00.000Z",
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-25T00:00:00.000Z",
+          "version": 2,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-03T00:00:00.000Z",
+          "updatedAt": "<the real clock>"
+        },
+        {
+          "id": "000000000000000000001605",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001505",
+          "unitId": "000000000000000000001305",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "RESERVATION",
+          "offerPriceMinor": 9100000,
+          "agreedPriceMinor": 9100000,
+          "currency": "USD",
+          "depositMinor": 500000,
+          "depositAccountId": "000000000000000000008311",
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": "2026-11-15T00:00:00.000Z",
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "version": 1,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-02T00:00:00.000Z",
+          "updatedAt": "<the real clock>"
+        },
+        {
+          "id": "000000000000000000001604",
+          "companyId": "000000000000000000000c1c",
+          "listingId": "000000000000000000001504",
+          "unitId": "000000000000000000001304",
+          "buyerPersonId": "000000000000000000003302",
+          "sellerPersonId": "000000000000000000003301",
+          "state": "OFFER",
+          "offerPriceMinor": 9000000,
+          "agreedPriceMinor": null,
+          "currency": "USD",
+          "depositMinor": 0,
+          "depositAccountId": null,
+          "depositPaymentMethodId": null,
+          "depositReceivedAt": null,
+          "depositOutcome": null,
+          "depositSettledAt": null,
+          "depositSettledAccountId": null,
+          "stateChangedAt": "2026-11-01T00:00:00.000Z",
+          "version": 0,
+          "createdById": "00000000000000000000a301",
+          "createdAt": "2026-11-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/deals | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/deals | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/deals | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | one closed, with its paper": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000001609",
+        "companyId": "000000000000000000000c1c",
+        "listingId": "000000000000000000001509",
+        "unitId": "000000000000000000001309",
+        "buyerPersonId": "000000000000000000003302",
+        "sellerPersonId": "000000000000000000003301",
+        "state": "CLOSED",
+        "offerPriceMinor": 9600000,
+        "agreedPriceMinor": null,
+        "currency": "USD",
+        "depositMinor": 0,
+        "depositAccountId": null,
+        "depositPaymentMethodId": null,
+        "depositReceivedAt": null,
+        "depositOutcome": null,
+        "depositSettledAt": null,
+        "depositSettledAccountId": null,
+        "stateChangedAt": "2026-11-07T00:00:00.000Z",
+        "version": 0,
+        "createdById": "00000000000000000000a301",
+        "createdAt": "2026-11-07T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "events": [
+          {
+            "id": "000000000000000000001609",
+            "companyId": "000000000000000000000c1c",
+            "dealId": "000000000000000000001609",
+            "kind": "TRANSITION",
+            "fromState": "LISTED",
+            "toState": "OFFER",
+            "occurredAt": "2026-11-07T00:00:00.000Z",
+            "byUserId": "00000000000000000000a301",
+            "note": null,
+            "facts": {
+              "effect": "NONE",
+              "offerPriceMinor": 9600000
+            },
+            "createdAt": "2026-11-07T00:00:00.000Z"
+          }
+        ],
+        "documents": [
+          {
+            "id": "000000000000000000008411",
+            "companyId": "000000000000000000000c1c",
+            "dealId": "000000000000000000001609",
+            "documentId": "000000000000000000008411",
+            "kind": "TRANSFER_DEED",
+            "byUserId": "00000000000000000000a301",
+            "attachedAt": "2026-11-09T00:00:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /sales/deals/:dealId | one that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | one with a deposit held": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000001606",
+        "companyId": "000000000000000000000c1c",
+        "listingId": "000000000000000000001506",
+        "unitId": "000000000000000000001306",
+        "buyerPersonId": "000000000000000000003302",
+        "sellerPersonId": "000000000000000000003301",
+        "state": "CLOSING",
+        "offerPriceMinor": 9200000,
+        "agreedPriceMinor": 9200000,
+        "currency": "USD",
+        "depositMinor": 800000,
+        "depositAccountId": "000000000000000000008311",
+        "depositPaymentMethodId": null,
+        "depositReceivedAt": "2026-11-15T00:00:00.000Z",
+        "depositOutcome": null,
+        "depositSettledAt": null,
+        "depositSettledAccountId": null,
+        "stateChangedAt": "2026-11-25T00:00:00.000Z",
+        "version": 2,
+        "createdById": "00000000000000000000a301",
+        "createdAt": "2026-11-03T00:00:00.000Z",
+        "updatedAt": "<the real clock>",
+        "events": [
+          {
+            "id": "000000000000000000001606",
+            "companyId": "000000000000000000000c1c",
+            "dealId": "000000000000000000001606",
+            "kind": "TRANSITION",
+            "fromState": "LISTED",
+            "toState": "OFFER",
+            "occurredAt": "2026-11-03T00:00:00.000Z",
+            "byUserId": "00000000000000000000a301",
+            "note": null,
+            "facts": {
+              "effect": "NONE",
+              "offerPriceMinor": 9200000
+            },
+            "createdAt": "2026-11-03T00:00:00.000Z"
+          },
+          {
+            "id": "<id 1>",
+            "companyId": "000000000000000000000c1c",
+            "dealId": "000000000000000000001606",
+            "kind": "TRANSITION",
+            "fromState": "OFFER",
+            "toState": "RESERVATION",
+            "occurredAt": "2026-11-15T00:00:00.000Z",
+            "byUserId": "00000000000000000000a301",
+            "note": null,
+            "facts": {
+              "effect": "RECEIVE",
+              "accountId": "000000000000000000008311",
+              "amountMinor": 800000,
+              "listingMove": "UNDER_OFFER",
+              "journalEntryId": "<id 2>",
+              "agreedPriceMinor": 9200000,
+              "accountTransactionId": "<id 3>"
+            },
+            "createdAt": "2026-11-15T00:00:00.000Z"
+          },
+          {
+            "id": "<id 4>",
+            "companyId": "000000000000000000000c1c",
+            "dealId": "000000000000000000001606",
+            "kind": "TRANSITION",
+            "fromState": "RESERVATION",
+            "toState": "CLOSING",
+            "occurredAt": "2026-11-25T00:00:00.000Z",
+            "byUserId": "00000000000000000000a301",
+            "note": null,
+            "facts": {
+              "effect": "NONE"
+            },
+            "createdAt": "2026-11-25T00:00:00.000Z"
+          }
+        ],
+        "documents": []
+      }
+    }
+  },
+  "admin | GET /sales/deals/:dealId | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000001604",
+        "companyId": "000000000000000000000c1c",
+        "listingId": "000000000000000000001504",
+        "unitId": "000000000000000000001304",
+        "buyerPersonId": "000000000000000000003302",
+        "sellerPersonId": "000000000000000000003301",
+        "state": "OFFER",
+        "offerPriceMinor": 9000000,
+        "agreedPriceMinor": null,
+        "currency": "USD",
+        "depositMinor": 0,
+        "depositAccountId": null,
+        "depositPaymentMethodId": null,
+        "depositReceivedAt": null,
+        "depositOutcome": null,
+        "depositSettledAt": null,
+        "depositSettledAccountId": null,
+        "stateChangedAt": "2026-11-01T00:00:00.000Z",
+        "version": 0,
+        "createdById": "00000000000000000000a301",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "events": [
+          {
+            "id": "000000000000000000001604",
+            "companyId": "000000000000000000000c1c",
+            "dealId": "000000000000000000001604",
+            "kind": "TRANSITION",
+            "fromState": "LISTED",
+            "toState": "OFFER",
+            "occurredAt": "2026-11-01T00:00:00.000Z",
+            "byUserId": "00000000000000000000a301",
+            "note": null,
+            "facts": {
+              "effect": "NONE",
+              "offerPriceMinor": 9000000
+            },
+            "createdAt": "2026-11-01T00:00:00.000Z"
+          }
+        ],
+        "documents": []
+      }
+    }
+  },
+  "admin | GET /sales/deals/:dealId | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/deals/:dealId | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sales/listings | another Company's Unit's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 0
+      }
+    }
+  },
+  "admin | GET /sales/listings | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000150e",
+          "companyId": "000000000000000000000d1c",
+          "salesInventoryItemId": "00000000000000000000140e",
+          "unitId": "00000000000000000000130e",
+          "askingPriceMinor": 10700000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-08T00:00:00.000Z",
+          "listedAt": "2026-10-08T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$107,000.00"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 1
+      }
+    }
+  },
+  "admin | GET /sales/listings | bad input: a state that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "state": [
+          "Invalid option: expected one of \"DRAFT\"|\"LISTED\"|\"UNDER_OFFER\"|\"WITHDRAWN\"|\"SOLD\""
+        ]
+      }
+    }
+  },
+  "admin | GET /sales/listings | bad input: more a page than allowed": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "limit": [
+          "Too big: expected number to be <=100"
+        ]
+      }
+    }
+  },
+  "admin | GET /sales/listings | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/listings | one Unit's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001502",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001402",
+          "unitId": "000000000000000000001302",
+          "askingPriceMinor": 9500000,
+          "currency": "USD",
+          "state": "DRAFT",
+          "stateChangedAt": "2026-10-01T00:00:00.000Z",
+          "listedAt": null,
+          "availableFrom": "2027-11-01T00:00:00.000Z",
+          "notes": "Let until October",
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "SUBJECT_TO_TENANCY",
+          "tenancyEndsOn": "2027-10-31T00:00:00.000Z",
+          "askingPrice": "$95,000.00"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 1
+      }
+    }
+  },
+  "admin | GET /sales/listings | one state": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001507",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001407",
+          "unitId": "000000000000000000001307",
+          "askingPriceMinor": 10500000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-06T00:00:00.000Z",
+          "listedAt": "2026-10-06T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$105,000.00"
+        },
+        {
+          "id": "000000000000000000001504",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001404",
+          "unitId": "000000000000000000001304",
+          "askingPriceMinor": 10200000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-03T00:00:00.000Z",
+          "listedAt": "2026-10-03T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$102,000.00"
+        },
+        {
+          "id": "000000000000000000001503",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001403",
+          "unitId": "000000000000000000001303",
+          "askingPriceMinor": 10000000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-02T00:00:00.000Z",
+          "listedAt": "2026-10-02T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$100,000.00"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 3
+      }
+    }
+  },
+  "admin | GET /sales/listings | open=false leaves none out": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000150a",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "00000000000000000000140a",
+          "unitId": "00000000000000000000130a",
+          "askingPriceMinor": 8000000,
+          "currency": "USD",
+          "state": "WITHDRAWN",
+          "stateChangedAt": "2026-10-10T00:00:00.000Z",
+          "listedAt": "2026-10-10T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-10T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$80,000.00"
+        },
+        {
+          "id": "000000000000000000001509",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001409",
+          "unitId": "000000000000000000001309",
+          "askingPriceMinor": 11000000,
+          "currency": "USD",
+          "state": "SOLD",
+          "stateChangedAt": "2026-10-09T00:00:00.000Z",
+          "listedAt": "2026-10-09T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$110,000.00"
+        },
+        {
+          "id": "000000000000000000001508",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001408",
+          "unitId": "000000000000000000001308",
+          "askingPriceMinor": 10600000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-07T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-07T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$106,000.00"
+        },
+        {
+          "id": "000000000000000000001507",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001407",
+          "unitId": "000000000000000000001307",
+          "askingPriceMinor": 10500000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-06T00:00:00.000Z",
+          "listedAt": "2026-10-06T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$105,000.00"
+        },
+        {
+          "id": "000000000000000000001506",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001406",
+          "unitId": "000000000000000000001306",
+          "askingPriceMinor": 10400000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-05T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-05T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$104,000.00"
+        },
+        {
+          "id": "000000000000000000001505",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001405",
+          "unitId": "000000000000000000001305",
+          "askingPriceMinor": 10300000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-04T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-04T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$103,000.00"
+        },
+        {
+          "id": "000000000000000000001504",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001404",
+          "unitId": "000000000000000000001304",
+          "askingPriceMinor": 10200000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-03T00:00:00.000Z",
+          "listedAt": "2026-10-03T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$102,000.00"
+        },
+        {
+          "id": "000000000000000000001503",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001403",
+          "unitId": "000000000000000000001303",
+          "askingPriceMinor": 10000000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-02T00:00:00.000Z",
+          "listedAt": "2026-10-02T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$100,000.00"
+        },
+        {
+          "id": "000000000000000000001502",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001402",
+          "unitId": "000000000000000000001302",
+          "askingPriceMinor": 9500000,
+          "currency": "USD",
+          "state": "DRAFT",
+          "stateChangedAt": "2026-10-01T00:00:00.000Z",
+          "listedAt": null,
+          "availableFrom": "2027-11-01T00:00:00.000Z",
+          "notes": "Let until October",
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "SUBJECT_TO_TENANCY",
+          "tenancyEndsOn": "2027-10-31T00:00:00.000Z",
+          "askingPrice": "$95,000.00"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 9
+      }
+    }
+  },
+  "admin | GET /sales/listings | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000150a",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "00000000000000000000140a",
+          "unitId": "00000000000000000000130a",
+          "askingPriceMinor": 8000000,
+          "currency": "USD",
+          "state": "WITHDRAWN",
+          "stateChangedAt": "2026-10-10T00:00:00.000Z",
+          "listedAt": "2026-10-10T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-10T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$80,000.00"
+        },
+        {
+          "id": "000000000000000000001509",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001409",
+          "unitId": "000000000000000000001309",
+          "askingPriceMinor": 11000000,
+          "currency": "USD",
+          "state": "SOLD",
+          "stateChangedAt": "2026-10-09T00:00:00.000Z",
+          "listedAt": "2026-10-09T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$110,000.00"
+        },
+        {
+          "id": "000000000000000000001508",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001408",
+          "unitId": "000000000000000000001308",
+          "askingPriceMinor": 10600000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-07T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-07T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$106,000.00"
+        },
+        {
+          "id": "000000000000000000001507",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001407",
+          "unitId": "000000000000000000001307",
+          "askingPriceMinor": 10500000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-06T00:00:00.000Z",
+          "listedAt": "2026-10-06T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$105,000.00"
+        },
+        {
+          "id": "000000000000000000001506",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001406",
+          "unitId": "000000000000000000001306",
+          "askingPriceMinor": 10400000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-05T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-05T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$104,000.00"
+        },
+        {
+          "id": "000000000000000000001505",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001405",
+          "unitId": "000000000000000000001305",
+          "askingPriceMinor": 10300000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-04T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-04T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$103,000.00"
+        },
+        {
+          "id": "000000000000000000001504",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001404",
+          "unitId": "000000000000000000001304",
+          "askingPriceMinor": 10200000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-03T00:00:00.000Z",
+          "listedAt": "2026-10-03T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$102,000.00"
+        },
+        {
+          "id": "000000000000000000001503",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001403",
+          "unitId": "000000000000000000001303",
+          "askingPriceMinor": 10000000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-02T00:00:00.000Z",
+          "listedAt": "2026-10-02T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$100,000.00"
+        },
+        {
+          "id": "000000000000000000001502",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001402",
+          "unitId": "000000000000000000001302",
+          "askingPriceMinor": 9500000,
+          "currency": "USD",
+          "state": "DRAFT",
+          "stateChangedAt": "2026-10-01T00:00:00.000Z",
+          "listedAt": null,
+          "availableFrom": "2027-11-01T00:00:00.000Z",
+          "notes": "Let until October",
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "SUBJECT_TO_TENANCY",
+          "tenancyEndsOn": "2027-10-31T00:00:00.000Z",
+          "askingPrice": "$95,000.00"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 9
+      }
+    }
+  },
+  "admin | GET /sales/listings | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/listings | the open ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001508",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001408",
+          "unitId": "000000000000000000001308",
+          "askingPriceMinor": 10600000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-07T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-07T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$106,000.00"
+        },
+        {
+          "id": "000000000000000000001507",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001407",
+          "unitId": "000000000000000000001307",
+          "askingPriceMinor": 10500000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-06T00:00:00.000Z",
+          "listedAt": "2026-10-06T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$105,000.00"
+        },
+        {
+          "id": "000000000000000000001506",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001406",
+          "unitId": "000000000000000000001306",
+          "askingPriceMinor": 10400000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-05T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-05T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$104,000.00"
+        },
+        {
+          "id": "000000000000000000001505",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001405",
+          "unitId": "000000000000000000001305",
+          "askingPriceMinor": 10300000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-04T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-04T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$103,000.00"
+        },
+        {
+          "id": "000000000000000000001504",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001404",
+          "unitId": "000000000000000000001304",
+          "askingPriceMinor": 10200000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-03T00:00:00.000Z",
+          "listedAt": "2026-10-03T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$102,000.00"
+        },
+        {
+          "id": "000000000000000000001503",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001403",
+          "unitId": "000000000000000000001303",
+          "askingPriceMinor": 10000000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-02T00:00:00.000Z",
+          "listedAt": "2026-10-02T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$100,000.00"
+        },
+        {
+          "id": "000000000000000000001502",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001402",
+          "unitId": "000000000000000000001302",
+          "askingPriceMinor": 9500000,
+          "currency": "USD",
+          "state": "DRAFT",
+          "stateChangedAt": "2026-10-01T00:00:00.000Z",
+          "listedAt": null,
+          "availableFrom": "2027-11-01T00:00:00.000Z",
+          "notes": "Let until October",
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "SUBJECT_TO_TENANCY",
+          "tenancyEndsOn": "2027-10-31T00:00:00.000Z",
+          "askingPrice": "$95,000.00"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 7
+      }
+    }
+  },
+  "admin | GET /sales/listings | three a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000001507",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001407",
+          "unitId": "000000000000000000001307",
+          "askingPriceMinor": 10500000,
+          "currency": "USD",
+          "state": "LISTED",
+          "stateChangedAt": "2026-10-06T00:00:00.000Z",
+          "listedAt": "2026-10-06T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$105,000.00"
+        },
+        {
+          "id": "000000000000000000001506",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001406",
+          "unitId": "000000000000000000001306",
+          "askingPriceMinor": 10400000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-05T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-05T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$104,000.00"
+        },
+        {
+          "id": "000000000000000000001505",
+          "companyId": "000000000000000000000c1c",
+          "salesInventoryItemId": "000000000000000000001405",
+          "unitId": "000000000000000000001305",
+          "askingPriceMinor": 10300000,
+          "currency": "USD",
+          "state": "UNDER_OFFER",
+          "stateChangedAt": "2026-11-15T00:00:00.000Z",
+          "listedAt": "2026-10-04T00:00:00.000Z",
+          "availableFrom": null,
+          "notes": null,
+          "createdByUserId": "00000000000000000000a301",
+          "createdAt": "2026-10-04T00:00:00.000Z",
+          "updatedAt": "<the real clock>",
+          "possession": "VACANT_POSSESSION",
+          "tenancyEndsOn": null,
+          "askingPrice": "$103,000.00"
+        }
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 3,
+        "total": 9
+      }
+    }
+  },
+  "admin | GET /sales/listings | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/listings | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Listing not found"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Listing not found"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Listing not found"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | one sold": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000001509",
+        "companyId": "000000000000000000000c1c",
+        "salesInventoryItemId": "000000000000000000001409",
+        "unitId": "000000000000000000001309",
+        "askingPriceMinor": 11000000,
+        "currency": "USD",
+        "state": "SOLD",
+        "stateChangedAt": "2026-10-09T00:00:00.000Z",
+        "listedAt": "2026-10-09T00:00:00.000Z",
+        "availableFrom": null,
+        "notes": null,
+        "createdByUserId": "00000000000000000000a301",
+        "createdAt": "2026-10-09T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "possession": "VACANT_POSSESSION",
+        "tenancyEndsOn": null,
+        "askingPrice": "$110,000.00"
+      }
+    }
+  },
+  "admin | GET /sales/listings/:listingId | one that is let": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000001502",
+        "companyId": "000000000000000000000c1c",
+        "salesInventoryItemId": "000000000000000000001402",
+        "unitId": "000000000000000000001302",
+        "askingPriceMinor": 9500000,
+        "currency": "USD",
+        "state": "DRAFT",
+        "stateChangedAt": "2026-10-01T00:00:00.000Z",
+        "listedAt": null,
+        "availableFrom": "2027-11-01T00:00:00.000Z",
+        "notes": "Let until October",
+        "createdByUserId": "00000000000000000000a301",
+        "createdAt": "2026-10-01T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "possession": "SUBJECT_TO_TENANCY",
+        "tenancyEndsOn": "2027-10-31T00:00:00.000Z",
+        "askingPrice": "$95,000.00"
+      }
+    }
+  },
+  "admin | GET /sales/listings/:listingId | one that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Listing not found"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000001503",
+        "companyId": "000000000000000000000c1c",
+        "salesInventoryItemId": "000000000000000000001403",
+        "unitId": "000000000000000000001303",
+        "askingPriceMinor": 10000000,
+        "currency": "USD",
+        "state": "LISTED",
+        "stateChangedAt": "2026-10-02T00:00:00.000Z",
+        "listedAt": "2026-10-02T00:00:00.000Z",
+        "availableFrom": null,
+        "notes": null,
+        "createdByUserId": "00000000000000000000a301",
+        "createdAt": "2026-10-02T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "possession": "VACANT_POSSESSION",
+        "tenancyEndsOn": null,
+        "askingPrice": "$100,000.00"
+      }
+    }
+  },
+  "admin | GET /sales/listings/:listingId | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/listings/:listingId | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | one that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deal not found"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | one that matches nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "matches": [],
+        "record": {
+          "raisedAt": "2026-12-10T09:00:00.000Z",
+          "thisSale": {
+            "dealId": "000000000000000000001604",
+            "state": "OFFER",
+            "unitId": "000000000000000000001304",
+            "unitNumber": "104",
+            "buyer": {
+              "personId": "000000000000000000003302",
+              "name": "Abdi Warsame",
+              "identityNumbers": [
+                "SO1002"
+              ]
+            },
+            "seller": {
+              "personId": "000000000000000000003301",
+              "name": "Hodan Yusuf",
+              "identityNumbers": [
+                "SO1001"
+              ]
+            },
+            "chain": {
+              "titleChainId": "000000000000000000001704",
+              "unitId": "000000000000000000001304",
+              "unitNumber": "104",
+              "plotNumber": "HT-104",
+              "parcelNumber": null,
+              "plotDescription": null,
+              "coordinates": null,
+              "address": null,
+              "owners": [
+                {
+                  "sequence": 1,
+                  "personId": "000000000000000000003301",
+                  "name": "Hodan Yusuf",
+                  "identityNumbers": [
+                    "SO1001"
+                  ],
+                  "acquiredOn": "2016-03-01T00:00:00.000Z",
+                  "relinquishedOn": null
+                }
+              ],
+              "completenessScore": 35
+            }
+          },
+          "matches": [],
+          "counterparts": []
+        },
+        "holds": [],
+        "wouldBlock": false
+      }
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | one with no title chain": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "matches": [
+          {
+            "key": "NO_TITLE_CHAIN:000000000000000000001307",
+            "kind": "NO_TITLE_CHAIN",
+            "summary": "Unit 107 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+            "detail": {
+              "unitId": "000000000000000000001307"
+            },
+            "counterpart": {
+              "unitId": null,
+              "unitNumber": null,
+              "titleChainId": null,
+              "deals": []
+            }
+          }
+        ],
+        "record": {
+          "raisedAt": "2026-12-10T09:00:00.000Z",
+          "thisSale": {
+            "dealId": "000000000000000000001607",
+            "state": "OFFER",
+            "unitId": "000000000000000000001307",
+            "unitNumber": "107",
+            "buyer": {
+              "personId": "000000000000000000003302",
+              "name": "Abdi Warsame",
+              "identityNumbers": [
+                "SO1002"
+              ]
+            },
+            "seller": null,
+            "chain": null
+          },
+          "matches": [
+            {
+              "key": "NO_TITLE_CHAIN:000000000000000000001307",
+              "kind": "NO_TITLE_CHAIN",
+              "summary": "Unit 107 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+              "detail": {
+                "unitId": "000000000000000000001307"
+              },
+              "counterpart": {
+                "unitId": null,
+                "unitNumber": null,
+                "titleChainId": null,
+                "deals": []
+              }
+            }
+          ],
+          "counterparts": []
+        },
+        "holds": [],
+        "wouldBlock": true
+      }
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "matches": [
+          {
+            "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+            "kind": "SELLER_NOT_TITLE_HOLDER",
+            "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+            "detail": {
+              "sellerPersonId": "000000000000000000003301",
+              "currentOwner": {
+                "titleLinkId": "000000000000000000001808",
+                "sequence": 1,
+                "personId": "000000000000000000003304",
+                "relinquishedOn": null
+              }
+            },
+            "counterpart": {
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108",
+              "titleChainId": "000000000000000000001708",
+              "deals": []
+            }
+          }
+        ],
+        "record": {
+          "raisedAt": "2026-12-10T09:00:00.000Z",
+          "thisSale": {
+            "dealId": "000000000000000000001608",
+            "state": "CLOSING",
+            "unitId": "000000000000000000001308",
+            "unitNumber": "108",
+            "buyer": {
+              "personId": "000000000000000000003302",
+              "name": "Abdi Warsame",
+              "identityNumbers": [
+                "SO1002"
+              ]
+            },
+            "seller": {
+              "personId": "000000000000000000003304",
+              "name": "Omar Jama",
+              "identityNumbers": [
+                "SO1004"
+              ]
+            },
+            "chain": {
+              "titleChainId": "000000000000000000001708",
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108",
+              "plotNumber": "HT-108",
+              "parcelNumber": null,
+              "plotDescription": null,
+              "coordinates": null,
+              "address": null,
+              "owners": [
+                {
+                  "sequence": 1,
+                  "personId": "000000000000000000003304",
+                  "name": "Omar Jama",
+                  "identityNumbers": [
+                    "SO1004"
+                  ],
+                  "acquiredOn": "2019-03-01T00:00:00.000Z",
+                  "relinquishedOn": null
+                }
+              ],
+              "completenessScore": 35
+            }
+          },
+          "matches": [
+            {
+              "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+              "kind": "SELLER_NOT_TITLE_HOLDER",
+              "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+              "detail": {
+                "sellerPersonId": "000000000000000000003301",
+                "currentOwner": {
+                  "titleLinkId": "000000000000000000001808",
+                  "sequence": 1,
+                  "personId": "000000000000000000003304",
+                  "relinquishedOn": null
+                }
+              },
+              "counterpart": {
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108",
+                "titleChainId": "000000000000000000001708",
+                "deals": []
+              }
+            }
+          ],
+          "counterparts": [
+            {
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108",
+              "chain": {
+                "titleChainId": "000000000000000000001708",
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108",
+                "plotNumber": "HT-108",
+                "parcelNumber": null,
+                "plotDescription": null,
+                "coordinates": null,
+                "address": null,
+                "owners": [
+                  {
+                    "sequence": 1,
+                    "personId": "000000000000000000003304",
+                    "name": "Omar Jama",
+                    "identityNumbers": [
+                      "SO1004"
+                    ],
+                    "acquiredOn": "2019-03-01T00:00:00.000Z",
+                    "relinquishedOn": null
+                  }
+                ],
+                "completenessScore": 35
+              },
+              "deals": []
+            }
+          ]
+        },
+        "holds": [
+          {
+            "id": "<id 1>",
+            "companyId": "000000000000000000000c1c",
+            "dealId": "000000000000000000001608",
+            "unitId": "000000000000000000001308",
+            "titleChainId": "000000000000000000001708",
+            "status": "OPEN",
+            "fingerprint": "d8e59dac9bce3449e9741d2d4aec6bffbdfdfef231e86662753b11d2303ce4ad",
+            "matchKinds": [
+              "SELLER_NOT_TITLE_HOLDER"
+            ],
+            "matches": [
+              {
+                "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+                "kind": "SELLER_NOT_TITLE_HOLDER",
+                "detail": {
+                  "currentOwner": {
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "titleLinkId": "000000000000000000001808",
+                    "relinquishedOn": null
+                  },
+                  "sellerPersonId": "000000000000000000003301"
+                },
+                "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+                "counterpart": {
+                  "deals": [],
+                  "unitId": "000000000000000000001308",
+                  "unitNumber": "108",
+                  "titleChainId": "000000000000000000001708"
+                }
+              }
+            ],
+            "record": {
+              "matches": [
+                {
+                  "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+                  "kind": "SELLER_NOT_TITLE_HOLDER",
+                  "detail": {
+                    "currentOwner": {
+                      "personId": "000000000000000000003304",
+                      "sequence": 1,
+                      "titleLinkId": "000000000000000000001808",
+                      "relinquishedOn": null
+                    },
+                    "sellerPersonId": "000000000000000000003301"
+                  },
+                  "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+                  "counterpart": {
+                    "deals": [],
+                    "unitId": "000000000000000000001308",
+                    "unitNumber": "108",
+                    "titleChainId": "000000000000000000001708"
+                  }
+                }
+              ],
+              "raisedAt": "2026-12-01T00:00:00.000Z",
+              "thisSale": {
+                "buyer": {
+                  "name": "Abdi Warsame",
+                  "personId": "000000000000000000003302",
+                  "identityNumbers": [
+                    "SO1002"
+                  ]
+                },
+                "chain": {
+                  "owners": [
+                    {
+                      "name": "Omar Jama",
+                      "personId": "000000000000000000003304",
+                      "sequence": 1,
+                      "acquiredOn": "2019-03-01T00:00:00.000Z",
+                      "relinquishedOn": null,
+                      "identityNumbers": [
+                        "SO1004"
+                      ]
+                    }
+                  ],
+                  "unitId": "000000000000000000001308",
+                  "address": null,
+                  "plotNumber": "HT-108",
+                  "unitNumber": "108",
+                  "coordinates": null,
+                  "parcelNumber": null,
+                  "titleChainId": "000000000000000000001708",
+                  "plotDescription": null,
+                  "completenessScore": 35
+                },
+                "state": "CLOSING",
+                "dealId": "000000000000000000001608",
+                "seller": {
+                  "name": "Omar Jama",
+                  "personId": "000000000000000000003304",
+                  "identityNumbers": [
+                    "SO1004"
+                  ]
+                },
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108"
+              },
+              "counterparts": [
+                {
+                  "chain": {
+                    "owners": [
+                      {
+                        "name": "Omar Jama",
+                        "personId": "000000000000000000003304",
+                        "sequence": 1,
+                        "acquiredOn": "2019-03-01T00:00:00.000Z",
+                        "relinquishedOn": null,
+                        "identityNumbers": [
+                          "SO1004"
+                        ]
+                      }
+                    ],
+                    "unitId": "000000000000000000001308",
+                    "address": null,
+                    "plotNumber": "HT-108",
+                    "unitNumber": "108",
+                    "coordinates": null,
+                    "parcelNumber": null,
+                    "titleChainId": "000000000000000000001708",
+                    "plotDescription": null,
+                    "completenessScore": 35
+                  },
+                  "deals": [],
+                  "unitId": "000000000000000000001308",
+                  "unitNumber": "108"
+                }
+              ]
+            },
+            "raisedAt": "2026-12-01T00:00:00.000Z",
+            "raisedByUserId": "00000000000000000000a301",
+            "resolution": null,
+            "resolutionNote": null,
+            "resolvedOn": null,
+            "resolvedAt": null,
+            "resolvedByUserId": null,
+            "resolvedByPersonId": null
+          }
+        ],
+        "wouldBlock": true
+      }
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/title/deals/:dealId/double-sale | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sales/title/holds | another Company's admin": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000d1c",
+          "dealId": "00000000000000000000160e",
+          "unitId": "00000000000000000000130e",
+          "titleChainId": null,
+          "status": "OPEN",
+          "fingerprint": "b73c1f9e60c49a76f58b0bca06314c15c1d3990dec1ef1468a0d0297dc8469e9",
+          "matchKinds": [
+            "NO_TITLE_CHAIN"
+          ],
+          "matches": [
+            {
+              "key": "NO_TITLE_CHAIN:00000000000000000000130e",
+              "kind": "NO_TITLE_CHAIN",
+              "detail": {
+                "unitId": "00000000000000000000130e"
+              },
+              "summary": "Unit 201 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+              "counterpart": {
+                "deals": [],
+                "unitId": null,
+                "unitNumber": null,
+                "titleChainId": null
+              }
+            }
+          ],
+          "record": {
+            "matches": [
+              {
+                "key": "NO_TITLE_CHAIN:00000000000000000000130e",
+                "kind": "NO_TITLE_CHAIN",
+                "detail": {
+                  "unitId": "00000000000000000000130e"
+                },
+                "summary": "Unit 201 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+                "counterpart": {
+                  "deals": [],
+                  "unitId": null,
+                  "unitNumber": null,
+                  "titleChainId": null
+                }
+              }
+            ],
+            "raisedAt": "2026-11-20T00:00:00.000Z",
+            "thisSale": {
+              "buyer": {
+                "name": "Khadra Farah",
+                "personId": "000000000000000000003308",
+                "identityNumbers": []
+              },
+              "chain": null,
+              "state": "OFFER",
+              "dealId": "00000000000000000000160e",
+              "seller": null,
+              "unitId": "00000000000000000000130e",
+              "unitNumber": "201"
+            },
+            "counterparts": []
+          },
+          "raisedAt": "2026-11-20T00:00:00.000Z",
+          "raisedByUserId": "00000000000000000000a306",
+          "resolution": null,
+          "resolutionNote": null,
+          "resolvedOn": null,
+          "resolvedAt": null,
+          "resolvedByUserId": null,
+          "resolvedByPersonId": null
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/title/holds | another Company's deal's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /sales/title/holds | bad input: a status that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "status": [
+          "Invalid option: expected one of \"OPEN\"|\"RESOLVED\""
+        ]
+      }
+    }
+  },
+  "admin | GET /sales/title/holds | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/title/holds | one Unit's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c1c",
+          "dealId": "000000000000000000001609",
+          "unitId": "000000000000000000001309",
+          "titleChainId": null,
+          "status": "RESOLVED",
+          "fingerprint": "5f610567eb7a4b076ed9e48f587a51edc1c5685fed4ac4515cbdca907685e6e1",
+          "matchKinds": [
+            "NO_TITLE_CHAIN"
+          ],
+          "matches": [
+            {
+              "key": "NO_TITLE_CHAIN:000000000000000000001309",
+              "kind": "NO_TITLE_CHAIN",
+              "detail": {
+                "unitId": "000000000000000000001309"
+              },
+              "summary": "Unit 109 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+              "counterpart": {
+                "deals": [],
+                "unitId": null,
+                "unitNumber": null,
+                "titleChainId": null
+              }
+            }
+          ],
+          "record": {
+            "matches": [
+              {
+                "key": "NO_TITLE_CHAIN:000000000000000000001309",
+                "kind": "NO_TITLE_CHAIN",
+                "detail": {
+                  "unitId": "000000000000000000001309"
+                },
+                "summary": "Unit 109 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+                "counterpart": {
+                  "deals": [],
+                  "unitId": null,
+                  "unitNumber": null,
+                  "titleChainId": null
+                }
+              }
+            ],
+            "raisedAt": "2026-11-08T00:00:00.000Z",
+            "thisSale": {
+              "buyer": {
+                "name": "Abdi Warsame",
+                "personId": "000000000000000000003302",
+                "identityNumbers": [
+                  "SO1002"
+                ]
+              },
+              "chain": null,
+              "state": "CLOSED",
+              "dealId": "000000000000000000001609",
+              "seller": null,
+              "unitId": "000000000000000000001309",
+              "unitNumber": "109"
+            },
+            "counterparts": []
+          },
+          "raisedAt": "2026-11-08T00:00:00.000Z",
+          "raisedByUserId": "00000000000000000000a301",
+          "resolution": "UPHELD",
+          "resolutionNote": "The buyer had bought another flat already",
+          "resolvedOn": "2026-11-10T00:00:00.000Z",
+          "resolvedAt": "2026-12-10T09:00:00.000Z",
+          "resolvedByUserId": "00000000000000000000a302",
+          "resolvedByPersonId": "000000000000000000003306"
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/title/holds | one deal's": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c1c",
+          "dealId": "000000000000000000001608",
+          "unitId": "000000000000000000001308",
+          "titleChainId": "000000000000000000001708",
+          "status": "OPEN",
+          "fingerprint": "d8e59dac9bce3449e9741d2d4aec6bffbdfdfef231e86662753b11d2303ce4ad",
+          "matchKinds": [
+            "SELLER_NOT_TITLE_HOLDER"
+          ],
+          "matches": [
+            {
+              "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+              "kind": "SELLER_NOT_TITLE_HOLDER",
+              "detail": {
+                "currentOwner": {
+                  "personId": "000000000000000000003304",
+                  "sequence": 1,
+                  "titleLinkId": "000000000000000000001808",
+                  "relinquishedOn": null
+                },
+                "sellerPersonId": "000000000000000000003301"
+              },
+              "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+              "counterpart": {
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108",
+                "titleChainId": "000000000000000000001708"
+              }
+            }
+          ],
+          "record": {
+            "matches": [
+              {
+                "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+                "kind": "SELLER_NOT_TITLE_HOLDER",
+                "detail": {
+                  "currentOwner": {
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "titleLinkId": "000000000000000000001808",
+                    "relinquishedOn": null
+                  },
+                  "sellerPersonId": "000000000000000000003301"
+                },
+                "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+                "counterpart": {
+                  "deals": [],
+                  "unitId": "000000000000000000001308",
+                  "unitNumber": "108",
+                  "titleChainId": "000000000000000000001708"
+                }
+              }
+            ],
+            "raisedAt": "2026-12-01T00:00:00.000Z",
+            "thisSale": {
+              "buyer": {
+                "name": "Abdi Warsame",
+                "personId": "000000000000000000003302",
+                "identityNumbers": [
+                  "SO1002"
+                ]
+              },
+              "chain": {
+                "owners": [
+                  {
+                    "name": "Omar Jama",
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "acquiredOn": "2019-03-01T00:00:00.000Z",
+                    "relinquishedOn": null,
+                    "identityNumbers": [
+                      "SO1004"
+                    ]
+                  }
+                ],
+                "unitId": "000000000000000000001308",
+                "address": null,
+                "plotNumber": "HT-108",
+                "unitNumber": "108",
+                "coordinates": null,
+                "parcelNumber": null,
+                "titleChainId": "000000000000000000001708",
+                "plotDescription": null,
+                "completenessScore": 35
+              },
+              "state": "CLOSING",
+              "dealId": "000000000000000000001608",
+              "seller": {
+                "name": "Omar Jama",
+                "personId": "000000000000000000003304",
+                "identityNumbers": [
+                  "SO1004"
+                ]
+              },
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108"
+            },
+            "counterparts": [
+              {
+                "chain": {
+                  "owners": [
+                    {
+                      "name": "Omar Jama",
+                      "personId": "000000000000000000003304",
+                      "sequence": 1,
+                      "acquiredOn": "2019-03-01T00:00:00.000Z",
+                      "relinquishedOn": null,
+                      "identityNumbers": [
+                        "SO1004"
+                      ]
+                    }
+                  ],
+                  "unitId": "000000000000000000001308",
+                  "address": null,
+                  "plotNumber": "HT-108",
+                  "unitNumber": "108",
+                  "coordinates": null,
+                  "parcelNumber": null,
+                  "titleChainId": "000000000000000000001708",
+                  "plotDescription": null,
+                  "completenessScore": 35
+                },
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108"
+              }
+            ]
+          },
+          "raisedAt": "2026-12-01T00:00:00.000Z",
+          "raisedByUserId": "00000000000000000000a301",
+          "resolution": null,
+          "resolutionNote": null,
+          "resolvedOn": null,
+          "resolvedAt": null,
+          "resolvedByUserId": null,
+          "resolvedByPersonId": null
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/title/holds | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c1c",
+          "dealId": "000000000000000000001608",
+          "unitId": "000000000000000000001308",
+          "titleChainId": "000000000000000000001708",
+          "status": "OPEN",
+          "fingerprint": "d8e59dac9bce3449e9741d2d4aec6bffbdfdfef231e86662753b11d2303ce4ad",
+          "matchKinds": [
+            "SELLER_NOT_TITLE_HOLDER"
+          ],
+          "matches": [
+            {
+              "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+              "kind": "SELLER_NOT_TITLE_HOLDER",
+              "detail": {
+                "currentOwner": {
+                  "personId": "000000000000000000003304",
+                  "sequence": 1,
+                  "titleLinkId": "000000000000000000001808",
+                  "relinquishedOn": null
+                },
+                "sellerPersonId": "000000000000000000003301"
+              },
+              "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+              "counterpart": {
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108",
+                "titleChainId": "000000000000000000001708"
+              }
+            }
+          ],
+          "record": {
+            "matches": [
+              {
+                "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+                "kind": "SELLER_NOT_TITLE_HOLDER",
+                "detail": {
+                  "currentOwner": {
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "titleLinkId": "000000000000000000001808",
+                    "relinquishedOn": null
+                  },
+                  "sellerPersonId": "000000000000000000003301"
+                },
+                "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+                "counterpart": {
+                  "deals": [],
+                  "unitId": "000000000000000000001308",
+                  "unitNumber": "108",
+                  "titleChainId": "000000000000000000001708"
+                }
+              }
+            ],
+            "raisedAt": "2026-12-01T00:00:00.000Z",
+            "thisSale": {
+              "buyer": {
+                "name": "Abdi Warsame",
+                "personId": "000000000000000000003302",
+                "identityNumbers": [
+                  "SO1002"
+                ]
+              },
+              "chain": {
+                "owners": [
+                  {
+                    "name": "Omar Jama",
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "acquiredOn": "2019-03-01T00:00:00.000Z",
+                    "relinquishedOn": null,
+                    "identityNumbers": [
+                      "SO1004"
+                    ]
+                  }
+                ],
+                "unitId": "000000000000000000001308",
+                "address": null,
+                "plotNumber": "HT-108",
+                "unitNumber": "108",
+                "coordinates": null,
+                "parcelNumber": null,
+                "titleChainId": "000000000000000000001708",
+                "plotDescription": null,
+                "completenessScore": 35
+              },
+              "state": "CLOSING",
+              "dealId": "000000000000000000001608",
+              "seller": {
+                "name": "Omar Jama",
+                "personId": "000000000000000000003304",
+                "identityNumbers": [
+                  "SO1004"
+                ]
+              },
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108"
+            },
+            "counterparts": [
+              {
+                "chain": {
+                  "owners": [
+                    {
+                      "name": "Omar Jama",
+                      "personId": "000000000000000000003304",
+                      "sequence": 1,
+                      "acquiredOn": "2019-03-01T00:00:00.000Z",
+                      "relinquishedOn": null,
+                      "identityNumbers": [
+                        "SO1004"
+                      ]
+                    }
+                  ],
+                  "unitId": "000000000000000000001308",
+                  "address": null,
+                  "plotNumber": "HT-108",
+                  "unitNumber": "108",
+                  "coordinates": null,
+                  "parcelNumber": null,
+                  "titleChainId": "000000000000000000001708",
+                  "plotDescription": null,
+                  "completenessScore": 35
+                },
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108"
+              }
+            ]
+          },
+          "raisedAt": "2026-12-01T00:00:00.000Z",
+          "raisedByUserId": "00000000000000000000a301",
+          "resolution": null,
+          "resolutionNote": null,
+          "resolvedOn": null,
+          "resolvedAt": null,
+          "resolvedByUserId": null,
+          "resolvedByPersonId": null
+        },
+        {
+          "id": "<id 2>",
+          "companyId": "000000000000000000000c1c",
+          "dealId": "000000000000000000001609",
+          "unitId": "000000000000000000001309",
+          "titleChainId": null,
+          "status": "RESOLVED",
+          "fingerprint": "5f610567eb7a4b076ed9e48f587a51edc1c5685fed4ac4515cbdca907685e6e1",
+          "matchKinds": [
+            "NO_TITLE_CHAIN"
+          ],
+          "matches": [
+            {
+              "key": "NO_TITLE_CHAIN:000000000000000000001309",
+              "kind": "NO_TITLE_CHAIN",
+              "detail": {
+                "unitId": "000000000000000000001309"
+              },
+              "summary": "Unit 109 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+              "counterpart": {
+                "deals": [],
+                "unitId": null,
+                "unitNumber": null,
+                "titleChainId": null
+              }
+            }
+          ],
+          "record": {
+            "matches": [
+              {
+                "key": "NO_TITLE_CHAIN:000000000000000000001309",
+                "kind": "NO_TITLE_CHAIN",
+                "detail": {
+                  "unitId": "000000000000000000001309"
+                },
+                "summary": "Unit 109 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+                "counterpart": {
+                  "deals": [],
+                  "unitId": null,
+                  "unitNumber": null,
+                  "titleChainId": null
+                }
+              }
+            ],
+            "raisedAt": "2026-11-08T00:00:00.000Z",
+            "thisSale": {
+              "buyer": {
+                "name": "Abdi Warsame",
+                "personId": "000000000000000000003302",
+                "identityNumbers": [
+                  "SO1002"
+                ]
+              },
+              "chain": null,
+              "state": "CLOSED",
+              "dealId": "000000000000000000001609",
+              "seller": null,
+              "unitId": "000000000000000000001309",
+              "unitNumber": "109"
+            },
+            "counterparts": []
+          },
+          "raisedAt": "2026-11-08T00:00:00.000Z",
+          "raisedByUserId": "00000000000000000000a301",
+          "resolution": "UPHELD",
+          "resolutionNote": "The buyer had bought another flat already",
+          "resolvedOn": "2026-11-10T00:00:00.000Z",
+          "resolvedAt": "2026-12-10T09:00:00.000Z",
+          "resolvedByUserId": "00000000000000000000a302",
+          "resolvedByPersonId": "000000000000000000003306"
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/title/holds | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/title/holds | the open ones": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "companyId": "000000000000000000000c1c",
+          "dealId": "000000000000000000001608",
+          "unitId": "000000000000000000001308",
+          "titleChainId": "000000000000000000001708",
+          "status": "OPEN",
+          "fingerprint": "d8e59dac9bce3449e9741d2d4aec6bffbdfdfef231e86662753b11d2303ce4ad",
+          "matchKinds": [
+            "SELLER_NOT_TITLE_HOLDER"
+          ],
+          "matches": [
+            {
+              "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+              "kind": "SELLER_NOT_TITLE_HOLDER",
+              "detail": {
+                "currentOwner": {
+                  "personId": "000000000000000000003304",
+                  "sequence": 1,
+                  "titleLinkId": "000000000000000000001808",
+                  "relinquishedOn": null
+                },
+                "sellerPersonId": "000000000000000000003301"
+              },
+              "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+              "counterpart": {
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108",
+                "titleChainId": "000000000000000000001708"
+              }
+            }
+          ],
+          "record": {
+            "matches": [
+              {
+                "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+                "kind": "SELLER_NOT_TITLE_HOLDER",
+                "detail": {
+                  "currentOwner": {
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "titleLinkId": "000000000000000000001808",
+                    "relinquishedOn": null
+                  },
+                  "sellerPersonId": "000000000000000000003301"
+                },
+                "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+                "counterpart": {
+                  "deals": [],
+                  "unitId": "000000000000000000001308",
+                  "unitNumber": "108",
+                  "titleChainId": "000000000000000000001708"
+                }
+              }
+            ],
+            "raisedAt": "2026-12-01T00:00:00.000Z",
+            "thisSale": {
+              "buyer": {
+                "name": "Abdi Warsame",
+                "personId": "000000000000000000003302",
+                "identityNumbers": [
+                  "SO1002"
+                ]
+              },
+              "chain": {
+                "owners": [
+                  {
+                    "name": "Omar Jama",
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "acquiredOn": "2019-03-01T00:00:00.000Z",
+                    "relinquishedOn": null,
+                    "identityNumbers": [
+                      "SO1004"
+                    ]
+                  }
+                ],
+                "unitId": "000000000000000000001308",
+                "address": null,
+                "plotNumber": "HT-108",
+                "unitNumber": "108",
+                "coordinates": null,
+                "parcelNumber": null,
+                "titleChainId": "000000000000000000001708",
+                "plotDescription": null,
+                "completenessScore": 35
+              },
+              "state": "CLOSING",
+              "dealId": "000000000000000000001608",
+              "seller": {
+                "name": "Omar Jama",
+                "personId": "000000000000000000003304",
+                "identityNumbers": [
+                  "SO1004"
+                ]
+              },
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108"
+            },
+            "counterparts": [
+              {
+                "chain": {
+                  "owners": [
+                    {
+                      "name": "Omar Jama",
+                      "personId": "000000000000000000003304",
+                      "sequence": 1,
+                      "acquiredOn": "2019-03-01T00:00:00.000Z",
+                      "relinquishedOn": null,
+                      "identityNumbers": [
+                        "SO1004"
+                      ]
+                    }
+                  ],
+                  "unitId": "000000000000000000001308",
+                  "address": null,
+                  "plotNumber": "HT-108",
+                  "unitNumber": "108",
+                  "coordinates": null,
+                  "parcelNumber": null,
+                  "titleChainId": "000000000000000000001708",
+                  "plotDescription": null,
+                  "completenessScore": 35
+                },
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108"
+              }
+            ]
+          },
+          "raisedAt": "2026-12-01T00:00:00.000Z",
+          "raisedByUserId": "00000000000000000000a301",
+          "resolution": null,
+          "resolutionNote": null,
+          "resolvedOn": null,
+          "resolvedAt": null,
+          "resolvedByUserId": null,
+          "resolvedByPersonId": null
+        }
+      ]
+    }
+  },
+  "admin | GET /sales/title/holds | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/title/holds | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | one that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | one upheld": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "companyId": "000000000000000000000c1c",
+        "dealId": "000000000000000000001609",
+        "unitId": "000000000000000000001309",
+        "titleChainId": null,
+        "status": "RESOLVED",
+        "fingerprint": "5f610567eb7a4b076ed9e48f587a51edc1c5685fed4ac4515cbdca907685e6e1",
+        "matchKinds": [
+          "NO_TITLE_CHAIN"
+        ],
+        "matches": [
+          {
+            "key": "NO_TITLE_CHAIN:000000000000000000001309",
+            "kind": "NO_TITLE_CHAIN",
+            "detail": {
+              "unitId": "000000000000000000001309"
+            },
+            "summary": "Unit 109 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+            "counterpart": {
+              "deals": [],
+              "unitId": null,
+              "unitNumber": null,
+              "titleChainId": null
+            }
+          }
+        ],
+        "record": {
+          "matches": [
+            {
+              "key": "NO_TITLE_CHAIN:000000000000000000001309",
+              "kind": "NO_TITLE_CHAIN",
+              "detail": {
+                "unitId": "000000000000000000001309"
+              },
+              "summary": "Unit 109 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.",
+              "counterpart": {
+                "deals": [],
+                "unitId": null,
+                "unitNumber": null,
+                "titleChainId": null
+              }
+            }
+          ],
+          "raisedAt": "2026-11-08T00:00:00.000Z",
+          "thisSale": {
+            "buyer": {
+              "name": "Abdi Warsame",
+              "personId": "000000000000000000003302",
+              "identityNumbers": [
+                "SO1002"
+              ]
+            },
+            "chain": null,
+            "state": "CLOSED",
+            "dealId": "000000000000000000001609",
+            "seller": null,
+            "unitId": "000000000000000000001309",
+            "unitNumber": "109"
+          },
+          "counterparts": []
+        },
+        "raisedAt": "2026-11-08T00:00:00.000Z",
+        "raisedByUserId": "00000000000000000000a301",
+        "resolution": "UPHELD",
+        "resolutionNote": "The buyer had bought another flat already",
+        "resolvedOn": "2026-11-10T00:00:00.000Z",
+        "resolvedAt": "2026-12-10T09:00:00.000Z",
+        "resolvedByUserId": "00000000000000000000a302",
+        "resolvedByPersonId": "000000000000000000003306"
+      }
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | the Company's own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "companyId": "000000000000000000000c1c",
+        "dealId": "000000000000000000001608",
+        "unitId": "000000000000000000001308",
+        "titleChainId": "000000000000000000001708",
+        "status": "OPEN",
+        "fingerprint": "d8e59dac9bce3449e9741d2d4aec6bffbdfdfef231e86662753b11d2303ce4ad",
+        "matchKinds": [
+          "SELLER_NOT_TITLE_HOLDER"
+        ],
+        "matches": [
+          {
+            "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+            "kind": "SELLER_NOT_TITLE_HOLDER",
+            "detail": {
+              "currentOwner": {
+                "personId": "000000000000000000003304",
+                "sequence": 1,
+                "titleLinkId": "000000000000000000001808",
+                "relinquishedOn": null
+              },
+              "sellerPersonId": "000000000000000000003301"
+            },
+            "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+            "counterpart": {
+              "deals": [],
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108",
+              "titleChainId": "000000000000000000001708"
+            }
+          }
+        ],
+        "record": {
+          "matches": [
+            {
+              "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+              "kind": "SELLER_NOT_TITLE_HOLDER",
+              "detail": {
+                "currentOwner": {
+                  "personId": "000000000000000000003304",
+                  "sequence": 1,
+                  "titleLinkId": "000000000000000000001808",
+                  "relinquishedOn": null
+                },
+                "sellerPersonId": "000000000000000000003301"
+              },
+              "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+              "counterpart": {
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108",
+                "titleChainId": "000000000000000000001708"
+              }
+            }
+          ],
+          "raisedAt": "2026-12-01T00:00:00.000Z",
+          "thisSale": {
+            "buyer": {
+              "name": "Abdi Warsame",
+              "personId": "000000000000000000003302",
+              "identityNumbers": [
+                "SO1002"
+              ]
+            },
+            "chain": {
+              "owners": [
+                {
+                  "name": "Omar Jama",
+                  "personId": "000000000000000000003304",
+                  "sequence": 1,
+                  "acquiredOn": "2019-03-01T00:00:00.000Z",
+                  "relinquishedOn": null,
+                  "identityNumbers": [
+                    "SO1004"
+                  ]
+                }
+              ],
+              "unitId": "000000000000000000001308",
+              "address": null,
+              "plotNumber": "HT-108",
+              "unitNumber": "108",
+              "coordinates": null,
+              "parcelNumber": null,
+              "titleChainId": "000000000000000000001708",
+              "plotDescription": null,
+              "completenessScore": 35
+            },
+            "state": "CLOSING",
+            "dealId": "000000000000000000001608",
+            "seller": {
+              "name": "Omar Jama",
+              "personId": "000000000000000000003304",
+              "identityNumbers": [
+                "SO1004"
+              ]
+            },
+            "unitId": "000000000000000000001308",
+            "unitNumber": "108"
+          },
+          "counterparts": [
+            {
+              "chain": {
+                "owners": [
+                  {
+                    "name": "Omar Jama",
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "acquiredOn": "2019-03-01T00:00:00.000Z",
+                    "relinquishedOn": null,
+                    "identityNumbers": [
+                      "SO1004"
+                    ]
+                  }
+                ],
+                "unitId": "000000000000000000001308",
+                "address": null,
+                "plotNumber": "HT-108",
+                "unitNumber": "108",
+                "coordinates": null,
+                "parcelNumber": null,
+                "titleChainId": "000000000000000000001708",
+                "plotDescription": null,
+                "completenessScore": 35
+              },
+              "deals": [],
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108"
+            }
+          ]
+        },
+        "raisedAt": "2026-12-01T00:00:00.000Z",
+        "raisedByUserId": "00000000000000000000a301",
+        "resolution": null,
+        "resolutionNote": null,
+        "resolvedOn": null,
+        "resolvedAt": null,
+        "resolvedByUserId": null,
+        "resolvedByPersonId": null
+      }
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | another Company's": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | bad input: an id that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | one that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Hold not found"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | one upheld": {
+    "status": 200,
+    "body": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: <id 1>\nRaised: 2026-11-08T00:00:00.000Z\nStatus: RESOLVED (UPHELD)\n\nTHIS SALE\n  Deal 000000000000000000001609 (CLOSED), unit 109\n  Buyer: Abdi Warsame [ID SO1002]\n  Seller (current owner on the chain): (not recorded)\n  No title evidence chain.\n\nWHAT MATCHED\n  1. [NO_TITLE_CHAIN] Unit 109 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.\n\nRESOLUTION\n  UPHELD on 2026-11-10 by user 00000000000000000000a302 (person 000000000000000000003306)\n  The buyer had bought another flat already"
+  },
+  "admin | GET /sales/title/holds/:holdId/print | the Company's own": {
+    "status": 200,
+    "body": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: <id 1>\nRaised: 2026-12-01T00:00:00.000Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 000000000000000000001608 (CLOSING), unit 108\n  Buyer: Abdi Warsame [ID SO1002]\n  Seller (current owner on the chain): Omar Jama [ID SO1004]\n  Title chain 000000000000000000001708, completeness 35/100\n  Plot no.: HT-108   Parcel no.: -\n  Described as: -\n  Address: -\n  Coordinates: -\n  Owners, oldest first:\n    1. Omar Jama [ID SO1004]: from 2019-03-01 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).\n\nOTHER SIDE 1: unit 108\n  Title chain 000000000000000000001708, completeness 35/100\n  Plot no.: HT-108   Parcel no.: -\n  Described as: -\n  Address: -\n  Coordinates: -\n  Owners, oldest first:\n    1. Omar Jama [ID SO1004]: from 2019-03-01 to now\n  No sale recorded on that unit.\n\nTO RESOLVE\n  Take this record to both parties. Record the outcome (CLEARED or UPHELD), the date and what\n  the parties established. Until then the sale cannot close. Retrying the close does not clear it."
+  },
+  "admin | GET /sales/title/holds/:holdId/print | the admin of a Company whose Real Estate is suspended": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This needs the Real Estate module.",
+      "code": "MODULE_DISABLED",
+      "layer": 1,
+      "module": "sales"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | with its record": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "text": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: <id 1>\nRaised: 2026-12-01T00:00:00.000Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 000000000000000000001608 (CLOSING), unit 108\n  Buyer: Abdi Warsame [ID SO1002]\n  Seller (current owner on the chain): Omar Jama [ID SO1004]\n  Title chain 000000000000000000001708, completeness 35/100\n  Plot no.: HT-108   Parcel no.: -\n  Described as: -\n  Address: -\n  Coordinates: -\n  Owners, oldest first:\n    1. Omar Jama [ID SO1004]: from 2019-03-01 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).\n\nOTHER SIDE 1: unit 108\n  Title chain 000000000000000000001708, completeness 35/100\n  Plot no.: HT-108   Parcel no.: -\n  Described as: -\n  Address: -\n  Coordinates: -\n  Owners, oldest first:\n    1. Omar Jama [ID SO1004]: from 2019-03-01 to now\n  No sale recorded on that unit.\n\nTO RESOLVE\n  Take this record to both parties. Record the outcome (CLEARED or UPHELD), the date and what\n  the parties established. Until then the sale cannot close. Retrying the close does not clear it.",
+        "record": {
+          "matches": [
+            {
+              "key": "SELLER_NOT_TITLE_HOLDER:000000000000000000003301:000000000000000000001808",
+              "kind": "SELLER_NOT_TITLE_HOLDER",
+              "detail": {
+                "currentOwner": {
+                  "personId": "000000000000000000003304",
+                  "sequence": 1,
+                  "titleLinkId": "000000000000000000001808",
+                  "relinquishedOn": null
+                },
+                "sellerPersonId": "000000000000000000003301"
+              },
+              "summary": "The seller on this deal, Hodan Yusuf, does not hold the title of unit 108: the chain's current owner is Omar Jama (owner 1).",
+              "counterpart": {
+                "deals": [],
+                "unitId": "000000000000000000001308",
+                "unitNumber": "108",
+                "titleChainId": "000000000000000000001708"
+              }
+            }
+          ],
+          "raisedAt": "2026-12-01T00:00:00.000Z",
+          "thisSale": {
+            "buyer": {
+              "name": "Abdi Warsame",
+              "personId": "000000000000000000003302",
+              "identityNumbers": [
+                "SO1002"
+              ]
+            },
+            "chain": {
+              "owners": [
+                {
+                  "name": "Omar Jama",
+                  "personId": "000000000000000000003304",
+                  "sequence": 1,
+                  "acquiredOn": "2019-03-01T00:00:00.000Z",
+                  "relinquishedOn": null,
+                  "identityNumbers": [
+                    "SO1004"
+                  ]
+                }
+              ],
+              "unitId": "000000000000000000001308",
+              "address": null,
+              "plotNumber": "HT-108",
+              "unitNumber": "108",
+              "coordinates": null,
+              "parcelNumber": null,
+              "titleChainId": "000000000000000000001708",
+              "plotDescription": null,
+              "completenessScore": 35
+            },
+            "state": "CLOSING",
+            "dealId": "000000000000000000001608",
+            "seller": {
+              "name": "Omar Jama",
+              "personId": "000000000000000000003304",
+              "identityNumbers": [
+                "SO1004"
+              ]
+            },
+            "unitId": "000000000000000000001308",
+            "unitNumber": "108"
+          },
+          "counterparts": [
+            {
+              "chain": {
+                "owners": [
+                  {
+                    "name": "Omar Jama",
+                    "personId": "000000000000000000003304",
+                    "sequence": 1,
+                    "acquiredOn": "2019-03-01T00:00:00.000Z",
+                    "relinquishedOn": null,
+                    "identityNumbers": [
+                      "SO1004"
+                    ]
+                  }
+                ],
+                "unitId": "000000000000000000001308",
+                "address": null,
+                "plotNumber": "HT-108",
+                "unitNumber": "108",
+                "coordinates": null,
+                "parcelNumber": null,
+                "titleChainId": "000000000000000000001708",
+                "plotDescription": null,
+                "completenessScore": 35
+              },
+              "deals": [],
+              "unitId": "000000000000000000001308",
+              "unitNumber": "108"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | wrong role: a tenant": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /sales/title/holds/:holdId/print | wrong role: the Building's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  }
+}
