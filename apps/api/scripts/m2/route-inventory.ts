@@ -19,7 +19,9 @@
  * cannot be migrated is still in the inventory with a reason, because `unreached` is part of M2's
  * verdict and a route left out of the inventory would be unreachable and invisible at once.
  *
- * Exit 0 = the inventory was taken. 2 = it could not be taken; never 0 with an empty table.
+ * Exit 0 = the inventory was taken. 2 = it could not be taken; never 0 with an empty table. An Express walk that finds no
+ * route is not an error once NestJS serves them all (ADR-060). It is refused when a router failed to load, when a mount's file
+ * exports something that is not a router (the walker would find no route in it), and when NestJS has no route either.
  *
  * #104 - A READ THAT MOVED TO NESTJS IS STILL A READ. Once GET routes leave Express (src/routes/nest/
  * ported-routes.ts), the Express walk alone would shrink the read set - the coverage gate's denominator -
@@ -115,6 +117,7 @@ async function main(): Promise<void> {
       failures.push({ mount, module: mod, why: (e as Error).message.split("\n")[0] });
       continue;
     }
+    if (!Array.isArray((router as { stack?: unknown } | null)?.stack)) die(`${mod}, mounted at ${mount}, exports no Express router, so its routes cannot be read`);
     let listed: ListedRoute[] = [];
     try {
       listed = listRoutes(router as never);
@@ -134,7 +137,8 @@ async function main(): Promise<void> {
     }
   }
 
-  if (!rows.length) die("no routes enumerated at all, so the inventory would be empty and wrong", failures);
+  // ADR-060: an Express app with no route left is not an error. One whose routers did not load looks the same, and is.
+  if (!rows.length && failures.length) die("no route enumerated on Express, and a router failed to load, so the inventory would be wrong", failures);
 
   // #104: the reads NestJS serves. One also registered on Express would be live twice - a refusal, not a count.
   let nest: RouteRegistration[];
@@ -143,6 +147,7 @@ async function main(): Promise<void> {
   } catch (e) {
     die(`the NestJS gateway could not be booted to read its routes: ${(e as Error).message.split(String.fromCharCode(10))[0]}`);
   }
+  if (!rows.length && !nest.length) die("no routes enumerated at all, on Express or on NestJS, so the inventory would be empty and wrong", failures);
   const onExpress = new Set(rows.map((r) => `${r.method} ${r.path}`));
   const twice = nest.filter((r) => onExpress.has(`${r.method} ${r.path}`));
   if (twice.length) die(`registered on Express AND served by NestJS: ${twice.map((r) => `${r.method} ${r.path}`).join(", ")}`);
