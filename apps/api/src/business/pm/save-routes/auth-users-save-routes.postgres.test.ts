@@ -1545,6 +1545,34 @@ const lockAlso = [
 
 const also = [
   {
+    title: "PUT and PATCH /status of a Company's user: isActive is true or false; any other value answers 400 and changes no row",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        for (const isActive of ["false", "true", "", 0, 1, null, [], {}]) {
+          for (const [who, path] of [
+            [ADMIN, `/admin/users/${STAFF.id}`],
+            [ADMIN, `/admin/users/${ADMIN.id}`], // the sender's own login
+            [MANAGER, `/manager/users/${TENANT_USER.id}`],
+          ] as const) {
+            const answer = await app.request(who, "PUT", path, { name: "Another Name", isActive });
+            expect([answer.status, answer.body], `PUT ${path} ${JSON.stringify(isActive)}`).toEqual([400, { success: false, error: "isActive must be true or false" }]);
+            const status = await app.request(who, "PATCH", `${path}/status`, { isActive });
+            expect(status.status, `PATCH ${path}/status ${JSON.stringify(isActive)}`).toBe(400);
+          }
+        }
+      });
+      nothingChanged(changes);
+      // What is refused for who asks, or for whose login it is, is still said first.
+      await ok(app.request(MANAGER, "PUT", `/manager/users/${STAFF.id}`, { isActive: "false" }), 403);
+      expect(said(await ok(app.request(ADMIN, "PUT", `/admin/users/${D_STAFF.id}`, { isActive: "false" }), 404))).toBe(NOT_FOUND);
+      // A real false switches the login off and ends its sessions; a real true switches it on again.
+      const off = await changesOfRun(app, () => ok(app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { isActive: false })));
+      expect(off.user.changed.map(({ before, after }) => [after.id, after.is_active, Number(after.session_version) - Number(before.session_version)])).toEqual([[STAFF.id, false, 1]]);
+      const on = await changesOfRun(app, () => ok(app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { isActive: true })));
+      expect(on.user.changed.map(({ after }) => [after.id, after.is_active])).toEqual([[STAFF.id, true]]);
+    },
+  },
+  {
     title: "a manager reads a colleague who also manages another Building: of the colleague's Buildings, only his own; an administrator reads both",
     async run(app: SaveRouteApp) {
       // Mahad manages Hodan with Hassan, and now Bakara too, which Hassan does not manage.
