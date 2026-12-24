@@ -1196,6 +1196,54 @@ const also = [
     },
   },
   {
+    title: "documents on the Building, Unit and lease pages: a manager is given those whose every tie is in his Buildings, an admin all",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const [one, two] = [hexId(0x1a01), hexId(0x1a02)]; // the Unit and the lease of HODAN, and of BAKARA
+      const ties: [string, Record<string, string>][] = [
+        ["HODAN", { building_id: HODAN, unit_id: one, lease_id: one }],
+        ["HODAN, BAKARA's Unit", { building_id: HODAN, unit_id: two, lease_id: one }],
+        ["HODAN, BAKARA's lease", { building_id: HODAN, unit_id: one, lease_id: two }],
+        ["BAKARA, HODAN's Unit and lease", { building_id: BAKARA, unit_id: one, lease_id: one }],
+      ];
+      for (const [i, [name, tie]] of ties.entries()) {
+        await app.insert("document", { id: hexId(0x6d00 + i), company_id: C, tenant_id: BOTH, name, file_name: `${i}.pdf`, type: "OTHER", url: `https://files.example.test/${i}.pdf`, file_size: 1, file_type: "application/pdf", uploaded_by_id: ADMIN.id, uploaded_at: day(`2026-12-0${i + 1}`), updated_at: NOW, ...tie });
+      }
+      // The lease page gives the 20 newest: BAKARA's papers must not take the places of the manager's own.
+      for (let i = 0; i < 20; i++) {
+        await app.insert("document", { id: hexId(0x6e00 + i), company_id: C, name: "newer", file_name: "n.pdf", type: "OTHER", url: `https://files.example.test/n${i}.pdf`, file_size: 1, file_type: "application/pdf", uploaded_by_id: ADMIN.id, uploaded_at: day("2026-12-09"), updated_at: NOW, unit_id: two, lease_id: one });
+      }
+      const names = async (actor: typeof ADMIN, to: string, of: (data: never) => { name: string }[]) => [...new Set(of((await ok(app.request(actor, "GET", to))).body!.data as never).map((d) => d.name))].sort();
+      const page = (data: { documents: { name: string }[] }) => data.documents;
+      const seen: Record<string, unknown> = {};
+      for (const [actor, mount, whose] of [[MANAGER, "manager", "HODAN"], [ADMIN, "admin", "all"]] as const) {
+        seen[whose] = {
+          building: await names(actor, `/${mount}/buildings/${HODAN}`, page),
+          unit: await names(actor, `/${mount}/units/${one}`, page),
+          lease: await names(actor, `/${mount}/leases/${one}`, page),
+          list: await names(actor, `/${mount}/leases/${one}/documents`, (data: { name: string }[]) => data),
+        };
+      }
+      expect(seen).toEqual({
+        HODAN: { building: ["HODAN"], unit: ["HODAN"], lease: ["HODAN"], list: ["HODAN"] },
+        all: {
+          building: ["HODAN", "HODAN, BAKARA's Unit", "HODAN, BAKARA's lease"],
+          unit: ["BAKARA, HODAN's Unit and lease", "HODAN", "HODAN, BAKARA's lease"],
+          lease: ["newer"],
+          list: ["BAKARA, HODAN's Unit and lease", "HODAN", "HODAN, BAKARA's Unit", "newer"],
+        },
+      });
+      // The other manager, of BAKARA, on his own pages.
+      const his = [
+        await names(OTHER_MANAGER, `/manager/buildings/${BAKARA}`, page),
+        await names(OTHER_MANAGER, `/manager/units/${two}`, page),
+        await names(OTHER_MANAGER, `/manager/leases/${two}`, page),
+        await names(OTHER_MANAGER, `/manager/leases/${two}/documents`, (data: { name: string }[]) => data),
+      ];
+      expect(his).toEqual([[], [], [], []]);
+    },
+  },
+  {
     title: "a tenant who leases in two Buildings, deleted: refused while either lease runs, and a manager is told of a lease in his own Building only",
     async run(app: SaveRouteApp) {
       await leaseInBothBuildings(app);

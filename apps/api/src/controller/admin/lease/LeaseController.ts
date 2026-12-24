@@ -29,7 +29,7 @@ import {
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerBuildingDenied, denyIfManagerOwnerLinkDenied, denyIfManagerTenantDenied, managerLeaseUnitWhere } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerOwnerLinkDenied, denyIfManagerTenantDenied, documentIdsInBuildings, managerLeaseUnitWhere } from "@/utils/manager-scope";
 import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
 import { assertUnitInCompany } from "@/utils/unit-access";
 // ----- brief 14 D -----
@@ -200,6 +200,7 @@ export const getLease = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, lease.unit.buildingId)) return;
 
+    const managed = req.managerScope && (await documentIdsInBuildings({ companyId, leaseId }, req.managerScope.buildingIds));
     const [full, scheduleSummaryCounts, outstanding, recentPayments, documents] =
       await Promise.all([
         prisma.lease.findFirst({
@@ -247,7 +248,7 @@ export const getLease = async (req: Request, res: Response) => {
           },
         }),
         prisma.document.findMany({
-          where: { leaseId, companyId, isDeleted: false },
+          where: { leaseId, companyId, isDeleted: false, ...(managed && { id: { in: managed } }) },
           orderBy: { uploadedAt: "desc" },
           take: 20,
         }),

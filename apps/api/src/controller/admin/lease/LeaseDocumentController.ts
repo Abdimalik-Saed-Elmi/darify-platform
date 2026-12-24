@@ -4,7 +4,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertLeaseInCompany } from "@/services/lease.service";
-import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, documentIdsInBuildings } from "@/utils/manager-scope";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 
 interface Request extends ExpressRequest {
@@ -51,8 +51,9 @@ export const listLeaseDocuments = async (req: Request, res: Response) => {
     // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
     if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
 
+    const managed = req.managerScope && (await documentIdsInBuildings({ companyId, leaseId }, req.managerScope.buildingIds));
     const documents = await prisma.document.findMany({
-      where: { companyId, leaseId, isDeleted: false },
+      where: { companyId, leaseId, isDeleted: false, ...(managed && { id: { in: managed } }) },
       orderBy: { uploadedAt: "desc" },
     });
 

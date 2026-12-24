@@ -334,8 +334,13 @@ export async function tenantDocumentIdsInBuildings(
   tenantIds: string[],
   buildingIds: string[],
 ): Promise<string[]> {
+  return documentIdsInBuildings({ companyId, tenantId: { in: tenantIds } }, buildingIds);
+}
+
+/** The ids of the live Documents of this `where` that a manager of these Buildings is given, by the same rule. */
+export async function documentIdsInBuildings(where: Prisma.DocumentWhereInput, buildingIds: string[]): Promise<string[]> {
   const documents = await prisma.document.findMany({
-    where: { companyId, tenantId: { in: tenantIds }, isDeleted: false },
+    where: { ...where, isDeleted: false },
     select: { id: true, ...documentPlaceSelect },
   });
   return documents.filter((d) => documentInBuildings(d, buildingIds)).map((d) => d.id);

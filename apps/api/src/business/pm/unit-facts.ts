@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import type { UnitLeaseDetail, UnitPmFacts, UnitRow } from "@/business/core/unit/application/unit-ports";
 import { OCCUPANCY_LEASE_SELECT, deriveOccupancy, occupancyUnitWhere, unitStatusCache, withDerivedOccupancy } from "@/utils/occupancy";
 import { unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
+import { documentIdsInBuildings } from "@/utils/manager-scope";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
 import { getOutstandingBreakdownForLease } from "@/services/report/outstanding.service";
 
@@ -38,6 +39,7 @@ export const pmUnitFacts: UnitPmFacts = {
   occupancyWhere: (filter) => occupancyUnitWhere(filter as Parameters<typeof occupancyUnitWhere>[0]) as Record<string, unknown>,
   withDerivedOccupancy: (unit) => withDerivedOccupancy(unit as UnitRow & { leases?: [] }) as unknown as UnitRow,
   unitIdsOutsidePm: (companyId, buildingIds) => unitIdsOutsidePm(prisma, companyId, buildingIds),
+  unitDocumentIdsInBuildings: (companyId, unitId, buildingIds) => documentIdsInBuildings({ companyId, unitId }, buildingIds),
   maintenanceCountSelect: { maintenanceRequests: { where: { isDeleted: false } } },
   liveMaintenanceCount: (unitId) => prisma.maintenanceRequest.count({ where: { unitId, isDeleted: false } }),
 
