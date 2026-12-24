@@ -9,7 +9,6 @@ import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
-import { smsManagerRoutes } from "@/routes/admin/sms/SmsAdmin.Routes";
 
 const router = Router();
 
@@ -39,8 +38,7 @@ router.use(requireManagerScope);
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #163: /maintenance-requests is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
-// Round 10 H2: the SMS section, read-only, scoped to the manager's Buildings.
-router.use("/sms", smsManagerRoutes);
+// ADR-060: /sms (round 10 H2: read-only, scoped to the manager's Buildings) is served by NestJS (src/platform/messaging), every route of it.
 // #108: /units is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 
 // ADR-060: /buildings is served by NestJS, every route of it (src/business/core/building).

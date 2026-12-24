@@ -13,12 +13,10 @@ import type { BoundRoute } from "./chain";
 
 const { GET, PATCH, POST } = RequestMethod;
 
+const SMS_READS = [R.SMS_MESSAGES_ROUTES, R.SMS_BATCHES_ROUTES, R.SMS_ANALYTICS_ROUTES, R.SMS_RECIPIENTS_ROUTES];
 const ADMIN_ROUTES: BoundRoute[] = [
   { path: R.SMS_BULK_ROUTE, method: POST },
-  { path: R.SMS_MESSAGES_ROUTE, method: GET },
-  { path: R.SMS_BATCHES_ROUTE, method: GET },
-  { path: R.SMS_ANALYTICS_ROUTE, method: GET },
-  { path: R.SMS_RECIPIENTS_ROUTE, method: GET },
+  ...SMS_READS.map((r) => ({ path: r.admin, method: GET })),
   { path: R.OUTBOUND_MESSAGES_ROUTE, method: GET },
   { path: R.OUTBOUND_MESSAGES_ROUTE, method: POST },
   { path: R.OUTBOUND_MESSAGE_BY_ID_ROUTE, method: GET },
@@ -26,6 +24,7 @@ const ADMIN_ROUTES: BoundRoute[] = [
   { path: R.COMMUNICATION_MONITOR_ROUTE, method: GET },
   { path: R.CHAT_QUERY_ROUTE, method: POST },
 ];
+const MANAGER_ROUTES: BoundRoute[] = [{ path: MANAGER_COMMUNICATION_ROUTE, method: GET }, ...SMS_READS.map((r) => ({ path: r.manager, method: GET }))];
 const INBOX_ROUTES: BoundRoute[] = [
   { path: R.INBOX_ROUTE, method: GET },
   { path: R.INBOX_THREAD_ROUTE, method: GET },
@@ -38,7 +37,7 @@ const INBOX_ROUTES: BoundRoute[] = [
  * MESSAGES (ADR-060, lane 5). No module gate stood on any of them. Each pair is bound EXACTLY ONCE, HEAD not of its own.
  *
  *   /admin/sms, /messages, /communication, /chat   the admin mount's guards
- *   /manager/communication                         the manager mount's guards
+ *   /manager/communication, /sms                   the manager mount's guards
  *   /global/notifications                          the global mount's, then its router's own authenticate and role
  *
  * The inbox's router signed the request in a second time. That is kept, with the same step. The general limit leaves the
@@ -52,7 +51,7 @@ export const messagingBinder: AreaBinder = {
     ctx.gateway.use(undecodableParamOf(ctx.chains.admin, [R.OUTBOUND_MESSAGE_BY_ID_ROUTE]));
     ctx.gateway.use(undecodableParamOf(inbox, [R.INBOX_THREAD_ROUTE, R.INBOX_REPLY_ROUTE, R.INBOX_READ_ROUTE]));
     ctx.consumer.apply(ctx.chains.admin).forRoutes(...ADMIN_ROUTES);
-    ctx.consumer.apply(ctx.chains.manager).forRoutes({ path: MANAGER_COMMUNICATION_ROUTE, method: GET });
+    ctx.consumer.apply(ctx.chains.manager).forRoutes(...MANAGER_ROUTES);
     ctx.consumer.apply(inbox).forRoutes(...INBOX_ROUTES);
   },
 };

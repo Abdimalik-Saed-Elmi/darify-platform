@@ -5,12 +5,7 @@
  * imports exactly the routers it mounts. The block below is the lane's `if (lane === ...)` block of
  * lane-mounts.ts at c7af2230, moved VERBATIM - its mounts, their order and their comments are unchanged.
  */
-import { Router, type Express } from "express";
-import { UserRole } from "@prisma/client";
-import { requireWritableCompany } from "@/middlewares/company-access";
-import { checkRole } from "@/middlewares/roles";
-import { requireManagerScope } from "@/utils/manager-scope";
-import { smsManagerRoutes } from "@/routes/admin/sms/SmsAdmin.Routes";
+import type { Express } from "express";
 
 /**
  * ADR-060: served by NestJS - the reads of the three public webhooks (src/routes/nest/binders/waafipay-webhooks.ts, hormuud-webhook.ts), the
@@ -31,21 +26,19 @@ export const ported = [
   "GET /api/v1/admin/communication/alerts",
   "GET /api/v1/admin/communication/monitor",
   "GET /api/v1/manager/communication",
+  "GET /api/v1/manager/sms/messages",
+  "GET /api/v1/manager/sms/batches",
+  "GET /api/v1/manager/sms/analytics",
+  "GET /api/v1/manager/sms/recipients",
   "GET /api/v1/global/notifications/messages",
   "GET /api/v1/global/notifications/messages/:threadId",
 ] as const;
 
-export function mount(app: Express): void {
+export function mount(_app: Express): void {
   /*
    * M2 lane `m2-messaging-webhooks` (ticket 50): the 19 read routes of admin/sms, manager/sms, admin/communication,
-   * manager/communication, admin/messages, global/notifications, admin/automation and the three public webhooks. What is left
-   * on Express is the manager's SMS section, THE APPLICATION'S OWN ROUTER behind the manager portal's own middleware in its
-   * own order (Manager.Routes.ts); `authenticate` is the harness header middleware as in every lane. The rest are `ported`.
+   * manager/communication, admin/messages, global/notifications, admin/automation and the three public webhooks. NestJS
+   * serves every one of them; see `ported`.
    */
-  const manager = Router();
-  manager.use(requireWritableCompany);
-  manager.use(checkRole([UserRole.MANAGER]));
-  manager.use(requireManagerScope);
-  manager.use("/sms", smsManagerRoutes);
-  app.use("/api/v1/manager", manager);
+  return;
 }
