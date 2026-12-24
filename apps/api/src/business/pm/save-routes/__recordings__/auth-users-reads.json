@@ -1409,6 +1409,854 @@
       }
     }
   },
+  "admin | GET /users | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /users | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /users | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /users | another Company's admin sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a30a",
+          "name": "Ubah",
+          "email": "ubah@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550209",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 1>",
+              "buildingId": "000000000000000000000b33",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b33",
+                "name": "Lido House"
+              }
+            }
+          ],
+          "createdAt": "2026-10-10T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a305",
+          "name": "Liban",
+          "email": "liban@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550204",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 2>",
+              "buildingId": "000000000000000000000b33",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b33",
+                "name": "Lido House"
+              }
+            }
+          ],
+          "createdAt": "2026-10-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a304",
+          "name": "Farah",
+          "email": "farah@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550203",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-04T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        }
+      ]
+    }
+  },
+  "admin | GET /users | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a313",
+          "name": "Samira",
+          "email": "samira@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550218",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-19T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a312",
+          "name": "Ayaan",
+          "email": "ayaan@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550217",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-18T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a311",
+          "name": "Deqa",
+          "email": "deqa@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550216",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-17T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a310",
+          "name": "Anab",
+          "email": "anab@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550215",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a30f",
+          "name": "Hibo",
+          "email": "hibo@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550214",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-15T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a30e",
+          "name": "Khadar",
+          "email": "khadar@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550213",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-14T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a30d",
+          "name": "Warsame",
+          "email": "warsame@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550212",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 1>",
+              "buildingId": "000000000000000000000b32",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b32",
+                "name": "Bakara Plaza"
+              }
+            }
+          ],
+          "createdAt": "2026-10-13T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a309",
+          "name": "Sagal",
+          "email": "sagal@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550208",
+          "isActive": true,
+          "twoFactorEnabled": true,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a308",
+          "name": "Ilhan",
+          "email": "ilhan@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550207",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a307",
+          "name": "Mahad",
+          "email": "mahad@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550206",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 2>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-07T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a306",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT",
+          "phone": "+252615550205",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": {
+            "id": "000000000000000000002301",
+            "displayName": "Tenant of h1",
+            "contactEmail": "tenant.h1@example.test",
+            "contactPhone": "+252615550102"
+          }
+        },
+        {
+          "id": "00000000000000000000a303",
+          "name": "Yusuf",
+          "email": "yusuf@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550202",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 3>",
+              "buildingId": "000000000000000000000b32",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b32",
+                "name": "Bakara Plaza"
+              }
+            }
+          ],
+          "createdAt": "2026-10-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a302",
+          "name": "Hassan",
+          "email": "hassan@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550201",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 4>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a301",
+          "name": "Ahmed",
+          "email": "ahmed@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550200",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        }
+      ]
+    }
+  },
+  "admin | GET /users | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /users | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "admin | GET /users | the logins this sender sees": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a313",
+          "name": "Samira",
+          "email": "samira@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550218",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-19T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a312",
+          "name": "Ayaan",
+          "email": "ayaan@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550217",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-18T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a311",
+          "name": "Deqa",
+          "email": "deqa@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550216",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-17T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a310",
+          "name": "Anab",
+          "email": "anab@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550215",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a30f",
+          "name": "Hibo",
+          "email": "hibo@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550214",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-15T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a30e",
+          "name": "Khadar",
+          "email": "khadar@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550213",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-14T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a30d",
+          "name": "Warsame",
+          "email": "warsame@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550212",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 1>",
+              "buildingId": "000000000000000000000b32",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b32",
+                "name": "Bakara Plaza"
+              }
+            }
+          ],
+          "createdAt": "2026-10-13T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a309",
+          "name": "Sagal",
+          "email": "sagal@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550208",
+          "isActive": true,
+          "twoFactorEnabled": true,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-09T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a308",
+          "name": "Ilhan",
+          "email": "ilhan@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550207",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a307",
+          "name": "Mahad",
+          "email": "mahad@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550206",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 2>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-07T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a306",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT",
+          "phone": "+252615550205",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": {
+            "id": "000000000000000000002301",
+            "displayName": "Tenant of h1",
+            "contactEmail": "tenant.h1@example.test",
+            "contactPhone": "+252615550102"
+          }
+        },
+        {
+          "id": "00000000000000000000a303",
+          "name": "Yusuf",
+          "email": "yusuf@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550202",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 3>",
+              "buildingId": "000000000000000000000b32",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b32",
+                "name": "Bakara Plaza"
+              }
+            }
+          ],
+          "createdAt": "2026-10-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a302",
+          "name": "Hassan",
+          "email": "hassan@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550201",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 4>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a301",
+          "name": "Ahmed",
+          "email": "ahmed@example.test",
+          "role": "ADMIN",
+          "phone": "+252615550200",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        }
+      ]
+    }
+  },
+  "admin | GET /users/:userId | a Tenant's login, with its Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a306",
+        "name": "Amina",
+        "email": "amina@example.test",
+        "role": "TENANT",
+        "phone": "+252615550205",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [],
+        "createdAt": "2026-10-06T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": {
+          "id": "000000000000000000002301",
+          "displayName": "Tenant of h1",
+          "contactEmail": "tenant.h1@example.test",
+          "contactPhone": "+252615550102"
+        }
+      }
+    }
+  },
+  "admin | GET /users/:userId | a login of the other Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a30d",
+        "name": "Warsame",
+        "email": "warsame@example.test",
+        "role": "MANAGER",
+        "phone": "+252615550212",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [
+          {
+            "id": "<id 1>",
+            "buildingId": "000000000000000000000b32",
+            "role": "MANAGER",
+            "building": {
+              "id": "000000000000000000000b32",
+              "name": "Bakara Plaza"
+            }
+          }
+        ],
+        "createdAt": "2026-10-13T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": null
+      }
+    }
+  },
+  "admin | GET /users/:userId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /users/:userId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /users/:userId | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "admin | GET /users/:userId | an Owner's login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a308",
+        "name": "Ilhan",
+        "email": "ilhan@example.test",
+        "role": "PROPERTY_OWNER",
+        "phone": "+252615550207",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [],
+        "createdAt": "2026-10-08T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": null
+      }
+    }
+  },
+  "admin | GET /users/:userId | an administrator's login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a30e",
+        "name": "Khadar",
+        "email": "khadar@example.test",
+        "role": "ADMIN",
+        "phone": "+252615550213",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [],
+        "createdAt": "2026-10-14T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": null
+      }
+    }
+  },
+  "admin | GET /users/:userId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /users/:userId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /users/:userId | another Company's login": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /users/:userId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /users/:userId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "admin | GET /users/:userId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /users/:userId | one login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a307",
+        "name": "Mahad",
+        "email": "mahad@example.test",
+        "role": "MANAGER",
+        "phone": "+252615550206",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [
+          {
+            "id": "<id 1>",
+            "buildingId": "000000000000000000000b31",
+            "role": "MANAGER",
+            "building": {
+              "id": "000000000000000000000b31",
+              "name": "Hodan Towers"
+            }
+          }
+        ],
+        "createdAt": "2026-10-07T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": null
+      }
+    }
+  },
+  "admin | GET /users/:userId | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "admin | GET /users/:userId | platform staff's login": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
   "global | GET /alarms | a Company's admin is refused": {
     "status": 403,
     "body": {
@@ -1625,6 +2473,596 @@
         "nextBefore": null,
         "unseen": 2
       }
+    }
+  },
+  "manager | GET /users | a manager of the other Building": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a313",
+          "name": "Samira",
+          "email": "samira@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550218",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-19T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a30d",
+          "name": "Warsame",
+          "email": "warsame@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550212",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 1>",
+              "buildingId": "000000000000000000000b32",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b32",
+                "name": "Bakara Plaza"
+              }
+            }
+          ],
+          "createdAt": "2026-10-13T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a308",
+          "name": "Ilhan",
+          "email": "ilhan@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550207",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a303",
+          "name": "Yusuf",
+          "email": "yusuf@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550202",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 2>",
+              "buildingId": "000000000000000000000b32",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b32",
+                "name": "Bakara Plaza"
+              }
+            }
+          ],
+          "createdAt": "2026-10-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        }
+      ]
+    }
+  },
+  "manager | GET /users | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /users | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "manager | GET /users | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "manager | GET /users | another Company's manager sees its own": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a30a",
+          "name": "Ubah",
+          "email": "ubah@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550209",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 1>",
+              "buildingId": "000000000000000000000b33",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b33",
+                "name": "Lido House"
+              }
+            }
+          ],
+          "createdAt": "2026-10-10T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a305",
+          "name": "Liban",
+          "email": "liban@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550204",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 2>",
+              "buildingId": "000000000000000000000b33",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b33",
+                "name": "Lido House"
+              }
+            }
+          ],
+          "createdAt": "2026-10-05T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        }
+      ]
+    }
+  },
+  "manager | GET /users | bad input: another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a313",
+          "name": "Samira",
+          "email": "samira@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550218",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-19T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a308",
+          "name": "Ilhan",
+          "email": "ilhan@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550207",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a307",
+          "name": "Mahad",
+          "email": "mahad@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550206",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 1>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-07T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a306",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT",
+          "phone": "+252615550205",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": {
+            "id": "000000000000000000002301",
+            "displayName": "Tenant of h1",
+            "contactEmail": "tenant.h1@example.test",
+            "contactPhone": "+252615550102"
+          }
+        },
+        {
+          "id": "00000000000000000000a302",
+          "name": "Hassan",
+          "email": "hassan@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550201",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 2>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        }
+      ]
+    }
+  },
+  "manager | GET /users | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /users | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "manager | GET /users | the logins this sender sees": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a313",
+          "name": "Samira",
+          "email": "samira@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550218",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-19T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a308",
+          "name": "Ilhan",
+          "email": "ilhan@example.test",
+          "role": "PROPERTY_OWNER",
+          "phone": "+252615550207",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-08T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a307",
+          "name": "Mahad",
+          "email": "mahad@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550206",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 1>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-07T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        },
+        {
+          "id": "00000000000000000000a306",
+          "name": "Amina",
+          "email": "amina@example.test",
+          "role": "TENANT",
+          "phone": "+252615550205",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [],
+          "createdAt": "2026-10-06T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": {
+            "id": "000000000000000000002301",
+            "displayName": "Tenant of h1",
+            "contactEmail": "tenant.h1@example.test",
+            "contactPhone": "+252615550102"
+          }
+        },
+        {
+          "id": "00000000000000000000a302",
+          "name": "Hassan",
+          "email": "hassan@example.test",
+          "role": "MANAGER",
+          "phone": "+252615550201",
+          "isActive": true,
+          "twoFactorEnabled": false,
+          "lastLogin": null,
+          "staffAssignments": [
+            {
+              "id": "<id 2>",
+              "buildingId": "000000000000000000000b31",
+              "role": "MANAGER",
+              "building": {
+                "id": "000000000000000000000b31",
+                "name": "Hodan Towers"
+              }
+            }
+          ],
+          "createdAt": "2026-10-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "tenant": null
+        }
+      ]
+    }
+  },
+  "manager | GET /users/:userId | a Tenant's login, with its Tenant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a306",
+        "name": "Amina",
+        "email": "amina@example.test",
+        "role": "TENANT",
+        "phone": "+252615550205",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [],
+        "createdAt": "2026-10-06T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": {
+          "id": "000000000000000000002301",
+          "displayName": "Tenant of h1",
+          "contactEmail": "tenant.h1@example.test",
+          "contactPhone": "+252615550102"
+        }
+      }
+    }
+  },
+  "manager | GET /users/:userId | a login of the other Building": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "manager | GET /users/:userId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /users/:userId | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "manager | GET /users/:userId | an Owner's login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a308",
+        "name": "Ilhan",
+        "email": "ilhan@example.test",
+        "role": "PROPERTY_OWNER",
+        "phone": "+252615550207",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [],
+        "createdAt": "2026-10-08T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": null
+      }
+    }
+  },
+  "manager | GET /users/:userId | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "manager | GET /users/:userId | an administrator's login": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "manager | GET /users/:userId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "manager | GET /users/:userId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /users/:userId | another Company's login": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "manager | GET /users/:userId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "manager | GET /users/:userId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "manager | GET /users/:userId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /users/:userId | one login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a307",
+        "name": "Mahad",
+        "email": "mahad@example.test",
+        "role": "MANAGER",
+        "phone": "+252615550206",
+        "isActive": true,
+        "twoFactorEnabled": false,
+        "lastLogin": null,
+        "staffAssignments": [
+          {
+            "id": "<id 1>",
+            "buildingId": "000000000000000000000b31",
+            "role": "MANAGER",
+            "building": {
+              "id": "000000000000000000000b31",
+              "name": "Hodan Towers"
+            }
+          }
+        ],
+        "createdAt": "2026-10-07T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "tenant": null
+      }
+    }
+  },
+  "manager | GET /users/:userId | platform staff are refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "GLOBAL_ADMIN"
+    }
+  },
+  "manager | GET /users/:userId | platform staff's login": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
     }
   }
 }

@@ -2216,6 +2216,14 @@ const REFUSED_ASKS: ReadAsk[] = [
   { why: "nobody signed in", actor: null },
 ];
 const PLATFORM_REFUSED: ReadAsk[] = [{ why: "a Company's admin is refused", actor: ADMIN }, ...REFUSED_ASKS];
+const USERS_REFUSED: ReadAsk[] = [
+  { why: "a manager is refused", actor: MANAGER, mounts: ["admin"] },
+  { why: "an admin is refused", actor: ADMIN, mounts: ["manager"] },
+  { why: "a tenant is refused", actor: TENANT_USER },
+  { why: "an Owner is refused", actor: OWNER_USER },
+  { why: "platform staff are refused", actor: PLATFORM },
+  { why: "nobody signed in", actor: null },
+];
 const reads: ReadRouteCase[] = [
   // Module access, the alarms and the automation (admin), and the platform's alarms.
   {
@@ -2249,6 +2257,37 @@ const reads: ReadRouteCase[] = [
     route: "GET /settings/automation",
     mounts: ["admin"],
     asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...REFUSED_ASKS],
+  },
+  // The Company's users. An admin sees every login of the Company; a manager those of its own Buildings.
+  {
+    route: "GET /users",
+    mounts: ["admin", "manager"],
+    asks: [
+      { why: "the logins this sender sees" },
+      { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}&role=GLOBAL_ADMIN` },
+      { why: "another Company's admin sees its own", actor: D_ADMIN, mounts: ["admin"] },
+      { why: "another Company's manager sees its own", actor: D_MANAGER, mounts: ["manager"] },
+      { why: "a manager of the other Building", actor: OTHER_MANAGER, mounts: ["manager"] },
+      ...USERS_REFUSED,
+    ],
+  },
+  {
+    route: "GET /users/:userId",
+    mounts: ["admin", "manager"],
+    asks: [
+      { why: "one login", params: { userId: STAFF.id } },
+      { why: "a Tenant's login, with its Tenant", params: { userId: TENANT_USER.id } },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id } },
+      { why: "an administrator's login", params: { userId: ADMIN_TWO.id } },
+      { why: "a login of the other Building", params: { userId: BAKARA_STAFF.id } },
+      { why: "another Company's login", params: { userId: D_STAFF.id } },
+      { why: "platform staff's login", params: { userId: PLATFORM.id } },
+      { why: "an id nobody has", params: { userId: hexId(0xb3f) } },
+      { why: "bad input: an id that is not an id", params: { userId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { userId: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { userId: "%E0%A4%A" } },
+      ...USERS_REFUSED.map((ask) => ({ ...ask, params: { userId: STAFF.id } })),
+    ],
   },
   {
     route: "GET /branches/:branchId/users",
