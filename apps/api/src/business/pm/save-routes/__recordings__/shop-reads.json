@@ -1676,6 +1676,1931 @@
       ]
     }
   },
+  "admin | GET /pos/products | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /pos/products | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /pos/products | another Company's admin sees its own products only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005605",
+            "name": "Still water",
+            "quantityOnHand": 9,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000d0e",
+            "categoryId": "000000000000000000008362",
+            "baseUnitId": "000000000000000000008264",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008362",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008264",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 1,
+          "ok": 1,
+          "low": 0,
+          "out": 0,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | bad input: a page size that is not a number": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | bad input: a status that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | low stock only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 1,
+          "ok": 0,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /pos/products | of another Company's category": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [],
+        "total": 0,
+        "pages": 1,
+        "summary": {
+          "total": 0,
+          "ok": 0,
+          "low": 0,
+          "out": 0,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | of one category": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 4,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | out of stock only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 1,
+          "ok": 1,
+          "low": 0,
+          "out": 0,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | sorted by price, dearest first": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId | a product from before batches, its cost not known": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005603",
+        "name": "Matches",
+        "quantityOnHand": 3,
+        "unitOfMeasure": "pcs",
+        "sellingPrice": 0.25,
+        "unitCost": null,
+        "minimumStockLevel": 0,
+        "notes": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0e",
+        "categoryId": "000000000000000000008361",
+        "baseUnitId": "000000000000000000008261",
+        "buyingUnitId": null,
+        "buyingUnitSize": null,
+        "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+        "category": {
+          "id": "000000000000000000008361",
+          "name": "Drinks"
+        },
+        "baseUnit": {
+          "id": "000000000000000000008261",
+          "name": "pcs"
+        },
+        "buyingUnit": null,
+        "stockReceipts": [],
+        "stockReceiptCount": 0,
+        "saleLineCount": 1,
+        "isLowStock": false,
+        "stockStatus": {
+          "level": "OK",
+          "expiringSoon": false,
+          "expiringQuantity": 0,
+          "nextExpiryAt": null,
+          "badges": []
+        },
+        "stock": {
+          "batches": [
+            {
+              "id": "<id 1>",
+              "itemKind": "SHOP_PRODUCT",
+              "itemId": "000000000000000000005603",
+              "source": "OPENING",
+              "receivedAt": "2026-11-01T00:00:00.000Z",
+              "quantityReceived": 5,
+              "quantityLeft": 3,
+              "costPerUnit": 0,
+              "costMissing": true,
+              "expiresAt": null,
+              "reference": null,
+              "notes": "Opening stock (existing item)",
+              "createdAt": "<the real clock>",
+              "updatedAt": "<the real clock>",
+              "companyId": "000000000000000000000c0e",
+              "recordedById": null,
+              "supplierId": null,
+              "paidFromAccountId": null,
+              "cashAndBankTransactionId": null,
+              "totalCost": null,
+              "enteredQuantity": null,
+              "enteredInBuyingUnit": null,
+              "enteredCostPerUnit": null,
+              "supplierName": null
+            }
+          ],
+          "quantityOnHand": 3,
+          "value": 0,
+          "costMissingQuantity": 3
+        },
+        "baseUnitLocked": true
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId | a product in stock, some of it sold": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005601",
+        "name": "Still water",
+        "quantityOnHand": 7,
+        "unitOfMeasure": "pcs",
+        "sellingPrice": 1.5,
+        "unitCost": null,
+        "minimumStockLevel": 0,
+        "notes": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0e",
+        "categoryId": "000000000000000000008361",
+        "baseUnitId": "000000000000000000008261",
+        "buyingUnitId": null,
+        "buyingUnitSize": null,
+        "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+        "category": {
+          "id": "000000000000000000008361",
+          "name": "Drinks"
+        },
+        "baseUnit": {
+          "id": "000000000000000000008261",
+          "name": "pcs"
+        },
+        "buyingUnit": null,
+        "stockReceipts": [],
+        "stockReceiptCount": 0,
+        "saleLineCount": 3,
+        "isLowStock": false,
+        "stockStatus": {
+          "level": "OK",
+          "expiringSoon": false,
+          "expiringQuantity": 0,
+          "nextExpiryAt": null,
+          "badges": []
+        },
+        "stock": {
+          "batches": [
+            {
+              "id": "<id 1>",
+              "itemKind": "SHOP_PRODUCT",
+              "itemId": "000000000000000000005601",
+              "source": "OPENING",
+              "receivedAt": "2026-12-01T00:00:00.000Z",
+              "quantityReceived": 10,
+              "quantityLeft": 7,
+              "costPerUnit": 0.8,
+              "costMissing": false,
+              "expiresAt": null,
+              "reference": null,
+              "notes": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "<the real clock>",
+              "companyId": "000000000000000000000c0e",
+              "recordedById": "00000000000000000000a601",
+              "supplierId": null,
+              "paidFromAccountId": null,
+              "cashAndBankTransactionId": null,
+              "totalCost": null,
+              "enteredQuantity": null,
+              "enteredInBuyingUnit": null,
+              "enteredCostPerUnit": null,
+              "supplierName": null
+            }
+          ],
+          "quantityOnHand": 7,
+          "value": 5.6,
+          "costMissingQuantity": 0
+        },
+        "baseUnitLocked": true
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId | a product with no stock": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005604",
+        "name": "Old biscuits",
+        "quantityOnHand": 0,
+        "unitOfMeasure": "pcs",
+        "sellingPrice": 1,
+        "unitCost": null,
+        "minimumStockLevel": 0,
+        "notes": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0e",
+        "categoryId": "000000000000000000008361",
+        "baseUnitId": "000000000000000000008261",
+        "buyingUnitId": null,
+        "buyingUnitSize": null,
+        "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+        "category": {
+          "id": "000000000000000000008361",
+          "name": "Drinks"
+        },
+        "baseUnit": {
+          "id": "000000000000000000008261",
+          "name": "pcs"
+        },
+        "buyingUnit": null,
+        "stockReceipts": [],
+        "stockReceiptCount": 0,
+        "saleLineCount": 0,
+        "isLowStock": true,
+        "stockStatus": {
+          "level": "OUT",
+          "expiringSoon": false,
+          "expiringQuantity": 0,
+          "nextExpiryAt": null,
+          "badges": [
+            "OUT"
+          ]
+        },
+        "stock": {
+          "batches": [
+            {
+              "id": "<id 1>",
+              "itemKind": "SHOP_PRODUCT",
+              "itemId": "000000000000000000005604",
+              "source": "OPENING",
+              "receivedAt": "2026-12-01T00:00:00.000Z",
+              "quantityReceived": 0,
+              "quantityLeft": 0,
+              "costPerUnit": 0,
+              "costMissing": false,
+              "expiresAt": null,
+              "reference": null,
+              "notes": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "<the real clock>",
+              "companyId": "000000000000000000000c0e",
+              "recordedById": "00000000000000000000a601",
+              "supplierId": null,
+              "paidFromAccountId": null,
+              "cashAndBankTransactionId": null,
+              "totalCost": null,
+              "enteredQuantity": null,
+              "enteredInBuyingUnit": null,
+              "enteredCostPerUnit": null,
+              "supplierName": null
+            }
+          ],
+          "quantityOnHand": 0,
+          "value": 0,
+          "costMissingQuantity": 0
+        },
+        "baseUnitLocked": false
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /pos/products/:productId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /pos/products/:productId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId | another Company's product is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /pos/products/:productId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | a product from before batches, its cost not known": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "batches": [
+          {
+            "id": "<id 1>",
+            "itemKind": "SHOP_PRODUCT",
+            "itemId": "000000000000000000005603",
+            "source": "OPENING",
+            "receivedAt": "2026-11-01T00:00:00.000Z",
+            "quantityReceived": 5,
+            "quantityLeft": 3,
+            "costPerUnit": 0,
+            "costMissing": true,
+            "expiresAt": null,
+            "reference": null,
+            "notes": "Opening stock (existing item)",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "recordedById": null,
+            "supplierId": null,
+            "paidFromAccountId": null,
+            "cashAndBankTransactionId": null,
+            "totalCost": null,
+            "enteredQuantity": null,
+            "enteredInBuyingUnit": null,
+            "enteredCostPerUnit": null
+          }
+        ],
+        "quantityOnHand": 3,
+        "value": 0,
+        "costMissingQuantity": 3
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | a product in stock, some of it sold": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "batches": [
+          {
+            "id": "<id 1>",
+            "itemKind": "SHOP_PRODUCT",
+            "itemId": "000000000000000000005601",
+            "source": "OPENING",
+            "receivedAt": "2026-12-01T00:00:00.000Z",
+            "quantityReceived": 10,
+            "quantityLeft": 7,
+            "costPerUnit": 0.8,
+            "costMissing": false,
+            "expiresAt": null,
+            "reference": null,
+            "notes": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "recordedById": "00000000000000000000a601",
+            "supplierId": null,
+            "paidFromAccountId": null,
+            "cashAndBankTransactionId": null,
+            "totalCost": null,
+            "enteredQuantity": null,
+            "enteredInBuyingUnit": null,
+            "enteredCostPerUnit": null
+          }
+        ],
+        "quantityOnHand": 7,
+        "value": 5.6,
+        "costMissingQuantity": 0
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | a product with no stock": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "batches": [
+          {
+            "id": "<id 1>",
+            "itemKind": "SHOP_PRODUCT",
+            "itemId": "000000000000000000005604",
+            "source": "OPENING",
+            "receivedAt": "2026-12-01T00:00:00.000Z",
+            "quantityReceived": 0,
+            "quantityLeft": 0,
+            "costPerUnit": 0,
+            "costMissing": false,
+            "expiresAt": null,
+            "reference": null,
+            "notes": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "recordedById": "00000000000000000000a601",
+            "supplierId": null,
+            "paidFromAccountId": null,
+            "cashAndBankTransactionId": null,
+            "totalCost": null,
+            "enteredQuantity": null,
+            "enteredInBuyingUnit": null,
+            "enteredCostPerUnit": null
+          }
+        ],
+        "quantityOnHand": 0,
+        "value": 0,
+        "costMissingQuantity": 0
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | another Company's product is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/batches | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | a product from before batches, its cost not known": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "SALE:<id 1>",
+            "type": "SALE",
+            "sourceId": "<id 1>",
+            "at": "2026-12-05T00:00:00.000Z",
+            "quantityChange": -2,
+            "value": 0,
+            "costMissing": true,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 2,
+                "costPerUnit": 0,
+                "costMissing": true,
+                "cost": 0
+              }
+            ],
+            "sale": {
+              "id": "<id 3>",
+              "saleNumber": "POS-00003"
+            }
+          },
+          {
+            "id": "OPENING:<id 2>",
+            "type": "OPENING",
+            "sourceId": "<id 2>",
+            "at": "2026-11-01T00:00:00.000Z",
+            "quantityChange": 5,
+            "value": null,
+            "costMissing": true,
+            "user": null,
+            "reference": null
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId/history | a product in stock, some of it sold": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "SALE_VOID:<id 1>",
+            "type": "SALE_VOID",
+            "sourceId": "<id 1>",
+            "at": "2026-12-10T09:00:00.000Z",
+            "quantityChange": 1,
+            "value": 0.8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": -1,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": -0.8
+              }
+            ],
+            "sale": {
+              "id": "<id 3>",
+              "saleNumber": "POS-00004"
+            }
+          },
+          {
+            "id": "SALE:<id 1>",
+            "type": "SALE",
+            "sourceId": "<id 1>",
+            "at": "2026-12-06T00:00:00.000Z",
+            "quantityChange": -1,
+            "value": 0.8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 1,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": 0.8
+              }
+            ],
+            "sale": {
+              "id": "<id 3>",
+              "saleNumber": "POS-00004"
+            }
+          },
+          {
+            "id": "SALE:<id 4>",
+            "type": "SALE",
+            "sourceId": "<id 4>",
+            "at": "2026-12-05T00:00:00.000Z",
+            "quantityChange": -1,
+            "value": 0.8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 1,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": 0.8
+              }
+            ],
+            "sale": {
+              "id": "<id 5>",
+              "saleNumber": "POS-00002"
+            }
+          },
+          {
+            "id": "SALE:<id 6>",
+            "type": "SALE",
+            "sourceId": "<id 6>",
+            "at": "2026-12-04T00:00:00.000Z",
+            "quantityChange": -2,
+            "value": 1.6,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 2,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": 1.6
+              }
+            ],
+            "sale": {
+              "id": "<id 7>",
+              "saleNumber": "POS-00001"
+            }
+          },
+          {
+            "id": "OPENING:<id 2>",
+            "type": "OPENING",
+            "sourceId": "<id 2>",
+            "at": "2026-12-01T00:00:00.000Z",
+            "quantityChange": 10,
+            "value": 8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "reference": null
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId/history | a product with no stock": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "OPENING:<id 1>",
+            "type": "OPENING",
+            "sourceId": "<id 1>",
+            "at": "2026-12-01T00:00:00.000Z",
+            "quantityChange": 0,
+            "value": 0,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "reference": null
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /pos/products/:productId/history | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | another Company's product is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "admin | GET /pos/products/:productId/history | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "admin | GET /supplier-accounts | a manager is refused": {
     "status": 403,
     "body": {
@@ -4005,6 +5930,1919 @@
           "shortfall": 0
         }
       ]
+    }
+  },
+  "manager | GET /pos/products | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /pos/products | another Company's manager sees its own products only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005605",
+            "name": "Still water",
+            "quantityOnHand": 9,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000d0e",
+            "categoryId": "000000000000000000008362",
+            "baseUnitId": "000000000000000000008264",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008362",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008264",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 1,
+          "ok": 1,
+          "low": 0,
+          "out": 0,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | bad input: a page size that is not a number": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | bad input: a status that is none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | low stock only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 1,
+          "ok": 0,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /pos/products | of another Company's category": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [],
+        "total": 0,
+        "pages": 1,
+        "summary": {
+          "total": 0,
+          "ok": 0,
+          "low": 0,
+          "out": 0,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | of one category": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | one a page, the second page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 4,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | out of stock only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | searched by name": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 1,
+        "pages": 1,
+        "summary": {
+          "total": 1,
+          "ok": 1,
+          "low": 0,
+          "out": 0,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | sorted by price, dearest first": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products | the first page": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "products": [
+          {
+            "id": "000000000000000000005603",
+            "name": "Matches",
+            "quantityOnHand": 3,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 0.25,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005604",
+            "name": "Old biscuits",
+            "quantityOnHand": 0,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": true,
+            "stockStatus": {
+              "level": "OUT",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": [
+                "OUT"
+              ]
+            }
+          },
+          {
+            "id": "000000000000000000005601",
+            "name": "Still water",
+            "quantityOnHand": 7,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 1.5,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          },
+          {
+            "id": "000000000000000000005602",
+            "name": "Tomato paste",
+            "quantityOnHand": 1,
+            "unitOfMeasure": "pcs",
+            "sellingPrice": 2.75,
+            "unitCost": null,
+            "minimumStockLevel": 0,
+            "notes": null,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "categoryId": "000000000000000000008361",
+            "baseUnitId": "000000000000000000008261",
+            "buyingUnitId": null,
+            "buyingUnitSize": null,
+            "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+            "category": {
+              "id": "000000000000000000008361",
+              "name": "Drinks"
+            },
+            "baseUnit": {
+              "id": "000000000000000000008261",
+              "name": "pcs"
+            },
+            "buyingUnit": null,
+            "isLowStock": false,
+            "stockStatus": {
+              "level": "OK",
+              "expiringSoon": false,
+              "expiringQuantity": 0,
+              "nextExpiryAt": null,
+              "badges": []
+            }
+          }
+        ],
+        "total": 4,
+        "pages": 1,
+        "summary": {
+          "total": 4,
+          "ok": 3,
+          "low": 0,
+          "out": 1,
+          "expiringSoon": 0
+        }
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId | a product from before batches, its cost not known": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005603",
+        "name": "Matches",
+        "quantityOnHand": 3,
+        "unitOfMeasure": "pcs",
+        "sellingPrice": 0.25,
+        "unitCost": null,
+        "minimumStockLevel": 0,
+        "notes": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0e",
+        "categoryId": "000000000000000000008361",
+        "baseUnitId": "000000000000000000008261",
+        "buyingUnitId": null,
+        "buyingUnitSize": null,
+        "stockOpenedAt": "2026-11-01T00:00:00.000Z",
+        "category": {
+          "id": "000000000000000000008361",
+          "name": "Drinks"
+        },
+        "baseUnit": {
+          "id": "000000000000000000008261",
+          "name": "pcs"
+        },
+        "buyingUnit": null,
+        "stockReceipts": [],
+        "stockReceiptCount": 0,
+        "saleLineCount": 1,
+        "isLowStock": false,
+        "stockStatus": {
+          "level": "OK",
+          "expiringSoon": false,
+          "expiringQuantity": 0,
+          "nextExpiryAt": null,
+          "badges": []
+        },
+        "stock": {
+          "batches": [
+            {
+              "id": "<id 1>",
+              "itemKind": "SHOP_PRODUCT",
+              "itemId": "000000000000000000005603",
+              "source": "OPENING",
+              "receivedAt": "2026-11-01T00:00:00.000Z",
+              "quantityReceived": 5,
+              "quantityLeft": 3,
+              "costPerUnit": 0,
+              "costMissing": true,
+              "expiresAt": null,
+              "reference": null,
+              "notes": "Opening stock (existing item)",
+              "createdAt": "<the real clock>",
+              "updatedAt": "<the real clock>",
+              "companyId": "000000000000000000000c0e",
+              "recordedById": null,
+              "supplierId": null,
+              "paidFromAccountId": null,
+              "cashAndBankTransactionId": null,
+              "totalCost": null,
+              "enteredQuantity": null,
+              "enteredInBuyingUnit": null,
+              "enteredCostPerUnit": null,
+              "supplierName": null
+            }
+          ],
+          "quantityOnHand": 3,
+          "value": 0,
+          "costMissingQuantity": 3
+        },
+        "baseUnitLocked": true
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId | a product in stock, some of it sold": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005601",
+        "name": "Still water",
+        "quantityOnHand": 7,
+        "unitOfMeasure": "pcs",
+        "sellingPrice": 1.5,
+        "unitCost": null,
+        "minimumStockLevel": 0,
+        "notes": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0e",
+        "categoryId": "000000000000000000008361",
+        "baseUnitId": "000000000000000000008261",
+        "buyingUnitId": null,
+        "buyingUnitSize": null,
+        "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+        "category": {
+          "id": "000000000000000000008361",
+          "name": "Drinks"
+        },
+        "baseUnit": {
+          "id": "000000000000000000008261",
+          "name": "pcs"
+        },
+        "buyingUnit": null,
+        "stockReceipts": [],
+        "stockReceiptCount": 0,
+        "saleLineCount": 3,
+        "isLowStock": false,
+        "stockStatus": {
+          "level": "OK",
+          "expiringSoon": false,
+          "expiringQuantity": 0,
+          "nextExpiryAt": null,
+          "badges": []
+        },
+        "stock": {
+          "batches": [
+            {
+              "id": "<id 1>",
+              "itemKind": "SHOP_PRODUCT",
+              "itemId": "000000000000000000005601",
+              "source": "OPENING",
+              "receivedAt": "2026-12-01T00:00:00.000Z",
+              "quantityReceived": 10,
+              "quantityLeft": 7,
+              "costPerUnit": 0.8,
+              "costMissing": false,
+              "expiresAt": null,
+              "reference": null,
+              "notes": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "<the real clock>",
+              "companyId": "000000000000000000000c0e",
+              "recordedById": "00000000000000000000a601",
+              "supplierId": null,
+              "paidFromAccountId": null,
+              "cashAndBankTransactionId": null,
+              "totalCost": null,
+              "enteredQuantity": null,
+              "enteredInBuyingUnit": null,
+              "enteredCostPerUnit": null,
+              "supplierName": null
+            }
+          ],
+          "quantityOnHand": 7,
+          "value": 5.6,
+          "costMissingQuantity": 0
+        },
+        "baseUnitLocked": true
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId | a product with no stock": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005604",
+        "name": "Old biscuits",
+        "quantityOnHand": 0,
+        "unitOfMeasure": "pcs",
+        "sellingPrice": 1,
+        "unitCost": null,
+        "minimumStockLevel": 0,
+        "notes": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0e",
+        "categoryId": "000000000000000000008361",
+        "baseUnitId": "000000000000000000008261",
+        "buyingUnitId": null,
+        "buyingUnitSize": null,
+        "stockOpenedAt": "2026-12-01T00:00:00.000Z",
+        "category": {
+          "id": "000000000000000000008361",
+          "name": "Drinks"
+        },
+        "baseUnit": {
+          "id": "000000000000000000008261",
+          "name": "pcs"
+        },
+        "buyingUnit": null,
+        "stockReceipts": [],
+        "stockReceiptCount": 0,
+        "saleLineCount": 0,
+        "isLowStock": true,
+        "stockStatus": {
+          "level": "OUT",
+          "expiringSoon": false,
+          "expiringQuantity": 0,
+          "nextExpiryAt": null,
+          "badges": [
+            "OUT"
+          ]
+        },
+        "stock": {
+          "batches": [
+            {
+              "id": "<id 1>",
+              "itemKind": "SHOP_PRODUCT",
+              "itemId": "000000000000000000005604",
+              "source": "OPENING",
+              "receivedAt": "2026-12-01T00:00:00.000Z",
+              "quantityReceived": 0,
+              "quantityLeft": 0,
+              "costPerUnit": 0,
+              "costMissing": false,
+              "expiresAt": null,
+              "reference": null,
+              "notes": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "<the real clock>",
+              "companyId": "000000000000000000000c0e",
+              "recordedById": "00000000000000000000a601",
+              "supplierId": null,
+              "paidFromAccountId": null,
+              "cashAndBankTransactionId": null,
+              "totalCost": null,
+              "enteredQuantity": null,
+              "enteredInBuyingUnit": null,
+              "enteredCostPerUnit": null,
+              "supplierName": null
+            }
+          ],
+          "quantityOnHand": 0,
+          "value": 0,
+          "costMissingQuantity": 0
+        },
+        "baseUnitLocked": false
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /pos/products/:productId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /pos/products/:productId | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId | another Company's product is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "manager | GET /pos/products/:productId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | a product from before batches, its cost not known": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "batches": [
+          {
+            "id": "<id 1>",
+            "itemKind": "SHOP_PRODUCT",
+            "itemId": "000000000000000000005603",
+            "source": "OPENING",
+            "receivedAt": "2026-11-01T00:00:00.000Z",
+            "quantityReceived": 5,
+            "quantityLeft": 3,
+            "costPerUnit": 0,
+            "costMissing": true,
+            "expiresAt": null,
+            "reference": null,
+            "notes": "Opening stock (existing item)",
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "recordedById": null,
+            "supplierId": null,
+            "paidFromAccountId": null,
+            "cashAndBankTransactionId": null,
+            "totalCost": null,
+            "enteredQuantity": null,
+            "enteredInBuyingUnit": null,
+            "enteredCostPerUnit": null
+          }
+        ],
+        "quantityOnHand": 3,
+        "value": 0,
+        "costMissingQuantity": 3
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | a product in stock, some of it sold": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "batches": [
+          {
+            "id": "<id 1>",
+            "itemKind": "SHOP_PRODUCT",
+            "itemId": "000000000000000000005601",
+            "source": "OPENING",
+            "receivedAt": "2026-12-01T00:00:00.000Z",
+            "quantityReceived": 10,
+            "quantityLeft": 7,
+            "costPerUnit": 0.8,
+            "costMissing": false,
+            "expiresAt": null,
+            "reference": null,
+            "notes": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "recordedById": "00000000000000000000a601",
+            "supplierId": null,
+            "paidFromAccountId": null,
+            "cashAndBankTransactionId": null,
+            "totalCost": null,
+            "enteredQuantity": null,
+            "enteredInBuyingUnit": null,
+            "enteredCostPerUnit": null
+          }
+        ],
+        "quantityOnHand": 7,
+        "value": 5.6,
+        "costMissingQuantity": 0
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | a product with no stock": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "batches": [
+          {
+            "id": "<id 1>",
+            "itemKind": "SHOP_PRODUCT",
+            "itemId": "000000000000000000005604",
+            "source": "OPENING",
+            "receivedAt": "2026-12-01T00:00:00.000Z",
+            "quantityReceived": 0,
+            "quantityLeft": 0,
+            "costPerUnit": 0,
+            "costMissing": false,
+            "expiresAt": null,
+            "reference": null,
+            "notes": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>",
+            "companyId": "000000000000000000000c0e",
+            "recordedById": "00000000000000000000a601",
+            "supplierId": null,
+            "paidFromAccountId": null,
+            "cashAndBankTransactionId": null,
+            "totalCost": null,
+            "enteredQuantity": null,
+            "enteredInBuyingUnit": null,
+            "enteredCostPerUnit": null
+          }
+        ],
+        "quantityOnHand": 0,
+        "value": 0,
+        "costMissingQuantity": 0
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | another Company's product is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/batches | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | a product from before batches, its cost not known": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "SALE:<id 1>",
+            "type": "SALE",
+            "sourceId": "<id 1>",
+            "at": "2026-12-05T00:00:00.000Z",
+            "quantityChange": -2,
+            "value": 0,
+            "costMissing": true,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 2,
+                "costPerUnit": 0,
+                "costMissing": true,
+                "cost": 0
+              }
+            ],
+            "sale": {
+              "id": "<id 3>",
+              "saleNumber": "POS-00003"
+            }
+          },
+          {
+            "id": "OPENING:<id 2>",
+            "type": "OPENING",
+            "sourceId": "<id 2>",
+            "at": "2026-11-01T00:00:00.000Z",
+            "quantityChange": 5,
+            "value": null,
+            "costMissing": true,
+            "user": null,
+            "reference": null
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId/history | a product in stock, some of it sold": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "SALE_VOID:<id 1>",
+            "type": "SALE_VOID",
+            "sourceId": "<id 1>",
+            "at": "2026-12-10T09:00:00.000Z",
+            "quantityChange": 1,
+            "value": 0.8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": -1,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": -0.8
+              }
+            ],
+            "sale": {
+              "id": "<id 3>",
+              "saleNumber": "POS-00004"
+            }
+          },
+          {
+            "id": "SALE:<id 1>",
+            "type": "SALE",
+            "sourceId": "<id 1>",
+            "at": "2026-12-06T00:00:00.000Z",
+            "quantityChange": -1,
+            "value": 0.8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 1,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": 0.8
+              }
+            ],
+            "sale": {
+              "id": "<id 3>",
+              "saleNumber": "POS-00004"
+            }
+          },
+          {
+            "id": "SALE:<id 4>",
+            "type": "SALE",
+            "sourceId": "<id 4>",
+            "at": "2026-12-05T00:00:00.000Z",
+            "quantityChange": -1,
+            "value": 0.8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 1,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": 0.8
+              }
+            ],
+            "sale": {
+              "id": "<id 5>",
+              "saleNumber": "POS-00002"
+            }
+          },
+          {
+            "id": "SALE:<id 6>",
+            "type": "SALE",
+            "sourceId": "<id 6>",
+            "at": "2026-12-04T00:00:00.000Z",
+            "quantityChange": -2,
+            "value": 1.6,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "batches": [
+              {
+                "batchId": "<id 2>",
+                "quantity": 2,
+                "costPerUnit": 0.8,
+                "costMissing": false,
+                "cost": 1.6
+              }
+            ],
+            "sale": {
+              "id": "<id 7>",
+              "saleNumber": "POS-00001"
+            }
+          },
+          {
+            "id": "OPENING:<id 2>",
+            "type": "OPENING",
+            "sourceId": "<id 2>",
+            "at": "2026-12-01T00:00:00.000Z",
+            "quantityChange": 10,
+            "value": 8,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "reference": null
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId/history | a product with no stock": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "OPENING:<id 1>",
+            "type": "OPENING",
+            "sourceId": "<id 1>",
+            "at": "2026-12-01T00:00:00.000Z",
+            "quantityChange": 0,
+            "value": 0,
+            "costMissing": false,
+            "user": {
+              "id": "00000000000000000000a601",
+              "name": "Ahmed"
+            },
+            "reference": null
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /pos/products/:productId/history | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | another Company's product is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Product not found"
+    }
+  },
+  "manager | GET /pos/products/:productId/history | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
     }
   }
 }

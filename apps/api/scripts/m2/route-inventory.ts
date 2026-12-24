@@ -164,6 +164,10 @@ async function main(): Promise<void> {
   if (!mountedInIndex.length) die("src/legacy-express-app.ts mounts nothing under /api/v1, so the mount cross-check would check nothing");
   const missing = mountedInIndex.filter((m) => !MOUNTS.some(([mm]) => mm === m));
   if (missing.length) die(`src/index.ts mounts ${missing.join(", ")} and this inventory does not`);
+  // A mount with no Express router left is not walked above. Were it mounted on Express all the same, its routes would be
+  // missing from this list and from the "on Express AND NestJS" refusal, so that is refused here.
+  const stillMounted = MOUNTS.filter(([m, mod]) => mod === null && mountedInIndex.includes(m)).map(([m]) => m);
+  if (stillMounted.length) die(`this inventory says no Express router is left under ${stillMounted.join(", ")}, and src/legacy-express-app.ts still mounts one there`);
 
   const byMethod = new Map<string, number>();
   for (const r of rows) byMethod.set(r.method, (byMethod.get(r.method) ?? 0) + 1);

@@ -26,7 +26,6 @@ import managerRoutes from "@/routes/manager/Manager.Routes";
 import globalRoutes from "@/routes/global";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
-import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
@@ -69,7 +68,8 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // that remain are walked for their supplies' and shop products' writes, which are money and carved out below.
   // ADR-060: Inventory.Routes.ts is deleted - every /inventory/items route is served by NestJS (src/business/stock/inventory).
   // Its eight money writes on each mount were carved out below while it was walked; shop-save-routes.postgres.test.ts proves them.
-  ["routes/admin/pos/Product.Routes.ts#default", productRoutes],
+  // ADR-060: Product.Routes.ts is deleted too - every /pos/products route is served by NestJS (src/business/shop/products). Its six
+  // money writes on each mount were carved out below while it was walked; shop-save-routes.postgres.test.ts proves them.
   // #194 (P2-15, plan 03 slice 4): sales' title chain router (/sales/title). Its four no-money writes (a Unit's chain,
   // its location, an owner, a piece of evidence) and the inventory-item attach and detach on Sales.Routes.ts were walked
   // here at the pin, and observations.json keeps what each was observed to change (SI1, SI2, ST1-ST4); all six are
@@ -128,21 +128,6 @@ const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2
 const NOT_A_DOOR = "on a door's router but not a building door: the business's own write, outside plan slice 12's glob";
 
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
-const STOCK_MONEY = "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list";
-/** #189: the supplies' and shop products' writes on the two routers that also carry the category writes. */
-const REF_CARVED: Record<string, string> = Object.fromEntries(
-  (["admin", "manager"] as const).flatMap((m) => {
-    const X = MOUNTS[m];
-    return [
-      [`POST ${X}/pos/products`, `${STOCK_MONEY}; Product.Routes.ts: a Shop Product, with its selling price and unit cost)`],
-      [`POST ${X}/pos/products/:productId/stock-in`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Batch with its unit cost)`],
-      [`PATCH ${X}/pos/products/:productId/batches/:batchId/cost`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Batch's unit cost)`],
-      [`POST ${X}/pos/products/:productId/adjustments`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Adjustment, valued)`],
-      [`PUT ${X}/pos/products/:productId`, `${STOCK_MONEY}; Product.Routes.ts: amend a Shop Product, its selling price included)`],
-      [`DELETE ${X}/pos/products/:productId`, `${STOCK_MONEY}; Product.Routes.ts: retire a Shop Product and its stock)`],
-    ];
-  }),
-);
 /** #214 (P2-17): HRM's money - the 21 writes on Hrm.Routes.ts beside designations and staff (plan 03 section 2, "HRM": mixed, 6 no-money, 21 money). */
 const HRM_MONEY = "money, stays on Express until Phase 3 (plan 03 section 2, 'HRM': 21 money registrations; #214 ports only designations and staff";
 const HRM = `${MOUNTS.admin}/hrm`;
@@ -185,7 +170,6 @@ const SETTINGS_B_CARVED: Record<string, string> = {
 };
 export const CARVED_OUT: Record<string, string> = {
   ...SETTINGS_B_CARVED,
-  ...REF_CARVED,
   ...HRM_CARVED,
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
   // that matches no registration is a failure of the gate.

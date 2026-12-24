@@ -121,6 +121,30 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
     }
   });
 
+  /*
+   * GET /pos/products/categories also matches GET /pos/products/:productId, bound by a later binder. A request the guards
+   * let through meets both bindings, so the later one leaves that path out - for HEAD as well as GET, because Nest runs a
+   * GET-bound middleware for HEAD but matches an exclusion against the request's own method.
+   */
+  it("GET and HEAD on /pos/products/categories run the admin chain once, though /pos/products/:productId matches it too", async () => {
+    for (const method of ["GET", "HEAD"]) {
+      const path = "/api/v1/admin/pos/products/categories";
+      const before = passing.order.length;
+      await fetch(`${passing.base}${path}`, { method });
+      expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+    }
+  });
+
+  it("PUT and DELETE on /pos/products/categories are /pos/products/:productId and still meet the admin chain", async () => {
+    for (const method of ["PUT", "DELETE"]) {
+      const path = "/api/v1/admin/pos/products/categories";
+      const before = given.order.length;
+      const res = await fetch(`${given.base}${path}`, { method });
+      expect(res.status, `${method} ${path}`).toBe(418);
+      expect(given.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+    }
+  });
+
   it("#104: a malformed percent-escape where :facilityId stands meets the mount's chain once, before the decode error", async () => {
     for (const mount of ["admin", "manager"]) {
       for (const method of ["GET", "PUT", "DELETE", "POST"]) {
