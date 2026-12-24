@@ -1676,6 +1676,672 @@
       ]
     }
   },
+  "admin | GET /supplier-accounts | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /supplier-accounts | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /supplier-accounts | another Company's admin sees its own Suppliers only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000008462",
+            "name": "Lido Wholesale",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000d0e",
+            "totals": {
+              "billed": 60,
+              "paid": 0,
+              "outstanding": 159,
+              "overdue": 0,
+              "openBills": 1,
+              "paidAtPurchase": 0,
+              "totalBought": 60,
+              "uncollected": 0
+            },
+            "lastActivity": "2026-12-01T00:00:00.000Z"
+          }
+        ],
+        "summary": {
+          "suppliers": 1,
+          "billed": 60,
+          "paid": 0,
+          "outstanding": 159,
+          "overdue": 0,
+          "owingSuppliers": 1
+        }
+      }
+    }
+  },
+  "admin | GET /supplier-accounts | bad input: includeInactive that is neither": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000008463",
+            "name": "Hiiraan Hardware",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 0,
+              "paid": 0,
+              "outstanding": 0,
+              "overdue": 0,
+              "openBills": 0,
+              "paidAtPurchase": 0,
+              "totalBought": 0,
+              "uncollected": 0
+            },
+            "lastActivity": null
+          },
+          {
+            "id": "000000000000000000008461",
+            "name": "Juba Wholesale",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 200.4,
+              "paid": 30,
+              "outstanding": 381,
+              "overdue": 0,
+              "openBills": 2,
+              "paidAtPurchase": 0,
+              "totalBought": 200.4,
+              "uncollected": 0
+            },
+            "lastActivity": "2026-12-02T00:00:00.000Z"
+          }
+        ],
+        "summary": {
+          "suppliers": 2,
+          "billed": 200.4,
+          "paid": 30,
+          "outstanding": 381,
+          "overdue": 0,
+          "owingSuppliers": 1
+        }
+      }
+    }
+  },
+  "admin | GET /supplier-accounts | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /supplier-accounts | the active Suppliers and what each is owed": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000008463",
+            "name": "Hiiraan Hardware",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 0,
+              "paid": 0,
+              "outstanding": 0,
+              "overdue": 0,
+              "openBills": 0,
+              "paidAtPurchase": 0,
+              "totalBought": 0,
+              "uncollected": 0
+            },
+            "lastActivity": null
+          },
+          {
+            "id": "000000000000000000008461",
+            "name": "Juba Wholesale",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 200.4,
+              "paid": 30,
+              "outstanding": 381,
+              "overdue": 0,
+              "openBills": 2,
+              "paidAtPurchase": 0,
+              "totalBought": 200.4,
+              "uncollected": 0
+            },
+            "lastActivity": "2026-12-02T00:00:00.000Z"
+          }
+        ],
+        "summary": {
+          "suppliers": 2,
+          "billed": 200.4,
+          "paid": 30,
+          "outstanding": 381,
+          "overdue": 0,
+          "owingSuppliers": 1
+        }
+      }
+    }
+  },
+  "admin | GET /supplier-accounts | the inactive ones too": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000008463",
+            "name": "Hiiraan Hardware",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 0,
+              "paid": 0,
+              "outstanding": 0,
+              "overdue": 0,
+              "openBills": 0,
+              "paidAtPurchase": 0,
+              "totalBought": 0,
+              "uncollected": 0
+            },
+            "lastActivity": null
+          },
+          {
+            "id": "000000000000000000008461",
+            "name": "Juba Wholesale",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 200.4,
+              "paid": 30,
+              "outstanding": 381,
+              "overdue": 0,
+              "openBills": 2,
+              "paidAtPurchase": 0,
+              "totalBought": 200.4,
+              "uncollected": 0
+            },
+            "lastActivity": "2026-12-02T00:00:00.000Z"
+          },
+          {
+            "id": "000000000000000000008464",
+            "name": "Old Port Traders",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 0,
+              "paid": 0,
+              "outstanding": 0,
+              "overdue": 0,
+              "openBills": 0,
+              "paidAtPurchase": 0,
+              "totalBought": 0,
+              "uncollected": 0
+            },
+            "lastActivity": null
+          }
+        ],
+        "summary": {
+          "suppliers": 3,
+          "billed": 200.4,
+          "paid": 30,
+          "outstanding": 381,
+          "overdue": 0,
+          "owingSuppliers": 1
+        }
+      }
+    }
+  },
+  "admin | GET /supplier-accounts | the inactive ones too, asked with 1": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "rows": [
+          {
+            "id": "000000000000000000008463",
+            "name": "Hiiraan Hardware",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 0,
+              "paid": 0,
+              "outstanding": 0,
+              "overdue": 0,
+              "openBills": 0,
+              "paidAtPurchase": 0,
+              "totalBought": 0,
+              "uncollected": 0
+            },
+            "lastActivity": null
+          },
+          {
+            "id": "000000000000000000008461",
+            "name": "Juba Wholesale",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 200.4,
+              "paid": 30,
+              "outstanding": 381,
+              "overdue": 0,
+              "openBills": 2,
+              "paidAtPurchase": 0,
+              "totalBought": 200.4,
+              "uncollected": 0
+            },
+            "lastActivity": "2026-12-02T00:00:00.000Z"
+          },
+          {
+            "id": "000000000000000000008464",
+            "name": "Old Port Traders",
+            "phone": null,
+            "email": null,
+            "address": null,
+            "notes": null,
+            "isActive": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c0e",
+            "totals": {
+              "billed": 0,
+              "paid": 0,
+              "outstanding": 0,
+              "overdue": 0,
+              "openBills": 0,
+              "paidAtPurchase": 0,
+              "totalBought": 0,
+              "uncollected": 0
+            },
+            "lastActivity": null
+          }
+        ],
+        "summary": {
+          "suppliers": 3,
+          "billed": 200.4,
+          "paid": 30,
+          "outstanding": 381,
+          "overdue": 0,
+          "owingSuppliers": 1
+        }
+      }
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | a Supplier with bills, payments and a utility share": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "supplier": {
+          "id": "000000000000000000008461",
+          "name": "Juba Wholesale",
+          "phone": null,
+          "email": null,
+          "address": null,
+          "notes": null,
+          "isActive": true,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0e"
+        },
+        "ledger": {
+          "uncollected": 0,
+          "owed": 381,
+          "openBills": 170.4,
+          "utilityPayable": 210.6
+        },
+        "utilities": [],
+        "totals": {
+          "billed": 200.4,
+          "paid": 30,
+          "outstanding": 170.4,
+          "overdue": 0,
+          "openBills": 2,
+          "paidAtPurchase": 0,
+          "totalBought": 200.4
+        },
+        "bills": [
+          {
+            "id": "<id 1>",
+            "kind": "BILL",
+            "number": "SB-0001",
+            "reference": null,
+            "description": "Shelving",
+            "category": "Shop fittings",
+            "building": null,
+            "billDate": "2026-12-01T00:00:00.000Z",
+            "dueDate": null,
+            "totalAmount": 120.4,
+            "paidAmount": 0,
+            "balance": 120.4,
+            "status": "UNPAID",
+            "overdue": false,
+            "cancelReason": null
+          },
+          {
+            "id": "<id 2>",
+            "kind": "BILL",
+            "number": "SB-0002",
+            "reference": null,
+            "description": "Shelving",
+            "category": "Shop fittings",
+            "building": null,
+            "billDate": "2026-12-01T00:00:00.000Z",
+            "dueDate": null,
+            "totalAmount": 80,
+            "paidAmount": 30,
+            "balance": 50,
+            "status": "PART_PAID",
+            "overdue": false,
+            "cancelReason": null
+          },
+          {
+            "id": "<id 3>",
+            "kind": "BILL",
+            "number": "SB-0003",
+            "reference": null,
+            "description": "Shelving",
+            "category": "Shop fittings",
+            "building": null,
+            "billDate": "2026-12-01T00:00:00.000Z",
+            "dueDate": null,
+            "totalAmount": 15,
+            "paidAmount": 0,
+            "balance": 0,
+            "status": "CANCELLED",
+            "overdue": false,
+            "cancelReason": "Entered twice"
+          }
+        ],
+        "payments": [
+          {
+            "id": "<id 4>",
+            "kind": "PAYMENT",
+            "billId": "<id 2>",
+            "billNumber": "SB-0002",
+            "paidAt": "2026-12-02T00:00:00.000Z",
+            "amount": 30,
+            "account": "Main bank",
+            "reference": null,
+            "isCancelled": false,
+            "cancelReason": null
+          }
+        ],
+        "purchases": [],
+        "statement": [
+          {
+            "id": "<id 1>",
+            "kind": "BILL",
+            "date": "2026-12-01T00:00:00.000Z",
+            "label": "SB-0001",
+            "detail": "Shelving",
+            "charge": 120.4,
+            "payment": 0,
+            "balance": 120.4
+          },
+          {
+            "id": "<id 2>",
+            "kind": "BILL",
+            "date": "2026-12-01T00:00:00.000Z",
+            "label": "SB-0002",
+            "detail": "Shelving",
+            "charge": 80,
+            "payment": 0,
+            "balance": 200.4
+          },
+          {
+            "id": "<id 4>",
+            "kind": "PAYMENT",
+            "date": "2026-12-02T00:00:00.000Z",
+            "label": "Payment · SB-0002",
+            "detail": "From Main bank",
+            "charge": 0,
+            "payment": 30,
+            "balance": 170.4
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | a Supplier with nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "supplier": {
+          "id": "000000000000000000008463",
+          "name": "Hiiraan Hardware",
+          "phone": null,
+          "email": null,
+          "address": null,
+          "notes": null,
+          "isActive": true,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0e"
+        },
+        "ledger": {
+          "uncollected": 0,
+          "owed": 0,
+          "openBills": 0,
+          "utilityPayable": 0
+        },
+        "utilities": [],
+        "totals": {
+          "billed": 0,
+          "paid": 0,
+          "outstanding": 0,
+          "overdue": 0,
+          "openBills": 0,
+          "paidAtPurchase": 0,
+          "totalBought": 0
+        },
+        "bills": [],
+        "payments": [],
+        "purchases": [],
+        "statement": []
+      }
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Supplier not found"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | an inactive Supplier": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "supplier": {
+          "id": "000000000000000000008464",
+          "name": "Old Port Traders",
+          "phone": null,
+          "email": null,
+          "address": null,
+          "notes": null,
+          "isActive": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0e"
+        },
+        "ledger": {
+          "uncollected": 0,
+          "owed": 0,
+          "openBills": 0,
+          "utilityPayable": 0
+        },
+        "utilities": [],
+        "totals": {
+          "billed": 0,
+          "paid": 0,
+          "outstanding": 0,
+          "overdue": 0,
+          "openBills": 0,
+          "paidAtPurchase": 0,
+          "totalBought": 0
+        },
+        "bills": [],
+        "payments": [],
+        "purchases": [],
+        "statement": []
+      }
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | another Company's Supplier is not found": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Supplier not found"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Supplier not found"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Supplier not found"
+    }
+  },
+  "admin | GET /supplier-accounts/:supplierId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "manager | GET /inventory/items | a tenant is refused": {
     "status": 403,
     "body": {
