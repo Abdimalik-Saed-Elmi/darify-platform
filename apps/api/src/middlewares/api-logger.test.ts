@@ -12,7 +12,7 @@ vi.mock("../lib/logger", () => ({
   default: { info: () => undefined, success: () => undefined, debug: (_m: string, o: unknown) => logged.push(o), warn: (_m: string, o: unknown) => logged.push(o), error: (_m: string, o: unknown) => logged.push(o) },
 }));
 
-import { apiLogger } from "./api-logger";
+import { apiLogger, redactUrl } from "./api-logger";
 
 // Invented values: none is a real key or code.
 const KEY = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
@@ -81,16 +81,51 @@ describe("query values that are secrets", () => {
     expect(req.query).toMatchObject(SECRET_QUERY); // the handler still reads the real ones
   });
 
-  it("apiLogger hides them in an address that an answer carries, such as the one of a route that is not found", () => {
-    const req = { method: "PUT", path: "/api/v1/webhooks/waafipay/platform", query: { token: "tok-1" }, ip: "127.0.0.1", headers: {}, body: { back: "https://example.test/done?page=2&secret=sec-2" } } as unknown as Request;
+  it("apiLogger hides them in an address that an answer or a body carries, such as the one of a route that is not found", () => {
+    // sanitizeAll has been over the request's body before the logger: `&` is `&amp;` there and a quote is `&#x27;`.
+    const body = { callbackUrl: "https://example.test/done?page=2&amp;key=key-3&amp;token=tok&#x27;9&amp;a[otp]=4321&amp;ref=r-1", note: "Why? The token expired at time=12:00 today" };
+    const req = { method: "PUT", path: "/api/v1/webhooks/waafipay/platform", query: { token: "tok-1" }, ip: "127.0.0.1", headers: {}, body } as unknown as Request;
     const res = { statusCode: 404, json: (b: unknown) => b, send: (b: unknown) => b } as unknown as Response;
     apiLogger(req, res, (() => undefined) as NextFunction);
-    res.json({ error: "Route not found", path: "/api/v1/webhooks/waafipay/platform?token=tok-1&page=2", tried: ["/x?TOKEN=tok-8"] });
+    res.json({ error: "Route not found", path: "/api/v1/webhooks/waafipay/platform?token=tok-1&page=2", next: { href: "/x?TOKEN=tok-8" } });
     const text = JSON.stringify(logged);
-    for (const hidden of ["tok-1", "sec-2", "tok-8"]) expect(text).not.toContain(hidden);
+    for (const hidden of ["tok-1", "key-3", "tok&#x27;9", "x27;9", "4321", "tok-8"]) expect(text).not.toContain(hidden);
     expect(text).toContain("/api/v1/webhooks/waafipay/platform?token=[redacted]&page=2");
-    expect(text).toContain("https://example.test/done?page=2&secret=[redacted]");
+    expect(text).toContain("https://example.test/done?page=2&amp;key=[redacted]&amp;token=[redacted]&amp;a[otp]=[redacted]&amp;ref=r-1");
+    expect(text).toContain("Why? The token expired at time=12:00 today"); // a sentence is not an address: written as it is
     expect(text).toContain("Route not found");
+  });
+
+  it("the work for one address is bounded, whatever its length", () => {
+    const long = `/x?${"a=1&".repeat(2_000_000)}token=tok-1`;
+    const started = Date.now();
+    const written = redactUrl(long);
+    expect(Date.now() - started).toBeLessThan(2_000);
+    expect(written).not.toContain("tok-1");
+    expect(written).toBe(`/x?${Array(100).fill("a=1").join("&")}&[redacted]`);
+    // A body's address past 2048 characters: its whole query is hidden.
+    const res = { statusCode: 404, json: (b: unknown) => b, send: (b: unknown) => b } as unknown as Response;
+    apiLogger({ method: "GET", path: "/x", query: {}, ip: "127.0.0.1", headers: {} } as unknown as Request, res, (() => undefined) as NextFunction);
+    res.json({ path: `/x?${"b=2&".repeat(600)}token=tok-1` });
+    expect(JSON.stringify(logged)).toContain('"path":"/x?[redacted]"');
+  });
+
+  it("with logging off, nothing of the request is read for the log", () => {
+    vi.stubEnv("ENABLE_API_LOGGING", "false");
+    let reads = 0;
+    const counting = <T extends object>(target: T): T => new Proxy(target, { get: (t, k, r) => (reads++, Reflect.get(t, k, r)), ownKeys: (t) => (reads++, Reflect.ownKeys(t)) });
+    const next = vi.fn();
+    const req = { method: "POST", path: "/api/v1/auth/login", query: counting({ token: "tok-1" }), ip: "127.0.0.1", headers: {}, body: counting({ note: "x" }) } as unknown as Request;
+    apiLogger(req, { json: vi.fn(), send: vi.fn() } as unknown as Response, next as unknown as NextFunction);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(reads).toBe(0);
+    expect(logged).toEqual([]);
+  });
+
+  it("a one-time code in a list inside a list is hidden, as it was", () => {
+    const req = { method: "POST", path: "/auth/verify", query: { code: [["573914"]] }, ip: "127.0.0.1", headers: {}, body: { code: [["648201"]] } } as unknown as Request;
+    apiLogger(req, { json: vi.fn(), send: vi.fn() } as unknown as Response, (() => undefined) as NextFunction);
+    for (const hidden of ["573914", "648201"]) expect(JSON.stringify(logged)).not.toContain(hidden);
   });
 
   it("a value the logger cannot turn into text does not stop the request", () => {
