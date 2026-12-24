@@ -119,8 +119,9 @@ async function seed(app: SaveRouteApp) {
     await add("subscription_plan", { id, name, monthly_price: price, setup_price: 0, max_buildings: id === PLAN.growth ? 10 : -1, max_staff_users: 50, retired_at: id === PLAN.retired ? day("2026-06-01") : null, ...at });
     if (version) await add("subscription_plan_version", { id: version, plan_id: id, version: 1, monthly_price: price, setup_price: 0, price_per_extra_building: 0, max_buildings: 10, max_staff_users: 50, effective_from: day("2026-01-01"), reason: "First prices" });
   }
-  for (const [id, name, plan] of [[C, "Hamar Homes", PLAN.fifty], [D, "Banadir Homes", null], [E, "Jubba Homes", null]] as const) {
-    await add("company", { id, name, email: `office.${name.split(" ")[0].toLowerCase()}@example.test`, phone: "+252615550800", country: "Somalia", city: "Mogadishu", timezone: "Africa/Mogadishu", currency: "USD", is_active: true, current_plan_id: plan, ...at });
+  // Each on a day of its own: the list of Companies is sorted by it alone, and two with the same time have no fixed order.
+  for (const [id, name, plan, created] of [[C, "Hamar Homes", PLAN.fifty, "2026-11-01"], [D, "Banadir Homes", null, "2026-11-02"], [E, "Jubba Homes", null, "2026-11-03"]] as const) {
+    await add("company", { id, name, email: `office.${name.split(" ")[0].toLowerCase()}@example.test`, phone: "+252615550800", country: "Somalia", city: "Mogadishu", timezone: "Africa/Mogadishu", currency: "USD", is_active: true, current_plan_id: plan, created_at: day(created), ...at });
   }
   await add("company_membership", { id: MEMBERSHIP, company_id: C, plan_id: PLAN.fifty, plan_version_id: VERSION.fifty, start_date: day("2026-12-01"), end_date: day("2027-01-01"), status: "ACTIVE", ...at });
   await app.raw.$executeRawUnsafe(`UPDATE company SET current_membership_id = '${MEMBERSHIP}' WHERE id = '${C}'`);
