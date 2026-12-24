@@ -362,7 +362,7 @@ export const getAdminPropertyDashboard = async (req: Request, res: Response) => 
       )
       .slice(0, 15);
 
-    const communication = await getDashboardCommunicationSnapshot(companyId);
+    const communication = await getDashboardCommunicationSnapshot(companyId, { everyModule: true });
 
     return res.status(200).json({
       success: true,

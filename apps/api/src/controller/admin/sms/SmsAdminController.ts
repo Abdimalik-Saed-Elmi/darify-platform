@@ -11,6 +11,7 @@ import { resolveSmsRecipients } from "@/services/sms/sms-recipient-resolve.servi
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
 import { getSmsAnalyticsPayload } from "@/services/sms/sms-analytics.service";
 import { managerScopedSmsBatchWhere, managerScopedSmsRecipientWhere, managerScopedSmsWhere } from "@/services/sms/sms-manager-scope";
+import { visibleSmsWhere } from "@/services/sms/sms-visible-messages";
 import { resolveSmsActorUserId } from "@/services/messaging/sms-actor";
 import {
   smsBulkSchema,
@@ -245,9 +246,11 @@ export const listSmsBatches = async (req: Request, res: Response) => {
     const limit = Math.min(Number(req.query.limit) || 20, 50);
     const skip = (page - 1) * limit;
     // Round 10 H2: a building manager reads only the batches of their Buildings.
-    const where: Prisma.SmsBatchWhereInput = req.managerScope
+    const scoped: Prisma.SmsBatchWhereInput = req.managerScope
       ? managerScopedSmsBatchWhere(companyId, req.managerScope.buildingIds)
       : { companyId };
+    // As in the list of messages: those of a Module the Company may not read are left out.
+    const where: Prisma.SmsBatchWhereInput = { AND: [scoped, (await visibleSmsWhere(companyId)).batches] };
 
     const [rows, total] = await Promise.all([
       prisma.smsBatch.findMany({

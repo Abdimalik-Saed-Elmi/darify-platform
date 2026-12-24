@@ -9,6 +9,7 @@ import {
   buildSmsTimelineBuckets,
   type SmsCounts,
 } from "@/services/sms/sms-analytics.service";
+import { visibleSmsWhere } from "@/services/sms/sms-visible-messages";
 
 export type CommunicationSmsFilters = {
   buildingId?: string;
@@ -21,14 +22,14 @@ function terminalDeliveryRate(delivered: number, failed: number): number | null 
   return t > 0 ? Math.round((delivered / t) * 1000) / 10 : null;
 }
 
-export function smsCommunicationWhere(
+export async function smsCommunicationWhere(
   companyId: string,
   from: Date,
   to: Date,
   filters: CommunicationSmsFilters,
-): Prisma.SmsMessageWhereInput {
+): Promise<Prisma.SmsMessageWhereInput> {
   const parts: Prisma.SmsMessageWhereInput[] = [
-    { companyId },
+    (await visibleSmsWhere(companyId)).messages,
     { createdAt: { gte: from, lte: to } },
   ];
   if (filters.buildingId) {
@@ -72,7 +73,7 @@ export async function getSmsDeliveryOverviewReport(
   range: { from: Date; to: Date },
   filters: CommunicationSmsFilters,
 ) {
-  const where = smsCommunicationWhere(companyId, range.from, range.to, filters);
+  const where = await smsCommunicationWhere(companyId, range.from, range.to, filters);
   const [counts, rows] = await Promise.all([
     smsCountsForWhere(where),
     prisma.smsMessage.findMany({
@@ -113,7 +114,7 @@ export async function listFailedSmsReportPage(input: {
   page: number;
   limit: number;
 }) {
-  const where = smsCommunicationWhere(
+  const where = await smsCommunicationWhere(
     input.companyId,
     input.range.from,
     input.range.to,
@@ -165,7 +166,7 @@ export async function getSmsByBuildingReport(
   range: { from: Date; to: Date },
   filters: CommunicationSmsFilters,
 ) {
-  const where = smsCommunicationWhere(
+  const where = await smsCommunicationWhere(
     companyId,
     range.from,
     range.to,
@@ -369,7 +370,7 @@ export async function* streamSmsExportRows(input: {
   filters: CommunicationSmsFilters;
   batchSize?: number;
 }): AsyncGenerator<SmsExportRow, void, unknown> {
-  const where = smsCommunicationWhere(
+  const where = await smsCommunicationWhere(
     input.companyId,
     input.range.from,
     input.range.to,

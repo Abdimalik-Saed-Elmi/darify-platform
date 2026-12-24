@@ -277,6 +277,8 @@ const POSTGRES_SUITES = {
   "src/business/pm/save-routes/messaging-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // What a manager reads is of the Buildings he manages: asked as two managers of one Company and as its administrator.
   "src/business/pm/save-routes/manager-buildings-reads.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The messages of a Module that is switched off are in no list of a Company's SMS: the monitor and the batches, as the messages.
+  "src/business/pm/save-routes/hidden-module-messages.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
