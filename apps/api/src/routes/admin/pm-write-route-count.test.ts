@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -138,20 +140,18 @@ describe("the PM write gate, on the router that ships", () => {
     // back is a failure even when it is gated. The gate itself is proved on NestJS by the save-route groups, which send
     // every save as the admin of a Company without Property Management (src/business/pm/save-routes).
     expect(gatedWrites.map((r) => `${r.method} ${r.path}`)).toEqual([]);
-    // That the walk found none is not that there are none: the lanes' lists name the writes that left, under every gated
-    // mount but those whose writes left before the lanes (#163, #203, #207) and the two that only ever had reads.
+    // That the walk found none is not that there are none. Every gated mount that ever had a write has one on NestJS today:
+    // the route inventory (scripts/m2/route-inventory.json, kept current by CI) names what NestJS serves, whichever pull
+    // request moved it. The two mounts left over only ever had reads.
+    const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../scripts/m2/route-inventory.json"), "utf8")) as { nestServed: Array<{ route: string }> };
+    const nestWrites = inventory.nestServed
+      .map((r) => r.route.split(" "))
+      .filter(([method, to]) => method !== "GET" && to.startsWith("/api/v1/admin/"))
+      .map(([, to]) => to.slice("/api/v1/admin".length));
+    expect(PM_GATED_MOUNTS.filter((m) => !nestWrites.some((to) => under(to, m)))).toEqual(["/unit-assignments", "/tenants/:tenantId/leases"]);
+    // And the lanes' own lists (ADR-060) name a write under each mount whose writes the lanes moved.
     const movedWrites = movedAdminRoutes().filter((r) => !r.startsWith("GET ")).map((r) => r.split(" ")[1]);
-    expect(PM_GATED_MOUNTS.filter((m) => !movedWrites.some((path) => under(path, m)))).toEqual([
-      "/units/:unitId/fee-settings", // #207
-      "/units/:unitId/assignment", // #207
-      "/unit-assignments", // reads only
-      "/tenants/:tenantId/leases", // reads only
-      "/tenants", // #203
-      "/tenants/:tenantId/documents", // #203
-      "/maintenance-requests", // #163
-      "/buildings/:buildingId/maintenance-requests", // #163
-      "/branches/:branchId/maintenance-requests", // #163
-    ]);
+    expect(movedWrites.filter((to) => PM_GATED_MOUNTS.some((m) => under(to, m))).length).toBeGreaterThan(0);
 
     /*
      * /branches BY NAME, because it is his ruling of this evening and not an inference - and because

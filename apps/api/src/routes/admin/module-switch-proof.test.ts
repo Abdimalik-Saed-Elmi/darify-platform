@@ -385,7 +385,10 @@ describe("the enumeration: every route, report and export that touches an assoc 
       expect(r.path === mount[0] || r.path.startsWith(`${mount[0]}/`), `${r.method} ${r.path} is gated by a gate mounted at ${mount[0]}`).toBe(true);
     }
     console.info(`[pm write gate] ${gated.length} routes carry it, across ${new Set(gated.flatMap((r) => r.chain.flatMap((fn) => (typeof (fn as { pmWriteGate?: string }).pmWriteGate === "string" ? [(fn as { pmWriteGate: string }).pmWriteGate] : [])))).size} mounts`);
-    expect(gated.length).toBeGreaterThan(0);
+    // ADR-060: the last routes that carried it here, the saves of /leases, are NestJS's now, so no Express admin route
+    // outside assoc, sales and the handover carries a gate at all; one that comes back fails here, gated or not. The gate
+    // in front of the moved routes is checked on the binders above and by the save-route groups on a real PostgreSQL.
+    expect(gated.map((r) => `${r.method} ${r.path}`)).toEqual([]);
     // The Company admin's layer-2 API is ungated by design: it must work while a Module is off, to see why.
     expect(allRoutes.filter((r) => r.routers.includes(moduleAccessRouter as never)).map((r) => `${r.method} ${r.path}`)).toEqual(["GET /module-access", "PUT /module-access/users/:userId/:capability"]);
   });
