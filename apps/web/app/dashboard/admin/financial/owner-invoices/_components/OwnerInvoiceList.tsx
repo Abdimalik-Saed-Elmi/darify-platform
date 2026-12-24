@@ -72,8 +72,8 @@ function matchesSearch(row: OwnerInvoiceRow, q: string): boolean {
 function money(rows: OwnerInvoiceRow[]) {
   return {
     billed: round2(rows.reduce((s, r) => s + r.totalAmount, 0)),
-    paid: round2(rows.reduce((s, r) => s + r.paidAmount, 0)),
-    outstanding: round2(rows.reduce((s, r) => s + r.balance, 0)),
+    paid: round2(rows.reduce((s, r) => s + (r.paidAmount ?? 0), 0)),
+    outstanding: round2(rows.reduce((s, r) => s + (r.balance ?? 0), 0)),
   };
 }
 

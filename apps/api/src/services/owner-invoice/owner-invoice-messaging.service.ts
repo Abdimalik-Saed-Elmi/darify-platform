@@ -30,7 +30,7 @@ import {
   RELATED_ENTITY_OWNER_INVOICE_PAYMENT,
 } from "@/constants/notification-entities";
 import { unitCountLabel } from "./owner-invoice-rules";
-import { OwnerInvoiceError } from "./owner-invoice.service";
+import { OwnerInvoiceError, ownerInvoiceForScope, type BuildingScope } from "./owner-invoice.service";
 
 /**
  * Sending Owner Invoices and Owner Invoice Payment Receipts to the Owner by
@@ -142,11 +142,13 @@ function previewOf(t: OwnerMessageTemplates, vars: Record<string, string>) {
   };
 }
 
+/** With a manager's `scope`, the figures are the ones he is given of the invoice; those left out have no merge variable. */
 export async function getOwnerInvoiceMessageContext(
   companyId: string,
   invoiceId: string,
+  scope: BuildingScope = null,
 ): Promise<OwnerMessageContext> {
-  const invoice = await prisma.ownerInvoice.findFirst({
+  const whole = await prisma.ownerInvoice.findFirst({
     where: { id: invoiceId, companyId },
     select: {
       invoiceNumber: true,
@@ -157,11 +159,13 @@ export async function getOwnerInvoiceMessageContext(
       paidAmount: true,
       balance: true,
       status: true,
+      lines: { select: { buildingId: true, amount: true } },
       owner: { select: { id: true, name: true, phone: true, email: true } },
       company: { select: { name: true, currency: true, logo: true } },
     },
   });
-  if (!invoice) throw new OwnerInvoiceError("Owner invoice not found", 404);
+  if (!whole) throw new OwnerInvoiceError("Owner invoice not found", 404);
+  const invoice = ownerInvoiceForScope(scope, whole, whole.lines);
   const c = invoice.company.currency;
   const vars: Record<string, string> = {
     ownerName: invoice.owner.name,
@@ -170,10 +174,9 @@ export async function getOwnerInvoiceMessageContext(
     period: periodLabel(invoice.periodStart),
     periodLabel: periodLabel(invoice.periodStart),
     units: unitCountLabel(invoice.unitCount),
-    amount: formatMoney(invoice.balance, c),
-    remainingBalance: formatMoney(invoice.balance, c),
+    ...(invoice.balance != null && { amount: formatMoney(invoice.balance, c), remainingBalance: formatMoney(invoice.balance, c) }),
     totalAmount: formatMoney(invoice.totalAmount, c),
-    paidAmount: formatMoney(invoice.paidAmount, c),
+    ...(invoice.paidAmount != null && { paidAmount: formatMoney(invoice.paidAmount, c) }),
     dueDate: fmtDate(invoice.dueDate),
     company: invoice.company.name,
     companyName: invoice.company.name,

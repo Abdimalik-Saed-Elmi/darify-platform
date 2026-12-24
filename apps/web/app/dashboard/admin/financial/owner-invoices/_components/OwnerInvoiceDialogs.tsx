@@ -93,8 +93,10 @@ export function RecordOwnerPaymentDialog({
   });
   const activeMethods = methods.filter((m) => m.isActive !== false);
 
-  const available = Math.max(0, invoice.ownerBalance);
-  const cap = source === "OWNER_BALANCE" ? invoice.maxFromBalance : invoice.balance;
+  // Opened only for a whole invoice (ownerInvoiceCan), so the figures are there.
+  const maxFromBalance = invoice.maxFromBalance ?? 0;
+  const available = Math.max(0, invoice.ownerBalance ?? 0);
+  const cap = source === "OWNER_BALANCE" ? maxFromBalance : (invoice.balance ?? 0);
   const value = Number(amount);
   const amountError =
     !(value > 0)
@@ -110,7 +112,7 @@ export function RecordOwnerPaymentDialog({
   const pickSource = (next: OwnerInvoicePaymentSource) => {
     setSource(next);
     if (next === "OWNER_BALANCE") {
-      setAmount(String(invoice.maxFromBalance));
+      setAmount(String(maxFromBalance));
     } else {
       setAmount(String(invoice.balance));
     }
@@ -181,7 +183,7 @@ export function RecordOwnerPaymentDialog({
                 key={o.value}
                 type="button"
                 onClick={() => pickSource(o.value)}
-                disabled={o.value === "OWNER_BALANCE" && invoice.maxFromBalance <= 0}
+                disabled={o.value === "OWNER_BALANCE" && maxFromBalance <= 0}
                 className={cn(
                   "flex items-start gap-2.5 rounded-lg border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50",
                   source === o.value

@@ -15,6 +15,7 @@ import {
   formatOwnerInvoicePeriod,
   formatPeriodMonth,
   paymentSourceLabel,
+  isPartOfOwnerInvoice,
   unitCountLabel,
   type OwnerInvoiceDetail,
   type OwnerInvoiceLine,
@@ -242,7 +243,7 @@ export const OwnerInvoicePdfTemplate = forwardRef<
   OwnerInvoicePdfTemplateProps
 >(function OwnerInvoicePdfTemplate({ invoice, context }, ref) {
   const currency = context.currency;
-  const money = (n: number) => formatPdfMoney(n, currency);
+  const money = (n: number | null) => (n == null ? "—" : formatPdfMoney(n, currency));
   const headerGradient = brandGradient(context.brandColor, context.accentColor);
   const isPaid = invoice.status === "PAID";
   const isCancelled = invoice.status === "CANCELLED";
@@ -291,6 +292,15 @@ export const OwnerInvoicePdfTemplate = forwardRef<
             <strong>This owner invoice was cancelled</strong>
             {invoice.cancelledAt ? ` on ${formatOwnerInvoiceDate(invoice.cancelledAt)}` : ""}
             {invoice.cancelReason ? ` — ${invoice.cancelReason}` : ""}. Nothing is owed on it.
+          </div>
+        )}
+
+        {isPartOfOwnerInvoice(invoice) && (
+          <div
+            className="mb-4 px-3 py-2 rounded text-[11px]"
+            style={{ backgroundColor: "#f0f9ff", border: "1px solid #bae6fd", color: "#075985" }}
+          >
+            <strong>Part of the invoice.</strong> It also covers units in other buildings, which are not shown here.
           </div>
         )}
 
@@ -522,7 +532,7 @@ export const OwnerInvoicePdfTemplate = forwardRef<
               <div className="flex justify-between">
                 <span style={{ color: "#475569" }}>Payments received</span>
                 <span className="font-medium tabular-nums">
-                  {invoice.paidAmount > 0 ? `− ${money(invoice.paidAmount)}` : money(0)}
+                  {(invoice.paidAmount ?? 0) > 0 ? `− ${money(invoice.paidAmount)}` : money(invoice.paidAmount)}
                 </span>
               </div>
               <div

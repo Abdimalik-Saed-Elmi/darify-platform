@@ -27,7 +27,7 @@ export type OwnerInvoiceRowActionState = { action: OwnerInvoiceRowAction; row: O
 export function useOwnerInvoiceRowActions() {
   const [state, setState] = useState<OwnerInvoiceRowActionState>(null);
   const onAction = (action: OwnerInvoiceRowAction, row: OwnerInvoiceRow) => {
-    if (action === "cancel" && row.paidAmount > 0) {
+    if (action === "cancel" && (row.paidAmount ?? 0) > 0) {
       adminToast({
         title: "Cancel the payments first",
         description: `${row.invoiceNumber} has payments recorded. Cancel them before cancelling the owner invoice.`,
