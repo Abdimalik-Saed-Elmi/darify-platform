@@ -8,8 +8,6 @@ import { UserRole } from "@prisma/client";
 
 
 import financialRoutes from "./financial/Financial.Routes";
-import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
-import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
 import salesRoutes from "./sales/Sales.Routes";
 import associationRoutes from "./association/Association.Routes";
 import assocLevyRoutes from "./assoc/Levy.Routes";
@@ -132,9 +130,7 @@ adminRoutes.use("/financial", financialRoutes);
 adminRoutes.use("/assoc", assocLevyRoutes);
 // ----- brief 8 section D -----
 adminRoutes.use("/associations/:associationId", levyPaymentRoutes);
-adminRoutes.use("/utility-companies", utilityCompanyRoutes);
-// Bulk Utility Bills (in-house Utility Providers): owed to Suppliers, paid from Cash & Bank
-adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);
+// ADR-060: /utility-companies and /bulk-utility-bills are served by NestJS (src/business/utility), every route of them.
 // ADR-060: /supplier-accounts is served by NestJS (src/business/stock/supplier-accounts), every route of it.
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of them.
 // ADR-060: /reports is served by NestJS, every route of it (src/routes/nest/binders/reports.ts).

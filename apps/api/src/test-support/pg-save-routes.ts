@@ -36,7 +36,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listRoutes } from "./express-routes";
 import { listen, send } from "./gateway-arms";
 import { dropScratchSchema, insertRow, makeScratchSchema, PG_URL, sqlStatements, type Raw } from "./pg-race";
-import { askProblems, loadRecording, readCoverageProblems, readKey, realNow, recordable, RECORDING_READS, saveRecording, type ReadRouteCase, type ReadRoutes, type Recorded } from "./pg-read-routes";
+import { askProblems, loadRecording, readCoverageProblems, readKey, realNow, recordable, RECORDING_READS, saveRecording, withListsInTextOrder, type ReadRouteCase, type ReadRoutes, type Recorded } from "./pg-read-routes";
 
 const API = path.resolve(__dirname, "..", "..");
 /** How long a snapshot waits for the app to end what it began, and a case for the rows it names. */
@@ -663,7 +663,7 @@ function readTests(group: RegExp, senders: Senders, reads: ReadRoutes, app: () =
       for (const ask of c.asks.filter((a) => !a.mounts || a.mounts.includes(mount))) {
         const who = "actor" in ask ? (ask.actor ?? null) : (senders[mount]?.actor ?? null);
         const to = (ask.path ?? pathOf(c)).replace(/:(\w+)/g, (m, p: string) => ask.params?.[p] ?? m);
-        const answer = recordable(await app().request(who, "GET", `/${mount}${to}${ask.query ? `?${ask.query}` : ""}`), since);
+        const answer = withListsInTextOrder(recordable(await app().request(who, "GET", `/${mount}${to}${ask.query ? `?${ask.query}` : ""}`), since), c.unordered);
         const key = readKey(mount, c.route, ask.why);
         answers[key] = answer;
         if (!RECORDING_READS) expect(answer, key).toEqual(recorded[key] ?? "not recorded: record it on Express first (pg-read-routes.ts)");

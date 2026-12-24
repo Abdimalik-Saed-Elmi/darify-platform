@@ -11,6 +11,7 @@ import {
   PAYMENT_SEND_RECEIPT_ROUTES,
   PAYMENTS_BULK_ROUTES,
   PAYMENTS_ROUTES,
+  TENANT_PAYMENT_CONTEXT_ROUTES,
 } from "@/business/pm/payments/presentation/payments.routes";
 import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
@@ -34,7 +35,8 @@ export const paymentRoutesOf = (mount: Mount): BoundRoute[] => [
  * TENANT PAYMENTS (ADR-060, lane 1). Financial.Routes.ts, mounted on both mounts, ran
  * `requirePmForWrites("/financial/payments")` on /payments before any handler, so each route's chain is its mount's
  * guards and then that gate, on BOTH mounts. The gate's layer named no :param; the route's layer decoded :paymentId
- * after it, so an undecodable one met the whole chain.
+ * after it, so an undecodable one met the whole chain. /tenants/:tenantId/payment-context was outside the gate: its mount's guards
+ * alone.
  */
 export const paymentsBinder: AreaBinder = {
   area: "pm payments",
@@ -48,6 +50,8 @@ export const paymentsBinder: AreaBinder = {
     for (const mount of ["admin", "manager"] as const) {
       ctx.gateway.use(undecodableParamOf(chains[mount], [PAYMENT_CANCEL_ROUTES[mount], PAYMENT_RECEIPT_CONTEXT_ROUTES[mount], PAYMENT_SEND_RECEIPT_ROUTES[mount], PAYMENT_REFUND_WAAFI_ROUTES[mount], PAYMENT_BY_ID_ROUTES[mount]]));
       ctx.consumer.apply(chains[mount]).forRoutes(...paymentRoutesOf(mount));
+      ctx.gateway.use(undecodableParamOf(ctx.chains[mount], [TENANT_PAYMENT_CONTEXT_ROUTES[mount]]));
+      ctx.consumer.apply(ctx.chains[mount]).forRoutes({ path: TENANT_PAYMENT_CONTEXT_ROUTES[mount], method: RequestMethod.GET });
     }
   },
 };

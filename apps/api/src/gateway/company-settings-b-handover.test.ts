@@ -95,6 +95,7 @@ vi.mock("whatsapp-web.js", () => {
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 import { decryptSmsSecret, encryptSmsSecret } from "@/utils/sms-credentials-crypto";
+import { LANE_6_MOVED } from "@/gateway/moved-routes/lane-6";
 
 const { FAKE, maskSecrets, sent, control, reset, setSession } = h.fakes;
 const RECORDING = path.join(__dirname, "__recordings__", "company-settings-b.json");
@@ -673,7 +674,7 @@ describe("#233: the routes left Express - nothing is live twice", () => {
       const changed = CHANGED[name];
       if (changed && "answer" in changed) expect(status(name), name).toBe(changed.answer.status);
       else expect(status(name), name).toBeLessThan(300);
-      // The portal's guards stay on the legacy mount for the bills, so a moved route there is refused or not found, never served.
+      // The portal's guards stay on the legacy mount, so a moved route there is refused or not found, never served.
       expect(legacyAnswers[at(name)].answer.status, route).toBe(404);
       expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, route).toBe("Route not found");
     }
@@ -681,8 +682,10 @@ describe("#233: the routes left Express - nothing is live twice", () => {
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     // Each route's guard chain and its handler, once each: a third layer would be a double binding.
     for (const route of Object.keys(MOVED)) expect(routes.filter((r) => r === route), route).toHaveLength(2);
-    // Nothing else of the portal left Express but its dashboard (ADR-060): the bills, buildings and units are still there.
-    expect([...new Set(routes.filter((r) => r.includes(` ${U}`)))].sort()).toEqual([...Object.keys(MOVED).filter((r) => r.includes(` ${U}`)), `get ${U}/dashboard`].sort());
+    // ADR-060: the rest of the portal left Express after them: its dashboard, and its 17 routes of bills, Buildings and Units.
+    const bills = LANE_6_MOVED.filter((r) => r.includes(` ${U}/`)).map((r) => r.replace(/^[A-Z]+/, (method) => method.toLowerCase()));
+    expect(bills).toHaveLength(17);
+    expect([...new Set(routes.filter((r) => r.includes(` ${U}`)))].sort()).toEqual([...Object.keys(MOVED).filter((r) => r.includes(` ${U}`)), `get ${U}/dashboard`, ...bills].sort());
   });
 });
 

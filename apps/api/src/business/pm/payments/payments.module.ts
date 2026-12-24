@@ -6,6 +6,7 @@ import {
   createPayment,
   getPaymentById,
   getPaymentReceiptContextHandler,
+  getTenantPaymentContext,
   listPayments,
   refundWaafiPayment,
   sendPaymentReceiptHandler,
@@ -22,10 +23,11 @@ export const paymentHandlers: PaymentHandlers = {
   getPaymentReceiptContextHandler,
   sendPaymentReceiptHandler,
   refundWaafiPayment,
+  getTenantPaymentContext,
 } as unknown as PaymentHandlers;
 
 /**
- * TENANT PAYMENTS: every route of /financial/payments on both mounts. The module registers the routes and nothing in
+ * TENANT PAYMENTS: every route of /financial/payments and the payment form's read of a tenant, on both mounts. The module registers the routes and nothing in
  * front of them: the guard chains (each mount's, then the Property Management write gate) are the composition root's.
  */
 @Module({})

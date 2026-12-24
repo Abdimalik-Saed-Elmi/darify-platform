@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
-import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 
 const financialRoutes = Router();
 
@@ -64,8 +63,7 @@ financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/ow
 
 // Payments. ADR-060: every /payments route is NestJS's (src/business/pm/payments), served by the gateway ahead of this
 // router on both mounts. The write gate on /payments above stays while this router is mounted, so a write to a path that
-// does not exist answers as before.
-financialRoutes.get("/tenants/:tenantId/payment-context", getTenantPaymentContext);
+// does not exist answers as before. So is GET /tenants/:tenantId/payment-context: no route is left on this router.
 
 // In-house Utility Charges (Meter Readings billed on Invoices)
 // ADR-060: every /utility-charges route is NestJS's (src/business/pm/utility-charges), served by the gateway ahead of this

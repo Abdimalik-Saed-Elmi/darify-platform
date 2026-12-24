@@ -93,9 +93,18 @@ describe("the size of the PM write-route cut", () => {
     }
     for (const [k, n] of [...byPrefix.entries()].sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(12)} ${n} write`);
 
-    // The pin: a count that moves invalidates the estimate the cut was bought against.
-    expect(pm.length).toBeGreaterThan(0);
-    expect(writes.length).toBeGreaterThan(0);
+    // ADR-060 moved the last of them to NestJS (/utility-companies, /bulk-utility-bills and the payment form's read), so none may
+    // stand on Express: one that comes back fails here. The walk itself still finds the routes of the other businesses.
+    expect(all.length).toBeGreaterThan(0);
+    expect(pm.map((r) => `${r.method} ${r.path}`)).toEqual([]);
+    // The pin, where they are now: the route inventory (kept current by CI) names PM's reads and writes on NestJS.
+    const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../scripts/m2/route-inventory.json"), "utf8")) as { nestServed: Array<{ route: string }> };
+    const onNest = inventory.nestServed
+      .map((r) => r.route.split(" "))
+      .filter(([, to]) => to.startsWith("/api/v1/admin/") && PM_PREFIXES.some((x) => under(to.slice("/api/v1/admin".length), x)));
+    console.log(`on NestJS: ${onNest.length} PM routes, ${onNest.filter(([method]) => method !== "GET").length} WRITE`);
+    expect(onNest.length).toBeGreaterThan(0);
+    expect(onNest.filter(([method]) => method !== "GET").length).toBeGreaterThan(0);
   }, 120_000);
 });
 

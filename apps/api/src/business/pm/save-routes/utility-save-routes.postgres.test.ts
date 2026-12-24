@@ -1,5 +1,5 @@
 /**
- * THE SAVE ROUTES OF UTILITIES STILL ON EXPRESS, ON A REAL POSTGRESQL: the meter readings billed on Invoices, the Service
+ * THE SAVE ROUTES AND THE READS OF UTILITIES, ON A REAL POSTGRESQL: the meter readings billed on Invoices, the Service
  * Providers and their logins, the Bulk Bills of in-house providers, and the bills of the service provider portal.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
@@ -12,7 +12,7 @@
 import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
-import type { ReadRouteCase } from "@/test-support/pg-read-routes";
+import { realNow, type ReadAsk, type ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0c); // Hamar Homes
@@ -142,14 +142,17 @@ async function seed(app: SaveRouteApp) {
       total_amount: 300 + water, balance: 300 + water, status: "PENDING", invoice_date: day("2026-12-01"), due_date: day("2026-12-20"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at,
     });
   }
-  const charge = (id: string, key: Key, type: string, month: string, amount: number, extra: object = {}) =>
-    add("utility_charge", { id, company_id: companyOf(key), unit_id: UNIT[key], lease_id: LEASE[key], tenant_id: TENANT[key], type, period_start: day(`2026-${month}-01`), period_end: day(`2026-${month}-28`), amount, ...extra, ...at });
-  await charge(CHARGE.h1Reading, "h1", "ELECTRICITY", "10", 0, { utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1000, units_used: 0, rate_per_unit: 0.4, reading_date: day("2026-10-28") });
-  await charge(CHARGE.h1Billed, "h1", "WATER", "11", 9, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 6, units_used: 6, rate_per_unit: 1.5, invoice_id: INVOICE.h1Dec });
-  await charge(CHARGE.h2Water, "h2", "WATER", "10", 12.5, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 8.33, units_used: 8.33, rate_per_unit: 1.5 });
-  await charge(CHARGE.h2Waste, "h2", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
-  await charge(CHARGE.b1, "b1", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
-  await charge(CHARGE.foreign, "foreign", "WASTE", "10", 4, {});
+  // The list of charges is sorted by the period's end, then by the time a charge was made, newest first. Each charge is made
+  // at its own second, so that the charges of one month have one order and a page of them holds the same rows on every run.
+  const seededAt = realNow();
+  const charge = (id: string, key: Key, type: string, month: string, amount: number, secondsAgo: number, extra: object = {}) =>
+    add("utility_charge", { id, company_id: companyOf(key), unit_id: UNIT[key], lease_id: LEASE[key], tenant_id: TENANT[key], type, period_start: day(`2026-${month}-01`), period_end: day(`2026-${month}-28`), amount, created_at: new Date(seededAt - secondsAgo * 1000), ...extra, ...at });
+  await charge(CHARGE.h1Reading, "h1", "ELECTRICITY", "10", 0, 1, { utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1000, units_used: 0, rate_per_unit: 0.4, reading_date: day("2026-10-28") });
+  await charge(CHARGE.h1Billed, "h1", "WATER", "11", 9, 4, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 6, units_used: 6, rate_per_unit: 1.5, invoice_id: INVOICE.h1Dec });
+  await charge(CHARGE.h2Water, "h2", "WATER", "10", 12.5, 2, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 8.33, units_used: 8.33, rate_per_unit: 1.5 });
+  await charge(CHARGE.h2Waste, "h2", "WASTE", "10", 5.25, 3, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.b1, "b1", "WASTE", "10", 5.25, 0, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.foreign, "foreign", "WASTE", "10", 4, 5, {});
 
   // The water company's bills for h1: a draft for December, one sent for November, one paid and one cancelled.
   await add("utility_customer", { id: CUSTOMER.h1, company_id: C, utility_company_id: PROVIDER.waterCo, unit_id: UNIT.h1, building_id: HODAN, tenant_id: TENANT.h1, house_no: "H1", customer_name: "Tenant of h1", area: "Hodan Towers", ...at });
@@ -874,7 +877,7 @@ const also = [
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/financial/utility-charges(/|$)",
   "admin/utility-companies(/|$)",
-  "admin/bulk-utility-bills(/:billId/cancel)?$",
+  "admin/bulk-utility-bills(/context|/:billId(/cancel)?)?$",
   "utility/",
 ].join("|")})`);
 
@@ -947,6 +950,123 @@ const reads: ReadRouteCase[] = [
     ],
   },
 ];
+// ------------------------------------------------------------------ the reads of the service providers, their portal and the Bulk Bills
+
+/** Every portal read is asked as the water company, the power company and both of one Company, another Company's provider, an admin and nobody. */
+const PORTAL_ASKERS: ReadAsk[] = [
+  { why: "another service provider of the Company", actor: UTIL_OTHER },
+  { why: "a login of two service providers", actor: UTIL_BOTH },
+  { why: "a login of two service providers, for the second of them", actor: UTIL_BOTH, query: `utilityCompanyId=${PROVIDER.powerCo}` },
+  { why: "another Company's service provider", actor: UTIL_D },
+  { why: "an admin is refused", actor: ADMIN },
+  NOBODY,
+];
+/** What a request may name of a provider that is not the sender's. */
+const OTHERS_PROVIDER: ReadAsk[] = [
+  { why: "another service provider named in the query", query: `utilityCompanyId=${PROVIDER.powerCo}` },
+  { why: "another Company's service provider named in the query", query: `utilityCompanyId=${PROVIDER.foreignCo}` },
+];
+const portal = (route: string, more: ReadAsk[] = [], params?: Record<string, string>): ReadRouteCase => ({
+  route: `GET ${route}`,
+  mounts: ["utility"],
+  asks: [{ why: "the service provider's own" }, ...OTHERS_PROVIDER, ...PORTAL_ASKERS].map((a) => ({ ...a, params })).concat(more as never),
+});
+const ONE_BILL: ReadAsk[] = [
+  { why: "a bill sent", params: { billId: BILL.sent } },
+  { why: "a bill paid", params: { billId: BILL.paid } },
+  { why: "a bill cancelled", params: { billId: BILL.cancelled } },
+  { why: "a bill of its own for a Building it no longer serves", params: { billId: BILL.stray } },
+  { why: "another Company's bill", params: { billId: BILL.foreign } },
+  { why: "bad input: a bill that is none", params: { billId: "nonsense" } },
+  { why: "bad input: an id that cannot be decoded", params: { billId: "%E0%A4%A" } },
+  { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { billId: "%E0%A4%A" } },
+];
+const ONE_UNIT: ReadAsk[] = [
+  { why: "a Unit with no bill", params: { unitId: UNIT.h2 } },
+  { why: "a Unit of a Building it does not serve", params: { unitId: UNIT.b1 } },
+  { why: "a Unit of a Building only the other provider of the login serves", actor: UTIL_BOTH, params: { unitId: UNIT.b1 } },
+  { why: "another Company's Unit", params: { unitId: UNIT.foreign } },
+  { why: "bad input: a Unit that is none", params: { unitId: "nonsense" } },
+  { why: "bad input: an id that cannot be decoded", params: { unitId: "%E0%A4%A" } },
+];
+/** An admin's read of the Company's own records: another Company's admin, one whose Property Management is suspended (no gate here), a manager, a provider, nobody. */
+const ADMIN_ASKERS: ReadAsk[] = [
+  { why: "another Company's admin", actor: D_ADMIN },
+  { why: "the admin of a Company whose Property Management is suspended", actor: S_ADMIN },
+  { why: "a manager is refused", actor: MANAGER },
+  { why: "a service provider is refused", actor: UTIL },
+  NOBODY,
+];
+const adminRead = (route: string, more: ReadAsk[] = [], params?: Record<string, string>): ReadRouteCase => ({
+  route: `GET ${route}`,
+  mounts: ["admin"],
+  asks: [...[{ why: "the Company's own" }, ...ADMIN_ASKERS].map((a) => ({ ...a, params })), ...more],
+});
+const madeBill = (of: keyof typeof made) => madeId("billId", of);
+const ONE_PROVIDER: ReadAsk[] = [
+  { why: "one with a login", params: { utilityCompanyId: PROVIDER.waterCo } },
+  { why: "one removed", params: { utilityCompanyId: PROVIDER.gone } },
+  { why: "another Company's", params: { utilityCompanyId: PROVIDER.foreign } },
+  { why: "bad input: a provider that is none", params: { utilityCompanyId: "nonsense" } },
+  { why: "bad input: an id that cannot be decoded", params: { utilityCompanyId: "%E0%A4%A" } },
+];
+/** The service provider portal and the admin's service providers and Bulk Bills (ADR-060, lane 6). */
+const providerReads: ReadRouteCase[] = [
+  portal("/property/buildings"),
+  portal("/occupied-units", [
+    { why: "of one Building", query: `buildingId=${HODAN}` },
+    { why: "of a Building it does not serve", query: `buildingId=${BAKARA}` },
+    { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+    { why: "of every provider of the login", actor: UTIL_BOTH, query: "scope=all-assigned" },
+    { why: "of every provider of a login that has one", query: "scope=all-assigned" },
+    { why: "bad input: a Building that is none", query: "buildingId=nonsense" },
+  ]),
+  portal("/units/:unitId/billing-context", ONE_UNIT, { unitId: UNIT.h1 }),
+  portal("/units/:unitId/pending-bills", ONE_UNIT, { unitId: UNIT.h1 }),
+  portal("/units/:unitId/statement-reminder-context", ONE_UNIT, { unitId: UNIT.h1 }),
+  portal("/bills", [
+    { why: "one status", query: "status=paid" },
+    { why: "not paid", query: "status=unpaid" },
+    { why: "one kind of service", query: "type=water" },
+    { why: "a kind it does not sell", query: "type=ELECTRICITY" },
+    { why: "of one customer", query: `customerId=${CUSTOMER.h1}` },
+    { why: "of another Company's customer", query: `customerId=${CUSTOMER.foreign}` },
+    { why: "bad input: a status that is none is left out", query: "status=nonsense" },
+  ]),
+  portal("/bills/:billId", ONE_BILL, { billId: BILL.draft }),
+  portal("/bills/:billId/send-context", ONE_BILL, { billId: BILL.draft }),
+  portal("/bills/:billId/reminder-context", ONE_BILL, { billId: BILL.draft }),
+  adminRead("/utility-companies", [
+    { why: "one kind of service", query: "type=WATER" },
+    { why: "searched", query: "search=HODAN" },
+    { why: "another Company's searched", query: "search=Lido" },
+    { why: "one a page, the second page", query: "page=2&limit=1" },
+    { why: "bad input: a kind that is none", query: "type=GAS" },
+    { why: "bad input: a page that is none", query: "page=none" },
+  ]),
+  adminRead("/utility-companies/assignable-users", [{ why: "searched", query: "search=ubah" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }]),
+  adminRead("/utility-companies/:utilityCompanyId", ONE_PROVIDER, { utilityCompanyId: PROVIDER.power }),
+  adminRead("/utility-companies/:utilityCompanyId/users", ONE_PROVIDER, { utilityCompanyId: PROVIDER.powerCo }),
+  adminRead("/bulk-utility-bills/context", [{ why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }]),
+  adminRead("/bulk-utility-bills", [
+    { why: "of one Building", query: `buildingId=${HODAN}` },
+    { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+    { why: "of one provider", query: `utilityCompanyId=${PROVIDER.power}` },
+    { why: "one status", query: "status=CANCELLED" },
+    { why: "from a month to a month", query: "fromMonth=2026-10&toMonth=2026-10" },
+    { why: "searched", query: "search=power" },
+    { why: "bad input: a status that is none", query: "status=nonsense" },
+    { why: "bad input: a month that is none", query: "fromMonth=nonsense" },
+  ]),
+  adminRead("/bulk-utility-bills/:billId", [
+    { why: "one with a payment", params: madeBill("bulkOct") },
+    { why: "one cancelled", params: madeBill("bulkCancelled") },
+    { why: "another Company's", params: madeBill("foreignBulk") },
+    { why: "bad input: a bill that is none", params: { billId: "nonsense" } },
+    { why: "bad input: an id that cannot be decoded", params: { billId: "%E0%A4%A" } },
+  ], madeBill("bulkNov")),
+];
+
 /** Reads of the group that NestJS served before: the portal's own settings (#233). */
 const PORTAL_READS = Object.fromEntries(
   ["my-companies", "settings", "settings/email", "settings/pdf", "settings/pdf/context", "settings/sms", "settings/whatsapp"].map((p) => [`GET /api/v1/utility/${p}`, "Moved by issue #233: src/gateway/company-settings-b-handover.test.ts proves it."]),
@@ -975,7 +1095,7 @@ proveSaveRoutes({
   named: {},
   reads: {
     recording: path.join(__dirname, "__recordings__", "utility-reads.json"),
-    cases: reads,
+    cases: [...reads, ...providerReads],
     named: {
       ...PORTAL_READS,
       // ADR-060, lane 5: the Service Provider's dashboard moved with the reports and is asked in their test file.

@@ -1710,7 +1710,7 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/accounting/payments/",
-  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments(/|$)|owner-payments$|waafipay/availability$|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
+  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments(/|$)|owner-payments$|tenants/:tenantId/payment-context$|waafipay/availability$|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
   "manager/financials$",
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
@@ -1760,6 +1760,7 @@ const ONE_OWNER_PAYMENT = [
   { why: "bad input: an id that is none", ...ofPayment("nonsense") },
   ...ANYONE_ELSE.map((a) => ({ ...a, ...ofOwnerPayment("ownerPayment") })),
 ];
+const ofTenant = (id: string) => ({ params: { tenantId: id } });
 const reads: ReadRouteCase[] = [
   {
     // An attempt already settled, so no ask changes a table. What a read of an open attempt settles, and that nobody else's read does: `also`.
@@ -1808,6 +1809,23 @@ const reads: ReadRouteCase[] = [
     ],
   },
   { route: "GET /financial/payments/:paymentId", asks: ONE_PAYMENT },
+  {
+    // What the payment form opens with. A tenant who leases in two Buildings: `also`. The handler reads the open Invoices
+    // with no ORDER BY, so their order is PostgreSQL's own and is not compared.
+    route: "GET /financial/tenants/:tenantId/payment-context",
+    unordered: ["data.openInvoices"],
+    asks: [
+      { why: "a tenant with a lease and open Invoices", ...ofTenant(TENANT.owned) },
+      { why: "from a day, for three months", ...ofTenant(TENANT.owned), query: "periodStart=2027-01-01&rentMonths=3" },
+      { why: "bad input: a day and a number of months that are none", ...ofTenant(TENANT.owned), query: "periodStart=nonsense&rentMonths=0" },
+      { why: "a tenant of a Building this manager has not", ...ofTenant(TENANT.bakara) },
+      { why: "another Company's tenant", ...ofTenant(TENANT.foreign) },
+      { why: "bad input: a tenant that is none", ...ofTenant("nonsense") },
+      { why: "bad input: an id that cannot be decoded", params: { tenantId: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { tenantId: "%E0%A4%A" } },
+      ...ANYONE_ELSE.map((a) => ({ ...a, ...ofTenant(TENANT.owned) })),
+    ],
+  },
   { route: "GET /financial/payments/:paymentId/receipt-context", asks: ONE_PAYMENT, writes: { email_templates: "+3" } }, // the Company's templates are made at the first message
   {
     route: "GET /financial/owner-invoice-payments",
