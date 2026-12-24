@@ -9,10 +9,6 @@ import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
-import associationStatementRoutes from "@/routes/admin/association/AssociationStatement.Routes";
-import associationRoutes from "@/routes/admin/association/Association.Routes";
-import assocLevyRoutes from "@/routes/admin/assoc/Levy.Routes";
-import levyPaymentRoutes from "@/routes/admin/assoc/LevyPayment.Routes";
 import { CashAndBankController } from "@/business/books/cash-and-bank/presentation/cash-and-bank.controller";
 import { ServiceCashAndBankBooks } from "@/business/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
 
@@ -20,29 +16,31 @@ import { ServiceCashAndBankBooks } from "@/business/books/cash-and-bank/infrastr
 const cashAndBank = new CashAndBankController(new ServiceCashAndBankBooks());
 const createCashAndBankAccount = (req: import("express").Request, res: import("express").Response) => cashAndBank.createAccount(req, res);
 
+/** ADR-060: served by NestJS (src/routes/nest/binders/associations.ts); the Building's periods by business-doors.ts (#110). */
+export const ported = [
+  "GET /api/v1/admin/associations/buildings/:buildingId/attachments",
+  "GET /api/v1/admin/associations/:associationId/owners/:personId/statement",
+  "GET /api/v1/admin/associations/:associationId/statement",
+  "GET /api/v1/admin/associations/:associationId/reconciliations",
+  "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved",
+  "GET /api/v1/admin/associations",
+  "GET /api/v1/admin/associations/:associationId/building-attachments",
+  "GET /api/v1/admin/associations/:associationId",
+  "GET /api/v1/admin/associations/:associationId/period-owners",
+  "GET /api/v1/admin/assoc/associations/:associationId/budgets",
+  "GET /api/v1/admin/assoc/associations/:associationId/levies",
+  "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+  "GET /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+  "GET /api/v1/admin/associations/:associationId/levy-payments",
+  "GET /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+  "GET /api/v1/admin/associations/:associationId/arrears",
+] as const;
+
+/**
+ * M2 worker `m2-associations`: the 16 read routes of admin/associations and admin/assoc. NestJS serves every one of them
+ * now; see `ported`. Nothing is left for the harness to mount but the seed's own routes.
+ */
 export function mount(app: Express, lane: string): void {
-  /*
-   * M2 worker `m2-associations`: the 16 read routes of admin/associations and admin/assoc.
-   *
-   * The four application routers are mounted WHOLE, not as a subset: between them they register
-   * exactly these 16 GETs and no other GET, so the coverage claim is meetable with the
-   * application's own routers. Their write routes are therefore mounted too. The comparator issues
-   * GETs only; the lane's seed (scripts/m2/seed-associations.mjs) is the only caller of the writes,
-   * and only against the lane's own source copy, never against a compared database.
-   *
-   * The admin router's own middleware, in src/routes/admin/index.ts:100-104's order:
-   * (authenticate - harness, as in every lane), requireWritableCompany, authorize(ADMIN). Then the
-   * four mounts in admin/index.ts's own order (lines 162, 185, 230, 232). The order is load-bearing
-   * because three of them share the "/associations" prefix.
-   */
-  const admin = Router();
-  admin.use(requireWritableCompany);
-  admin.use(authorize(UserRole.ADMIN));
-  admin.use("/associations", associationStatementRoutes);
-  admin.use("/associations", associationRoutes);
-  admin.use("/assoc", assocLevyRoutes);
-  admin.use("/associations/:associationId", levyPaymentRoutes);
-  app.use("/api/v1/admin", admin);
   /*
    * THE SEED MOUNT, and only the seed's. `m2-associations-seed` is served ONLY by retake-
    * associations.sh's `seed` step, against the lane's own SOURCE COPY, never against a compared

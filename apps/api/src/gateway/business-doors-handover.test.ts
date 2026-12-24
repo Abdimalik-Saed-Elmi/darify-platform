@@ -24,8 +24,7 @@ import jwt from "jsonwebtoken";
  * database, so those are recorded.
  *
  * THE STARTING STATES. Each scenario starts from the same seed; one that needs a door open first runs its `prelude` -
- * the door's ATTACH, which is a money route and stays on Express on both arms - before its own request, on the same
- * database. A prelude's answer must be a 2xx and is not itself compared: the rows it leaves are, after the scenario.
+ * the door's ATTACH - before its own request, on the same database. A prelude's answer must be a 2xx and is not itself compared: the rows it leaves are, after the scenario.
  *
  * Also recorded: the Module switches (assoc and sales suspended: 403 MODULE_DISABLED; pm suspended: a read passes, a
  * write is refused by the pm write gate), the role 403s BEFORE any 400 (owner ruling 6 Dec), a switched-off Company,
@@ -157,7 +156,7 @@ const AS = `/api/v1/admin/associations/buildings/${B}`;
 const SA = `/api/v1/admin/sales/buildings/${B}`;
 
 type Prelude = "pm" | "assoc" | "sales" | "chains";
-/** The door's own ATTACH (a money route, on Express on both arms), or the building's title chain, as the admin. */
+/** The door's own ATTACH, or the building's title chain, as the admin. */
 const PRELUDES: Record<Prelude, { method: string; path: string; json: unknown }> = {
   pm: { method: "POST", path: `${PM}/attachment`, json: { effectiveFrom: "2026-01-01", unitIds: [U1, U2], ownerPersonId: HODAN } },
   assoc: {
@@ -326,7 +325,8 @@ async function run(base: string, s: Scenario): Promise<Run> {
   fresh(s.suspended);
   const preludes: number[] = [];
   for (const p of s.prelude ?? []) preludes.push((await send(base, preludeRequest(p))).status);
-  if (s.assocRows) seedAssocRows();
+  // The legacy app alone has no association attach any more (ADR-060), so it has no open period to seed on.
+  if (s.assocRows && (RECORD || base !== arms.before)) seedAssocRows();
   if (s.faultOn) h.db.failOn.add(s.faultOn);
   const answer = await send(base, request(s));
   h.db.failOn.clear();
@@ -549,12 +549,7 @@ describe("#110: the routes left Express - nothing is live twice", () => {
         "post /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
       ]),
     );
-    // The money routes beside them were NOT taken: Nest binds none of them.
-    for (const money of [
-      "post /api/v1/admin/associations/buildings/:buildingId/attachment",
-    ]) {
-      expect(routes, money).not.toContain(money);
-    }
+    // The money routes beside them were not taken with them. ADR-060 moved each of them later, as the next three blocks say.
     // Moved by ADR-060 after them: a Building put into sales, and its terms.
     for (const [method, json] of [["POST", PRELUDES.sales.json], ["PATCH", { costMinor: 1 }]] as const) {
       expect(routes, method).toContain(`${method.toLowerCase()} /api/v1/admin/sales/buildings/:buildingId/attachment`);
@@ -563,6 +558,8 @@ describe("#110: the routes left Express - nothing is live twice", () => {
       expect(alone.status, method).toBe(404);
       expect(JSON.parse(alone.body.toString("utf8")).error, method).toBe("Route not found");
     }
+    // ADR-060, lane 6: the association period's attach and end were left on Express here, as money. Now Nest has them.
+    for (const path of ["attachment", "attachment/end"]) expect(routes, path).toContain(`post /api/v1/admin/associations/buildings/:buildingId/${path}`);
     // Moved by #319 (ADR-060): pm's period added and ended were left on Express here, as money. Now Nest has them.
     for (const path of ["attachment", "attachment/end"]) {
       expect(routes, path).toContain(`post /api/v1/admin/pm/buildings/:buildingId/${path}`);

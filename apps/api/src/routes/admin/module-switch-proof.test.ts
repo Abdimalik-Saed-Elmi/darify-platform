@@ -54,6 +54,7 @@ vi.mock("@/middlewares/auth", async (importActual) => {
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
+import { boundRouter } from "@/test-support/bound-chain";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
 import { AREA_REGISTER } from "@/architecture/area-register";
 import { readSourceFiles } from "@/architecture/load-repo";
@@ -133,12 +134,19 @@ async function salesAsBound(): Promise<express.Router> {
 
 beforeAll(async () => {
   const { default: adminRoutes } = await import("@/routes/admin");
+  // ADR-060: the association routes are NestJS's (src/routes/nest/binders/associations.ts); their four Express routers are gone.
+  // They are mounted here as the binder binds them: behind the admin mount's guards, then the guards the REAL binder puts in
+  // front of each, then the NestJS controllers built as their modules build them.
+  const { associationsBinder } = await import("@/routes/nest/binders/associations");
+  const { associationsHandlers } = await import("@/business/assoc/associations/associations.module");
+  const { AssociationsController } = await import("@/business/assoc/associations/presentation/associations.controller");
+  const { leviesHandlers } = await import("@/business/assoc/levies/levies.module");
+  const { LeviesController } = await import("@/business/assoc/levies/presentation/levies.controller");
+  const associationsAsBound = boundRouter(associationsBinder, [new AssociationsController(associationsHandlers), new LeviesController(leviesHandlers)], "api/v1/admin");
+  (adminRoutes as unknown as express.Router).use(associationsAsBound);
   const imp = async (file: string) => (await import(/* @vite-ignore */ file)).default as unknown;
   switchedRouters = [
-    { module: "assoc", file: "src/routes/admin/association/Association.Routes.ts", router: await imp("@/routes/admin/association/Association.Routes") },
-    { module: "assoc", file: "src/routes/admin/association/AssociationStatement.Routes.ts", router: await imp("@/routes/admin/association/AssociationStatement.Routes") },
-    { module: "assoc", file: "src/routes/admin/assoc/Levy.Routes.ts", router: await imp("@/routes/admin/assoc/Levy.Routes") },
-    { module: "assoc", file: "src/routes/admin/assoc/LevyPayment.Routes.ts", router: await imp("@/routes/admin/assoc/LevyPayment.Routes") },
+    { module: "assoc", file: "src/routes/nest/binders/associations.ts", router: associationsAsBound },
     { module: "sales", file: "src/routes/admin/sales/Deal.Routes.ts", router: await imp("@/routes/admin/sales/Deal.Routes") },
     { module: "sales", file: "src/routes/nest/binders/sales.ts", router: await salesAsBound() },
   ];
@@ -321,10 +329,6 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // src/services/books/association-accounts.ts is called BY assoc (it imports none); src/business/core/unit-handover.ts
     // imports only a sales TYPE; everything else is a route file gated below.
     expect([...importers].sort()).toEqual([
-      "src/routes/admin/assoc/Levy.Routes.ts",
-      "src/routes/admin/assoc/LevyPayment.Routes.ts",
-      "src/routes/admin/association/Association.Routes.ts",
-      "src/routes/admin/association/AssociationStatement.Routes.ts",
       "src/routes/admin/sales/Deal.Routes.ts",
       "src/routes/admin/unit/UnitHandover.Routes.ts",
       // The composition root of the ports registers Association Management's and Sales' answers to "what still names
@@ -337,6 +341,8 @@ describe("the enumeration: every route, report and export that touches an assoc 
       // them: the doors, and #194's sales title chain (asserted by src/gateway/sales-title-handover.test.ts).
       // ADR-060: the building page's "Businesses" read is handed the assoc and sales period readers there (it was
       // BuildingBusinesses.Routes.ts); the read answers a business at use none with no periods and never calls its reader.
+      // ADR-060: and the association routes' own, each behind the switch (the route table below reads it off the real binder).
+      "src/routes/nest/binders/associations.ts",
       "src/routes/nest/binders/building-businesses.ts",
       "src/routes/nest/binders/business-doors.ts",
       "src/routes/nest/binders/sales-title.ts",
@@ -355,15 +361,23 @@ describe("the enumeration: every route, report and export that touches an assoc 
     expect(hits).toEqual([]);
   });
 
+  const timesAsked = (path: string) => {
+    if (path.startsWith("/assoc/")) return 1; // the budgets, runs, levies, exclusions and notices
+    if (/^\/associations\/:associationId\/(owners\/|statement$|reconciliations(\/|$))/.test(path)) return 1;
+    return /^\/associations\/:associationId\/(levy-payments|arrears)(\/|$)/.test(path) ? 3 : 2;
+  };
+
   it("lists every assoc and sales route from the real router, each behind its own Module's gate (54 routes)", () => {
     const listed = switchedRoutes();
     const table = listed.map((r) => `${ownerOf(r)!.module} ${r.method} ${r.path}`);
     console.info(`[module-switch proof] switched routes (${table.length}):\n  ${table.join("\n  ")}`);
     for (const r of listed) {
       const gates = r.chain.flatMap((fn) => ((fn as { moduleGate?: unknown }).moduleGate ? [(fn as { moduleGate: unknown }).moduleGate] : []));
-      // /sales/deals and /sales/title ask it twice: the switch of /sales, then their own (src/routes/nest/binders/sales.ts).
       const module = ownerOf(r)!.module;
-      expect(gates, `${r.method} ${r.path}`).toEqual(/^\/sales\/(deals|title)(\/|$)/.test(r.path) ? [[module], [module]] : [[module]]);
+      // /sales/deals and /sales/title ask it twice: the switch of /sales, then their own (src/routes/nest/binders/sales.ts).
+      if (module === "sales") expect(gates, `${r.method} ${r.path}`).toEqual(/^\/sales\/(deals|title)(\/|$)/.test(r.path) ? [[module], [module]] : [[module]]);
+      // An association route asks the switch as often as its Express mounts did: one time for each router it passed.
+      else expect(gates, `${r.method} ${r.path}`).toEqual(Array.from({ length: timesAsked(r.path) }, () => ["assoc"]));
     }
     // Every route each switched file defines is mounted (nothing in those files is unreachable or unlisted).
     for (const s of switchedRouters) expect(listed.filter((r) => ownerOf(r) === s).length, s.file).toBe(listRoutes(s.router as never).length);
