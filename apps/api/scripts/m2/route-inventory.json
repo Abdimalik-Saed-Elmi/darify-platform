@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T10:31:35.473Z",
+  "takenAt": "2026-12-24T11:50:13.596Z",
   "totals": {
-    "registrations": 583,
+    "registrations": 569,
     "byMethod": {
       "GET": 453,
-      "POST": 91,
-      "PUT": 16,
-      "PATCH": 13,
-      "DELETE": 10
+      "POST": 89,
+      "PUT": 14,
+      "DELETE": 8,
+      "PATCH": 5
     },
     "reads": 453,
-    "writes": 130,
+    "writes": 116,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1079,28 +1079,18 @@
   ],
   "writesExcluded": [
     "DELETE /api/v1/admin/pos/sales/:saleId",
-    "DELETE /api/v1/admin/users/:userId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
     "DELETE /api/v1/global/company/delete/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
     "DELETE /api/v1/manager/pos/sales/:saleId",
-    "DELETE /api/v1/manager/users/:userId",
     "DELETE /api/v1/utility/bills/:billId",
     "PATCH /api/v1/admin/associations/:associationId",
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
     "PATCH /api/v1/admin/sales/listings/:listingId",
-    "PATCH /api/v1/admin/users/:userId/reset-app",
-    "PATCH /api/v1/admin/users/:userId/status",
-    "PATCH /api/v1/admin/users/:userId/two-factor",
-    "PATCH /api/v1/admin/users/:userId/unlock",
     "PATCH /api/v1/global/company/toggle-status/:id",
     "PATCH /api/v1/global/notifications/messages/:threadId/read",
-    "PATCH /api/v1/manager/users/:userId/reset-app",
-    "PATCH /api/v1/manager/users/:userId/status",
-    "PATCH /api/v1/manager/users/:userId/two-factor",
-    "PATCH /api/v1/manager/users/:userId/unlock",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
     "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
@@ -1139,7 +1129,6 @@
     "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
     "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
     "POST /api/v1/admin/sms/bulk",
-    "POST /api/v1/admin/users",
     "POST /api/v1/admin/utility-companies",
     "POST /api/v1/admin/utility-companies/:utilityCompanyId/users",
     "POST /api/v1/auth/app/confirm",
@@ -1181,7 +1170,6 @@
     "POST /api/v1/manager/pos/ledger/:tenantId/payments",
     "POST /api/v1/manager/pos/sales",
     "POST /api/v1/manager/pos/sales/:saleId/void",
-    "POST /api/v1/manager/users",
     "POST /api/v1/settings/password/confirm",
     "POST /api/v1/settings/password/request-otp",
     "POST /api/v1/settings/reset-password",
@@ -1192,7 +1180,6 @@
     "POST /api/v1/utility/bills/bulk",
     "POST /api/v1/utility/units/:unitId/send-pending-statement",
     "POST /api/v1/webhooks/hormuud/dlr",
-    "PUT /api/v1/admin/users/:userId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
     "PUT /api/v1/global/companies/billing/settings",
@@ -1206,7 +1193,6 @@
     "PUT /api/v1/global/settings/integrations/whatsapp",
     "PUT /api/v1/global/settings/system",
     "PUT /api/v1/global/user/update/:id",
-    "PUT /api/v1/manager/users/:userId",
     "PUT /api/v1/utility/bills/:billId"
   ],
   "nestServed": [
@@ -3376,6 +3362,51 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/users",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/users",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/users/:userId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/users/:userId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/users/:userId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/admin/users/:userId/reset-app",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/admin/users/:userId/status",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/admin/users/:userId/two-factor",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/admin/users/:userId/unlock",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/auth/reservation-link/:token",
       "servedBy": "nest",
       "counted": "reads"
@@ -4647,6 +4678,51 @@
     },
     {
       "route": "POST /api/v1/manager/units/upload/:unitId/image",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/users",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/users",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/users/:userId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/users/:userId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/users/:userId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/manager/users/:userId/reset-app",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/manager/users/:userId/status",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/manager/users/:userId/two-factor",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/manager/users/:userId/unlock",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
