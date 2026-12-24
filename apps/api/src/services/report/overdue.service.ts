@@ -44,9 +44,12 @@ export async function getOverdueSchedules(
   const leaseWhere = scopedLeaseWhere(scope);
   const asOfDay = startOfDay(asOf);
 
-  const buildingFilter = scope.buildingIds?.length
-    ? { buildingId: { in: scope.buildingIds } }
-    : {};
+  // Units first, then Buildings: the order scopedLeaseWhere uses for the schedules below.
+  const placeFilter = scope.unitIds?.length
+    ? { unitId: { in: scope.unitIds } }
+    : scope.buildingIds?.length
+      ? { buildingId: { in: scope.buildingIds } }
+      : {};
 
   const invoices = await prisma.invoice.findMany({
     where: {
@@ -61,7 +64,7 @@ export async function getOverdueSchedules(
           InvoiceStatus.PARTIALLY_PAID,
         ],
       },
-      ...buildingFilter,
+      ...placeFilter,
     },
     include: {
       tenant: {
