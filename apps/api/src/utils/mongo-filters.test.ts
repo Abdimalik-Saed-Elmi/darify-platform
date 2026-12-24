@@ -257,6 +257,11 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/sms/sms-manager-scope.ts nullOrUnsetArms("batchId", "SmsMessage")',
         'services/sms/sms-manager-scope.ts nullOrUnsetArms("buildingId", "SmsBatch")',
         'services/sms/sms-manager-scope.ts nullOrUnsetArms("buildingId", "SmsMessage")',
+        // The last four inline isSet sites: an Association's rows not ended yet, and the seller's title link at the close of a sale.
+        'business/assoc/association.service.ts nullOrUnsetArms("effectiveTo", ["AssocUnit", "ParticipationQuota"])',
+        'business/assoc/building-attachment.service.ts nullOrUnsetArms("effectiveTo", ["AssocUnit", "AssocSharedPart", "AssocCommitteeMember"])',
+        'business/assoc/levy-run.service.ts nullOrUnsetArms(to, ["AssocUnit", "ParticipationQuota"])',
+        'business/sales/title/title-chain.service.ts nullOrUnsetArms("relinquishedOn", "TitleLink")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
@@ -272,7 +277,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +1: a deposit billed by an Invoice that names no Lease.
     // -1: the deposit reads it through invoicesOfLeaseOrParty; +1: the part-billed alarm's rent Invoices.
     // +4: a message, or a batch, that names no Building (sms-manager-scope; the batch's is asked in both rules).
-    expect(found.length).toBe(53);
+    // +4: the last four inline isSet sites (the Associations' three services and the title chain).
+    expect(found.length).toBe(57);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {
@@ -287,6 +293,12 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
       ["currentPlanId", "Company", [{ currentPlanId: null }, { currentPlanId: { isSet: false } }]],
       // P2-12 (#110): activeInventoryItem's literal at 85b28fa3.
       ["effectiveTo", "SalesInventoryItem", [{ effectiveTo: null }, { effectiveTo: { isSet: false } }]],
+      // The Associations' open rows, and the title link a sale ends.
+      ["effectiveTo", "AssocUnit", [{ effectiveTo: null }, { effectiveTo: { isSet: false } }]],
+      ["effectiveTo", "ParticipationQuota", [{ effectiveTo: null }, { effectiveTo: { isSet: false } }]],
+      ["effectiveTo", "AssocSharedPart", [{ effectiveTo: null }, { effectiveTo: { isSet: false } }]],
+      ["effectiveTo", "AssocCommitteeMember", [{ effectiveTo: null }, { effectiveTo: { isSet: false } }]],
+      ["relinquishedOn", "TitleLink", [{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }]],
     ];
     for (const [field, model, literal] of before) {
       expect(JSON.stringify(f.nullOrUnsetArms(field, model))).toBe(JSON.stringify(literal));

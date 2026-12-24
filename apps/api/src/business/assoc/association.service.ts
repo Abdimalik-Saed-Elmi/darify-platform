@@ -5,6 +5,7 @@ import { computeQuotaSchedule, QUOTA_BASES, QUOTA_REMAINDER_RULE, QuotaBasisErro
 import { formatBasisPointsPercent } from "@/business/core/basis-points";
 import { attachUnitRole, detachUnitRole, UnitRoleRuleError } from "@/business/core/unit-role.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { compareUnitNumbers } from "@/utils/unit-order";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { associationAccounts } from "./association-books";
@@ -44,7 +45,7 @@ import { associationAccounts } from "./association-books";
 type Db = Prisma.TransactionClient;
 
 /** An open effective-dated row: effectiveTo null or never written (see the MongoDB note). */
-const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };
+const OPEN = { OR: nullOrUnsetArms("effectiveTo", ["AssocUnit", "ParticipationQuota"]) };
 
 /** Effective dates are calendar days: the UTC midnight of the day given (the pm/core day key). */
 export function toUtcDay(date: Date): Date {

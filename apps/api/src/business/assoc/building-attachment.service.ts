@@ -9,6 +9,7 @@ import { ownerLevyBalances } from "@/business/assoc/levy-payments.service";
 import type { QuotaInput } from "@/business/assoc/quota-rules";
 import { isModuleUsable } from "@/middlewares/module-switch";
 import { AppError } from "@/utils/errors";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 
 /**
  * assoc's building attachment (Brief 16 item 4; BRIEF-16-contracts.md section 2, ruling D1).
@@ -85,7 +86,7 @@ async function assertAssocWritable(companyId: string, deps: BuildingAttachmentDe
 }
 
 /** An open effective-dated row: effectiveTo null or never written (the MongoDB note in association.service.ts). */
-const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };
+const OPEN = { OR: nullOrUnsetArms("effectiveTo", ["AssocUnit", "AssocSharedPart", "AssocCommitteeMember"]) };
 const KIND = "ASSOC_BUILDING_ATTACHMENT" as const;
 const day = (d: Date) => toUtcDayKey(d);
 const dayOrNull = (d: Date | null | undefined) => (d ? day(d) : null);

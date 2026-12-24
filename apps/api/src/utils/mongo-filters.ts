@@ -28,8 +28,7 @@
  * THIS FILE IS NOT THE WHOLE `isSet` SURFACE. A site that writes `{ isSet: false }` itself never
  * calls these helpers, so nothing here can see or refuse it; it still answers 500 on PostgreSQL.
  * scripts/m2/sweep-inline-isset.mjs finds every such site (three search shapes that must agree);
- * after M2 ticket 59 seven remain, each on a column with no source rows to measure, named in that
- * ticket's PR and its follow-up.
+ * none is left, and src/utils/inline-isset-sweep.test.ts refuses a new one.
  */
 import { usePostgres } from "@/lib/db-provider";
 

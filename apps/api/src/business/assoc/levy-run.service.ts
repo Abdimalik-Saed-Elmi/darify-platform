@@ -26,6 +26,7 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { highestSequence, nextDocumentNumber } from "@/services/books/document-numbering";
 import { activePostingKey, getBooksStartDate, postJournalEntry } from "@/services/books/books.service";
 import { booksGate, JournalRuleError } from "@/services/books/journal-rules";
@@ -261,7 +262,7 @@ async function loadUnitsAndOwners(
 ): Promise<LoadedUnit[]> {
   const { companyId, associationId, periodStart, periodEnd } = input;
   // An open end is null OR never written: on MongoDB `{ x: null }` does not match an unset field (books.service.ts:259).
-  const openOrAfter = (to: string, day: Date) => [{ [to]: null }, { [to]: { isSet: false } }, { [to]: { gt: day } }];
+  const openOrAfter = (to: string, day: Date) => [...nullOrUnsetArms(to, ["AssocUnit", "ParticipationQuota"]), { [to]: { gt: day } }];
   const onDay = (from: string, to: string) => ({ [from]: { lte: periodStart }, OR: openOrAfter(to, periodStart) });
   const members = await db.assocUnit.findMany({
     where: { companyId, associationId, ...onDay("effectiveFrom", "effectiveTo") },

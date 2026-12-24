@@ -259,6 +259,8 @@ const POSTGRES_SUITES = {
   // The save routes of utilities: meter readings on Invoices, Service Providers and their logins, Bulk Bills, and the
   // service provider portal's bills. Likewise.
   "src/business/pm/save-routes/utility-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The saves that read an Association's rows not ended yet, and the close of a sale. Likewise.
+  "src/business/pm/save-routes/assoc-title-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of the shop and stock: Supplies, Shop Products, Shop sales, and Supplier Bills and payouts. Likewise.
   "src/business/pm/save-routes/shop-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of sign-in, users and messages: signing in and out, invitations, the Company's and the platform's

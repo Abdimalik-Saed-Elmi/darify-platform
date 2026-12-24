@@ -17,14 +17,16 @@ import { describe, expect, it } from "vitest";
  * business/sales/inventory-item.service.ts activeInventoryItem, which made POST
  * /api/v1/admin/sales/buildings/:buildingId/attachment/end answer 500 on PostgreSQL. The invitation's
  * "not accepted yet" (platform/onboarding/user-invitation.service.ts) reads through nullOrUnset, so the
- * count is 4.
+ * count was 4. The last four - business/assoc/association.service.ts, building-attachment.service.ts and
+ * levy-run.service.ts, and business/sales/title/title-chain.service.ts - made six saves answer 500 on PostgreSQL
+ * (business/pm/save-routes/assoc-title-save-routes.postgres.test.ts), and read through nullOrUnsetArms: the count is 0.
  * HOW TO CHANGE IT LEGITIMATELY:
  *   - you PORTED a site through nullOrUnsetArms (its column measured, its row in ABSENT_BECAME_ON_POSTGRES
  *     and NULL_COLUMNS, the call-site pin in mongo-filters.test.ts extended): lower it by one;
  *   - you ADDED an inline isSet: don't. Go through utils/mongo-filters.ts with the model named. Raising
  *     this number lets a new 500-on-PostgreSQL site in, and needs a written reason in the PR.
  */
-const EXPECTED_SITES = 4;
+const EXPECTED_SITES = 0;
 
 describe("inline isSet sites outside utils/mongo-filters.ts", () => {
   it(`exactly ${EXPECTED_SITES}, found identically by all three search shapes`, () => {

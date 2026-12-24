@@ -32,7 +32,8 @@ import { describe, expect, it } from "vitest";
  *     again, and it is REPLACED (add the null arm), never deleted.
  */
 // 29: an invitation's "not accepted yet" reads through nullOrUnset (mongo-filters.ts), which carries the null arm.
-const EXPECTED_ARMS = 29;
+// 30: the last four inline sites read through nullOrUnsetArms (-4), and mongo-filters.test.ts holds the five filters they had (+5).
+const EXPECTED_ARMS = 30;
 
 const sweep = (api: string, extra: string[], out: string) =>
   spawnSync(process.execPath, [path.join(api, "scripts", "m2", "sweep-isset-without-null-arm.mjs"), ...extra, `--report=${out}`], {
