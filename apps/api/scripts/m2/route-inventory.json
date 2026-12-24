@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T11:50:13.596Z",
+  "takenAt": "2026-12-24T12:40:24.646Z",
   "totals": {
-    "registrations": 569,
+    "registrations": 562,
     "byMethod": {
       "GET": 453,
-      "POST": 89,
+      "POST": 83,
       "PUT": 14,
       "DELETE": 8,
-      "PATCH": 5
+      "PATCH": 4
     },
     "reads": 453,
-    "writes": 116,
+    "writes": 109,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1090,7 +1090,6 @@
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
     "PATCH /api/v1/admin/sales/listings/:listingId",
     "PATCH /api/v1/global/company/toggle-status/:id",
-    "PATCH /api/v1/global/notifications/messages/:threadId/read",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets",
     "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
     "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
@@ -1109,8 +1108,6 @@
     "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
     "POST /api/v1/admin/bulk-utility-bills/payments/:paymentId/cancel",
-    "POST /api/v1/admin/chat/query",
-    "POST /api/v1/admin/messages",
     "POST /api/v1/admin/pos/ledger/:tenantId/payments",
     "POST /api/v1/admin/pos/sales",
     "POST /api/v1/admin/pos/sales/:saleId/void",
@@ -1128,7 +1125,6 @@
     "POST /api/v1/admin/sales/listings/:listingId/state",
     "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
     "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
-    "POST /api/v1/admin/sms/bulk",
     "POST /api/v1/admin/utility-companies",
     "POST /api/v1/admin/utility-companies/:utilityCompanyId/users",
     "POST /api/v1/auth/app/confirm",
@@ -1149,8 +1145,6 @@
     "POST /api/v1/global/company/setup",
     "POST /api/v1/global/company/upload/:id/document",
     "POST /api/v1/global/company/upload/:id/logo",
-    "POST /api/v1/global/notifications/messages",
-    "POST /api/v1/global/notifications/messages/:threadId/reply",
     "POST /api/v1/global/settings/email-templates",
     "POST /api/v1/global/settings/email-templates/:id/activate",
     "POST /api/v1/global/settings/email-templates/:id/restore-default",
@@ -1179,7 +1173,6 @@
     "POST /api/v1/utility/bills/:billId/send-reminder",
     "POST /api/v1/utility/bills/bulk",
     "POST /api/v1/utility/units/:unitId/send-pending-statement",
-    "POST /api/v1/webhooks/hormuud/dlr",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
     "PUT /api/v1/global/companies/billing/settings",
@@ -1625,6 +1618,21 @@
       "route": "POST /api/v1/admin/buildings/upload/:buildingId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/chat/query",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/communication/alerts",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/communication/monitor",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/admin/dashboard",
@@ -2482,6 +2490,21 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/messages",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/messages",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/messages/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/admin/module-access",
       "servedBy": "nest",
       "counted": "reads"
@@ -3112,6 +3135,31 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/sms/analytics",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/sms/batches",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sms/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sms/messages",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/sms/recipients",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/admin/supplier-accounts",
       "servedBy": "nest",
       "counted": "reads"
@@ -3462,6 +3510,31 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/global/notifications/messages",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/notifications/messages",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/notifications/messages/:threadId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PATCH /api/v1/global/notifications/messages/:threadId/read",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/notifications/messages/:threadId/reply",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/global/plans",
       "servedBy": "nest",
       "counted": "reads"
@@ -3695,6 +3768,11 @@
       "route": "POST /api/v1/manager/buildings/upload/:buildingId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/communication",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/manager/dashboard",
@@ -4948,6 +5026,16 @@
     },
     {
       "route": "POST /api/v1/utility/settings/whatsapp/web/disconnect",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/webhooks/hormuud/dlr",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/webhooks/hormuud/dlr",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
