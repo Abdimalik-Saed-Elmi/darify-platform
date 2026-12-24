@@ -736,6 +736,17 @@ const oneActive = async (app: SaveRouteApp, answers: Answer[]) => {
 
 const also = [
   {
+    title: "PUT /global/company/branches/:id is not built yet: 501 for platform staff, 403 for a Company's admin, and no row changes",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const answer = await ok(app.request(PLATFORM, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 501);
+        expect(answer.body).toEqual({ success: false, error: "Company branch limits is not implemented in Sukaan yet" });
+        await ok(app.request(ADMIN, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 403);
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
     title: "GET /global/company/get and /get-by-id/:id: a Company's logins are listed, and a login's password field is not part of the answer",
     async run(app: SaveRouteApp) {
       const list = await app.request(PLATFORM, "GET", "/global/company/get");
@@ -1215,6 +1226,23 @@ const reads: ReadRouteCase[] = [
       ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: AUDIT.login } })),
     ],
   },
+  // Platform staff's Companies: the list, one of them, and what is counted of it.
+  { route: "GET /company/timezones", mounts: ["global"], asks: [{ why: "the list" }, ...PLATFORM_REFUSED] },
+  { route: "GET /company/get", mounts: ["global"], asks: [{ why: "every Company" }, { why: "bad input: a query it does not read", query: `companyId=${C}` }, ...PLATFORM_REFUSED] },
+  { route: "GET /company/analytics", mounts: ["global"], asks: [{ why: "not built yet: 501" }, ...PLATFORM_REFUSED] },
+  ...["get-by-id", "report", "branches", "analytics"].map((read) => ({
+    route: `GET /company/${read}/:id`,
+    mounts: ["global" as const],
+    asks: [
+      { why: "a Company with Buildings", params: { id: C } },
+      { why: "a Company with none", params: { id: E } },
+      { why: "a Company nobody has", params: { id: hexId(0xcff) } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: C } })),
+    ],
+  })),
   {
     route: "GET /settings/company-profile",
     mounts: ["admin"],
@@ -1233,7 +1261,7 @@ const reads: ReadRouteCase[] = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "admin/(audit-logs(/stats)?|settings/(company-profile(/timezones)?|lease-terms))$",
-  "global/(audit-logs(/|$)|company/(setup|update/|toggle-status/|delete/|upload/)|entitlements/|settings/(email-templates|system)(/|$))",
+  "global/(audit-logs(/|$)|company/|entitlements/|settings/(email-templates|system)(/|$))",
   "global/companies/(:id/(assign-plan|extend-membership)|billing/settings)$",
   "settings/",
 ].join("|")})`);
@@ -1256,5 +1284,5 @@ proveSaveRoutes({
   cases,
   also,
   reads: { recording: path.join(__dirname, "__recordings__", "platform-reads.json"), cases: reads },
-  named: {},
+  named: { "PUT /api/v1/global/company/branches/:id": "not built yet: it answers 501 and saves nothing (asked in `also`)" },
 });
