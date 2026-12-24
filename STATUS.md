@@ -7,19 +7,16 @@ One page, at most 60 lines. Replace old text; do not add history. The plan is AD
 Move every route to NestJS and PostgreSQL and delete the old Express app. Four working days, 24 to 27 December 2026, and one
 spare day. Go-live comes after and has no date yet. Docker and deployment files are prepared in another session, not here.
 
-## Done (end of 24 December)
+## Done (25 December, 02:00)
 
-- 634 of the 686 routes are moved and merged (`apps/api/scripts/m2/route-inventory.json`). The 52 left are in lanes 4 and 6;
-  lanes 1 (money), 2 (property), 3 (shop and staff) and 5 (reports and portals), utility and associations are done.
-
-| Lane | Left | State |
-| --- | --- | --- |
-| 4 Platform and sign-in | 44 | billing and payments (14) and integrations (15) in work; sign-in (15) in work, own brief, each part reviewed |
-| 6 Sales | 8 | payments and the close of a sale, in work; reviewed before merge |
+- 685 of the 686 routes are moved and merged (`apps/api/scripts/m2/route-inventory.json`): every lane is done. One route
+  is left on Express, `POST /settings/password/confirm`; it moves last, by the orchestrator's word.
+- `gateway-fall-through.test.ts` proves the hand-over to Express with routes of its own; it needs no product route there.
 
 ## Next
 
-- Three workers, never more here: lane 4 (`C:/dev/dl1`, `darify_lane_4`), sign-in (`dl2`, `_5`), sales (`dfix`, `_6`).
+- Move the last route; then delete the Express app, keeping the scheduled jobs and the scanner socket (day 5's list).
+- The page check, the `docker compose up` proof (with the other session's files) and the handover list.
 - A recorded list needs one order: seed rows distinct on the sort key; a list with no ORDER BY is named `unordered` in its case.
 
 ## Decided by the owner on 24 December
@@ -38,7 +35,10 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
   refused; `isActive` that is not true or false deactivates a ledger account; the same payment split sent twice posts twice.
 - Payroll: lines unordered; an advance above the pay is written off silently; a delete can race a line being paid; 500 though
   paid if the status sync fails. Pay setup: no transaction; stale `grossSalary`; an inactive allowance is left out of gross.
-- No fixed order: sales, Companies and utility charges of the same time; platform logins; the payment form's open Invoices.
+- No fixed order: sales, Companies, utility charges and title holds of the same time; platform logins; the payment form's
+  open Invoices; a Unit's owners in an Association; a Company's memberships. Two requests at once each open a listing on a Unit.
+- Platform billing: `extend-membership` always adds one month; the payments export stops at 100; five saves write no audit row.
+- Sales: reserving a deal whose listing is taken answers 500; `GET /sales/deals?state=<unknown>` answers 500.
 - 500 instead of 400: `GET /expenses?skip=-1`; bulk payments all refused; manual journal `lines` not a list; malformed JSON,
   a body over 50 MB or a refused `Origin` on a webhook; an undecodable id in some URLs; bad audit-log parameters; an upload
   of a refused type or size on a Company. `GET /global/entitlements/companies/:id` answers 200 for a Company nobody has.
