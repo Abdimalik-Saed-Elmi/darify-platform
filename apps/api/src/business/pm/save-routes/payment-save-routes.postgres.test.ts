@@ -1146,6 +1146,27 @@ const also = [
     },
   },
   {
+    title: "a tenant who leases in two Buildings, deleted: refused while either lease runs, and a manager is told of a lease in his own Building only",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const HIS = [400, "Cannot delete tenant with an active lease"];
+      const seen: Record<string, unknown> = {};
+      for (const running of ["both", "BAKARA only"]) {
+        if (running !== "both") await app.raw.$executeRawUnsafe(`UPDATE lease SET status = 'EXPIRED' WHERE id = '${hexId(0x1a01)}'`);
+        const before = await app.rows();
+        for (const [actor, mount, whose] of [[MANAGER, "manager", "HODAN"], [OTHER_MANAGER, "manager", "BAKARA"], [ADMIN, "admin", "all"]] as const) {
+          const answer = await app.request(actor, "DELETE", `/${mount}/tenants/${BOTH}`);
+          seen[`${running}: ${whose}`] = [answer.status, said(answer)];
+        }
+        expect(changesOf(before, await app.rows()), running).toEqual({});
+      }
+      expect(seen).toEqual({
+        "both: HODAN": HIS, "both: BAKARA": HIS, "both: all": HIS,
+        "BAKARA only: HODAN": [403, "You cannot delete this tenant"], "BAKARA only: BAKARA": HIS, "BAKARA only: all": HIS,
+      });
+    },
+  },
+  {
     title: "the WaafiPay status of a payment, asked by someone it is not for: 404, and no table changes",
     async run(app: SaveRouteApp) {
       // Reading a status settles the attempt: an approval WaafiPay has given and nobody has read yet is recorded as a
