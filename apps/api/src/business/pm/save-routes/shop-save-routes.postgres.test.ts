@@ -14,7 +14,7 @@
 import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
-import type { ReadRouteCase } from "@/test-support/pg-read-routes";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, proveSaveRoutes, said, type Actor, type Answer, type Changes, type Row, type SaveRouteApp, type SaveRouteCase, type Snapshot } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0e); // Hamar Homes
@@ -961,11 +961,27 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "admin/supplier-accounts(/:supplierId)?$",
   "admin/supplier-accounts/(:supplierId/(bills|payouts)|bills/:billId/cancel)$",
 ].join("|")})`);
-// ------------------------------------------------------------------ the reads of Supplies and Supplier accounts (ADR-060)
+// ------------------------------------------------------------------ the reads of Supplies, Shop Products and Supplier accounts (ADR-060)
 
 const WRONG_ROLE = { why: "a tenant is refused", actor: TENANT_USER };
 const NOBODY = { why: "nobody signed in", actor: null };
 const FOREIGN_ITEM = { why: "another Company's item is not found", params: { itemId: SUPPLY.foreign } };
+const UNDECODABLE = "%E0%A4%A";
+/** The asks every read of one Shop Product shares. */
+const oneProduct = (): ReadAsk[] => [
+  { why: "a product in stock, some of it sold", params: { productId: PRODUCT.water } },
+  { why: "a product from before batches, its cost not known", params: { productId: PRODUCT.legacy } },
+  { why: "a product with no stock", params: { productId: PRODUCT.spare } },
+  { why: "another Company's product is not found", params: { productId: PRODUCT.foreign } },
+  { why: "an id nobody has", params: { productId: hexId(0x56ff) } },
+  { why: "bad input: an id that is not an id", params: { productId: "not-an-id" } },
+  { why: "bad input: an id that cannot be decoded", params: { productId: UNDECODABLE } },
+  { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { productId: UNDECODABLE } },
+  { why: "another Company's admin", actor: D_ADMIN, params: { productId: PRODUCT.water }, mounts: ["admin"] },
+  { why: "another Company's manager", actor: D_MANAGER, params: { productId: PRODUCT.water }, mounts: ["manager"] },
+  { ...WRONG_ROLE, params: { productId: PRODUCT.water } },
+  { ...NOBODY, params: { productId: PRODUCT.water } },
+];
 const reads: ReadRouteCase[] = [
   { route: "GET /inventory/items/low-stock", asks: [{ why: "the items at or under their minimum" }, WRONG_ROLE, NOBODY] },
   {
@@ -1013,6 +1029,30 @@ const reads: ReadRouteCase[] = [
       { ...WRONG_ROLE, params: { itemId: SUPPLY.gloves } },
     ],
   },
+  // Shop Products.
+  {
+    route: "GET /pos/products",
+    asks: [
+      { why: "the first page" },
+      { why: "searched by name", query: "search=WATER" },
+      { why: "of one category", query: `categoryId=${SHOP_CATEGORY.own}` },
+      { why: "of another Company's category", query: `categoryId=${SHOP_CATEGORY.foreign}` },
+      { why: "low stock only", query: "lowStock=true" },
+      { why: "out of stock only", query: "status=OUT" },
+      { why: "sorted by price, dearest first", query: "sortBy=sellingPrice&sortOrder=desc" },
+      { why: "one a page, the second page", query: "skip=1&take=1" },
+      { why: "bad input: a status that is none", query: "status=nonsense" },
+      { why: "bad input: a page size that is not a number", query: "take=abc" },
+      { why: "another Company's admin sees its own products only", actor: D_ADMIN, mounts: ["admin"] },
+      { why: "another Company's manager sees its own products only", actor: D_MANAGER, mounts: ["manager"] },
+      { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin"] },
+      WRONG_ROLE,
+      NOBODY,
+    ],
+  },
+  { route: "GET /pos/products/:productId/batches", asks: oneProduct() },
+  { route: "GET /pos/products/:productId/history", asks: oneProduct() },
+  { route: "GET /pos/products/:productId", asks: oneProduct() },
   // Supplier accounts, on the admin mount only.
   {
     route: "GET /supplier-accounts",
