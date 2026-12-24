@@ -3,8 +3,6 @@ import {
   archiveLease,
   changeLeaseUnitHandler,
   deleteLease,
-  getLease,
-  listLeases,
   processLeaseTermination,
   swapLeaseUnitsHandler,
   unarchiveLease,
@@ -13,9 +11,8 @@ import {
 
 const router = Router();
 
-router.get("/", listLeases);
+// ADR-060: GET / and GET /:leaseId are served by NestJS (src/business/pm/leases).
 router.post("/swap-units", swapLeaseUnitsHandler);
-router.get("/:leaseId", getLease);
 router.put("/:leaseId/unit", changeLeaseUnitHandler);
 router.post("/:leaseId/terminate", processLeaseTermination);
 router.patch("/:leaseId/archive", archiveLease);

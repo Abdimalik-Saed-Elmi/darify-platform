@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T00:25:47.221Z",
+  "takenAt": "2026-12-24T00:46:37.267Z",
   "totals": {
-    "registrations": 675,
+    "registrations": 671,
     "byMethod": {
       "GET": 453,
       "POST": 141,
-      "PUT": 37,
-      "DELETE": 24,
+      "PUT": 35,
+      "DELETE": 22,
       "PATCH": 20
     },
     "reads": 453,
-    "writes": 222,
+    "writes": 218,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1088,7 +1088,6 @@
     "DELETE /api/v1/admin/leases/:leaseId",
     "DELETE /api/v1/admin/pos/products/:productId",
     "DELETE /api/v1/admin/pos/sales/:saleId",
-    "DELETE /api/v1/admin/rent-schedules/:scheduleId",
     "DELETE /api/v1/admin/users/:userId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
@@ -1099,7 +1098,6 @@
     "DELETE /api/v1/manager/leases/:leaseId",
     "DELETE /api/v1/manager/pos/products/:productId",
     "DELETE /api/v1/manager/pos/sales/:saleId",
-    "DELETE /api/v1/manager/rent-schedules/:scheduleId",
     "DELETE /api/v1/manager/users/:userId",
     "DELETE /api/v1/utility/bills/:billId",
     "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
@@ -1275,7 +1273,6 @@
     "PUT /api/v1/admin/leases/:leaseId/unit",
     "PUT /api/v1/admin/module-access/users/:userId/:capability",
     "PUT /api/v1/admin/pos/products/:productId",
-    "PUT /api/v1/admin/rent-schedules/:scheduleId",
     "PUT /api/v1/admin/settings/automation",
     "PUT /api/v1/admin/settings/company-profile",
     "PUT /api/v1/admin/settings/lease-terms",
@@ -1297,7 +1294,6 @@
     "PUT /api/v1/manager/leases/:leaseId",
     "PUT /api/v1/manager/leases/:leaseId/unit",
     "PUT /api/v1/manager/pos/products/:productId",
-    "PUT /api/v1/manager/rent-schedules/:scheduleId",
     "PUT /api/v1/manager/users/:userId",
     "PUT /api/v1/utility/bills/:billId"
   ],
@@ -2103,6 +2099,31 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/admin/leases",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/leases/:leaseId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/leases/:leaseId/documents",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/leases/:leaseId/lease-tenants",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/leases/:leaseId/schedules",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/admin/maintenance-requests",
       "servedBy": "nest",
       "counted": "reads"
@@ -2279,6 +2300,16 @@
     },
     {
       "route": "PUT /api/v1/admin/pos/products/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/rent-schedules/:scheduleId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/admin/rent-schedules/:scheduleId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -3488,6 +3519,31 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/manager/leases",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/leases/:leaseId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/leases/:leaseId/documents",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/leases/:leaseId/lease-tenants",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/leases/:leaseId/schedules",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/manager/maintenance-requests",
       "servedBy": "nest",
       "counted": "reads"
@@ -3614,6 +3670,16 @@
     },
     {
       "route": "PUT /api/v1/manager/pos/products/categories/:categoryId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/rent-schedules/:scheduleId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/manager/rent-schedules/:scheduleId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },

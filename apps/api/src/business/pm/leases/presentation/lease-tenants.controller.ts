@@ -1,17 +1,23 @@
-import { Controller, Delete, Inject, Put, Req, Res } from "@nestjs/common";
+import { Controller, Delete, Get, Inject, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Input } from "@/gateway/api-docs/input";
 import { leaseTenantUpdateSchema } from "@/validation/admin/lease/LeaseTenantValidation";
 import { LEASE_HANDLERS, type LeaseHandlers } from "../application/leases";
-import { LEASE_TENANT_BY_ID_ROUTES } from "./leases.routes";
+import { LEASE_TENANT_BY_ID_ROUTES, LEASE_TENANTS_ROUTES } from "./leases.routes";
 
 /**
- * A TENANT ON A LEASE, BY ITS OWN ID, ON NESTJS (ADR-060), on both mounts, through the handlers its Express router called
+ * THE TENANTS OF A LEASE, AND ONE BY ITS OWN ID, ON NESTJS (ADR-060), on both mounts, through the handlers its Express router called
  * (../application/leases.ts).
  */
 @Controller()
 export class LeaseTenantsController {
   constructor(@Inject(LEASE_HANDLERS) private readonly handlers: LeaseHandlers) {}
+
+  /** GET /leases/:leaseId/lease-tenants (listLeaseTenantsForLease). */
+  @Get([LEASE_TENANTS_ROUTES.admin, LEASE_TENANTS_ROUTES.manager])
+  list(@Req() req: Request, @Res() res: Response): Promise<unknown> {
+    return this.handlers.listLeaseTenantsForLease(req as never, res as never);
+  }
 
   /** PUT /lease-tenants/:leaseTenantId (updateLeaseTenant). */
   @Input({ body: leaseTenantUpdateSchema })
