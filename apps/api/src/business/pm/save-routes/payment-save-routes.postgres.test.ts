@@ -1005,7 +1005,73 @@ const collectedAndUndone = async (app: SaveRouteApp, take: (app: SaveRouteApp) =
 const sharePaid = (collected: string, unpaid: string) =>
   `The utility share of this payment has already been paid to the supplier Juba Repairs: ${collected} was collected for it, and ${unpaid} is still unpaid. The payment cannot be refunded, reversed or cancelled.`;
 
+/**
+ * One tenant with a lease in each Building: rent 111 in HODAN (11 paid), 222 in BAKARA (22 paid), an open Invoice for each.
+ * Made by the cases that need it, so no recorded answer meets it.
+ */
+const BOTH = hexId(0x2a01);
+async function leaseInBothBuildings(app: SaveRouteApp) {
+  const at = { updated_at: day("2026-11-20") };
+  const { syncInvoiceBooks } = await import("@/services/financial/rent-postings.service");
+  await app.insert("core_persons", { id: hexId(0x3a01), company_id: C, kind: "INDIVIDUAL", origin: "RECORDED", name: "Both", ...at });
+  await app.insert("tenant", { id: BOTH, company_id: C, person_id: hexId(0x3a01), display_name: "Both", is_active: true, ...at });
+  for (const [n, building, rent] of [[1, HODAN, 111], [2, BAKARA, 222]] as const) {
+    const id = hexId(0x1a00 + n);
+    await app.insert("unit", { id, company_id: C, building_id: building, unit_number: `both-${n}`, floor_number: 1, status: "OCCUPIED", ...at });
+    await app.insert("pm_rental_profiles", { id, unit_id: id, company_id: C, status: "OCCUPIED", ...at });
+    await app.insert("lease", { id, company_id: C, unit_id: id, status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2026-12-31"), rent_amount: rent, billing_period_months: 1, currency: "USD", ...at });
+    await app.insert("lease_tenant", { id, company_id: C, lease_id: id, tenant_id: BOTH, role: "PRIMARY", ...at });
+    await app.insert("rent_schedule", { id, company_id: C, lease_id: id, period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), due_date: day("2026-12-05"), expected_amount: rent, paid_amount: 0, status: "OVERDUE", ...at });
+    await app.insert("invoice", { id, company_id: C, invoice_number: `BOTH-${n}`, lease_id: id, unit_id: id, tenant_id: BOTH, building_id: building, rent_amount: rent, total_amount: rent, balance: rent, status: "OVERDUE", invoice_date: day("2026-12-01"), due_date: day("2026-12-05"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at });
+    await (await db()).$transaction((tx) => syncInvoiceBooks(tx, { companyId: C, invoiceId: id }));
+    await ok(app.request(ADMIN, "POST", "/admin/financial/payments", { invoiceId: id, tenantId: BOTH, amount: 11 * n, paymentMethodId: METHOD.bank, accountId: CASH.bank, paymentMonth: "2026-12", paidAt: "2026-12-10" }), 201);
+  }
+}
+/** The two managers, each of one of those Buildings, and the admin. */
+const READERS = [[MANAGER, "manager"], [OTHER_MANAGER, "manager"], [ADMIN, "admin"]] as const;
+
 const also = [
+  {
+    title: "a tenant who leases in two Buildings, the payment form: a manager is given his own Building's lease, Invoices and total, an admin both",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const seen: unknown[] = [];
+      for (const [actor, mount] of READERS) {
+        const answer = await ok(app.request(actor, "GET", `/${mount}/financial/tenants/${BOTH}/payment-context`));
+        const data = answer.body!.data as { openInvoices: { invoiceNumber: string }[]; apartments: { unitNumber: string }[]; outstandingBalance: number };
+        seen.push([data.openInvoices.map((i) => i.invoiceNumber).sort(), data.apartments.map((a) => a.unitNumber).sort(), data.outstandingBalance]);
+      }
+      expect(seen).toEqual([
+        [["BOTH-1"], ["both-1"], 100],
+        [["BOTH-2"], ["both-2"], 200],
+        [["BOTH-1", "BOTH-2"], ["both-1", "both-2"], 300],
+      ]);
+    },
+  },
+  {
+    title: "a tenant who leases in two Buildings, the tenant's page: a manager is given his own Building's leases, payments and totals, an admin both",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const seen: unknown[] = [];
+      for (const [actor, mount] of READERS) {
+        const answer = await ok(app.request(actor, "GET", `/${mount}/tenants/${BOTH}`));
+        const { leases, recentPayments, financialSummary: sum } = answer.body!.data as { leases: { unit: { unitNumber: string } }[]; recentPayments: { amount: number }[]; financialSummary: Record<string, number> };
+        seen.push({
+          units: leases.map((l) => l.unit.unitNumber).sort(),
+          payments: recentPayments.map((p) => p.amount).sort(),
+          leases: [sum.leaseCount, sum.activeLeaseCount, sum.rentAmount],
+          schedule: [sum.totalInvoiced, sum.amountApplied, sum.totalOutstanding],
+          paid: sum.totalPaid,
+          invoices: [sum.invoiceTotal, sum.invoicePaid, sum.invoiceBalance],
+        });
+      }
+      expect(seen).toEqual([
+        { units: ["both-1"], payments: [11], leases: [1, 1, 111], schedule: [111, 11, 100], paid: 11, invoices: [111, 11, 100] },
+        { units: ["both-2"], payments: [22], leases: [1, 1, 222], schedule: [222, 22, 200], paid: 22, invoices: [222, 22, 200] },
+        { units: ["both-1", "both-2"], payments: [11, 22], leases: [2, 2, 333], schedule: [333, 33, 300], paid: 33, invoices: [333, 33, 300] },
+      ]);
+    },
+  },
   {
     title: "the WaafiPay status of a payment, asked by someone it is not for: 404, and no table changes",
     async run(app: SaveRouteApp) {
