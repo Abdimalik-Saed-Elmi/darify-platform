@@ -18,7 +18,7 @@ import type { AreaBinder } from "./index";
 import type { BoundRoute } from "./chain";
 
 type Mount = "admin" | "manager";
-const { DELETE, GET, PATCH, POST, PUT } = RequestMethod;
+const { DELETE, GET, HEAD, PATCH, POST, PUT } = RequestMethod;
 
 /** The routes behind a mount's guards alone, in the router's order, each pair bound EXACTLY ONCE, HEAD not of its own. */
 const routesOf = (mount: Mount): BoundRoute[] => [
@@ -51,7 +51,10 @@ export const shopProductsBinder: AreaBinder = {
       ctx.gateway.use(undecodableParamOf(ctx.chains[mount], paramTemplatesOf(mount)));
       // GET /pos/products/categories also matches GET /pos/products/:productId. ./reference-lists.ts has put the mount's guards
       // in front of it already: without this they would run twice, and the rate limiter would count one request as two.
-      ctx.consumer.apply(ctx.chains[mount]).exclude({ path: PRODUCT_CATEGORIES_ROUTES[mount], method: GET }).forRoutes(...routesOf(mount));
+      // HEAD is left out by name: Nest runs a GET-bound chain for HEAD, but matches an exclusion against the request's own
+      // method. Never RequestMethod.ALL: PUT and DELETE on that path are /pos/products/:productId and need their guards.
+      const categories = PRODUCT_CATEGORIES_ROUTES[mount];
+      ctx.consumer.apply(ctx.chains[mount]).exclude({ path: categories, method: GET }, { path: categories, method: HEAD }).forRoutes(...routesOf(mount));
       ctx.consumer.apply(ctx.legacyChain([...(mount === "admin" ? ctx.adminChain : ctx.managerChain), staffOnly])).forRoutes(adjustmentOf(mount));
     }
   },
