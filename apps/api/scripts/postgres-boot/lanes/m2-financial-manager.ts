@@ -17,6 +17,7 @@ export const ported = [
   "GET /api/v1/manager/financial/payments",
   "GET /api/v1/manager/financial/payments/:paymentId",
   "GET /api/v1/manager/financial/payments/:paymentId/receipt-context",
+  "GET /api/v1/manager/financial/tenants/:tenantId/payment-context",
   // and the /owner-invoices reads (src/business/pm/owner-invoices)
   "GET /api/v1/manager/financial/owner-invoices/kpis",
   "GET /api/v1/manager/financial/owner-invoices/draft",

@@ -34,4 +34,6 @@ export const LANE_6_MOVED: readonly string[] = [
   "GET /api/v1/admin/bulk-utility-bills/:billId",
   "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
   "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
+  "GET /api/v1/admin/financial/tenants/:tenantId/payment-context",
+  "GET /api/v1/manager/financial/tenants/:tenantId/payment-context",
 ];
