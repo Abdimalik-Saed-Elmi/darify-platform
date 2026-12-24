@@ -4,7 +4,7 @@
     "classes.json": "b2db1ece29daae0c7ed3ac89677847c06045d010ad530d94d3e97b85a7e5309e",
     "observations.json": "ec119adda9697467920a1ed1ff1dc14becec8a5d553be13e52dc5fd39f8055f1",
     "docs/scripts/money-verdicts/verdicts.json": "9f5f2a95b84233ed4732708ac80084378dbcd1ac4f9f553c6fc50a2960f83833",
-    "apps/api/scripts/m2/route-inventory.json": "d11208d9086cec0d30110b7c127ffad28859a979d795ae3e6757c4c136e54eed"
+    "apps/api/scripts/m2/route-inventory.json": "1e897406b4ee389ee16772d86821e45b7ffb913713342f5a2f4fa71cc1759826"
   },
   "totals": {
     "registrations": 0,
@@ -24,8 +24,8 @@
   "routes": [],
   "agreesWithM2RouteInventory": {
     "file": "apps/api/scripts/m2/route-inventory.json (writesExcluded, under the module's mount prefixes)",
-    "writesThere": 81,
-    "writesInThisWalk": 83,
+    "writesThere": 69,
+    "writesInThisWalk": 71,
     "onlyInM2": [],
     "onlyInWalk": []
   },
@@ -55,14 +55,6 @@
       "reason": "money, stays on Express until Phase 3 (plan 03 section 2, 'HRM': 21 money registrations; #214 ports only designations and staff; Hrm.Routes.ts: retire a Salary Structure)"
     },
     {
-      "key": "DELETE /api/v1/admin/pos/products/:productId",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: retire a Shop Product and its stock)"
-    },
-    {
-      "key": "DELETE /api/v1/manager/pos/products/:productId",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: retire a Shop Product and its stock)"
-    },
-    {
       "key": "DELETE /api/v1/utility/bills/:billId",
       "reason": "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills: voids or deletes a bill)"
     },
@@ -71,20 +63,12 @@
       "reason": "on a door's router but not a building door: the business's own write, outside plan slice 12's glob (Association.Routes.ts: amend an Association)"
     },
     {
-      "key": "PATCH /api/v1/admin/pos/products/:productId/batches/:batchId/cost",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Stock Batch's unit cost)"
-    },
-    {
       "key": "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
       "reason": "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md row 15, TERM: amends costMinor and askingPriceMinor)"
     },
     {
       "key": "PATCH /api/v1/admin/sales/listings/:listingId",
       "reason": "on a door's router but not a building door: the business's own write, outside plan slice 12's glob (Sales.Routes.ts: amend a Listing)"
-    },
-    {
-      "key": "PATCH /api/v1/manager/pos/products/:productId/batches/:batchId/cost",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Stock Batch's unit cost)"
     },
     {
       "key": "POST /api/v1/admin/associations",
@@ -147,18 +131,6 @@
       "reason": "money, stays on Express until Phase 3 (plan 03 section 2, 'HRM': 21 money registrations; #214 ports only designations and staff; Hrm.Routes.ts: a Salary Structure, a staff member's basic salary)"
     },
     {
-      "key": "POST /api/v1/admin/pos/products",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Shop Product, with its selling price and unit cost)"
-    },
-    {
-      "key": "POST /api/v1/admin/pos/products/:productId/adjustments",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Stock Adjustment, valued)"
-    },
-    {
-      "key": "POST /api/v1/admin/pos/products/:productId/stock-in",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Stock Batch with its unit cost)"
-    },
-    {
       "key": "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
       "reason": "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md row 14, TERM: writes costMinor, askingPriceMinor and currency)"
     },
@@ -177,18 +149,6 @@
     {
       "key": "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
       "reason": "money, Phase 3 (plan 03 section 2): clears or upholds the hold that decides whether a sale may close (Title.Routes.ts)"
-    },
-    {
-      "key": "POST /api/v1/manager/pos/products",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Shop Product, with its selling price and unit cost)"
-    },
-    {
-      "key": "POST /api/v1/manager/pos/products/:productId/adjustments",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Stock Adjustment, valued)"
-    },
-    {
-      "key": "POST /api/v1/manager/pos/products/:productId/stock-in",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: a Stock Batch with its unit cost)"
     },
     {
       "key": "POST /api/v1/utility/bills",
@@ -235,16 +195,8 @@
       "reason": "money, stays on Express until Phase 3 (plan 03 section 2, 'HRM': 21 money registrations; #214 ports only designations and staff; Hrm.Routes.ts: amend a basic salary)"
     },
     {
-      "key": "PUT /api/v1/admin/pos/products/:productId",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: amend a Shop Product, its selling price included)"
-    },
-    {
       "key": "PUT /api/v1/admin/settings/company-profile",
       "reason": "money, a later Phase 3 slice (#233: company-profile writes the Company's currency and time zone; CompanyProfile.Routes.ts; M14 company settings)"
-    },
-    {
-      "key": "PUT /api/v1/manager/pos/products/:productId",
-      "reason": "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list; Product.Routes.ts: amend a Shop Product, its selling price included)"
     },
     {
       "key": "PUT /api/v1/utility/bills/:billId",

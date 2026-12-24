@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T03:02:59.649Z",
+  "takenAt": "2026-12-24T03:31:09.028Z",
   "totals": {
-    "registrations": 628,
+    "registrations": 616,
     "byMethod": {
       "GET": 453,
-      "POST": 113,
-      "PUT": 28,
-      "DELETE": 19,
-      "PATCH": 15
+      "POST": 107,
+      "PUT": 26,
+      "DELETE": 17,
+      "PATCH": 13
     },
     "reads": 453,
-    "writes": 175,
+    "writes": 163,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1084,7 +1084,6 @@
     "DELETE /api/v1/admin/hrm/payrolls/:payrollId",
     "DELETE /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
     "DELETE /api/v1/admin/hrm/salary-structures/:structureId",
-    "DELETE /api/v1/admin/pos/products/:productId",
     "DELETE /api/v1/admin/pos/sales/:saleId",
     "DELETE /api/v1/admin/users/:userId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
@@ -1093,12 +1092,10 @@
     "DELETE /api/v1/global/company/delete/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
-    "DELETE /api/v1/manager/pos/products/:productId",
     "DELETE /api/v1/manager/pos/sales/:saleId",
     "DELETE /api/v1/manager/users/:userId",
     "DELETE /api/v1/utility/bills/:billId",
     "PATCH /api/v1/admin/associations/:associationId",
-    "PATCH /api/v1/admin/pos/products/:productId/batches/:batchId/cost",
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
     "PATCH /api/v1/admin/sales/listings/:listingId",
     "PATCH /api/v1/admin/users/:userId/reset-app",
@@ -1107,7 +1104,6 @@
     "PATCH /api/v1/admin/users/:userId/unlock",
     "PATCH /api/v1/global/company/toggle-status/:id",
     "PATCH /api/v1/global/notifications/messages/:threadId/read",
-    "PATCH /api/v1/manager/pos/products/:productId/batches/:batchId/cost",
     "PATCH /api/v1/manager/users/:userId/reset-app",
     "PATCH /api/v1/manager/users/:userId/status",
     "PATCH /api/v1/manager/users/:userId/two-factor",
@@ -1145,9 +1141,6 @@
     "POST /api/v1/admin/hrm/salary-structures",
     "POST /api/v1/admin/messages",
     "POST /api/v1/admin/pos/ledger/:tenantId/payments",
-    "POST /api/v1/admin/pos/products",
-    "POST /api/v1/admin/pos/products/:productId/adjustments",
-    "POST /api/v1/admin/pos/products/:productId/stock-in",
     "POST /api/v1/admin/pos/sales",
     "POST /api/v1/admin/pos/sales/:saleId/void",
     "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
@@ -1207,9 +1200,6 @@
     "POST /api/v1/global/user/setup",
     "POST /api/v1/global/user/unlock/:id",
     "POST /api/v1/manager/pos/ledger/:tenantId/payments",
-    "POST /api/v1/manager/pos/products",
-    "POST /api/v1/manager/pos/products/:productId/adjustments",
-    "POST /api/v1/manager/pos/products/:productId/stock-in",
     "POST /api/v1/manager/pos/sales",
     "POST /api/v1/manager/pos/sales/:saleId/void",
     "POST /api/v1/manager/users",
@@ -1231,7 +1221,6 @@
     "PUT /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
     "PUT /api/v1/admin/hrm/salary-structures/:structureId",
     "PUT /api/v1/admin/module-access/users/:userId/:capability",
-    "PUT /api/v1/admin/pos/products/:productId",
     "PUT /api/v1/admin/settings/automation",
     "PUT /api/v1/admin/settings/company-profile",
     "PUT /api/v1/admin/settings/lease-terms",
@@ -1250,7 +1239,6 @@
     "PUT /api/v1/global/settings/integrations/whatsapp",
     "PUT /api/v1/global/settings/system",
     "PUT /api/v1/global/user/update/:id",
-    "PUT /api/v1/manager/pos/products/:productId",
     "PUT /api/v1/manager/users/:userId",
     "PUT /api/v1/utility/bills/:billId"
   ],
@@ -2464,6 +2452,56 @@
       "route": "GET /api/v1/admin/pm/buildings/:buildingId/attachments",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/products",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/pos/products",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/pos/products/:productId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/products/:productId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/pos/products/:productId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/pos/products/:productId/adjustments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/products/:productId/batches",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PATCH /api/v1/admin/pos/products/:productId/batches/:batchId/cost",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/pos/products/:productId/history",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/pos/products/:productId/stock-in",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/pos/products/categories",
@@ -3932,6 +3970,56 @@
     },
     {
       "route": "PUT /api/v1/manager/ownerships/:ownershipId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/products",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/pos/products",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/pos/products/:productId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/products/:productId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/pos/products/:productId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/pos/products/:productId/adjustments",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/products/:productId/batches",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PATCH /api/v1/manager/pos/products/:productId/batches/:batchId/cost",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/pos/products/:productId/history",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/pos/products/:productId/stock-in",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
