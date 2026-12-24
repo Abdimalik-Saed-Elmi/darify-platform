@@ -681,8 +681,8 @@ describe("#233: the routes left Express - nothing is live twice", () => {
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     // Each route's guard chain and its handler, once each: a third layer would be a double binding.
     for (const route of Object.keys(MOVED)) expect(routes.filter((r) => r === route), route).toHaveLength(2);
-    // Nothing else of the portal left Express: the dashboard, bills, buildings and units are still there.
-    expect([...new Set(routes.filter((r) => r.includes(` ${U}`)))].sort()).toEqual(Object.keys(MOVED).filter((r) => r.includes(` ${U}`)).sort());
+    // Nothing else of the portal left Express but its dashboard (ADR-060): the bills, buildings and units are still there.
+    expect([...new Set(routes.filter((r) => r.includes(` ${U}`)))].sort()).toEqual([...Object.keys(MOVED).filter((r) => r.includes(` ${U}`)), `get ${U}/dashboard`].sort());
   });
 });
 

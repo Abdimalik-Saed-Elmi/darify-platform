@@ -157,6 +157,11 @@ beforeAll(async () => {
   const audit = new AuditLogController(auditLogHandlers);
   app.get("/api/v1/admin/audit-logs", ...guards, (req, res) => void audit.companyList(req, res));
   app.get("/api/v1/admin/audit-logs/stats", ...guards, (req, res) => void audit.companyStats(req, res));
+  // ADR-060: so are the administrator's reports (src/business/pm/reports), behind the same guards (src/routes/nest/binders/reports.ts).
+  const { reportsHandlers } = await import("@/business/pm/reports/reports.module");
+  const { ReportsController } = await import("@/business/pm/reports/presentation/reports.controller");
+  const reports = new ReportsController(reportsHandlers);
+  app.get("/api/v1/admin/reports/account-statement", ...guards, (req, res) => void reports.adminReportAccountStatement(req, res));
   app.use("/api/v1/admin", adminRoutes);
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: String(err) }));
   server = app.listen(0);
