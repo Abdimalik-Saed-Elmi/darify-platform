@@ -164,15 +164,16 @@ async function seed(app: SaveRouteApp) {
   const { recordShopSale } = await import("@/services/shop/shop-sale.service");
   const shop = await import("@/services/shop/shop-account.service");
   for (const company of [C, D]) await ensureSaleCounter(prisma, company);
-  const sell = async (key: Key, lines: Array<{ productId: string; quantity: number }>, paid: boolean, date: string) =>
+  const sell = async (key: Key, lines: Array<{ productId: string; quantity: number }>, paid: boolean, date: string, time = "00:00") =>
     (await withCashAndBankTransaction((tx) =>
       recordShopSale(tx, {
-        companyId: companyOf(key), tenantId: TENANT[key], unitId: UNIT[key], cashierId: key === "foreign" ? D_ADMIN.id : ADMIN.id, soldAt: day(date), canDiscount: false,
+        companyId: companyOf(key), tenantId: TENANT[key], unitId: UNIT[key], cashierId: key === "foreign" ? D_ADMIN.id : ADMIN.id, soldAt: new Date(`${date}T${time}:00.000Z`), canDiscount: false,
         sale: paid ? { lines, paymentStatus: "PAID", paidIntoAccountId: key === "foreign" ? CASH.foreign : CASH.bank, paymentMethodId: key === "foreign" ? METHOD.foreign : METHOD.cash } : { lines, paymentStatus: "CUSTOMER_ACCOUNT" },
       }),
     )).sale.id;
   made.salePaid = await sell("h1", [{ productId: PRODUCT.water, quantity: 2 }], true, "2026-12-04");
-  made.saleCredit = await sell("h1", [{ productId: PRODUCT.water, quantity: 1 }], false, "2026-12-05");
+  // Not at the same moment as the next one: the lists are sorted by this time alone, and PostgreSQL gives a tie in any order.
+  made.saleCredit = await sell("h1", [{ productId: PRODUCT.water, quantity: 1 }], false, "2026-12-05", "00:30");
   made.saleSettled = await sell("h2", [{ productId: PRODUCT.legacy, quantity: 2 }], false, "2026-12-05");
   made.saleVoided = await sell("h2", [{ productId: PRODUCT.water, quantity: 1 }], true, "2026-12-06");
   made.saleForeign = await sell("foreign", [{ productId: PRODUCT.foreign, quantity: 1 }], true, "2026-12-04");
@@ -788,6 +789,20 @@ async function buysInBothBuildings(app: SaveRouteApp): Promise<string> {
 
 const also = [
   {
+    title: "the sales of one day: from midnight UTC to the last moment of that date by the server's own clock",
+    async run(app: SaveRouteApp) {
+      const start = day("2026-12-05").getTime();
+      const end = new Date(start).setHours(23, 59, 59, 999);
+      const listed: boolean[] = [];
+      for (const at of [start - 1, start, end, end + 1]) {
+        await app.raw.$executeRawUnsafe(`UPDATE pos_sale SET sold_at = '${new Date(at).toISOString().slice(0, -1)}' WHERE id = '${made.saleCredit}'`);
+        const { sales } = (await ok(app.request(ADMIN, "GET", "/admin/pos/sales?dateFrom=2026-12-05&dateTo=2026-12-05"))).body!.data as { sales: { id: string }[] };
+        listed.push(sales.some((s) => s.id === made.saleCredit));
+      }
+      expect(listed).toEqual([false, true, true, false]);
+    },
+  },
+  {
     title: "a tenant who buys in two Buildings, read: a manager is given his own Buildings' Units and sales, and the tenant's whole Shop Account",
     async run(app: SaveRouteApp) {
       const sale = await buysInBothBuildings(app);
@@ -1215,7 +1230,7 @@ const reads: ReadRouteCase[] = [
       { why: "on the Shop Account", query: "paymentStatus=CUSTOMER_ACCOUNT" },
       { why: "of one category", query: `categoryId=${SHOP_CATEGORY.own}` },
       { why: "of one day", query: "dateFrom=2026-12-05&dateTo=2026-12-05" },
-      { why: "sorted by total, least first", query: "sortBy=grandTotal&sortOrder=asc" },
+      { why: "sorted by total, least first", query: "status=COMPLETED&sortBy=grandTotal&sortOrder=asc" },
       { why: "one a page, the second page", query: "skip=1&take=1" },
       { why: "bad input: a status and a payment status that are none", query: "status=nonsense&paymentStatus=nonsense" },
       { why: "bad input: a date that is not a date", query: "dateFrom=nonsense" },
