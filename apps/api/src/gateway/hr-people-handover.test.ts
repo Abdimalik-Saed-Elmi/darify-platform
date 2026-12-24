@@ -572,10 +572,24 @@ describe("#214: the routes left Express - nothing is live twice", () => {
         `post ${H}/advances`,
         `get ${H}/advances/:advanceId`,
         `delete ${H}/advances/:advanceId`,
+        // ADR-060: payrolls and payslips (src/business/hr/payroll), the last of /hrm on Express.
+        `get ${H}/payrolls`,
+        `post ${H}/payrolls`,
+        `get ${H}/payrolls/:payrollId`,
+        `put ${H}/payrolls/:payrollId`,
+        `delete ${H}/payrolls/:payrollId`,
+        `post ${H}/payrolls/:payrollId/process`,
+        `post ${H}/payrolls/:payrollId/pay-salary`,
+        `get ${H}/payrolls/:payrollId/lines/:lineId`,
+        `post ${H}/payrolls/:payrollId/lines/:lineId/recalculate`,
+        `post ${H}/payrolls/:payrollId/lines/:lineId/process`,
+        `put ${H}/payrolls/:payrollId/lines/:lineId`,
+        `post ${H}/payrolls/:payrollId/lines/:lineId/pay-salary`,
+        `delete ${H}/payrolls/:payrollId/lines/:lineId`,
+        `get ${H}/payslips`,
+        `get ${H}/payslips/:payslipId`,
       ]),
     );
-    // HRM's payrolls and payslips are still on Express: Nest binds none of them.
-    expect(routes.filter((r) => /\/hrm\/(payrolls|payslips)/.test(r))).toEqual([]);
   });
 });
 

@@ -1,7 +1,7 @@
 /**
  * The paths NestJS serves for what a salary is made of - allowances, deductions, salary structures and salary advances -
  * written ONCE (ADR-060). The controller registers them and src/routes/nest/binders/salary-setup.ts puts the admin mount's
- * guards in front of exactly these paths. Payrolls and payslips stay on Express (src/routes/admin/hrm/Hrm.Routes.ts).
+ * guards in front of exactly these paths. Payrolls and payslips are src/business/hr/payroll's.
  */
 export const ALLOWANCES_ROUTE = "api/v1/admin/hrm/allowances";
 export const ALLOWANCE_BY_ID_ROUTE = "api/v1/admin/hrm/allowances/:allowanceId";

@@ -106,7 +106,6 @@ const C = "665f0000000000000000c001";
 const BUILDING = "665f0000000000000000b001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
-const PAYROLL = "665f0000000000000000e0f3";
 
 function fresh() {
   h.db = new FakePrisma({ schema: true });
@@ -630,23 +629,19 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   // fall-through write was the stock router's PATCH /units-of-measure/:unitId; #189 moved every reference-list route to
   // NestJS (reference-lists-handover.test.ts), so it was HRM's DELETE /hrm/designations/:designationId; #214 moved HRM's
   // designations and staff to NestJS (hr-people-handover.test.ts), so it was HRM's DELETE /hrm/allowances/:allowanceId;
-  // ADR-060 moved that too, so it is HRM's DELETE /hrm/payrolls/:payrollId, still on Express.
-  it("a write: DELETE /admin/hrm/payrolls/:payrollId answers identically and leaves identical rows", async () => {
-    const r = { method: "DELETE", path: `/api/v1/admin/hrm/payrolls/${PAYROLL}`, headers: { "x-test-user": JSON.stringify(ADMIN) } };
-    const seeded = () => {
-      fresh();
-      h.db.seed("payroll", { id: PAYROLL, companyId: C, year: 2026, month: 11, status: "DRAFT", isDeleted: false });
-    };
-    const rows = async () => ({ payrolls: await h.db.asGlobalClient.payroll.findMany({}) });
-    seeded();
+  // ADR-060 moved every route of /hrm, so it is the platform's PATCH /global/company/toggle-status/:id, still on Express.
+  it("a write: PATCH /global/company/toggle-status/:id answers identically and leaves identical rows", async () => {
+    const r = { method: "PATCH", path: `/api/v1/global/company/toggle-status/${C}`, headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) } };
+    const rows = async () => ({ companies: await h.db.asGlobalClient.company.findMany({}) });
+    fresh();
     const before = await send(arms.before, r);
     const rowsBefore = await rows();
-    seeded();
+    fresh();
     const after = await send(arms.after, r);
     const rowsAfter = await rows();
     expect(comparable(after)).toEqual(comparable(before));
     expect(before.status).toBe(200);
-    expect(rowsBefore.payrolls[0]).toMatchObject({ isDeleted: true, status: "CANCELLED" });
+    expect(rowsBefore.companies[0]).toMatchObject({ id: C, isActive: false });
     expect(rowsAfter).toEqual(rowsBefore);
   });
 
