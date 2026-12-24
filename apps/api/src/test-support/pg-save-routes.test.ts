@@ -17,6 +17,12 @@ describe("coverageProblems", () => {
     expect(problems([...inv.writesExcluded.slice(0, 2), "PUT /api/v1/admin/things/old"])).toEqual(["PUT /api/v1/admin/things/old is tested but is not in the inventory"]);
     expect(problems([inv.writesExcluded[0]], { [inv.writesExcluded[1]]: " " })).toEqual(["DELETE /api/v1/admin/things/:id is named without a reason"]);
   });
+  it("a group wholly on NestJS has no problem; a pattern that matches a read alone, or nothing at all, still has one", () => {
+    const moved = { writesExcluded: ["PUT /api/v1/admin/others/:id"], nestServed: [{ route: "POST /api/v1/admin/things" }, { route: "GET /api/v1/admin/lists" }] };
+    expect(coverageProblems(THINGS, ["POST /api/v1/admin/things"], {}, moved)).toEqual([]);
+    expect(coverageProblems(/\/lists$/, [], {}, moved)).toEqual(["no save route of the inventory matches /\\/lists$/"]);
+    expect(coverageProblems(/nothing/, [], {}, moved)).toEqual(["no save route of the inventory matches /nothing/"]);
+  });
   it("fails when the group's pattern matches nothing", () => {
     expect(problems([], {}, /nothing/)).toHaveLength(1);
   });

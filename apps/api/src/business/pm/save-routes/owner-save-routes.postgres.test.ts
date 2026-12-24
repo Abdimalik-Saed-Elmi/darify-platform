@@ -8,10 +8,12 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
+import path from "node:path";
 import { expect } from "vitest";
 import type { OwnerLedgerType } from "@prisma/client";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, figures, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0b); // Hamar Homes
@@ -56,8 +58,9 @@ async function seed(app: SaveRouteApp) {
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), utility_supplier_version: 1, ...at });
     await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
   }
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, P_ADMIN, TENANT_USER, NIMCO, LUUL, SAHRA, D_OWNER]) {
-    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, phone: u.role === "PROPERTY_OWNER" ? "+252615550102" : null, ...at });
+  // Each login has its own day of creation: the list of Owners is in that order.
+  for (const [i, u] of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, P_ADMIN, TENANT_USER, NIMCO, LUUL, SAHRA, D_OWNER].entries()) {
+    await add("user", { created_at: day(`2026-10-${String(i + 1).padStart(2, "0")}`), id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, phone: u.role === "PROPERTY_OWNER" ? "+252615550102" : null, ...at });
     if (u.role === "PROPERTY_OWNER") await add("core_persons", { id: u.id, company_id: u.companyId, user_id: u.id, kind: "INDIVIDUAL", origin: "RECORDED", name: u.name, phone: "+252615550102", ...at });
   }
   for (const [id, company_id, name] of [[BUILDING_OWNER, C, "Hodan Yusuf"], [D_BUILDING_OWNER, D, "Ilhan Warsame"]]) await add("core_persons", { id, company_id, kind: "INDIVIDUAL", origin: "RECORDED", name, ...at });
@@ -605,6 +608,65 @@ const also = [
   },
 ];
 
+// ------------------------------------------------------------------ the reads of Owners (ADR-060; pg-read-routes.ts)
+
+const WRONG_ROLE = { why: "a tenant is refused", actor: TENANT_USER };
+const NOBODY = { why: "nobody signed in", actor: null };
+/** The asks every read of one Owner shares. NIMCO's Unit is in HODAN (MANAGER's), LUUL's in BAKARA (OTHER_MANAGER's). */
+const oneOwner = (more: ReadAsk[] = []): ReadAsk[] => [
+  { why: "the usual sender", params: { ownerId: NIMCO.id } },
+  { why: "an Owner of another Building", params: { ownerId: LUUL.id } },
+  { why: "an Owner with no Unit and no money", params: { ownerId: SAHRA.id } },
+  { why: "another Company's Owner", params: { ownerId: D_OWNER.id } },
+  { why: "a login that is not an Owner", params: { ownerId: TENANT_USER.id } },
+  { why: "bad input: an id that is not an id", params: { ownerId: "not-an-id" } },
+  { why: "an id nobody has", params: { ownerId: hexId(0xffff) } },
+  { why: "another Company's admin", actor: D_ADMIN, params: { ownerId: NIMCO.id }, mounts: ["admin"] },
+  { why: "the admin of a Company without Property Management", actor: P_ADMIN, params: { ownerId: NIMCO.id }, mounts: ["admin"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, params: { ownerId: NIMCO.id }, mounts: ["admin"] },
+  { why: "a manager of another Building", actor: OTHER_MANAGER, params: { ownerId: NIMCO.id }, mounts: ["manager"] },
+  { why: "another Company's manager", actor: D_MANAGER, params: { ownerId: NIMCO.id }, mounts: ["manager"] },
+  { ...WRONG_ROLE, params: { ownerId: NIMCO.id } },
+  { ...NOBODY, params: { ownerId: NIMCO.id } },
+  ...more.map((ask) => ({ params: { ownerId: NIMCO.id }, ...ask })),
+];
+const PAGE_ZERO = { why: "bad input: page 0", query: "page=0" };
+const OF_BUILDINGS: ReadAsk[] = [
+  { why: "of one Building", query: `buildingId=${HODAN}` },
+  { why: "of a Building that is not the manager's", query: `buildingId=${BAKARA}` },
+  { why: "of another Company's Building", query: `buildingId=${D_BUILDING}` },
+];
+const OF_LEDGER: ReadAsk[] = [PAGE_ZERO, { why: "without the Ownerships", query: "includeOwnerships=false" }, { why: "one a page, the second page", query: "page=2&limit=1" }];
+const reads: ReadRouteCase[] = [
+  {
+    route: "GET /owners",
+    asks: [
+      { why: "the first page" },
+      { why: "another Company's admin sees its own only", actor: D_ADMIN, mounts: ["admin"] },
+      { why: "the admin of a Company without Property Management", actor: P_ADMIN, mounts: ["admin"] },
+      { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin"] },
+      { why: "a manager of another Building sees his own only", actor: OTHER_MANAGER, mounts: ["manager"] },
+      { why: "another Company's manager sees its own only", actor: D_MANAGER, mounts: ["manager"] },
+      WRONG_ROLE,
+      NOBODY,
+      ...OF_BUILDINGS,
+      { why: "searched by name", query: "search=NIM" },
+      { why: "one a page, the second page", query: "page=2&limit=1" },
+      PAGE_ZERO,
+    ],
+  },
+  { route: "GET /owners/:ownerId", asks: oneOwner() },
+  // A read that writes, as it did on Express: it puts right the stored Occupancy of the Ownerships it shows. An admin is
+  // shown two Owners with a Unit here, a manager one.
+  { route: "GET /owners/:ownerId/ledger", mounts: ["admin"], writes: { ownership: "~2" }, asks: oneOwner(OF_LEDGER) },
+  { route: "GET /owners/:ownerId/ledger", mounts: ["manager"], writes: { ownership: "~1" }, asks: oneOwner(OF_LEDGER) },
+  { route: "GET /owners/:ownerId/summary", asks: oneOwner() },
+  {
+    route: "GET /owners/:ownerId/units",
+    asks: oneOwner([PAGE_ZERO, ...OF_BUILDINGS, { why: "searched by Unit", query: "search=h1" }, { why: "searched by Building", query: "search=hodan" }, { why: "searched, none found", query: "search=nothing" }]),
+  },
+];
+
 const GROUP = /^\w+ \/api\/v1\/(admin|manager)\/(owners(\/:ownerId(\/(deposit|payout|top-up|withdraw|units\/:unitId\/service-charge))?)?|pm\/buildings\/:buildingId\/attachment(\/(end|start|units))?)$/;
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
 proveSaveRoutes({
@@ -617,5 +679,6 @@ proveSaveRoutes({
   seed,
   cases,
   also,
+  reads: { recording: path.join(__dirname, "__recordings__", "owner-reads.json"), cases: reads },
   named: {},
 });

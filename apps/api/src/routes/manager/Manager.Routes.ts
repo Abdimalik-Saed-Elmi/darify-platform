@@ -11,7 +11,6 @@ import {
 import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinancialsController";
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
-import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
@@ -43,7 +42,7 @@ router.use("/users", companyUsersRoutes);
 // #207 (P3 M05): /units/:unitId/owners/bootstrap and /ownerships are served by NestJS, every route of them; so are POST
 // /units/:unitId/ownerships, PUT /units/:unitId/assignment, PUT /units/:unitId/fee-settings and POST
 // /owners/:ownerId/ownerships/bulk (src/routes/nest/binders/ownership.ts).
-router.use("/owners", ownerRoutes);
+// ADR-060: /owners is served by NestJS (src/routes/nest/binders/owners.ts), every route of it.
 
 // ADR-060: /tenants/:tenantId/leases is served by NestJS (src/business/pm/leases).
 // #203: /tenants/:tenantId/documents is served by NestJS (src/routes/nest/binders/tenants.ts).

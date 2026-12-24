@@ -64,13 +64,14 @@ const inventory = (): Inventory => JSON.parse(fs.readFileSync(path.join(API, "sc
 /**
  * Why the group is not covered; empty when it is. `group` picks the group's routes out of the inventory's save routes
  * still on Express, so a route added there is a problem until it is tested or named. A route that has moved to NestJS
- * may stay tested.
+ * may stay tested. A group may be wholly on NestJS: its pattern is a problem only when it matches neither a save route on
+ * Express nor one NestJS serves.
  */
 export function coverageProblems(group: RegExp, tested: string[], named: Record<string, string>, inv: Inventory = inventory()): string[] {
   const routes = inv.writesExcluded.filter((r) => group.test(r));
   const known = new Set([...inv.writesExcluded, ...inv.nestServed.map((r) => r.route)]);
   const problems: string[] = [];
-  if (!routes.length) problems.push(`no save route of the inventory matches ${group}`);
+  if (!routes.length && !inv.nestServed.some((r) => !r.route.startsWith("GET ") && group.test(r.route))) problems.push(`no save route of the inventory matches ${group}`);
   for (const r of routes) if (!tested.includes(r) && !(r in named)) problems.push(`${r} is neither tested nor named`);
   for (const r of tested) {
     if (r in named) problems.push(`${r} is both tested and named`);

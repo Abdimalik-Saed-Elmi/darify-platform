@@ -52,8 +52,8 @@ export const UNIT_HANDOVER_WRITE: BoundRoute = { path: UNIT_HANDOVER_ROUTE, meth
  * its pm gate or the router's Module switch ran - the mount's guards alone; :ownershipId and :ownerId were decoded by
  * the router's route layer, and those routers have no middleware of their own - again the mount's guards alone.
  *
- * THE NEIGHBOURS STAY ON EXPRESS: GET of /units/:unitId/ownerships, /assignment and /fee-settings,
- * GET /units/:unitId/history, and every other route of /owners (M06's).
+ * THE NEIGHBOURS are other binders': GET of /units/:unitId/ownerships, /assignment and /fee-settings and GET
+ * /units/:unitId/history are ./property.ts's, and every other route of /owners is ./owners.ts's (ADR-060).
  */
 export const ownershipBinder: AreaBinder = {
   area: "M05 ownership, fee settings, assignment, handover",
