@@ -18,8 +18,15 @@ import communicationAdminRoutes from "@/routes/admin/communication/Communication
 import automationRoutes from "@/routes/admin/automation/Automation.Routes";
 import notificationRoutes from "@/routes/global/notificationRoutes";
 import hormuudWebhookRoutes from "@/routes/public/hormuudWebhook.routes";
-import waafipayWebhookRoutes from "@/routes/public/waafipayWebhook.routes";
-import waafipayPlatformWebhookRoutes from "@/routes/public/waafipayPlatformWebhook.routes";
+
+/**
+ * ADR-060: the two reads of the WaafiPay webhooks are served by NestJS (src/routes/nest/binders/waafipay-webhooks.ts).
+ * serve-aggregate.ts serves them through the production composition root and adds these claims to the route table.
+ */
+export const ported = [
+  "GET /api/v1/webhooks/waafipay/callback",
+  "GET /api/v1/webhooks/waafipay/platform",
+] as const;
 
 /**
  * notificationRoutes.ts declares its handlers as module-local consts and calls the REAL `authenticate`
@@ -76,7 +83,6 @@ export function mount(app: Express): void {
 
   // public webhooks: src/index.ts:264-266, in that order, no authentication.
   app.use("/api/v1/webhooks/hormuud", hormuudWebhookRoutes);
-  app.use("/api/v1/webhooks/waafipay", waafipayWebhookRoutes);
-  app.use("/api/v1/webhooks/waafipay/platform", waafipayPlatformWebhookRoutes);
+  // ADR-060: the two WaafiPay webhooks this mounted are `ported` claims above.
   return;
 }

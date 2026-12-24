@@ -5,6 +5,7 @@ import { ownerInvoicesBinder } from "./owner-invoices";
 import { ownerPaymentsBinder } from "./owner-payments";
 import { paymentsBinder } from "./payments";
 import { utilityChargesBinder } from "./utility-charges";
+import { waafiPayWebhooksBinder } from "./waafipay-webhooks";
 
 /**
  * LANE 1 OF THE STACK CHANGE (ADR-060). The lane's worker appends each module's binder here, in merge order, and never
@@ -17,4 +18,5 @@ export const LANE_1_BINDERS: readonly AreaBinder[] = [
   ownerPaymentsBinder, // the Owners with their balances: GET /financial/owner-payments
   managerFinancialsBinder, // GET /manager/financials
   accountingBinder, // the books: every route of /accounting, admin mount only
+  waafiPayWebhooksBinder, // the two public WaafiPay webhooks
 ];

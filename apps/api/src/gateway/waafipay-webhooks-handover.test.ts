@@ -247,3 +247,15 @@ describe("the WaafiPay webhooks through the gateway answer their Express recordi
     expect(huge.events).toEqual([["event-done", C, "refund"]]);
   }, 120_000);
 });
+
+describe("the routes left Express: nothing is live twice", () => {
+  it.skipIf(RECORD)("the legacy app alone answers its 404, and the gateway's router holds all four", () => {
+    for (const name of ["200 a signed event, its raw bytes unlike its parsed form", "GET with nothing", "platform 401 no token", "platform GET 401"]) {
+      const { answer } = legacyAnswers[SCENARIOS.findIndex((s) => s.name === name)];
+      expect([answer.status, JSON.parse(answer.body.toString("utf8")).error], name).toEqual([404, "Route not found"]);
+    }
+    const { stack } = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router;
+    const held = new Set(stack.flatMap((l) => (l.route ? Object.keys(l.route.methods).map((m) => `${m} ${l.route!.path}`) : [])));
+    for (const at of [CALLBACK, PLATFORM]) for (const m of ["get", "post"]) expect(held).toContain(`${m} ${at}`);
+  });
+});

@@ -122,4 +122,9 @@ export const LANE_1_MOVED: readonly string[] = [
   "POST /api/v1/admin/accounting/manual-journals/:entryId/reverse",
   "POST /api/v1/admin/accounting/opening-balances/confirm",
   "POST /api/v1/admin/accounting/opening-balances/reopen",
+  // The two public WaafiPay webhooks.
+  "GET /api/v1/webhooks/waafipay/callback",
+  "POST /api/v1/webhooks/waafipay/callback",
+  "GET /api/v1/webhooks/waafipay/platform",
+  "POST /api/v1/webhooks/waafipay/platform",
 ];

@@ -1,5 +1,5 @@
 /**
- * THE SAVE ROUTES THAT TAKE, SPLIT, CANCEL OR REFUND A PAYMENT, AND THE PAYMENT SETTINGS AND CALLBACKS, STILL ON EXPRESS,
+ * THE SAVE ROUTES THAT TAKE, SPLIT, CANCEL OR REFUND A PAYMENT, AND THE PAYMENT SETTINGS AND CALLBACKS,
  * ON A REAL POSTGRESQL.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
