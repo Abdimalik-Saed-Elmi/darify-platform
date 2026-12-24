@@ -1,16 +1,16 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T20:50:36.620Z",
+  "takenAt": "2026-12-24T21:30:02.646Z",
   "totals": {
-    "registrations": 483,
+    "registrations": 475,
     "byMethod": {
       "GET": 453,
-      "POST": 26,
+      "POST": 18,
       "PUT": 4
     },
     "reads": 453,
-    "writes": 30,
+    "writes": 22,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1076,14 +1076,6 @@
     }
   ],
   "writesExcluded": [
-    "POST /api/v1/admin/sales/deals/:dealId/close",
-    "POST /api/v1/admin/sales/deals/:dealId/deposit-correction",
-    "POST /api/v1/admin/sales/deals/:dealId/documents",
-    "POST /api/v1/admin/sales/deals/:dealId/fall-through",
-    "POST /api/v1/admin/sales/deals/:dealId/forfeit",
-    "POST /api/v1/admin/sales/deals/:dealId/reserve",
-    "POST /api/v1/admin/sales/deals/:dealId/start-closing",
-    "POST /api/v1/admin/sales/deals/:dealId/withdraw",
     "POST /api/v1/auth/app/confirm",
     "POST /api/v1/auth/app/off",
     "POST /api/v1/auth/app/start",
@@ -3072,6 +3064,46 @@
       "route": "GET /api/v1/admin/sales/deals/:dealId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/close",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/deposit-correction",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/documents",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/fall-through",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/forfeit",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/reserve",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/start-closing",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/deals/:dealId/withdraw",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/sales/listings",
