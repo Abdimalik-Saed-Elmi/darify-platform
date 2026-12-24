@@ -1,5 +1,5 @@
 /**
- * THE SAVE ROUTES OF THE PLATFORM AND SETTINGS STILL ON EXPRESS, ON A REAL POSTGRESQL: the Company's own profile and lease
+ * THE SAVE ROUTES OF THE PLATFORM AND SETTINGS, ON A REAL POSTGRESQL: the Company's own profile and lease
  * terms (admin), platform staff's Companies (changed, switched off and on, a logo and a document, deleted when empty), a
  * Company's plan and membership, the platform's billing settings, a Company's Module switches, the platform's e-mail
  * templates and system settings, an audit row hidden, and a login's own password (the /settings mount).
@@ -737,14 +737,61 @@ const oneActive = async (app: SaveRouteApp, answers: Answer[]) => {
 
 const also = [
   {
-    title: "PUT /global/company/branches/:id is not built yet: 501 for platform staff, 403 for a Company's admin, and no row changes",
+    title: "PUT /global/company/branches/:id is not built yet: 501 for platform staff, 403 for every other role, 401 for nobody, and no row changes",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
         const answer = await ok(app.request(PLATFORM, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 501);
         expect(answer.body).toEqual({ success: false, error: "Company branch limits is not implemented in Sukaan yet" });
-        await ok(app.request(ADMIN, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 403);
+        for (const who of [ADMIN, MANAGER, TENANT_USER, OWNER_USER]) {
+          const refused = await ok(app.request(who, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 403);
+          expect(refused.body).toMatchObject({ success: false, error: WRONG_ROLE });
+        }
+        await ok(app.request(null, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 401);
       });
       expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "a write of platform staff's with an id that cannot be decoded: 500 for them, 403 for a wrong role, 401 for nobody, and no row or file changes",
+    async run(app: SaveRouteApp) {
+      const bad = "%E0%A4%A";
+      const logo = () => new Upload({}, { field: "logo", name: "logo.png", type: "image/png", bytes: PNG });
+      const writes: Array<[string, string, (() => unknown)?]> = [
+        ["PUT", `/global/company/update/${bad}`, () => ({ name: "Renamed" })],
+        ["PATCH", `/global/company/toggle-status/${bad}`],
+        ["DELETE", `/global/company/delete/${bad}`],
+        ["POST", `/global/company/upload/${bad}/logo`, logo],
+        ["PUT", `/global/user/update/${bad}`, () => ({ name: "Renamed" })],
+        ["DELETE", `/global/user/delete/${bad}`],
+        ["POST", `/global/user/unlock/${bad}`],
+        ["POST", `/global/user/reset-app/${bad}`],
+        ["POST", `/global/user/invite/${bad}`],
+        ["PUT", `/global/entitlements/companies/${bad}/assoc`, () => ({ status: "active", reason: "Sold" })],
+        ["PUT", `/global/settings/email-templates/${bad}`, () => ({ name: "Renamed" })],
+        ["POST", `/global/settings/email-templates/${bad}/activate`],
+        ["POST", `/global/settings/email-templates/${bad}/restore-default`],
+        ["DELETE", `/global/settings/email-templates/${bad}`],
+      ];
+      const changes = await changesOfRun(app, async () => {
+        for (const [method, url, body] of writes) {
+          expect((await ok(app.request(PLATFORM, method, url, body?.()), 500)).body, url).toEqual({ error: "Something went wrong!", message: "Internal server error" });
+          for (const who of [ADMIN, MANAGER, TENANT_USER, OWNER_USER]) expect((await ok(app.request(who, method, url, body?.()), 403)).body, url).toMatchObject({ error: WRONG_ROLE });
+          expect((await ok(app.request(null, method, url, body?.()), 401)).body, url).toMatchObject({ code: "NO_TOKEN" });
+        }
+      });
+      expect(changes).toEqual({});
+      expect(app.stored).toEqual([]);
+    },
+  },
+  {
+    title: "POST /global/company/upload/:id/logo with a kind of file the upload refuses: 500 in its own words, and nothing is stored",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const answer = await ok(app.request(PLATFORM, "POST", `/global/company/upload/${C}/logo`, new Upload({}, { field: "logo", name: "logo.pdf", type: "application/pdf", bytes: PDF })), 500);
+        expect(answer.body).toEqual({ error: "Something went wrong!", message: "Internal server error" });
+      });
+      expect(changes).toEqual({});
+      expect(app.stored).toEqual([]);
     },
   },
   {
@@ -854,6 +901,19 @@ const also = [
       expect(changes.company.changed.map((c) => c.after.is_active)).toEqual([true]);
       const [row] = await app.raw.$queryRawUnsafe<Array<{ is_active: boolean }>>(`SELECT is_active FROM company WHERE id = '${C}'`);
       expect(row.is_active).toBe(true);
+    },
+  },
+  {
+    title: "GET /global/entitlements/companies/:companyId: a Module sold to one Company is on its list, and not on another's",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(PLATFORM, "PUT", `/global/entitlements/companies/${C}/assoc`, { status: "active", reason: "Sold" }));
+      const listOf = async (companyId: string) => {
+        const answer = await app.request(PLATFORM, "GET", `/global/entitlements/companies/${companyId}`);
+        expect(answer.status).toBe(200);
+        return answer.body.data.map((m: any) => [m.capability, m.entitlement?.status ?? null, m.changes.map((c: any) => c.reason)]);
+      };
+      expect(await listOf(C)).toEqual([["assoc", "active", ["Sold"]], ["sales", null, []]]);
+      expect(await listOf(E)).toEqual([["assoc", null, []], ["sales", null, []]]);
     },
   },
   {
@@ -1092,6 +1152,17 @@ const also = [
     },
   },
   {
+    title: "GET /global/settings/health: the rows are counted, and the answer holds the process's uptime and memory and nothing else",
+    async run(app: SaveRouteApp) {
+      const answer = await app.request(PLATFORM, "GET", "/global/settings/health");
+      expect(answer.status).toBe(200);
+      const { uptime, memory, ...rest } = answer.body?.data;
+      expect(rest).toEqual({ status: "healthy", database: "connected", stats: { companies: 3, users: 7, ownerships: 0 }, timestamp: NOW.toISOString() });
+      expect(typeof uptime).toBe("number");
+      expect(Object.keys(memory).sort()).toEqual(["arrayBuffers", "external", "heapTotal", "heapUsed", "rss"]);
+    },
+  },
+  {
     title: "GET /admin/settings/company-profile/timezones: every Company's admin is given the one list, whatever the query says",
     async run(app: SaveRouteApp) {
       const { companyTimeZoneOptions } = await import("@/platform/company-time-zone");
@@ -1244,6 +1315,42 @@ const reads: ReadRouteCase[] = [
       ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: C } })),
     ],
   })),
+  // A Company's Module switches, the platform's e-mail templates, and its system settings, which are fixed values.
+  {
+    route: "GET /entitlements/companies/:companyId",
+    mounts: ["global"],
+    asks: [
+      { why: "one Company's switches", params: { companyId: C } },
+      { why: "a Company with none", params: { companyId: E } },
+      { why: "a Company nobody has", params: { companyId: hexId(0xf08) } },
+      { why: "bad input: an id that is not an id", params: { companyId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { companyId: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { companyId: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { companyId: C } })),
+    ],
+  },
+  {
+    route: "GET /settings/email-templates",
+    mounts: ["global"],
+    asks: [{ why: "every template" }, { why: "of one type", query: "type=CREDENTIALS" }, { why: "bad input: a type that is none", query: "type=NONE" }, ...PLATFORM_REFUSED],
+  },
+  {
+    route: "GET /settings/email-templates/:id",
+    mounts: ["global"],
+    asks: [
+      { why: "one in use", params: { id: TEMPLATE.on } },
+      { why: "one switched off", params: { id: TEMPLATE.off } },
+      { why: "one nobody has", params: { id: hexId(0x68fe) } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: TEMPLATE.on } })),
+    ],
+  },
+  { route: "GET /settings/system", mounts: ["global"], asks: [{ why: "the fixed settings" }, { why: "bad input: a section that is none changes nothing", query: "section=none" }, ...PLATFORM_REFUSED] },
+  { route: "GET /settings/export", mounts: ["global"], asks: [{ why: "the fixed settings, as a file" }, ...PLATFORM_REFUSED] },
+  // Its answer holds the process's own uptime and memory: `also` asks it.
+  { route: "GET /settings/health", mounts: ["global"], asks: PLATFORM_REFUSED },
   {
     route: "GET /settings/company-profile",
     mounts: ["admin"],
@@ -1262,7 +1369,7 @@ const reads: ReadRouteCase[] = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "admin/(audit-logs(/stats)?|settings/(company-profile(/timezones)?|lease-terms))$",
-  "global/(audit-logs(/|$)|company/|entitlements/|settings/(email-templates|system)(/|$))",
+  "global/(audit-logs(/|$)|company/|entitlements/|settings/(email-templates|export|health|system)(/|$))",
   "global/companies/(:id/(assign-plan|extend-membership)|billing/settings)$",
   "settings/",
 ].join("|")})`);

@@ -2475,6 +2475,255 @@
       }
     }
   },
+  "global | GET /user/get | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /user/get | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /user/get | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /user/get | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /user/get | bad input: another role named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a30b",
+          "email": "nasra@example.test",
+          "name": "Nasra",
+          "role": "GLOBAL_ADMIN",
+          "phone": "+252615550210",
+          "isActive": true,
+          "lastLogin": null,
+          "companyId": null,
+          "company": null,
+          "createdAt": "2026-10-11T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "00000000000000000000a30c",
+          "email": "bashir@example.test",
+          "name": "Bashir",
+          "role": "GLOBAL_ADMIN",
+          "phone": "+252615550211",
+          "isActive": true,
+          "lastLogin": null,
+          "companyId": null,
+          "company": null,
+          "createdAt": "2026-10-12T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "global | GET /user/get | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /user/get | platform staff's logins only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "00000000000000000000a30b",
+          "email": "nasra@example.test",
+          "name": "Nasra",
+          "role": "GLOBAL_ADMIN",
+          "phone": "+252615550210",
+          "isActive": true,
+          "lastLogin": null,
+          "companyId": null,
+          "company": null,
+          "createdAt": "2026-10-11T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        },
+        {
+          "id": "00000000000000000000a30c",
+          "email": "bashir@example.test",
+          "name": "Bashir",
+          "role": "GLOBAL_ADMIN",
+          "phone": "+252615550211",
+          "isActive": true,
+          "lastLogin": null,
+          "companyId": null,
+          "company": null,
+          "createdAt": "2026-10-12T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "global | GET /user/get-by-id/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /user/get-by-id/:id | a Company's login, with its Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a301",
+        "email": "ahmed@example.test",
+        "name": "Ahmed",
+        "role": "ADMIN",
+        "phone": "+252615550200",
+        "isActive": true,
+        "lastLogin": null,
+        "companyId": "000000000000000000000c0c",
+        "company": {
+          "name": "Hamar Homes"
+        },
+        "createdAt": "2026-10-01T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "global | GET /user/get-by-id/:id | a login nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "global | GET /user/get-by-id/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /user/get-by-id/:id | a platform login": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "00000000000000000000a30c",
+        "email": "bashir@example.test",
+        "name": "Bashir",
+        "role": "GLOBAL_ADMIN",
+        "phone": "+252615550211",
+        "isActive": true,
+        "lastLogin": null,
+        "companyId": null,
+        "company": null,
+        "createdAt": "2026-10-12T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "global | GET /user/get-by-id/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /user/get-by-id/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /user/get-by-id/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /user/get-by-id/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /user/get-by-id/:id | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "User not found"
+    }
+  },
+  "global | GET /user/get-by-id/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "manager | GET /users | a manager of the other Building": {
     "status": 200,
     "body": {

@@ -13,7 +13,6 @@ import associationStatementRoutes from "@/routes/admin/association/AssociationSt
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import assocLevyRoutes from "@/routes/admin/assoc/Levy.Routes";
 import levyPaymentRoutes from "@/routes/admin/assoc/LevyPayment.Routes";
-import globalEntitlementRoutes from "@/routes/global/entitlementRoutes";
 import { CashAndBankController } from "@/business/books/cash-and-bank/presentation/cash-and-bank.controller";
 import { ServiceCashAndBankBooks } from "@/business/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
 
@@ -49,16 +48,13 @@ export function mount(app: Express, lane: string): void {
    * associations.sh's `seed` step, against the lane's own SOURCE COPY, never against a compared
    * database: the source holds the Company's `assoc` Entitlement as `suspended`, and the only
    * HTTP path the application has for changing an Entitlement is platform staff's
-   * /global/entitlements (routes/global/entitlementRoutes.ts), behind GLOBAL_ADMIN
-   * (routes/global/index.ts). Mounted with that role check, at that path, together with the one
+   * /global/entitlements, behind GLOBAL_ADMIN, which NestJS serves (src/platform/entitlements).
+   * Mounted here is the one
    * Cash & Bank write the association's own money account needs. The compared harness
    * (`m2-associations`) does not mount it, so its route table is the 16 GETs and nothing else.
    */
   if (lane === "m2-associations-seed") {
-    const global = Router();
-    global.use(authorize(UserRole.GLOBAL_ADMIN));
-    global.use("/entitlements", globalEntitlementRoutes);
-    app.use("/api/v1/global", global);
+    // ADR-060: /global/entitlements is served by NestJS, in this lane as in every other (serve-aggregate.ts).
     // The association banks into an account of its own (association-accounts.ts refuses one that
     // already holds Company money), and an account is made on the Cash & Bank screen's own route:
     // Financial.Routes.ts:137, `POST /financial/accounts`, under the same admin middleware.
