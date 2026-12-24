@@ -1,7 +1,7 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T01:23:26.065Z",
+  "takenAt": "2026-12-24T01:41:12.607Z",
   "totals": {
     "registrations": 649,
     "byMethod": {
@@ -1276,6 +1276,91 @@
     "PUT /api/v1/utility/bills/:billId"
   ],
   "nestServed": [
+    {
+      "route": "GET /api/v1/admin/accounting/chart",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/journal-entries/:entryId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/ledger-accounts",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/manual-journals",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/opening-balances",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/reports/balance-sheet",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/reports/expenses",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/reports/health-check",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/reports/profit-and-loss",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/reports/trial-balance",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/settings",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/split-problems",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/system-start/change-preview",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/system-start/preview",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/tenant-balances",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/accounting/tenant-receivable",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
     {
       "route": "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
       "servedBy": "nest",
