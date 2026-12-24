@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
  * second half holds: one served address of each mount still refuses a caller who is not signed in.
  *
  * Nothing here signs in. A guard in front of an unknown address would answer 401, so a 404 says that none is left.
- * /settings is not listed: its Express router still serves one route, and refuses in front of its unknown addresses.
+ * /settings is not listed: its Express router serves no route, and still refuses in front of its unknown addresses.
  */
 vi.hoisted(() => {
   process.env.JWT_SECRET_KEY ||= "unknown-address-test-secret-at-least-32-chars";

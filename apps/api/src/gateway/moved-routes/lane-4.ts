@@ -139,4 +139,5 @@ export const LANE_4_MOVED: readonly string[] = [
   "GET /api/v1/auth/invitation/:token",
   "POST /api/v1/settings/reset-password",
   "POST /api/v1/settings/password/request-otp",
+  "POST /api/v1/settings/password/confirm",
 ];
