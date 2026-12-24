@@ -302,6 +302,37 @@ export async function tenantMoneyInBuildings(
   };
 }
 
+/**
+ * The ids of these Tenants' live Documents that a manager of these Buildings is given: one tied to a Lease, a Unit or a
+ * Building only when each of them is in his Buildings; one tied to none (the Tenant's own, such as an identity paper) always.
+ */
+export async function tenantDocumentIdsInBuildings(
+  companyId: string,
+  tenantIds: string[],
+  buildingIds: string[],
+): Promise<string[]> {
+  const documents = await prisma.document.findMany({
+    where: { companyId, tenantId: { in: tenantIds }, isDeleted: false },
+    select: {
+      id: true,
+      buildingId: true,
+      unitId: true,
+      unit: { select: { buildingId: true } },
+      leaseId: true,
+      lease: { select: { unit: { select: { buildingId: true } } } },
+    },
+  });
+  const inside = (buildingId: string | null | undefined) => !!buildingId && buildingIds.includes(buildingId);
+  return documents
+    .filter(
+      (d) =>
+        (!d.buildingId || inside(d.buildingId)) &&
+        (!d.unitId || inside(d.unit?.buildingId)) &&
+        (!d.leaseId || inside(d.lease?.unit?.buildingId)),
+    )
+    .map((d) => d.id);
+}
+
 /** Owner Payouts, Owner Top-ups and deleting an Owner are for administrators: anyone else gets the 403. */
 export function denyUnlessAdministrator(req: Request, res: Response, error: string): boolean {
   if ((req as AuthRequest).user?.role === UserRole.ADMIN) return false;

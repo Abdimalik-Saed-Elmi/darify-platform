@@ -4,7 +4,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertTenantInCompany } from "@/utils/tenant-access";
-import { denyIfManagerTenantDenied } from "@/utils/manager-scope";
+import { denyIfManagerTenantDenied, tenantDocumentIdsInBuildings } from "@/utils/manager-scope";
 import { syncTenantPerson } from "@/business/pm/person-links";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import {
@@ -56,9 +56,13 @@ export const listTenantDocuments = async (req: Request, res: Response) => {
     // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
     if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
+    // A manager is given the tenant's own documents and those of his own Buildings; an administrator, all of them.
+    const managedBuildingIds = req.managerScope?.buildingIds;
+    const managed = managedBuildingIds && (await tenantDocumentIdsInBuildings(companyId, [tenantId], managedBuildingIds));
+
     const [documents, fileIndex] = await Promise.all([
       prisma.document.findMany({
-        where: { companyId, tenantId, isDeleted: false },
+        where: { companyId, tenantId, isDeleted: false, ...(managed && { id: { in: managed } }) },
         orderBy: { uploadedAt: "desc" },
       }),
       loadCompanyFileUrlIndex(companyId),

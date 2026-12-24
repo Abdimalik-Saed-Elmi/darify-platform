@@ -167,6 +167,7 @@ export function redactUnsafeFileUrls<T extends { url: string }>(
 }
 
 export type TenantFileRef = {
+  id: string;
   type: string;
   name: string | null;
   url: string;
@@ -188,7 +189,7 @@ export async function loadCompanyFileUrlIndex(
     }),
     prisma.document.findMany({
       where: { companyId, isDeleted: false, tenantId: { not: null } },
-      select: { tenantId: true, url: true, uploadedAt: true, type: true, name: true },
+      select: { id: true, tenantId: true, url: true, uploadedAt: true, type: true, name: true },
     }),
   ]);
 
@@ -197,6 +198,7 @@ export async function loadCompanyFileUrlIndex(
     if (!doc.tenantId) continue;
     const list = documentsByTenantId.get(doc.tenantId) ?? [];
     list.push({
+      id: doc.id,
       type: doc.type,
       name: doc.name,
       url: doc.url,
