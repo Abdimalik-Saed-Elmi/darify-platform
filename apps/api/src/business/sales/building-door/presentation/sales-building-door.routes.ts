@@ -3,8 +3,8 @@
  * composition root (src/routes/nest/ported-routes.ts) puts the admin mount's legacy guard chain - and the sales Module
  * switch the router ran (Sales.Routes.ts: requireModule("sales")) - in front of exactly these paths.
  *
- * Only the four no-money routes left Express. POST and PATCH .../attachment write costMinor and askingPriceMinor and
- * stay there until Phase 3 (RUN.md section 4, 8 Dec).
+ * These four are the no-money ones. POST and PATCH .../attachment write costMinor and askingPriceMinor and are
+ * src/business/sales/listings' (ADR-060).
  */
 export const SALES_BUILDING_ATTACHMENTS_ROUTE = "api/v1/admin/sales/buildings/:buildingId/attachments";
 

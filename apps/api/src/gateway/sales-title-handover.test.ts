@@ -295,11 +295,11 @@ const SCENARIOS: Scenario[] = [
   { name: "evidence 404, no such chain", actor: "admin", method: "POST", path: `${T}/chains/${NONE}/evidence`, json: { kind: "OTHER" } },
   { name: "evidence, another company's chain", actor: "admin", method: "POST", path: `${T}/chains/${CHAIN_OFF}/evidence`, json: { kind: "OTHER" } },
   { name: "evidence 401, no token", actor: null, method: "POST", path: `${T}/chains/${NONE}/evidence`, json: { kind: "OTHER" } },
-  // ---- the edges and the neighbours (the holds and the listings); ADR-060 moved these too, and the recording keeps their names
+  // ---- the edges and the neighbours (the holds and the listings), recorded on Express and moved after them (ADR-060)
   { name: "preflight OPTIONS on the unit chain, allowed Origin", actor: null, method: "OPTIONS", path: `${T}/units/${U1}/chain`, headers: { origin: ORIGIN, "access-control-request-method": "POST" } },
-  { name: "neighbour: GET /sales/title/holds stays on Express", actor: "admin", method: "GET", path: `${T}/holds` },
-  { name: "neighbour: POST /sales/title/holds/:holdId/resolve stays on Express", actor: "admin", method: "POST", path: `${T}/holds/${NONE}/resolve`, json: { outcome: "CLEARED", note: "x", resolvedOn: "2026-12-01" } },
-  { name: "neighbour: GET /sales/listings stays on Express", actor: "admin", method: "GET", path: `${S}/listings` },
+  { name: "neighbour: GET /sales/title/holds", actor: "admin", method: "GET", path: `${T}/holds` },
+  { name: "neighbour: POST /sales/title/holds/:holdId/resolve", actor: "admin", method: "POST", path: `${T}/holds/${NONE}/resolve`, json: { outcome: "CLEARED", note: "x", resolvedOn: "2026-12-01" } },
+  { name: "neighbour: GET /sales/listings", actor: "admin", method: "GET", path: `${S}/listings` },
 ];
 
 function request(s: Scenario): RawRequest {
@@ -409,9 +409,9 @@ const MOVED = [
   "link 201 a Person by id",
   "evidence 201 an existing private document",
   // ADR-060: moved after them
-  "neighbour: GET /sales/title/holds stays on Express",
-  "neighbour: POST /sales/title/holds/:holdId/resolve stays on Express",
-  "neighbour: GET /sales/listings stays on Express",
+  "neighbour: GET /sales/title/holds",
+  "neighbour: POST /sales/title/holds/:holdId/resolve",
+  "neighbour: GET /sales/listings",
 ];
 
 describe("#194: every sales title-chain and inventory-item route through the gateway answers its Express recording, byte for byte", () => {
@@ -556,8 +556,8 @@ describe("#194: every sales title-chain and inventory-item route through the gat
     expect(status("evidence 401, no token")).toBe(401);
     // the neighbours, which stayed on Express until ADR-060
     expect(status("preflight OPTIONS on the unit chain, allowed Origin")).toBe(204);
-    expect(status("neighbour: GET /sales/title/holds stays on Express")).toBe(200);
-    expect(status("neighbour: GET /sales/listings stays on Express")).toBe(200);
+    expect(status("neighbour: GET /sales/title/holds")).toBe(200);
+    expect(status("neighbour: GET /sales/listings")).toBe(200);
   });
 });
 

@@ -147,7 +147,6 @@ beforeAll(async () => {
   const imp = async (file: string) => (await import(/* @vite-ignore */ file)).default as unknown;
   switchedRouters = [
     { module: "assoc", file: "src/routes/nest/binders/associations.ts", router: associationsAsBound },
-    { module: "sales", file: "src/routes/admin/sales/Deal.Routes.ts", router: await imp("@/routes/admin/sales/Deal.Routes") },
     { module: "sales", file: "src/routes/nest/binders/sales.ts", router: await salesAsBound() },
   ];
   const handover = await import("@/routes/admin/unit/UnitHandover.Routes");
@@ -329,7 +328,6 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // src/services/books/association-accounts.ts is called BY assoc (it imports none); src/business/core/unit-handover.ts
     // imports only a sales TYPE; everything else is a route file gated below.
     expect([...importers].sort()).toEqual([
-      "src/routes/admin/sales/Deal.Routes.ts",
       "src/routes/admin/unit/UnitHandover.Routes.ts",
       // The composition root of the ports registers Association Management's and Sales' answers to "what still names
       // this Company?" (src/platform/ports/company-records.ts). A count serves no route and no Module's records:
@@ -390,7 +388,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // #194 (P2-15) moved 11 to NestJS, each behind the same switch in ported-routes.ts: sales' inventory periods read, attach and
     // detach (Sales.Routes.ts), and the title rules, a Unit's chain (read and create), a chain (read and PATCH), its owners,
     // evidence and completeness (Title.Routes.ts).
-    // ADR-060 moved 16 more of sales to NestJS. They are counted here still: listed from the binder that serves them.
+    // ADR-060 moved the other 24 of sales to NestJS. They are counted here still: listed from the binder that serves them.
     expect(listed.length).toBe(54) /* 65 until #194; 73 until #110; 72 until 18 November 2026, when item C added POST /admin/associations/quota-preview. Checked before the number moved: Association.Routes.ts line 25 is router.use(requireModule("assoc")) and the route is declared after it, so it is behind the gate like every other one counted here. */;
   });
 

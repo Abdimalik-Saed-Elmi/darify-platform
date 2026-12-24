@@ -1,6 +1,6 @@
 /**
  * THE SAVE ROUTES AND THE READS OF REAL ESTATE SALES, ON A REAL POSTGRESQL: a Building put into sales, the listings, the deals
- * and the double-sale holds.
+ * with their deposits, and the double-sale holds.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. After the cases, `also` proves what takes more than
  * one request.
@@ -12,7 +12,7 @@ import path from "node:path";
 import { afterAll, expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
-import { changesOf, day, proveSaveRoutes, said, type Actor, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+import { booked, changesOf, day, proveSaveRoutes, said, Upload, type Actor, type SaveRouteApp, type SaveRouteCase, type Snapshot } from "@/test-support/pg-save-routes";
 
 // The deployment releases the Module: the first question its gate asks.
 const released = process.env.ENABLED_MODULES;
@@ -25,6 +25,7 @@ afterAll(() => {
 const C = hexId(0xc1c); // Hamar Homes
 const D = hexId(0xd1c); // another Company
 const S = hexId(0xe1c); // a Company whose Real Estate is suspended
+const R = hexId(0xf1c); // a Company switched off, which may read and not write
 const login = (n: number, name: string, role: string, companyId: string): Actor => ({ id: hexId(0xa300 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
 const ADMIN = login(1, "Ahmed", "ADMIN", C); // opened every deal
 const SECOND_ADMIN = login(2, "Sahra", "ADMIN", C); // worked on none of them
@@ -33,6 +34,8 @@ const MANAGER = login(4, "Hassan", "MANAGER", C); // of HODAN
 const TENANT_USER = login(5, "Amina", "TENANT", C);
 const D_ADMIN = login(6, "Farah", "ADMIN", D);
 const S_ADMIN = login(7, "Jama", "ADMIN", S);
+const OWNER_USER = login(8, "Yusuf", "PROPERTY_OWNER", C);
+const R_ADMIN = login(9, "Hibo", "ADMIN", R);
 
 const HODAN = hexId(0xb31); // in sales
 const BAKARA = hexId(0xb32); // not in sales yet
@@ -57,7 +60,7 @@ const CHAIN = ids(0x1701);
 const LINK = ids(0x1801);
 const companyOf = (k: Key) => (k === "foreign" ? D : C);
 const buildingOf = (k: Key) => (k === "foreign" ? D_BUILDING : k === "b1" || k === "b2" ? BAKARA : HODAN);
-const CASH = { bank: hexId(0x8311), till: hexId(0x8312) };
+const CASH = { bank: hexId(0x8311), till: hexId(0x8312), foreign: hexId(0x8313) };
 const PAPER = hexId(0x8411);
 const made = { hold: "", oldHold: "", foreignHold: "" };
 const madeHold = (of: keyof typeof made) => ({ get holdId() { return made[of]; } }) as Record<string, string>;
@@ -65,13 +68,13 @@ const madeHold = (of: keyof typeof made) => ({ get holdId() { return made[of]; }
 async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
-  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"]]) {
-    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"], [R, "Warta Homes"]]) {
+    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: id !== R, ...at });
     await add("company_settings", { id, company_id: id, ...at });
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
     await add("platform_entitlements", { id, company_id: id, capability: "sales", source: "plan", status: id === S ? "suspended" : "active", starts_on: day("2026-01-01"), ...at });
   }
-  for (const u of [ADMIN, SECOND_ADMIN, THIRD_ADMIN, MANAGER, TENANT_USER, D_ADMIN, S_ADMIN]) {
+  for (const u of [ADMIN, SECOND_ADMIN, THIRD_ADMIN, MANAGER, TENANT_USER, OWNER_USER, D_ADMIN, S_ADMIN, R_ADMIN]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
   for (const [id, company_id, name, extra] of [
@@ -131,7 +134,7 @@ async function seed(app: SaveRouteApp) {
   await add("document", { id: PAPER, company_id: C, unit_id: UNIT.sold, building_id: HODAN, name: "Transfer deed", file_name: "deed.pdf", type: "SALES_TRANSFER_DEED", url: "https://storage.example.invalid/private/deed.pdf", file_size: 1024, file_type: "application/pdf", uploaded_by_id: ADMIN.id, visibility: "PRIVATE", ...at });
   await add("sales_deal_documents", { id: PAPER, company_id: C, deal_id: DEAL.sold, document_id: PAPER, kind: "TRANSFER_DEED", by_user_id: ADMIN.id, attached_at: day("2026-11-09") });
 
-  for (const [id, name, type] of [[CASH.bank, "Main bank", "BANK"], [CASH.till, "Office cash", "CASH"]]) await add("account", { id, company_id: C, name, type, balance: 0, ...at });
+  for (const [id, company_id, name, type] of [[CASH.bank, C, "Main bank", "BANK"], [CASH.till, C, "Office cash", "CASH"], [CASH.foreign, D, "Lido bank", "BANK"]]) await add("account", { id, company_id, name, type, balance: 0, ...at });
   const prisma = (await import("@/lib/prisma")).default;
   const { ensureChartOfAccounts } = await import("@/services/books/books.service");
   for (const company of [C, D]) await ensureChartOfAccounts(prisma, company);
@@ -159,11 +162,28 @@ const FOREIGN_ADMIN = "another Company's admin";
 const NO_SALES_ADMIN = "the admin of a Company whose Real Estate is suspended";
 const foreignSays = (status: number, error: string | RegExp) => ({ [FOREIGN_ADMIN]: [status, error] }) as Record<string, [number, string | RegExp]>;
 const NONE = hexId(0xffff);
+const READ_ONLY = "Your company account is in read-only mode. Contact your administrator to renew or reactivate.";
 const NOTE = "The parties showed the deed: Omar sold it to Hodan in May";
 const CLEARED = { outcome: "CLEARED", note: NOTE, resolvedOn: "2026-12-05" };
 const NEW_PERIOD = { effectiveFrom: "2026-12-01", ownerPersonId: PERSON.seller, sellMode: "UNIT_BY_UNIT", capacity: "AGENT", costMinor: 40_000_000, askingPriceMinor: 60_000_000, description: "Two flats" };
 const NEW_LISTING = { unitId: UNIT.free, askingPriceMinor: 12_500_050, availableFrom: "2027-01-01", notes: "Corner flat", state: "LISTED" };
 const NEW_OFFER = { listingId: LISTING.listed, buyerPersonId: PERSON.buyer, sellerPersonId: PERSON.seller, offerPriceMinor: 9_800_000, occurredAt: "2026-12-08", note: "By phone" };
+
+const NO_DEAL = foreignSays(404, "Deal not found");
+const RESERVE = { depositMinor: 450_000, moneyAccountId: CASH.till, agreedPriceMinor: 8_950_000, occurredAt: "2026-12-05", note: "Paid at the office" };
+const CORRECTION = { depositMinor: 600_000, note: "Typed 5,000 for 6,000", occurredAt: "2026-12-05" };
+const CASH_MOVED = { account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" };
+const SIGNED = { field: "file", name: "agreement.pdf", type: "application/pdf", bytes: Buffer.from("%PDF-1.4 signed agreement") };
+
+/** What the deals of each Company hold of their buyers' money is what Buyer Deposits Held (2050) holds. */
+function depositFaults(rows: Snapshot): string[] {
+  return [C, D].flatMap((company) => {
+    const held = rows.sales_deals.filter((d) => d.company_id === company && !d.deposit_outcome).reduce((n, d) => n + Number(d.deposit_minor), 0);
+    const accounts = new Set((rows.ledger_account ?? []).filter((l) => l.company_id === company && l.code === "2050").map((l) => l.id));
+    const booked = (rows.journal_line ?? []).filter((l) => accounts.has(l.ledger_account_id)).reduce((n, l) => n + Math.round((Number(l.credit ?? 0) - Number(l.debit ?? 0)) * 100), 0);
+    return held === booked ? [] : [`${company}: the deals hold ${held}, account 2050 holds ${booked} (cents)`];
+  });
+}
 
 const adminCases: Array<Omit<SaveRouteCase, "mounts">> = [
   // ------------------------------------------------------------------ a Building in sales
@@ -305,6 +325,168 @@ const adminCases: Array<Omit<SaveRouteCase, "mounts">> = [
     ],
     strangers: foreignSays(404, "Listing not found"),
   },
+  // ------------------------------------------------------------------ the deposit, and the end of a deal
+  {
+    route: "POST /sales/deals/:dealId/reserve",
+    params: { dealId: DEAL.offer },
+    body: RESERVE,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { sales_deals: "~1", sales_deal_events: "+1", sales_listings: "~1", ...CASH_MOVED },
+    strangers: NO_DEAL,
+    async saved({ changes, app }) {
+      expect(changes.sales_deals.changed[0].after).toMatchObject({ id: DEAL.offer, state: "RESERVATION", deposit_minor: 450_000, agreed_price_minor: 8_950_000, deposit_account_id: CASH.till, deposit_outcome: null, version: 1 });
+      expect(changes.sales_listings.changed[0].after).toMatchObject({ id: LISTING.offer, state: "UNDER_OFFER" });
+      expect(changes.account_transaction.added[0]).toMatchObject({ company_id: C, account_id: CASH.till, type: "CREDIT", reference_id: DEAL.offer });
+      expect(changes.sales_deal_events.added[0]).toMatchObject({ from_state: "OFFER", to_state: "RESERVATION", by_user_id: ADMIN.id, note: "Paid at the office", facts: { effect: "RECEIVE", amountMinor: 450_000, accountId: CASH.till, listingMove: "UNDER_OFFER" } });
+      expect(await booked(app, changes)).toEqual({ SALES_DEPOSIT_RECEIVED: ["2050 -4500", "Cash & Bank 4500"] });
+      expect(depositFaults(await app.rows())).toEqual([]);
+    },
+    refuses: [
+      { why: "no Account", body: { ...RESERVE, moneyAccountId: undefined }, status: 400, error: "Choose the Cash & Bank Account the deposit is paid into" },
+      { why: "another Company's Account", body: { ...RESERVE, moneyAccountId: CASH.foreign }, status: 400, error: "Cash & Bank Account not found or inactive" },
+      { why: "a deposit of nothing", body: { ...RESERVE, depositMinor: 0 }, status: 400, error: "The deposit must be a whole, positive amount in minor units (cents)" },
+      { why: "a deposit with half a cent", body: { ...RESERVE, depositMinor: 100.5 }, status: 400, error: "The deposit must be a whole, positive amount in minor units (cents)" },
+      { why: "a deposit above the price", body: { ...RESERVE, depositMinor: 8_950_001 }, status: 400, error: "The deposit cannot be more than the agreed price" },
+      { why: "a payment method that is none", body: { ...RESERVE, paymentMethodId: NONE }, status: 400, error: "Payment method not found" },
+      { why: "a day to come", body: { ...RESERVE, occurredAt: "2026-12-20" }, status: 400, error: "A deal change cannot be dated in the future" },
+      { why: "a day before its last step", body: { ...RESERVE, occurredAt: "2026-10-31" }, status: 400, error: "A deal change cannot be dated before the deal's previous change" },
+      { why: "a deal reserved already", params: { dealId: DEAL.reserved }, status: 409, error: "A deal in reservation cannot move to reservation" },
+      { why: "a deal closed", params: { dealId: DEAL.sold }, status: 409, error: "The deal is closed and can no longer change" },
+      { why: "another Company's deal", params: { dealId: DEAL.foreign }, status: 404, error: "Deal not found" },
+    ],
+  },
+  {
+    route: "POST /sales/deals/:dealId/withdraw",
+    params: { dealId: DEAL.reserved },
+    body: { occurredAt: "2026-12-05", note: "The buyer went home" },
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { sales_deals: "~1", sales_deal_events: "+1", sales_listings: "~1", ...CASH_MOVED },
+    strangers: NO_DEAL,
+    async saved({ changes, app }) {
+      expect(changes.sales_deals.changed[0].after).toMatchObject({ id: DEAL.reserved, state: "WITHDRAWN", deposit_minor: 500_000, deposit_outcome: "REFUNDED", deposit_settled_account_id: CASH.bank });
+      expect(changes.sales_listings.changed[0].after).toMatchObject({ id: LISTING.reserved, state: "LISTED" });
+      expect(changes.account_transaction.added[0]).toMatchObject({ company_id: C, account_id: CASH.bank, type: "DEBIT", reference_id: DEAL.reserved });
+      expect(await booked(app, changes)).toEqual({ SALES_DEPOSIT_REFUND: ["2050 5000", "Cash & Bank -5000"] });
+      expect(depositFaults(await app.rows())).toEqual([]);
+    },
+    refuses: [
+      { why: "a refund from an Account that has not the money", body: { refundAccountId: CASH.till }, status: 400, error: "Insufficient balance in Office cash" },
+      { why: "a refund from another Company's Account", body: { refundAccountId: CASH.foreign }, status: 400, error: "Cash & Bank Account not found" },
+      { why: "a deal in closing", params: { dealId: DEAL.closing }, status: 409, error: "A deal in closing cannot move to withdrawn" },
+      { why: "a deal closed", params: { dealId: DEAL.sold }, status: 409, error: "The deal is closed and can no longer change" },
+      { why: "another Company's deal", params: { dealId: DEAL.foreign }, status: 404, error: "Deal not found" },
+    ],
+  },
+  {
+    route: "POST /sales/deals/:dealId/fall-through",
+    params: { dealId: DEAL.closing },
+    body: { refundAccountId: CASH.bank, occurredAt: "2026-12-05", note: "The bank refused the loan" },
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { sales_deals: "~1", sales_deal_events: "+1", sales_listings: "~1", ...CASH_MOVED },
+    strangers: NO_DEAL,
+    async saved({ changes, app }) {
+      expect(changes.sales_deals.changed[0].after).toMatchObject({ id: DEAL.closing, state: "FALLEN_THROUGH", deposit_outcome: "REFUNDED", deposit_settled_account_id: CASH.bank });
+      expect(changes.sales_listings.changed[0].after).toMatchObject({ id: LISTING.closing, state: "LISTED" });
+      expect(await booked(app, changes)).toEqual({ SALES_DEPOSIT_REFUND: ["2050 8000", "Cash & Bank -8000"] });
+      expect(depositFaults(await app.rows())).toEqual([]);
+    },
+    refuses: [
+      { why: "an offer, which holds nothing", params: { dealId: DEAL.offer }, status: 409, error: "A deal in offer cannot move to fallen through" },
+      { why: "a refund from an Account that has not the money", body: { refundAccountId: CASH.till }, status: 400, error: "Insufficient balance in Office cash" },
+      { why: "another Company's deal", params: { dealId: DEAL.foreign }, status: 404, error: "Deal not found" },
+    ],
+  },
+  {
+    route: "POST /sales/deals/:dealId/forfeit",
+    params: { dealId: DEAL.reserved },
+    body: { occurredAt: "2026-12-05", note: "The buyer never came back" },
+    status: 200,
+    money: true,
+    audit: [],
+    // The money stays where it is: what was the buyer's is owed to the seller.
+    writes: { sales_deals: "~1", sales_deal_events: "+1", sales_listings: "~1", journal_entry: "+1", journal_line: "+2" },
+    strangers: NO_DEAL,
+    async saved({ changes, app }) {
+      expect(changes.sales_deals.changed[0].after).toMatchObject({ id: DEAL.reserved, state: "FORFEITED", deposit_outcome: "FORFEITED", deposit_settled_account_id: null });
+      expect(await booked(app, changes)).toEqual({ SALES_DEPOSIT_FORFEIT: ["2050 5000", "2060 -5000"] });
+      expect(depositFaults(await app.rows())).toEqual([]);
+    },
+    refuses: [
+      { why: "an offer, which holds nothing", params: { dealId: DEAL.offer }, status: 409, error: "A deal in offer cannot move to forfeited" },
+      { why: "a deal closed", params: { dealId: DEAL.sold }, status: 409, error: "The deal is closed and can no longer change" },
+      { why: "another Company's deal", params: { dealId: DEAL.foreign }, status: 404, error: "Deal not found" },
+    ],
+  },
+  {
+    route: "POST /sales/deals/:dealId/start-closing",
+    params: { dealId: DEAL.reserved },
+    body: { occurredAt: "2026-12-05" },
+    status: 200,
+    audit: [],
+    writes: { sales_deals: "~1", sales_deal_events: "+1" },
+    strangers: NO_DEAL,
+    saved({ changes }) {
+      expect(changes.sales_deals.changed[0].after).toMatchObject({ id: DEAL.reserved, state: "CLOSING", deposit_minor: 500_000, deposit_outcome: null });
+      expect(changes.sales_deal_events.added[0]).toMatchObject({ from_state: "RESERVATION", to_state: "CLOSING", by_user_id: ADMIN.id, facts: { effect: "NONE" } });
+    },
+    refuses: [
+      { why: "an offer", params: { dealId: DEAL.offer }, status: 409, error: "A deal in offer cannot move to closing" },
+      { why: "one in closing already", params: { dealId: DEAL.closing }, status: 409, error: "A deal in closing cannot move to closing" },
+      { why: "another Company's deal", params: { dealId: DEAL.foreign }, status: 404, error: "Deal not found" },
+    ],
+  },
+  {
+    route: "POST /sales/deals/:dealId/deposit-correction",
+    params: { dealId: DEAL.reserved },
+    body: CORRECTION,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { sales_deals: "~1", sales_deal_events: "+1", ...CASH_MOVED },
+    strangers: NO_DEAL,
+    async saved({ changes, app }) {
+      expect(changes.sales_deals.changed[0].after).toMatchObject({ id: DEAL.reserved, state: "RESERVATION", deposit_minor: 600_000, deposit_account_id: CASH.bank });
+      expect(changes.sales_deal_events.added[0]).toMatchObject({ kind: "DEPOSIT_CORRECTED", by_user_id: ADMIN.id, note: CORRECTION.note, facts: { effect: "CORRECT_UP", fromMinor: 500_000, toMinor: 600_000, differenceMinor: 100_000 } });
+      expect(await booked(app, changes)).toEqual({ SALES_DEPOSIT_CORRECTION: ["2050 -1000", "Cash & Bank 1000"] });
+      expect(depositFaults(await app.rows())).toEqual([]);
+    },
+    refuses: [
+      { why: "no reason", body: { depositMinor: 600_000 }, status: 400, error: "Say why the deposit is corrected (at least 10 characters)" },
+      { why: "the amount recorded already", body: { ...CORRECTION, depositMinor: 500_000 }, status: 400, error: "The corrected deposit is the amount already recorded" },
+      { why: "more than the price", body: { ...CORRECTION, depositMinor: 9_100_001 }, status: 400, error: "The deposit cannot be more than the agreed price" },
+      { why: "a deal held as a possible double sale", params: { dealId: DEAL.held }, status: 400, error: /^The deal is held as a possible double sale \(hold .+\): its deposit cannot be corrected until the hold is cleared$/ },
+      { why: "a deal closed", params: { dealId: DEAL.sold }, status: 400, error: "The deal is closed: its deposit can no longer be corrected" },
+      { why: "an offer, which holds nothing", params: { dealId: DEAL.offer }, status: 400, error: "The deal is offer and holds no deposit to correct" },
+      { why: "another Company's deal", params: { dealId: DEAL.foreign }, status: 404, error: "Deal not found" },
+    ],
+  },
+  {
+    route: "POST /sales/deals/:dealId/documents",
+    params: { dealId: DEAL.closing },
+    body: new Upload({ kind: "SALE_AGREEMENT", name: "Signed agreement" }, SIGNED),
+    status: 201,
+    audit: [],
+    writes: { document: "+1", sales_deal_documents: "+1" },
+    strangers: NO_DEAL,
+    saved({ changes, app }) {
+      const [doc] = changes.document.added;
+      expect(doc).toMatchObject({ company_id: C, unit_id: UNIT.closing, building_id: HODAN, name: "Signed agreement", file_name: "agreement.pdf", type: "SALES_SALE_AGREEMENT", visibility: "PRIVATE", uploaded_by_id: ADMIN.id });
+      expect(changes.sales_deal_documents.added[0]).toMatchObject({ company_id: C, deal_id: DEAL.closing, document_id: doc.id, kind: "SALE_AGREEMENT", by_user_id: ADMIN.id });
+      expect(app.stored.map((s) => s.bytes.toString())).toEqual([SIGNED.bytes.toString()]);
+      expect(doc.url).toContain(app.stored[0].path);
+    },
+    refuses: [
+      { why: "no file", body: new Upload({ kind: "SALE_AGREEMENT" }), status: 400, error: "Attach the signed paper as `file`" },
+      { why: "a kind that is none", body: new Upload({ kind: "nonsense" }, SIGNED), status: 400, error: /^The paper kind must be one of OFFER_LETTER, / },
+      { why: "another Company's deal", params: { dealId: DEAL.foreign }, status: 404, error: "Deal not found" },
+    ],
+  },
   // ------------------------------------------------------------------ the double-sale check and its holds
   {
     route: "POST /sales/title/deals/:dealId/double-sale",
@@ -355,6 +537,31 @@ const CHECK = (key: Key) => `/admin/sales/title/deals/${DEAL[key]}/double-sale`;
 const RESOLVE = () => `/admin/sales/title/holds/${made.hold}/resolve`;
 const also = [
   {
+    title: "an id that cannot be decoded: every save answers as Express did, after its guards and before its file is read, and saves nothing",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const paths = adminCases.map((c) => c.route).filter((route) => route.includes(":")).concat("POST /sales/deals/:dealId/close");
+      expect(paths).toHaveLength(14);
+      for (const route of paths) {
+        const [method, to] = [route.split(" ")[0], `/admin${route.split(" ")[1].replace(/:\w+/, "%E0%A4%A")}`];
+        const body = route.endsWith("/documents") ? new Upload({ kind: "OTHER" }, SIGNED) : {};
+        const asked = async (actor: Actor | null) => {
+          const answer = await app.request(actor, method, to, body);
+          return [answer.status, said(answer)];
+        };
+        expect(await asked(ADMIN), route).toEqual([500, "Something went wrong!"]);
+        expect(await asked(S_ADMIN), route).toEqual([403, "This needs the Real Estate module."]);
+        expect(await asked(null), route).toEqual([401, "Access denied. No token provided."]);
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+      // Nor is a paper of a type the upload does not take.
+      const exe = await app.request(ADMIN, "POST", `/admin/sales/deals/${DEAL.closing}/documents`, new Upload({ kind: "OTHER" }, { ...SIGNED, name: "a.exe", type: "application/x-msdownload" }));
+      expect([exe.status, said(exe)]).toEqual([500, "Something went wrong!"]);
+      expect(changesOf(before, await app.rows())).toEqual({});
+      expect(app.stored).toEqual([]);
+    },
+  },
+  {
     title: "a Building the Company sells for itself: the Company's own Person is recorded once, whoever asks again",
     async run(app: SaveRouteApp) {
       const before = await app.rows();
@@ -373,6 +580,7 @@ const also = [
   {
     title: "a listing taken off the market and put back: the day it was first listed stays, and a second open listing of the Unit is refused",
     async run(app: SaveRouteApp) {
+      const before = await app.rows();
       const move = (key: Key, to: string) => app.request(ADMIN, "POST", `/admin/sales/listings/${LISTING[key]}/state`, { to });
       expect((await move("listed", "WITHDRAWN")).status).toBe(200);
       const next = await app.request(ADMIN, "POST", "/admin/sales/listings", { unitId: UNIT.listed, askingPriceMinor: 100 });
@@ -380,9 +588,14 @@ const also = [
       const refused = await move("listed", "LISTED");
       expect([refused.status, said(refused)]).toEqual([409, "This unit already has another open listing."]);
       expect((await move("back", "LISTED")).status).toBe(200);
-      const back = (await app.rows()).sales_listings.find((l) => l.id === LISTING.back)!;
-      expect(back.state).toBe("LISTED");
-      expect(back.listed_at).not.toBe(back.state_changed_at);
+      const changes = changesOf(before, await app.rows());
+      expect(Object.keys(changes).sort()).toEqual(["audit_log", "sales_listings"]);
+      expect(changes.audit_log.added).toHaveLength(3); // withdrawn, the new one, put back: the refused one left none
+      expect(changes.sales_listings.added.map((l) => l.id)).toEqual([next.body?.data.id]);
+      expect(changes.sales_listings.changed.map((l) => [l.after.id, l.after.state]).sort()).toEqual([[LISTING.listed, "WITHDRAWN"], [LISTING.back, "LISTED"]].sort());
+      const back = changes.sales_listings.changed.find((l) => l.after.id === LISTING.back)!;
+      expect(back.after.listed_at).toBe(back.before.listed_at);
+      expect(back.after.listed_at).not.toBe(back.after.state_changed_at);
     },
   },
   {
@@ -397,9 +610,11 @@ const also = [
       expect(changesOf(before, await app.rows())).toEqual({});
       const cleared = await app.request(SECOND_ADMIN, "POST", RESOLVE(), CLEARED);
       expect(cleared.status, cleared.text).toBe(200);
+      const then = await app.rows();
       const passed = await app.request(ADMIN, "POST", CHECK("held"));
       expect(passed.status, passed.text).toBe(200);
       expect(passed.body?.data.clearedBy.map((h: { id: string }) => h.id)).toEqual([made.hold]);
+      expect(changesOf(then, await app.rows())).toEqual({});
     },
   },
   {
@@ -413,8 +628,113 @@ const also = [
       expect(changesOf(before, await app.rows())).toEqual({});
       const upheld = await app.request(ADMIN, "POST", RESOLVE(), { ...CLEARED, outcome: "UPHELD" });
       expect([upheld.status, upheld.body?.data.resolution]).toEqual([200, "UPHELD"]);
+      const then = await app.rows();
       expect((await app.request(SECOND_ADMIN, "POST", RESOLVE(), CLEARED)).status).toBe(409);
       expect((await app.request(ADMIN, "POST", CHECK("held"))).status).toBe(409);
+      expect(changesOf(then, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "a deposit asked for twice at once is taken once, and of two buyers' deals on one listing only one is reserved",
+    async run(app: SaveRouteApp) {
+      const reserve = (deal: string) => () => app.request(ADMIN, "POST", `/admin/sales/deals/${deal}/reserve`, RESERVE);
+      const { waited, answers: twice } = await app.atOnce("sales_deals", [reserve(DEAL.offer), reserve(DEAL.offer)]);
+      expect([waited, twice.map((a) => a.status).sort()], twice.map((a) => a.text).join("\n")).toEqual([2, [200, 409]]);
+      const offers = [];
+      for (const buyerPersonId of [PERSON.buyer, PERSON.second]) offers.push(await app.request(ADMIN, "POST", "/admin/sales/deals", { ...NEW_OFFER, buyerPersonId, occurredAt: "2026-12-01" }));
+      expect(offers.map((a) => a.status)).toEqual([201, 201]);
+      const { waited: waiting, answers: both } = await app.atOnce("sales_listings", offers.map((o) => reserve(o.body?.data.id)));
+      expect([waiting, both.filter((a) => a.status === 200).length], both.map((a) => a.text).join("\n")).toEqual([2, 1]);
+      const rows = await app.rows();
+      expect(rows.sales_deals.filter((d) => d.listing_id === LISTING.listed).map((d) => [d.state, d.deposit_minor]).sort()).toEqual([["OFFER", 0], ["RESERVATION", 450_000]]);
+      expect(Number(rows.account.find((a) => a.id === CASH.till)!.balance)).toBe(9000);
+      expect(depositFaults(rows)).toEqual([]);
+    },
+  },
+  {
+    title: "an offer withdrawn moves no money and leaves its listing on the market",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const answer = await app.request(ADMIN, "POST", `/admin/sales/deals/${DEAL.offer}/withdraw`);
+      expect(answer.status, answer.text).toBe(200);
+      const changes = changesOf(before, await app.rows());
+      expect(Object.keys(changes).sort()).toEqual(["sales_deal_events", "sales_deals"]);
+      expect(changes.sales_deals.changed[0].after).toMatchObject({ state: "WITHDRAWN", deposit_outcome: null });
+    },
+  },
+  {
+    title: "a deal held as a possible double sale is neither forfeited nor closed, and no money moves; falling through refunds the buyer",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      for (const [step, kind] of [["forfeit", "FORFEIT_BLOCKED"], ["close", "CLOSE_BLOCKED"]] as const) {
+        const start = await app.rows();
+        const answer = await app.request(ADMIN, "POST", `/admin/sales/deals/${DEAL.held}/${step}`);
+        expect(answer.status, answer.text).toBe(409);
+        const changes = changesOf(start, await app.rows());
+        expect(Object.keys(changes), step).toEqual(["sales_deal_events"]);
+        expect(changes.sales_deal_events.added).toMatchObject([{ deal_id: DEAL.held, kind, from_state: "CLOSING", to_state: "CLOSING", facts: { holdId: made.hold }, by_user_id: ADMIN.id }]);
+        if (step === "close") expect(answer.body?.data).toMatchObject({ deal: { id: DEAL.held, state: "CLOSING" }, hold: { id: made.hold } });
+      }
+      const refunded = await app.request(ADMIN, "POST", `/admin/sales/deals/${DEAL.held}/fall-through`);
+      expect(refunded.status, refunded.text).toBe(200);
+      const rows = await app.rows();
+      expect(await booked(app, changesOf(before, rows))).toEqual({ SALES_DEPOSIT_REFUND: ["2050 3000", "Cash & Bank -3000"] });
+      expect(depositFaults(rows)).toEqual([]);
+    },
+  },
+  {
+    title: "a deposit corrected down: refused when its Account has not the money, and with the shortfall acknowledged an alarm says so",
+    async run(app: SaveRouteApp) {
+      const post = (deal: string, step: string, body: unknown) => app.request(ADMIN, "POST", `/admin/sales/deals/${deal}/${step}`, body);
+      expect((await post(DEAL.offer, "reserve", RESERVE)).status).toBe(200); // 4,500 into the till
+      expect((await post(DEAL.held, "fall-through", { refundAccountId: CASH.till })).status).toBe(200); // 3,000 out of it
+      const before = await app.rows();
+      const down = { depositMinor: 100_000, note: "Typed 4,500 for 1,000" };
+      const refused = await post(DEAL.offer, "deposit-correction", down);
+      expect(refused.status, refused.text).toBe(400);
+      expect(changesOf(before, await app.rows())).toEqual({});
+      const answer = await post(DEAL.offer, "deposit-correction", { ...down, acknowledgeShortfall: true });
+      expect(answer.status, answer.text).toBe(200);
+      const rows = await app.rows();
+      const changes = changesOf(before, rows);
+      expect(await booked(app, changes)).toEqual({ SALES_DEPOSIT_CORRECTION: ["2050 3500", "Cash & Bank -3500"] });
+      expect(Number(rows.account.find((a) => a.id === CASH.till)!.balance)).toBe(-2000);
+      expect(changes.posting_failure.added).toMatchObject([{ company_id: C, operation: "SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED", source_id: DEAL.offer }]);
+      expect(changes.sales_deal_events.added[0].facts).toMatchObject({ effect: "CORRECT_DOWN", acknowledgeShortfall: { byUserId: ADMIN.id, accountId: CASH.till, balanceAfterMinor: -200_000, shortfallMinor: 200_000 } });
+      expect(depositFaults(rows)).toEqual([]);
+    },
+  },
+  {
+    // The rows a close saves are proved by src/business/assoc/save-routes/assoc-title-save-routes.postgres.test.ts.
+    title: "a close: refused to who may not ask it, done once, and after a hold is cleared by another administrator",
+    async run(app: SaveRouteApp) {
+      const close = (deal: string, actor: Actor | null = ADMIN) => app.request(actor, "POST", `/admin/sales/deals/${deal}/close`, { occurredAt: "2026-12-06" });
+      const before = await app.rows();
+      for (const [actor, status, error] of [
+        [D_ADMIN, 404, "Deal not found"],
+        [S_ADMIN, 403, "This needs the Real Estate module."],
+        [MANAGER, 403, "Access denied. Insufficient permissions."],
+        [TENANT_USER, 403, "Access denied. Insufficient permissions."],
+        [null, 401, "Access denied. No token provided."],
+      ] as const) {
+        const refused = await close(DEAL.closing, actor);
+        expect([refused.status, said(refused)], actor?.name).toEqual([status, error]);
+      }
+      const early = await close(DEAL.reserved);
+      expect([early.status, said(early)]).toEqual([409, "A deal in reservation cannot move to closed"]);
+      expect(changesOf(before, await app.rows())).toEqual({});
+
+      const { waited, answers: both } = await app.atOnce("sales_deals", [() => close(DEAL.closing), () => close(DEAL.closing)]);
+      expect([waited, both.map((a) => a.status).sort()], both.map((a) => a.text).join("\n")).toEqual([2, [200, 409]]);
+      const once = changesOf(before, await app.rows());
+      expect(once.sales_listings.changed.map((l) => [l.after.id, l.after.state])).toEqual([[LISTING.closing, "SOLD"]]);
+      expect(once.sales_title_links.added).toMatchObject([{ title_chain_id: CHAIN.closing, sequence: 2, owner_person_id: PERSON.buyer }]);
+      expect(await booked(app, once)).toEqual({ SALES_DEPOSIT_APPLIED: ["2050 8000", "2060 -8000"] });
+
+      expect((await app.request(SECOND_ADMIN, "POST", RESOLVE(), CLEARED)).status).toBe(200);
+      const cleared = await close(DEAL.held);
+      expect(cleared.status, cleared.text).toBe(200);
+      expect(depositFaults(await app.rows())).toEqual([]);
     },
   },
 ];
@@ -478,7 +798,6 @@ const reads: ReadRouteCase[] = [
 ];
 const BEFORE = "Moved before this group had a test: its answers are in src/gateway/";
 
-const DEPOSITS = "Takes, holds or gives back a buyer's deposit, or ends the deal: proved and moved with the deposits.";
 proveSaveRoutes({
   name: "sales",
   group: /^\S+ \/api\/v1\/admin\/sales(\/|$)/,
@@ -490,6 +809,8 @@ proveSaveRoutes({
         { who: NO_SALES_ADMIN, actor: S_ADMIN, status: 403, error: "This needs the Real Estate module." },
         { who: "the Building's manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." },
         { who: "a tenant", actor: TENANT_USER, status: 403, error: "Access denied. Insufficient permissions." },
+        { who: "a property owner", actor: OWNER_USER, status: 403, error: "Access denied. Insufficient permissions." },
+        { who: "the admin of a Company that may read and not write", actor: R_ADMIN, status: 403, error: READ_ONLY },
         { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." },
       ],
     },
@@ -497,7 +818,7 @@ proveSaveRoutes({
   seed,
   cases: adminCases.map((c) => ({ ...c, mounts: ["admin"] })),
   also,
-  named: Object.fromEntries(["reserve", "withdraw", "fall-through", "forfeit", "start-closing", "close", "deposit-correction", "documents"].map((p) => [`POST /api/v1/admin/sales/deals/:dealId/${p}`, DEPOSITS])),
+  named: { "POST /api/v1/admin/sales/deals/:dealId/close": "The rows it saves: assoc-title-save-routes.postgres.test.ts. Who may not, twice at once and a held deal: `also`, above." },
   reads: {
     recording: path.join(__dirname, "__recordings__", "sales-reads.json"),
     cases: reads,

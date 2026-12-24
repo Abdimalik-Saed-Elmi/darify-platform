@@ -14363,7 +14363,7 @@
       "stored": []
     },
     {
-      "name": "neighbour: GET /sales/title/holds stays on Express",
+      "name": "neighbour: GET /sales/title/holds",
       "request": {
         "method": "GET",
         "path": "/api/v1/admin/sales/title/holds"
@@ -14585,7 +14585,7 @@
       "stored": []
     },
     {
-      "name": "neighbour: POST /sales/title/holds/:holdId/resolve stays on Express",
+      "name": "neighbour: POST /sales/title/holds/:holdId/resolve",
       "request": {
         "method": "POST",
         "path": "/api/v1/admin/sales/title/holds/665f0000000000000000ffff/resolve"
@@ -14807,7 +14807,7 @@
       "stored": []
     },
     {
-      "name": "neighbour: GET /sales/listings stays on Express",
+      "name": "neighbour: GET /sales/listings",
       "request": {
         "method": "GET",
         "path": "/api/v1/admin/sales/listings"
