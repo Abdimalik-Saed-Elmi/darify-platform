@@ -1067,6 +1067,24 @@ const also = [
     },
   },
   {
+    title: "a tenant whose lease ended in one Building and runs in another, the filters of the list of tenants: a manager's look at his own Building only, an admin's at both",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const [inHodan, inBakara] = [hexId(0x1a01), hexId(0x1a02)];
+      await app.raw.$executeRawUnsafe(`UPDATE lease SET status = 'EXPIRED' WHERE id = '${inHodan}'`);
+      const seen: Record<string, string> = {};
+      for (const [actor, mount, whose] of [[MANAGER, "manager", "HODAN"], [OTHER_MANAGER, "manager", "BAKARA"], [ADMIN, "admin", "all"]] as const) {
+        const listed: string[] = [];
+        for (const [name, query] of [["active", "leaseStatus=active"], ["ended", "leaseStatus=ended"], ["no lease", "leaseStatus=no_lease"], ["Unit in HODAN", `unitId=${inHodan}`], ["Unit in BAKARA", `unitId=${inBakara}`]]) {
+          const tenants = (await ok(app.request(actor, "GET", `/${mount}/tenants?search=Both&${query}`))).body!.data as { id: string }[];
+          if (tenants.some((t) => t.id === BOTH)) listed.push(name);
+        }
+        seen[whose] = listed.join(", ");
+      }
+      expect(seen).toEqual({ HODAN: "ended, Unit in HODAN", BAKARA: "active, Unit in BAKARA", all: "active, Unit in HODAN, Unit in BAKARA" });
+    },
+  },
+  {
     title: "a tenant who leases in two Buildings, the tenant's page: a manager is given his own Building's leases, payments and totals, an admin both",
     async run(app: SaveRouteApp) {
       await leaseInBothBuildings(app);
