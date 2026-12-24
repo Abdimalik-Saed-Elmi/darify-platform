@@ -5673,6 +5673,305 @@
       "code": "NO_TOKEN"
     }
   },
+  "admin | GET /financial/tenants/:tenantId/payment-context | a manager is refused the admin mount": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | a tenant of a Building this manager has not": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "tenant": {
+          "id": "000000000000000000002003",
+          "displayName": "bakara",
+          "contactEmail": null,
+          "contactPhone": "+252615550101"
+        },
+        "outstandingBalance": 200,
+        "openInvoices": [
+          {
+            "id": "000000000000000000007007",
+            "invoiceNumber": "T-7007",
+            "balance": 200,
+            "totalAmount": 270,
+            "dueDate": "2026-12-05T00:00:00.000Z",
+            "unitId": "000000000000000000001003"
+          }
+        ],
+        "apartments": [
+          {
+            "leaseId": "000000000000000000004003",
+            "unitId": "000000000000000000001003",
+            "unitNumber": "bakara",
+            "buildingName": "Bakara Plaza",
+            "rentAmount": 400,
+            "periodRentAmount": 400,
+            "paymentFrequency": "MONTHLY",
+            "billingPeriodMonths": 1,
+            "securityDeposit": 0,
+            "securityDepositAvailable": false,
+            "leaseStartDate": "2026-01-01",
+            "invoiceDueDay": 5,
+            "suggestedPeriodStart": "2026-12-01",
+            "suggestedPeriodEnd": "2026-12-31",
+            "suggestedDueDate": "2026-12-05"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | a tenant with a lease and open Invoices": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "tenant": {
+          "id": "000000000000000000002001",
+          "displayName": "Amina",
+          "contactEmail": null,
+          "contactPhone": "+252615550101"
+        },
+        "outstandingBalance": 1230,
+        "openInvoices": [
+          {
+            "id": "000000000000000000007001",
+            "invoiceNumber": "T-7001",
+            "balance": 740,
+            "totalAmount": 740,
+            "dueDate": "2026-12-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007005",
+            "invoiceNumber": "T-7005",
+            "balance": 390,
+            "totalAmount": 390,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007003",
+            "invoiceNumber": "T-7003",
+            "balance": 100,
+            "totalAmount": 510,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          }
+        ],
+        "apartments": [
+          {
+            "leaseId": "000000000000000000004001",
+            "unitId": "000000000000000000001001",
+            "unitNumber": "owned",
+            "buildingName": "Hodan Towers",
+            "rentAmount": 400,
+            "periodRentAmount": 400,
+            "paymentFrequency": "MONTHLY",
+            "billingPeriodMonths": 1,
+            "securityDeposit": 0,
+            "securityDepositAvailable": false,
+            "leaseStartDate": "2026-01-01",
+            "invoiceDueDay": 5,
+            "suggestedPeriodStart": "2026-12-01",
+            "suggestedPeriodEnd": "2026-12-31",
+            "suggestedDueDate": "2026-12-05"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | another Company's tenant": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | bad input: a day and a number of months that are none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "tenant": {
+          "id": "000000000000000000002001",
+          "displayName": "Amina",
+          "contactEmail": null,
+          "contactPhone": "+252615550101"
+        },
+        "outstandingBalance": 1230,
+        "openInvoices": [
+          {
+            "id": "000000000000000000007001",
+            "invoiceNumber": "T-7001",
+            "balance": 740,
+            "totalAmount": 740,
+            "dueDate": "2026-12-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007005",
+            "invoiceNumber": "T-7005",
+            "balance": 390,
+            "totalAmount": 390,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007003",
+            "invoiceNumber": "T-7003",
+            "balance": 100,
+            "totalAmount": 510,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          }
+        ],
+        "apartments": [
+          {
+            "leaseId": "000000000000000000004001",
+            "unitId": "000000000000000000001001",
+            "unitNumber": "owned",
+            "buildingName": "Hodan Towers",
+            "rentAmount": 400,
+            "periodRentAmount": 400,
+            "paymentFrequency": "MONTHLY",
+            "billingPeriodMonths": 1,
+            "securityDeposit": 0,
+            "securityDepositAvailable": false,
+            "leaseStartDate": "2026-01-01",
+            "invoiceDueDay": 5,
+            "suggestedPeriodStart": "2026-12-01",
+            "suggestedPeriodEnd": "2026-12-31",
+            "suggestedDueDate": "2026-12-05"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | bad input: a tenant that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | from a day, for three months": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "tenant": {
+          "id": "000000000000000000002001",
+          "displayName": "Amina",
+          "contactEmail": null,
+          "contactPhone": "+252615550101"
+        },
+        "outstandingBalance": 1230,
+        "openInvoices": [
+          {
+            "id": "000000000000000000007001",
+            "invoiceNumber": "T-7001",
+            "balance": 740,
+            "totalAmount": 740,
+            "dueDate": "2026-12-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007005",
+            "invoiceNumber": "T-7005",
+            "balance": 390,
+            "totalAmount": 390,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007003",
+            "invoiceNumber": "T-7003",
+            "balance": 100,
+            "totalAmount": 510,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          }
+        ],
+        "apartments": [
+          {
+            "leaseId": "000000000000000000004001",
+            "unitId": "000000000000000000001001",
+            "unitNumber": "owned",
+            "buildingName": "Hodan Towers",
+            "rentAmount": 400,
+            "periodRentAmount": 1200,
+            "paymentFrequency": "MONTHLY",
+            "billingPeriodMonths": 1,
+            "securityDeposit": 0,
+            "securityDepositAvailable": false,
+            "leaseStartDate": "2026-01-01",
+            "invoiceDueDay": 5,
+            "suggestedPeriodStart": "2026-12-01",
+            "suggestedPeriodEnd": "2026-12-31",
+            "suggestedDueDate": "2026-12-05"
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /financial/tenants/:tenantId/payment-context | the admin of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
+    }
+  },
   "admin | GET /financial/waafipay/availability | a Company with WaafiPay set up": {
     "status": 200,
     "body": {
@@ -10154,6 +10453,265 @@
       "success": false,
       "error": "Access denied. No token provided.",
       "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Tenant is not in your assigned buildings",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | a tenant of a Building this manager has not": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Tenant is not in your assigned buildings",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | a tenant with a lease and open Invoices": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "tenant": {
+          "id": "000000000000000000002001",
+          "displayName": "Amina",
+          "contactEmail": null,
+          "contactPhone": "+252615550101"
+        },
+        "outstandingBalance": 1230,
+        "openInvoices": [
+          {
+            "id": "000000000000000000007001",
+            "invoiceNumber": "T-7001",
+            "balance": 740,
+            "totalAmount": 740,
+            "dueDate": "2026-12-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007005",
+            "invoiceNumber": "T-7005",
+            "balance": 390,
+            "totalAmount": 390,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007003",
+            "invoiceNumber": "T-7003",
+            "balance": 100,
+            "totalAmount": 510,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          }
+        ],
+        "apartments": [
+          {
+            "leaseId": "000000000000000000004001",
+            "unitId": "000000000000000000001001",
+            "unitNumber": "owned",
+            "buildingName": "Hodan Towers",
+            "rentAmount": 400,
+            "periodRentAmount": 400,
+            "paymentFrequency": "MONTHLY",
+            "billingPeriodMonths": 1,
+            "securityDeposit": 0,
+            "securityDepositAvailable": false,
+            "leaseStartDate": "2026-01-01",
+            "invoiceDueDay": 5,
+            "suggestedPeriodStart": "2026-12-01",
+            "suggestedPeriodEnd": "2026-12-31",
+            "suggestedDueDate": "2026-12-05"
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | another Company's manager": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | another Company's tenant": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | bad input: a day and a number of months that are none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "tenant": {
+          "id": "000000000000000000002001",
+          "displayName": "Amina",
+          "contactEmail": null,
+          "contactPhone": "+252615550101"
+        },
+        "outstandingBalance": 1230,
+        "openInvoices": [
+          {
+            "id": "000000000000000000007001",
+            "invoiceNumber": "T-7001",
+            "balance": 740,
+            "totalAmount": 740,
+            "dueDate": "2026-12-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007005",
+            "invoiceNumber": "T-7005",
+            "balance": 390,
+            "totalAmount": 390,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007003",
+            "invoiceNumber": "T-7003",
+            "balance": 100,
+            "totalAmount": 510,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          }
+        ],
+        "apartments": [
+          {
+            "leaseId": "000000000000000000004001",
+            "unitId": "000000000000000000001001",
+            "unitNumber": "owned",
+            "buildingName": "Hodan Towers",
+            "rentAmount": 400,
+            "periodRentAmount": 400,
+            "paymentFrequency": "MONTHLY",
+            "billingPeriodMonths": 1,
+            "securityDeposit": 0,
+            "securityDepositAvailable": false,
+            "leaseStartDate": "2026-01-01",
+            "invoiceDueDay": 5,
+            "suggestedPeriodStart": "2026-12-01",
+            "suggestedPeriodEnd": "2026-12-31",
+            "suggestedDueDate": "2026-12-05"
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | bad input: a tenant that is none": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | from a day, for three months": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "tenant": {
+          "id": "000000000000000000002001",
+          "displayName": "Amina",
+          "contactEmail": null,
+          "contactPhone": "+252615550101"
+        },
+        "outstandingBalance": 1230,
+        "openInvoices": [
+          {
+            "id": "000000000000000000007001",
+            "invoiceNumber": "T-7001",
+            "balance": 740,
+            "totalAmount": 740,
+            "dueDate": "2026-12-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007005",
+            "invoiceNumber": "T-7005",
+            "balance": 390,
+            "totalAmount": 390,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          },
+          {
+            "id": "000000000000000000007003",
+            "invoiceNumber": "T-7003",
+            "balance": 100,
+            "totalAmount": 510,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "unitId": "000000000000000000001001"
+          }
+        ],
+        "apartments": [
+          {
+            "leaseId": "000000000000000000004001",
+            "unitId": "000000000000000000001001",
+            "unitNumber": "owned",
+            "buildingName": "Hodan Towers",
+            "rentAmount": 400,
+            "periodRentAmount": 1200,
+            "paymentFrequency": "MONTHLY",
+            "billingPeriodMonths": 1,
+            "securityDeposit": 0,
+            "securityDepositAvailable": false,
+            "leaseStartDate": "2026-01-01",
+            "invoiceDueDay": 5,
+            "suggestedPeriodStart": "2026-12-01",
+            "suggestedPeriodEnd": "2026-12-31",
+            "suggestedDueDate": "2026-12-05"
+          }
+        ]
+      }
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /financial/tenants/:tenantId/payment-context | the manager of a Company whose Property Management is suspended": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Tenant not found"
     }
   },
   "manager | GET /financial/waafipay/availability | a Company with WaafiPay set up": {
