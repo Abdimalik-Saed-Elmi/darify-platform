@@ -2,16 +2,14 @@ import { Router } from 'express';
 import { 
   login, 
   logout, 
-  getProfile, 
   refreshToken,
-  checkAuth,
   verifyOTP
 } from '../controller/auth/AuthController';
-import { authenticate, authenticateForAppEnrolment, optionalAuth } from '../middlewares/auth';
+import { authenticate, authenticateForAppEnrolment } from '../middlewares/auth';
 // The owner, 21 December 2026: administrators sign in with an authenticator app; anybody else may.
-import { appStatus, confirmAppSetup, startApp, switchAppOff } from '../controller/auth/AppController';
+import { confirmAppSetup, startApp, switchAppOff } from '../controller/auth/AppController';
 // Phase 6 (the owner, 15 November 2026): the invitation by which a new login sets its own password.
-import { acceptInvitationRequest, checkInvitation } from '../controller/auth/InvitationController';
+import { acceptInvitationRequest } from '../controller/auth/InvitationController';
 import rateLimit from 'express-rate-limit';
 import { getRedisClient, isRedisConnected } from '../lib/redis';
 import RedisStore from 'rate-limit-redis';
@@ -26,7 +24,11 @@ const redisClient = getRedisClient();
 const WINDOW_MS = REQUEST_WINDOW_MS;
 const MAX_ATTEMPTS = REFUSED_SIGN_INS_PER_ADDRESS;
 
-const authLimiter = rateLimit({
+/*
+ * ADR-060: THE LIMITERS OF THIS FILE ARE THE ONLY ONES. The routes NestJS took over stand behind these same instances
+ * (src/routes/nest/binders/sign-in.ts): a second one would keep a second count.
+ */
+export const authLimiter = rateLimit({
   store: redisClient && isRedisConnected()
     ? new RedisStore({
         // @ts-ignore - rate-limit-redis types may be outdated
@@ -75,7 +77,7 @@ function formatRetryAfter(seconds: number): string {
 }
 
 // Less strict rate limit for profile endpoints
-const profileLimiter = rateLimit({
+export const profileLimiter = rateLimit({
   store: redisClient && isRedisConnected()
     ? new RedisStore({
         // @ts-ignore - rate-limit-redis types may be outdated
@@ -99,7 +101,7 @@ authRouter.post('/logout', logout); // Logout can be called without auth for cli
 
 // Phase 6: both are public - the person holding the link has no login yet - and both are behind the
 // same rate limit as sign-in, because a token in a URL is exactly what a guesser would hammer.
-authRouter.get('/invitation/:token', authLimiter, checkInvitation);
+// ADR-060: GET /invitation/:token is served by NestJS (src/platform/sign-in).
 authRouter.post('/invitation/:token/accept', authLimiter, acceptInvitationRequest);
 
 /*
@@ -148,17 +150,12 @@ export const reservationLinkLimiter = rateLimit({
 // ADR-060: GET /reservation-link/:token is served by NestJS, behind this limiter (src/routes/nest/binders/reservations.ts).
 
 // Protected routes (authentication required)
-authRouter.get('/profile', authenticate, profileLimiter, getProfile);
+// ADR-060: GET /profile, GET /app and GET /check are served by NestJS (src/platform/sign-in).
 authRouter.post('/refresh', authenticate, refreshToken);
 
-// The login's own authenticator app. The first three also take the token that may only set the app up.
-authRouter.get('/app', authenticateForAppEnrolment, appStatus);
+// The login's own authenticator app. The first two also take the token that may only set the app up.
 authRouter.post('/app/start', authenticateForAppEnrolment, startApp);
 authRouter.post('/app/confirm', authenticateForAppEnrolment, confirmAppSetup);
 authRouter.post('/app/off', authenticate, switchAppOff);
-
-// Auth check endpoint - optional authentication
-// Will validate the token if present but won't fail if not
-authRouter.get('/check', optionalAuth, checkAuth);
 
 export default authRouter;
