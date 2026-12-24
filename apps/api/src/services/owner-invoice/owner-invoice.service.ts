@@ -356,6 +356,21 @@ async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string) {
   });
 }
 
+/**
+ * A manager may bill only Units of his Buildings, and only an Owner who held a Unit there on the period's first day.
+ * A line whose Unit is no live Unit of the Company is left to the caller, which refuses it as not held.
+ */
+async function assertLinesAndOwnerInScope(companyId: string, scope: string[], period: MonthPeriod, ownerId: string, lineUnitIds: string[]) {
+  const heldUnitIds = (await unitsOwnedOnFirstDay(companyId, period, [ownerId])).get(ownerId) ?? [];
+  const units = await prisma.unit.findMany({
+    where: { id: { in: [...lineUnitIds, ...heldUnitIds] }, companyId, isDeleted: false },
+    select: { id: true, buildingId: true },
+  });
+  assertInScope(scope, units.filter((u) => lineUnitIds.includes(u.id)).map((u) => u.buildingId));
+  const heldInScope = units.some((u) => heldUnitIds.includes(u.id) && !!u.buildingId && scope.includes(u.buildingId));
+  if (!heldInScope) assertInScope(scope, [null]);
+}
+
 /** Prefilled lines for "New Owner Invoice": every Unit held on the first day. */
 export async function draftOwnerInvoice(input: {
   companyId: string;
@@ -445,10 +460,19 @@ export async function createOwnerInvoice(input: {
   const problem = validateLines(input.lines);
   if (problem) throw new OwnerInvoiceError(problem);
 
+  // A manager's Buildings come first: the refusals after this one name the Owner and his Owner Invoice.
+  if (input.scope) await assertLinesAndOwnerInScope(input.companyId, input.scope, period, owner.id, input.lines.map((l) => l.unitId));
+
   const existing = await findActiveInvoiceForPeriod(owner.id, period.key);
   if (existing) {
+    // A manager is given the number only of an Owner Invoice he can see.
+    const visible =
+      !input.scope ||
+      (await prisma.ownerInvoice.count({ where: { id: existing.id, ...ownerInvoiceVisibleWhere(input.scope) } })) > 0;
     throw new OwnerInvoiceError(
-      `${owner.name} already has owner invoice ${existing.invoiceNumber} for ${period.key}`,
+      visible
+        ? `${owner.name} already has owner invoice ${existing.invoiceNumber} for ${period.key}`
+        : `${owner.name} already has an owner invoice for ${period.key}`,
       409,
       "OWNER_INVOICE_EXISTS",
     );

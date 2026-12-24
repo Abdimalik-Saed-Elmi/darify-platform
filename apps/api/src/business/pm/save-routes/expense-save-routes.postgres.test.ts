@@ -877,6 +877,45 @@ const twice = (title: string, [table, rows]: [string, number], first: number, se
 
 const MADE_NONE = /"createdCount":0/;
 const also = [
+  {
+    title: "an Owner Invoice asked for by a manager: his Buildings are checked before anything is said of the Owner or his Owner Invoice",
+    async run(app: SaveRouteApp) {
+      const OUTSIDE = "This owner invoice covers units outside your buildings";
+      // Nimco, of HODAN, also owns a second Unit, in BAKARA; her Owner Invoice of September is for that one only.
+      const second = hexId(0x1a01);
+      const at = { updated_at: day("2026-11-20") };
+      await app.insert("unit", { id: second, company_id: C, building_id: BAKARA, unit_number: "second", floor_number: 1, status: "OCCUPIED", ...at });
+      await app.insert("pm_rental_profiles", { id: second, unit_id: second, company_id: C, status: "OCCUPIED", service_charge_override: 12, ...at });
+      await app.insert("ownership", { id: second, company_id: C, unit_id: second, owner_id: NIMCO.id, person_id: NIMCO.id, start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
+      const september = { ...OWNER_DECEMBER, month: "2026-09", invoiceDate: "2026-09-02", dueDate: "2026-09-20" };
+      const billed = await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...september, lines: [{ unitId: second, rate: 12 }] }), 201);
+      const number = (billed.body!.data as { invoiceNumber: string }).invoiceNumber;
+
+      const before = await app.rows();
+      const luul = { ...OWNER_DECEMBER, ownerId: LUUL.id };
+      const asked = async (who: Actor, body: object) => {
+        const answer = await app.request(who, "POST", `/${who === ADMIN ? "admin" : "manager"}/financial/owner-invoices`, body);
+        return [answer.status, said(answer)];
+      };
+      const seen = {
+        "an Owner of the other Building, a month not billed": await asked(MANAGER, { ...luul, lines: [{ unitId: UNIT.bakara, rate: 5 }] }),
+        "the same Owner, a month billed already": await asked(MANAGER, { ...luul, month: "2026-11", lines: [{ unitId: UNIT.bakara, rate: 5 }] }),
+        "the same Owner and month, with a Unit of his own Building": await asked(MANAGER, { ...luul, month: "2026-11" }),
+        "the same Owner, a month not billed, with a Unit of his own Building": await asked(MANAGER, luul),
+        "his own Building's Owner, billed that month for the other Building": await asked(MANAGER, september),
+        "the admin, a month billed already": await asked(ADMIN, september),
+      };
+      expect(seen).toEqual({
+        "an Owner of the other Building, a month not billed": [403, OUTSIDE],
+        "the same Owner, a month billed already": [403, OUTSIDE],
+        "the same Owner and month, with a Unit of his own Building": [403, OUTSIDE],
+        "the same Owner, a month not billed, with a Unit of his own Building": [403, OUTSIDE],
+        "his own Building's Owner, billed that month for the other Building": [409, "Nimco already has an owner invoice for 2026-09"],
+        "the admin, a month billed already": [409, `Nimco already has owner invoice ${number} for 2026-09`],
+      });
+      expect(changesOf(before, await app.rows()).owner_invoice).toBeUndefined();
+    },
+  },
   changedBack("another amount", EXPENSE.plain, { amount: 30.25 }, { amount: 45.5 }, async (changes, app) => {
     expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 15.25]]);
     expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 30.25", "Cash & Bank -30.25"] });
