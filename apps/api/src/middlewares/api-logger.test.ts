@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { NextFunction, Request, Response } from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 
 /**
  * THE REQUEST LOGGER WRITES NO SECRET OF THE AUTHENTICATOR APP. With API logging on, it logs each request's body and
@@ -8,8 +8,9 @@ import type { NextFunction, Request, Response } from "express";
  * [REDACTED], whatever the case of its name, at any depth.
  */
 const logged = vi.hoisted(() => [] as unknown[]);
+const lines = vi.hoisted(() => [] as string[]);
 vi.mock("../lib/logger", () => ({
-  default: { info: () => undefined, success: () => undefined, debug: (_m: string, o: unknown) => logged.push(o), warn: (_m: string, o: unknown) => logged.push(o), error: (_m: string, o: unknown) => logged.push(o) },
+  default: { info: () => undefined, success: () => undefined, debug: (m: string, o: unknown) => (lines.push(m), logged.push(o)), warn: (m: string, o: unknown) => (lines.push(m), logged.push(o)), error: (m: string, o: unknown) => (lines.push(m), logged.push(o)) },
 }));
 
 import { apiLogger, redactUrl } from "./api-logger";
@@ -177,7 +178,7 @@ describe("query values that are secrets", () => {
     try {
       await new Promise((done) => server.once("listening", done));
       const at = `http://127.0.0.1:${(server.address() as { port: number }).port}/no-such-route`;
-      for (const query of [`?${new URLSearchParams({ ...SECRET_QUERY, ...PLAIN_QUERY })}`, "?%74oken=tok-7&TOKEN=tok-8&token[]=tok-9", "?page=2&bad=%E0%A4%A", ""]) {
+      for (const query of [`?${new URLSearchParams({ ...SECRET_QUERY, ...PLAIN_QUERY })}`, "?%74oken=tok-7&TOKEN=tok-8&token[]=tok-9", "?page=2&bad=%E0%A4%A", "", "/auth/invitation/inv-tok-1/accept?page=2"]) {
         await (await fetch(at + query)).text();
       }
     } finally {
@@ -190,6 +191,71 @@ describe("query values that are secrets", () => {
       "/no-such-route?%74oken=[redacted]&TOKEN=[redacted]&token[]=[redacted]",
       "/no-such-route?page=2&bad=%E0%A4%A",
       "/no-such-route",
+      "/no-such-route/auth/invitation/[redacted]/accept?page=2",
     ]);
   }, 240_000); // it loads the whole app
+});
+
+describe("an address whose path carries a token: an invitation, a reservation link", () => {
+  beforeEach(() => {
+    logged.length = 0;
+    lines.length = 0;
+    vi.stubEnv("ENABLE_API_LOGGING", "true");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("redactUrl writes [redacted] in place of the token, and the rest of the address as it is", () => {
+    expect(redactUrl("/api/v1/auth/invitation/inv-tok-1")).toBe("/api/v1/auth/invitation/[redacted]");
+    expect(redactUrl("/api/v1/auth/invitation/inv-tok-1/accept?page=2&token=tok-1")).toBe("/api/v1/auth/invitation/[redacted]/accept?page=2&token=[redacted]");
+    expect(redactUrl("/API/v1/Auth/Reservation-Link/res-tok-2")).toBe("/API/v1/Auth/Reservation-Link/[redacted]"); // Express reads a path in any case
+    for (const plain of ["/api/v1/auth/invitation", "/api/v1/auth/invitation/", "/api/v1/auth/login", "/api/v1/admin/invitations/abc", "/x?back=/auth/invitation/abc"]) expect(redactUrl(plain)).toBe(plain);
+  });
+
+  it("apiLogger writes no token of a path: not in the request's line, the answer's lines, or an address the answer carries", () => {
+    const path = "/api/v1/auth/invitation/inv-tok-1/accept";
+    const req = { method: "POST", path, query: {}, ip: "127.0.0.1", headers: {}, body: { name: "Deqa" } } as unknown as Request;
+    const res = { statusCode: 404, json: (b: unknown) => b, send: (b: unknown) => b } as unknown as Response;
+    apiLogger(req, res, (() => undefined) as NextFunction);
+    res.json({ error: "Route not found", path });
+    res.send("Not found");
+    const text = JSON.stringify([lines, logged]);
+    expect(text).not.toContain("inv-tok-1");
+    expect(lines).toEqual(["[API Request] POST /api/v1/auth/invitation/[redacted]/accept", "[API Response] POST /api/v1/auth/invitation/[redacted]/accept 404", "[API Response] POST /api/v1/auth/invitation/[redacted]/accept 404"]);
+    expect(logged.map((line) => (line as { path: string }).path)).toEqual(Array(3).fill("/api/v1/auth/invitation/[redacted]/accept"));
+    expect((logged[1] as { response: unknown }).response).toEqual({ error: "Route not found", path: "/api/v1/auth/invitation/[redacted]/accept" });
+    expect(req.path).toBe(path); // the handler still reads the real one
+  });
+
+  it("on a real Express mount, the answer's lines write the whole path too, with no token", async () => {
+    // Inside a mounted router Express shortens req.path to what follows the mount: the logger keeps the path it met first.
+    const auth = express.Router();
+    auth.post("/invitation/:token/accept", (_req, res) => void res.status(400).json({ success: false }));
+    auth.get("/invitation/:token", (_req, res) => void res.status(404).send("no such invitation"));
+    const server = express().use(apiLogger).use("/api/v1/auth", auth).listen(0, "127.0.0.1");
+    try {
+      await new Promise((done) => server.once("listening", done));
+      const at = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/v1/auth/invitation`;
+      await (await fetch(`${at}/inv-tok-1/accept`, { method: "POST" })).text();
+      await (await fetch(`${at}/inv-tok-2`)).text();
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
+    expect(JSON.stringify([lines, logged])).not.toContain("inv-tok-");
+    expect([...new Set(lines)]).toEqual([
+      "[API Request] POST /api/v1/auth/invitation/[redacted]/accept",
+      "[API Response] POST /api/v1/auth/invitation/[redacted]/accept 400",
+      "[API Request] GET /api/v1/auth/invitation/[redacted]",
+      "[API Response] GET /api/v1/auth/invitation/[redacted] 404",
+    ]);
+    expect([...new Set(logged.map((line) => (line as { path: string }).path))]).toEqual(["/api/v1/auth/invitation/[redacted]/accept", "/api/v1/auth/invitation/[redacted]"]);
+  });
+
+  it("redactUrl reads a doubled slash as Express does, a code written in escapes of more than one byte, and a one-time code under a list name", () => {
+    expect(redactUrl("/api/v1/auth//invitation/inv-tok-1")).toBe("/api/v1/auth//invitation/[redacted]");
+    expect(redactUrl("/api/v1/auth/reservation-link//res-tok-2?page=2")).toBe("/api/v1/auth/reservation-link//[redacted]?page=2");
+    expect(redactUrl("/p?code=%C2%A0573914&page=2")).toBe("/p?code=[redacted]&page=2");
+    expect(redactUrl("/p?code=573%E2%80%AF914")).toBe("/p?code=[redacted]");
+    expect(redactUrl("/p?otp[0]=1234&code[0]=573914&otp[]a=77&code[0]=NOT_FOUND")).toBe("/p?otp[0]=[redacted]&code[0]=[redacted]&otp[]a=[redacted]&code[0]=NOT_FOUND");
+    for (const plain of ["/p?bad=%E0%A4%A&%zz=1&name=%C3%A9", "/p?codes=573914&encode=1"]) expect(redactUrl(plain)).toBe(plain);
+  });
 });

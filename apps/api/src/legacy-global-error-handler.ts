@@ -23,8 +23,10 @@ export function createLegacyGlobalErrorHandler(whitelist: ReadonlyArray<string |
       res.header("Access-Control-Allow-Credentials", "true");
     }
 
-    logger.error("Unhandled error:", err.message);
-    if (process.env.NODE_ENV === "development") {
+    // A part of the path that cannot be decoded may be a token, an invitation's: the log says what failed, not the part.
+    const undecodable = typeof err?.message === "string" && err.message.startsWith("Failed to decode param");
+    logger.error("Unhandled error:", undecodable ? "Failed to decode param" : err.message);
+    if (process.env.NODE_ENV === "development" && !undecodable) {
       logger.debug("Error stack:", err.stack);
     }
     res.status(500).json({
