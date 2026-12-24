@@ -1,6 +1,5 @@
 import { Request as ExpressRequest, Response } from "express";
 // ----- brief 9 SW -----
-import { hiddenSmsRelatedEntityTypes, optionalFieldNotIn } from "@/platform/access/hidden-traces";
 // ----- end brief 9 SW -----
 import type { Prisma } from "@prisma/client";
 import { SmsMessageSource } from "@prisma/client";
@@ -174,22 +173,16 @@ export const listSmsMessages = async (req: Request, res: Response) => {
     const { page = 1, limit = 25, status, batchId } = parsed.data;
     const skip = (page - 1) * limit;
 
-    // ----- brief 9 SW ----- a Module the Company may not read leaves no trace in its SMS log
-    const hiddenRelated = await hiddenSmsRelatedEntityTypes(companyId);
-    // ----- end brief 9 SW -----
     const where: Prisma.SmsMessageWhereInput = {
-      companyId,
       ...(status ? { status } : {}),
       ...(batchId ? { batchId } : {}),
-      // ----- brief 9 SW -----
-      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", hiddenRelated, "SmsMessage")] } : {}),
-      // ----- end brief 9 SW -----
+      AND: [
+        // Brief 9 SW: a Module the Company may not read leaves no trace in its SMS log.
+        (await visibleSmsWhere(companyId)).messages,
+        // Round 10 H2: a building manager reads only the messages of their Buildings (service-layer scope).
+        ...(req.managerScope ? [managerScopedSmsWhere(req.managerScope.buildingIds)] : []),
+      ],
     };
-    // Round 10 H2: a building manager reads only the messages of their Buildings (service-layer scope).
-    if (req.managerScope) {
-      const ands = Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : [];
-      where.AND = [...ands, managerScopedSmsWhere(req.managerScope.buildingIds)];
-    }
 
     const [rows, total] = await Promise.all([
       prisma.smsMessage.findMany({

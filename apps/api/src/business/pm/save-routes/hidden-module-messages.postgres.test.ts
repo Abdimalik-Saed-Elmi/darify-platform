@@ -1,7 +1,8 @@
 /**
- * THE MESSAGES OF A MODULE THAT IS SWITCHED OFF ARE IN NO LIST OF A COMPANY'S SMS, ON A REAL POSTGRESQL, through the real gateway:
- * the communication monitor, the list of batches, the analytics, a manager's summary, the alerts and the reports, as the list
- * of messages has it. Switched on again, they are all there.
+ * THE MESSAGES OF A MODULE THAT IS SWITCHED OFF ARE LEFT OUT, ON A REAL POSTGRESQL, through the real gateway, of these reads: the
+ * administrator's communication monitor and alerts; the SMS messages, batches and analytics of the administrator and of a manager;
+ * a manager's communication summary; and four SMS reports (delivery, failed, by Building, export) of both. Switched on again, they
+ * are all there.
  *
  * The rows are src/test-support/reports-and-portals-seed.ts and, of the association Module, a levy reminder that failed, a batch of
  * two reminders to Hodan, and a batch of Hodan that holds one reminder and one message of property management.
@@ -35,7 +36,7 @@ async function withLevyReminders(app: SaveRouteApp): Promise<void> {
   }
 }
 
-/** Every other read that lists or counts the messages of a Company, the last quarter where it takes days. */
+/** The reads that are compared whole, over the last quarter where they take days. */
 const QUARTER = "from=2026-10-01&to=2026-12-31";
 const REPORTS = ["sms-delivery", "sms-failed", "sms-by-building", "sms-export"];
 const READS: Array<[string, Actor]> = [
@@ -113,14 +114,17 @@ proveSaveRoutes({
         for (let n = 0; n < 5; n++) {
           await app.insert("sms_message", { id: hexId(0x9440 + n), company_id: C, building_id: HODAN, created_by_id: ADMIN.id, related_entity_type: "ASSOC_ASSOCIATION", status: "FAILED", to_phone: "252615550100", body: "Your levy is due", sender_id: "HAMAR", source: "AUTOMATION", created_at: day("2026-12-08") });
         }
-        const answer = async () => (await app.request(actor, "GET", path)).text;
+        const answer = async () => {
+          const { status, text } = await app.request(actor, "GET", path);
+          expect(status, text).toBe(200);
+          return text;
+        };
         const off = await answer();
         await switchOn(app);
         const on = await answer();
         await app.raw.$executeRawUnsafe(`DELETE FROM sms_message WHERE related_entity_type = 'ASSOC_ASSOCIATION'`);
         await app.raw.$executeRawUnsafe(`DELETE FROM sms_batch WHERE id = '${OF_LEVIES}'`);
         const never = await answer();
-        expect((await app.request(actor, "GET", path)).status).toBe(200);
         expect(on).not.toBe(never);
         expect(off).toBe(never);
       },
