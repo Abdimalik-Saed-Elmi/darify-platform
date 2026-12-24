@@ -771,6 +771,8 @@ const also = [
         ["POST", `/global/settings/email-templates/${bad}/activate`],
         ["POST", `/global/settings/email-templates/${bad}/restore-default`],
         ["DELETE", `/global/settings/email-templates/${bad}`],
+        ["POST", `/global/companies/${bad}/assign-plan`, () => ({ planId: PLAN.growth })],
+        ["POST", `/global/companies/${bad}/extend-membership`],
       ];
       const changes = await changesOfRun(app, async () => {
         for (const [method, url, body] of writes) {
@@ -1163,6 +1165,17 @@ const also = [
     },
   },
   {
+    title: "GET /global/companies/billing/settings where no settings row exists: the read makes one, with the defaults, once",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`DELETE FROM platform_integration_settings`);
+      const changes = await changesOfRun(app, async () => {
+        for (let read = 0; read < 2; read++) expect((await ok(app.request(PLATFORM, "GET", "/global/companies/billing/settings"))).body).toEqual({ success: true, data: { autoDisableOnExpiry: false, expiringSoonDays: 5 } });
+      });
+      expect(Object.keys(changes)).toEqual(["platform_integration_settings"]);
+      expect(changes.platform_integration_settings.added).toEqual([expect.objectContaining({ auto_disable_on_expiry: false, expiring_soon_days: 5, resend_api_key_encrypted: null })]);
+    },
+  },
+  {
     title: "GET /admin/settings/company-profile/timezones: every Company's admin is given the one list, whatever the query says",
     async run(app: SaveRouteApp) {
       const { companyTimeZoneOptions } = await import("@/platform/company-time-zone");
@@ -1349,6 +1362,8 @@ const reads: ReadRouteCase[] = [
   },
   { route: "GET /settings/system", mounts: ["global"], asks: [{ why: "the fixed settings" }, { why: "bad input: a section that is none changes nothing", query: "section=none" }, ...PLATFORM_REFUSED] },
   { route: "GET /settings/export", mounts: ["global"], asks: [{ why: "the fixed settings, as a file" }, ...PLATFORM_REFUSED] },
+  // The platform's billing settings. Where no settings row exists yet the read makes it: `also` asks it.
+  { route: "GET /companies/billing/settings", mounts: ["global"], asks: [{ why: "as they are saved" }, { why: "bad input: a query it does not read", query: "expiringSoonDays=none" }, ...PLATFORM_REFUSED] },
   // Its answer holds the process's own uptime and memory: `also` asks it.
   { route: "GET /settings/health", mounts: ["global"], asks: PLATFORM_REFUSED },
   {
