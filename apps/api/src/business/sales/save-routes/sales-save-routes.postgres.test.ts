@@ -554,6 +554,10 @@ const also = [
         expect(await asked(null), route).toEqual([401, "Access denied. No token provided."]);
       }
       expect(changesOf(before, await app.rows())).toEqual({});
+      // Nor is a paper of a type the upload does not take.
+      const exe = await app.request(ADMIN, "POST", `/admin/sales/deals/${DEAL.closing}/documents`, new Upload({ kind: "OTHER" }, { ...SIGNED, name: "a.exe", type: "application/x-msdownload" }));
+      expect([exe.status, said(exe)]).toEqual([500, "Something went wrong!"]);
+      expect(changesOf(before, await app.rows())).toEqual({});
       expect(app.stored).toEqual([]);
     },
   },
