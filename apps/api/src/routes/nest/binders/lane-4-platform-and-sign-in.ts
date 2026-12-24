@@ -4,6 +4,8 @@ import { alarmsBinder } from "./alarms";
 import { auditLogBinder } from "./audit-log";
 import { automationBinder } from "./automation";
 import { companiesBinder } from "./companies";
+import { platformSettingsBinder } from "./platform-settings";
+import { platformUsersBinder } from "./platform-users";
 import { companyUsersBinder } from "./company-users";
 import { moduleAccessBinder } from "./module-access";
 
@@ -19,4 +21,6 @@ export const LANE_4_BINDERS: readonly AreaBinder[] = [
   adminSettingsBinder, // the last of /admin/settings: profile, automation, lease terms, WaafiPay
   companyUsersBinder, // a Company's users, on the admin and the manager mount
   companiesBinder, // platform staff's Companies, global mount only
+  platformUsersBinder, // platform staff's logins, global mount only
+  platformSettingsBinder, // Module switches, system settings and e-mail templates, global mount only
 ];

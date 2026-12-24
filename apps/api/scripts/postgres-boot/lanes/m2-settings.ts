@@ -8,9 +8,7 @@
 import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { authorize } from "@/middlewares/auth";
-import { exportSystemConfig, getSystemHealth, getSystemSettings } from "@/controller/global/settings/SettingsController";
 import integrationSettingsRoutes from "@/routes/global/integrationSettingsRoutes";
-import emailTemplatesRoutes from "@/routes/global/email-templates.Routes";
 
 /**
  * #233: the six utility/settings reads are served by NestJS (src/business/utility/portal-settings, through
@@ -23,22 +21,21 @@ export const ported = [
   "GET /api/v1/utility/settings/whatsapp",
   "GET /api/v1/utility/settings/pdf",
   "GET /api/v1/utility/settings/pdf/context",
+  // ADR-060: the platform's system settings and e-mail templates (src/platform/platform-settings).
+  "GET /api/v1/global/settings/system",
+  "GET /api/v1/global/settings/health",
+  "GET /api/v1/global/settings/export",
+  "GET /api/v1/global/settings/email-templates",
+  "GET /api/v1/global/settings/email-templates/:id",
 ] as const;
 
 export function mount(app: Express): void {
   // ---- routes/global/index.ts: authenticate (harness), authorize(GLOBAL_ADMIN), then the mounts
-  // in that file's own order - /settings first, then /settings/integrations, /settings/email-templates.
+  // in that file's own order - /settings's own sign-in step first, then /settings/integrations. The rest is NestJS's (`ported`).
   const global = Router();
   global.use(authorize(UserRole.GLOBAL_ADMIN));
-  const settings = Router();
-  // settingsRoutes.ts:14-15 - its own authenticate (harness) and authorize(GLOBAL_ADMIN).
-  settings.use(authorize(UserRole.GLOBAL_ADMIN));
-  settings.get("/system", getSystemSettings);
-  settings.get("/health", getSystemHealth);
-  settings.get("/export", exportSystemConfig);
-  global.use("/settings", settings);
+  global.use("/settings", authorize(UserRole.GLOBAL_ADMIN));
   global.use("/settings/integrations", integrationSettingsRoutes);
-  global.use("/settings/email-templates", emailTemplatesRoutes);
   app.use("/api/v1/global", global);
 
   // #233: routes/utility/index.ts's /settings reads are served by NestJS; see `ported`.

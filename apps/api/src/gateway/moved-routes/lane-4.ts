@@ -65,4 +65,31 @@ export const LANE_4_MOVED: readonly string[] = [
   "GET /api/v1/global/company/analytics",
   "GET /api/v1/global/company/branches/:id",
   "PUT /api/v1/global/company/branches/:id",
+  // Platform staff's logins, every /user route of src/routes/global/index.ts.
+  "POST /api/v1/global/user/setup",
+  "GET /api/v1/global/user/get",
+  "GET /api/v1/global/user/get-by-id/:id",
+  "PUT /api/v1/global/user/update/:id",
+  "DELETE /api/v1/global/user/delete/:id",
+  "POST /api/v1/global/user/unlock/:id",
+  "POST /api/v1/global/user/reset-app/:id",
+  "POST /api/v1/global/user/invite/:id",
+  // A Company's Module switches, every route of src/routes/global/entitlementRoutes.ts (deleted).
+  "GET /api/v1/global/entitlements/companies/:companyId",
+  "PUT /api/v1/global/entitlements/companies/:companyId/:capability",
+  // The platform's system settings, every route of src/routes/global/settingsRoutes.ts (deleted).
+  "GET /api/v1/global/settings/system",
+  "PUT /api/v1/global/settings/system",
+  "GET /api/v1/global/settings/health",
+  "GET /api/v1/global/settings/export",
+  // The platform's e-mail templates, every route of src/routes/global/email-templates.Routes.ts (deleted).
+  "GET /api/v1/global/settings/email-templates",
+  "POST /api/v1/global/settings/email-templates/preview",
+  "POST /api/v1/global/settings/email-templates/test",
+  "POST /api/v1/global/settings/email-templates",
+  "GET /api/v1/global/settings/email-templates/:id",
+  "PUT /api/v1/global/settings/email-templates/:id",
+  "POST /api/v1/global/settings/email-templates/:id/activate",
+  "POST /api/v1/global/settings/email-templates/:id/restore-default",
+  "DELETE /api/v1/global/settings/email-templates/:id",
 ];
