@@ -106,7 +106,7 @@ const C = "665f0000000000000000c001";
 const BUILDING = "665f0000000000000000b001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
-const ALLOWANCE = "665f0000000000000000e0f3";
+const PAYROLL = "665f0000000000000000e0f3";
 
 function fresh() {
   h.db = new FakePrisma({ schema: true });
@@ -629,15 +629,15 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   // #108: and every unit route, POST /units/bulk-assign-type among them (units-handover.test.ts), so the
   // fall-through write was the stock router's PATCH /units-of-measure/:unitId; #189 moved every reference-list route to
   // NestJS (reference-lists-handover.test.ts), so it was HRM's DELETE /hrm/designations/:designationId; #214 moved HRM's
-  // designations and staff to NestJS (hr-people-handover.test.ts), so it is HRM's DELETE /hrm/allowances/:allowanceId, an
-  // Express write that stays there (HRM's money: Phase 2 leaves it on Express).
-  it("a write: DELETE /admin/hrm/allowances/:allowanceId answers identically and leaves identical rows", async () => {
-    const r = { method: "DELETE", path: `/api/v1/admin/hrm/allowances/${ALLOWANCE}`, headers: { "x-test-user": JSON.stringify(ADMIN) } };
+  // designations and staff to NestJS (hr-people-handover.test.ts), so it was HRM's DELETE /hrm/allowances/:allowanceId;
+  // ADR-060 moved that too, so it is HRM's DELETE /hrm/payrolls/:payrollId, still on Express.
+  it("a write: DELETE /admin/hrm/payrolls/:payrollId answers identically and leaves identical rows", async () => {
+    const r = { method: "DELETE", path: `/api/v1/admin/hrm/payrolls/${PAYROLL}`, headers: { "x-test-user": JSON.stringify(ADMIN) } };
     const seeded = () => {
       fresh();
-      h.db.seed("allowance", { id: ALLOWANCE, companyId: C, name: "Transport", code: null, type: "FIXED_AMOUNT", amount: 25, isTaxable: false, description: null, isActive: true, isDeleted: false });
+      h.db.seed("payroll", { id: PAYROLL, companyId: C, year: 2026, month: 11, status: "DRAFT", isDeleted: false });
     };
-    const rows = async () => ({ allowances: await h.db.asGlobalClient.allowance.findMany({}) });
+    const rows = async () => ({ payrolls: await h.db.asGlobalClient.payroll.findMany({}) });
     seeded();
     const before = await send(arms.before, r);
     const rowsBefore = await rows();
@@ -646,7 +646,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     const rowsAfter = await rows();
     expect(comparable(after)).toEqual(comparable(before));
     expect(before.status).toBe(200);
-    expect(rowsBefore.allowances[0]).toMatchObject({ isDeleted: true, isActive: false });
+    expect(rowsBefore.payrolls[0]).toMatchObject({ isDeleted: true, status: "CANCELLED" });
     expect(rowsAfter).toEqual(rowsBefore);
   });
 

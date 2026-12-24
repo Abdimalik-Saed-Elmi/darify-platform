@@ -26,8 +26,8 @@ export const hrPeopleRoutes = (): BoundRoute[] => [
  *   admin    adminRoutes.use("/hrm", hrmRoutes)                                  (src/routes/admin/index.ts)
  *
  * so each route's chain is the admin mount's guards. The ROUTER's layer decoded :designationId and :employeeId, after
- * those guards (there is no gate between them), so an undecodable one meets the admin chain alone. The rest of the
- * router - allowances, deductions, salary structures, advances, payrolls, payslips - is money and stays on Express.
+ * those guards (there is no gate between them), so an undecodable one meets the admin chain alone. Allowances,
+ * deductions, salary structures and advances are ./salary-setup.ts's (ADR-060); payrolls and payslips stay on Express.
  */
 export const hrPeopleBinder: AreaBinder = {
   area: "P2-17 hr people",

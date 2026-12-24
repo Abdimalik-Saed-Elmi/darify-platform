@@ -34,6 +34,15 @@ export const ported = [
   // ADR-060: a Building's logins (BranchUsers.Routes.ts is deleted).
   "GET /api/v1/admin/branches/:branchId/users",
   "GET /api/v1/admin/branches/:branchId/users/:userId",
+  // ADR-060: allowances, deductions, salary structures and advances (src/business/hr/salary-setup).
+  "GET /api/v1/admin/hrm/allowances",
+  "GET /api/v1/admin/hrm/allowances/:allowanceId",
+  "GET /api/v1/admin/hrm/deductions",
+  "GET /api/v1/admin/hrm/deductions/:deductionId",
+  "GET /api/v1/admin/hrm/salary-structures",
+  "GET /api/v1/admin/hrm/salary-structures/:structureId",
+  "GET /api/v1/admin/hrm/advances",
+  "GET /api/v1/admin/hrm/advances/:advanceId",
 ] as const;
 
 export function mount(app: Express): void {
