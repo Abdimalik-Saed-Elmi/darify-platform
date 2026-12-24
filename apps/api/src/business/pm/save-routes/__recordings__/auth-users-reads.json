@@ -2475,6 +2475,278 @@
       }
     }
   },
+  "global | GET /settings/integrations/email | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/integrations/email | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/integrations/email | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/integrations/email | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/integrations/email | as they are saved": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "scope": "platform",
+        "provider": "resend",
+        "configured": true,
+        "fromEmail": "platform@example.test",
+        "fromName": "Platform",
+        "hasApiKey": true,
+        "emailLastVerifiedAt": null,
+        "domainHint": "Verify your sending domain in the Resend dashboard before using a custom From address."
+      }
+    }
+  },
+  "global | GET /settings/integrations/email | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "scope": "platform",
+        "provider": "resend",
+        "configured": true,
+        "fromEmail": "platform@example.test",
+        "fromName": "Platform",
+        "hasApiKey": true,
+        "emailLastVerifiedAt": null,
+        "domainHint": "Verify your sending domain in the Resend dashboard before using a custom From address."
+      }
+    }
+  },
+  "global | GET /settings/integrations/email | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/integrations/sms | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/integrations/sms | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/integrations/sms | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/integrations/sms | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/integrations/sms | as they are saved": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "scope": "platform",
+        "configured": true,
+        "cryptoConfigured": true,
+        "username": "platform",
+        "senderId": "PLATFORM",
+        "hasPassword": true,
+        "lastVerifiedAt": null
+      }
+    }
+  },
+  "global | GET /settings/integrations/sms | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "scope": "platform",
+        "configured": true,
+        "cryptoConfigured": true,
+        "username": "platform",
+        "senderId": "PLATFORM",
+        "hasPassword": true,
+        "lastVerifiedAt": null
+      }
+    }
+  },
+  "global | GET /settings/integrations/sms | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/integrations/whatsapp | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/integrations/whatsapp | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/integrations/whatsapp | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/integrations/whatsapp | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/integrations/whatsapp | as they are saved": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "scope": "platform",
+        "connectionMode": "web",
+        "configured": true,
+        "enabled": false,
+        "webStatus": "ready",
+        "linkedPhone": "252610000221",
+        "linkedPushName": null,
+        "lastConnectedAt": null,
+        "phoneNumberId": null,
+        "businessAccountId": null,
+        "hasAccessToken": false,
+        "webhookVerifyToken": null,
+        "lastVerifiedAt": null
+      }
+    }
+  },
+  "global | GET /settings/integrations/whatsapp | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "scope": "platform",
+        "connectionMode": "web",
+        "configured": true,
+        "enabled": false,
+        "webStatus": "ready",
+        "linkedPhone": "252610000221",
+        "linkedPushName": null,
+        "lastConnectedAt": null,
+        "phoneNumberId": null,
+        "businessAccountId": null,
+        "hasAccessToken": false,
+        "webhookVerifyToken": null,
+        "lastVerifiedAt": null
+      }
+    }
+  },
+  "global | GET /settings/integrations/whatsapp | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
   "global | GET /user/get | a Company's admin is refused": {
     "status": 403,
     "body": {

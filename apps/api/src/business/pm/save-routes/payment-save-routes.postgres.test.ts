@@ -12,6 +12,7 @@
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
 import { createHmac } from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { inspect } from "node:util";
 import { expect, vi } from "vitest";
@@ -1772,6 +1773,68 @@ const also = [
     },
   },
   {
+    // Not a recorded read either, for the same reason; who is refused it is recorded (`reads`).
+    title: "GET /global/settings/integrations/waafipay: platform staff read the platform's settings, and no API key",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      // Not vi.stubEnv: undoing it would undo the harness's own settings too.
+      const kept = process.env.API_PUBLIC_URL;
+      process.env.API_PUBLIC_URL = "https://api.example.test/";
+      try {
+        const answer = await app.request(PLATFORM, "GET", "/global/settings/integrations/waafipay");
+        expect({ status: answer.status, body: answer.body }).toEqual({
+          status: 200,
+          body: {
+            success: true,
+            data: {
+              scope: "platform", configured: true, cryptoConfigured: true, waafiEnabled: true, merchantUid: "M-P", apiUserId: "user-p", hasApiKey: true, environment: "SANDBOX", apiUrl: app.waafi.url, webhookSecret: CALLBACK.platform,
+              webhookUrlHint: `https://api.example.test/api/v1/webhooks/waafipay/platform?token=${CALLBACK.platform}`, lastVerifiedAt: null,
+            },
+          },
+        });
+        for (const key of [API_KEY, CALLBACK.signing]) expect(answer.text).not.toContain(key);
+      } finally {
+        if (kept === undefined) delete process.env.API_PUBLIC_URL;
+        else process.env.API_PUBLIC_URL = kept;
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "the platform's WaafiPay and WhatsApp settings: every other role and nobody signed in are refused each route, and no read a Company's admin can ask gives a value of theirs",
+    async run(app: SaveRouteApp) {
+      const verify = "verify-token-of-the-platform";
+      await app.raw.$executeRawUnsafe(`UPDATE platform_integration_settings SET whatsapp_webhook_verify_token = '${verify}'`);
+      const at = "/global/settings/integrations";
+      const platforms = [CALLBACK.platform, verify, "M-P", "user-p"];
+      const before = await app.rows();
+      for (const [method, path] of [["GET", "/waafipay"], ["PUT", "/waafipay"], ["POST", "/waafipay/test"], ["GET", "/whatsapp"], ["PUT", "/whatsapp"], ["POST", "/whatsapp/web/connect"], ["POST", "/whatsapp/web/disconnect"]] as const) {
+        const body = method === "GET" ? undefined : { enabled: true, merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key" };
+        for (const who of [ADMIN, MANAGER, AMINA, OWNER, null]) {
+          const answer = await ok(app.request(who, method, `${at}${path}`, body), who ? 403 : 401);
+          expect(answer.body, `${method} ${path}`).toMatchObject(who ? { error: "Access denied. Insufficient permissions." } : { code: "NO_TOKEN" });
+          for (const value of platforms) expect(answer.text, `${method} ${path}`).not.toContain(value);
+        }
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+      expect(app.waafi.asked).toEqual([]);
+      // Platform staff are given them, so an answer that held one would be seen below.
+      expect((await ok(app.request(PLATFORM, "GET", `${at}/whatsapp`))).text).toContain(verify);
+
+      // Every read of the application that names no record, asked by the Company's admin.
+      const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../../scripts/m2/route-inventory.json"), "utf8")) as { nestServed: Array<{ route: string }>; groups: Array<{ paths: string[] }> };
+      const asked = [...new Set([...inventory.nestServed.map((r) => r.route), ...inventory.groups.flatMap((g) => g.paths)])].filter((r) => /^GET \/api\/v1\/(?!webhooks\/)[^:]+$/.test(r));
+      expect(asked).toEqual(expect.arrayContaining(["GET /api/v1/admin/settings/waafipay", "GET /api/v1/admin/settings/whatsapp", "GET /api/v1/admin/buildings"]));
+      let answered = 0;
+      for (const route of asked) {
+        const answer = await app.request(ADMIN, "GET", route.slice("GET /api/v1".length));
+        if (answer.status === 200) answered++;
+        for (const value of platforms) expect(answer.text, route).not.toContain(value);
+      }
+      expect(answered).toBeGreaterThan(50);
+    },
+  },
+  {
     title: "saving and testing the WaafiPay settings writes no key to a log",
     async run(app: SaveRouteApp) {
       const lines: string[] = [];
@@ -1865,6 +1928,8 @@ const PLATFORM_PAYMENTS: ReadAsk[] = [
   ...NOT_PLATFORM,
 ];
 const reads: ReadRouteCase[] = [
+  // What platform staff are answered holds the stand-in's address, whose port changes on every run: `also`.
+  { route: "GET /settings/integrations/waafipay", mounts: ["global"], asks: NOT_PLATFORM },
   {
     // An attempt already settled, so no ask changes a table. What a read of an open attempt settles, and that nobody else's read does: `also`.
     route: "GET /financial/invoices/:invoiceId/waafi-status/:referenceId",
