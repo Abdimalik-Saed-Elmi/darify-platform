@@ -8,10 +8,6 @@ import { UserRole } from "@prisma/client";
 import posRoutes from "./pos/Pos.Routes";
 
 
-import chatRoutes from "./chat/Chat.Routes";
-import smsAdminRoutes from "./sms/SmsAdmin.Routes";
-import communicationAdminRoutes from "./communication/CommunicationAdmin.Routes";
-import outboundMessageRoutes from "./message/OutboundMessage.Routes";
 import financialRoutes from "./financial/Financial.Routes";
 import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
@@ -100,9 +96,7 @@ adminRoutes.use("/associations", associationStatementRoutes);
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #163: /maintenance-requests is served by NestJS (src/routes/nest/ported-routes.ts), every route of it, behind
 // the same requirePmForWrites("/maintenance-requests").
-adminRoutes.use("/sms", smsAdminRoutes);
-adminRoutes.use("/messages", outboundMessageRoutes);
-adminRoutes.use("/communication", communicationAdminRoutes);
+// ADR-060: /sms, /messages, /communication and /chat are served by NestJS (src/platform/messaging), every route of them.
 // #108: /units (UnitCompany.Routes.ts) is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 
 // Association Management (brief 8 B), behind its Module switch (requireModule in the router).
@@ -124,7 +118,6 @@ adminRoutes.use("/associations", associationRoutes);
 // #163: /branches/:branchId/maintenance-requests (the legacy alias) is served by NestJS, every route of it, behind the same pm write gate.
 
 // ADR-060: /settings is served by NestJS, every route of it (src/routes/nest/binders/company-settings.ts, portal-settings.ts, admin-settings.ts).
-adminRoutes.use("/chat", chatRoutes);
 // Expenses & expense categories (company-wide)
 // ADR-060: /expenses is served by NestJS (src/routes/nest/binders/expenses.ts), its pm write gate included.
 // ADR-060: /inventory/items is served by NestJS, every route of it (src/business/stock/inventory).

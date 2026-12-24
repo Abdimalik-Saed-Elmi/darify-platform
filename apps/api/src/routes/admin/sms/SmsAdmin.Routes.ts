@@ -1,21 +1,12 @@
 import { Router } from "express";
 import {
-  postSmsBulk,
   listSmsMessages,
   listSmsBatches,
   getSmsAnalytics,
   listSmsRecipients,
 } from "@/controller/admin/sms/SmsAdminController";
 
-const router = Router();
-
-router.post("/bulk", postSmsBulk);
-router.get("/messages", listSmsMessages);
-router.get("/batches", listSmsBatches);
-router.get("/analytics", getSmsAnalytics);
-router.get("/recipients", listSmsRecipients);
-
-export default router;
+// ADR-060: the admin mount's /sms is served by NestJS (src/platform/messaging), every route of it.
 
 /**
  * The building manager's SMS section (round 10 H2, option b): read-only. Logs, batches,

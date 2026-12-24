@@ -162,6 +162,12 @@ beforeAll(async () => {
   const { ReportsController } = await import("@/business/pm/reports/presentation/reports.controller");
   const reports = new ReportsController(reportsHandlers);
   app.get("/api/v1/admin/reports/account-statement", ...guards, (req, res) => void reports.adminReportAccountStatement(req, res));
+  // ADR-060: and the message logs (src/platform/messaging), behind the same guards (src/routes/nest/binders/messaging.ts).
+  const { messagingHandlers } = await import("@/platform/messaging/messaging.module");
+  const { MessagingController } = await import("@/platform/messaging/presentation/messaging.controller");
+  const messages = new MessagingController(messagingHandlers);
+  app.get("/api/v1/admin/messages", ...guards, (req, res) => void messages.listOutboundMessages(req, res));
+  app.get("/api/v1/admin/sms/messages", ...guards, (req, res) => void messages.listSmsMessages(req, res));
   app.use("/api/v1/admin", adminRoutes);
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: String(err) }));
   server = app.listen(0);

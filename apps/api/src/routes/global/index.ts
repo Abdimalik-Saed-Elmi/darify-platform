@@ -28,7 +28,6 @@ import { inviteUserToSetPassword } from "@/controller/global/user/UserInvitation
 import settingsRoutes from "./settingsRoutes";
 import integrationSettingsRoutes from "./integrationSettingsRoutes";
 import emailTemplatesRoutes from "./email-templates.Routes";
-import notificationRoutes from "./notificationRoutes";
 import billingRoutes from "./billingRoutes";
 import paymentsRoutes from "./paymentsRoutes";
 // ----- brief 9 SW -----
@@ -77,7 +76,7 @@ globalRoutes.use("/settings/integrations", integrationSettingsRoutes);
 globalRoutes.use("/settings/email-templates", emailTemplatesRoutes);
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of
 // them, behind this same chain.
-globalRoutes.use("/notifications", notificationRoutes);
+// ADR-060: /notifications is served by NestJS (src/platform/messaging), every route of it, behind this same chain and its own.
 // #204: /plans and /promo-codes - the plan catalogue and the promo codes - are served by NestJS
 // (src/platform/billing/catalogue), behind this same chain.
 // Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan. #153: /selling - the
