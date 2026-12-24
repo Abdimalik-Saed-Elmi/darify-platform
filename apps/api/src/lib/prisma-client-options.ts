@@ -50,7 +50,9 @@ export const FROZEN_RESPONSE_OMIT = {
   // failedSignIns and signInLockedUntil (migration 0010): the lock after wrong passwords, read by sign-in by name.
   // The authenticator app's fields (migration 0012): sealed secrets, the last step, the recovery codes' HMAC. Never in
   // a response; the sign-in and src/platform/authenticator-app/ ask for them by name.
+  // password: sign-in (AuthController.login) and the two ways a login changes its own password ask for it by name.
   user: {
+    password: true,
     sessionVersion: true,
     failedSignIns: true,
     signInLockedUntil: true,

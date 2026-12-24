@@ -115,7 +115,7 @@ describe.skipIf(!local)("the invitation routes on a real mongod (phase 6)", () =
 
     const accepted = await call(acceptInvitationRequest, { token: issued.token }, { newPassword: GOOD, confirmPassword: GOOD });
     expect(accepted.body.code).toBe("INVITATION_NOT_VALID");
-    const after = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+    const after = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { password: true } });
     expect(after.password).toBe("x".repeat(60));
   });
 
@@ -130,7 +130,7 @@ describe.skipIf(!local)("the invitation routes on a real mongod (phase 6)", () =
 
     const good = await call(acceptInvitationRequest, { token: issued.token }, { newPassword: GOOD, confirmPassword: GOOD });
     expect(good.status).toBe(200);
-    expect(await bcrypt.compare(GOOD, (await db.user.findUniqueOrThrow({ where: { id: user.id } })).password)).toBe(true);
+    expect(await bcrypt.compare(GOOD, (await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { password: true } })).password)).toBe(true);
   });
 
   it("works exactly once: the second accept is refused and the first password stands", async () => {
@@ -140,7 +140,7 @@ describe.skipIf(!local)("the invitation routes on a real mongod (phase 6)", () =
     const again = await call(acceptInvitationRequest, { token: issued.token }, { newPassword: "Other!2026pass", confirmPassword: "Other!2026pass" });
     expect(again.status).toBe(410);
     expect(again.body.code).toBe("INVITATION_NOT_VALID");
-    expect(await bcrypt.compare(GOOD, (await db.user.findUniqueOrThrow({ where: { id: user.id } })).password)).toBe(true);
+    expect(await bcrypt.compare(GOOD, (await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { password: true } })).password)).toBe(true);
   });
 
   it("a re-invitation kills the first link", async () => {

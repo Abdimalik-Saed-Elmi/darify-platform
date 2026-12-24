@@ -100,7 +100,6 @@
             "isActive": true,
             "isDeleted": false,
             "name": "Admin B",
-            "password": "x",
             "role": "ADMIN",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []
@@ -113,7 +112,6 @@
             "isActive": false,
             "isDeleted": false,
             "name": "Manager B",
-            "password": "x",
             "role": "MANAGER",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []
@@ -126,7 +124,6 @@
             "isActive": true,
             "isDeleted": false,
             "name": "Owner B",
-            "password": "x",
             "role": "PROPERTY_OWNER",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []
@@ -139,7 +136,6 @@
             "isActive": false,
             "isDeleted": true,
             "name": "Gone B",
-            "password": "x",
             "role": "MANAGER",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []
@@ -291,7 +287,6 @@
             "isActive": true,
             "isDeleted": false,
             "name": "Admin A",
-            "password": "x",
             "role": "ADMIN",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []
@@ -304,7 +299,6 @@
             "isActive": true,
             "isDeleted": false,
             "name": "Manager A",
-            "password": "x",
             "role": "MANAGER",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []
@@ -317,7 +311,6 @@
             "isActive": true,
             "isDeleted": false,
             "name": "Owner A",
-            "password": "x",
             "role": "PROPERTY_OWNER",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []
@@ -330,7 +323,6 @@
             "isActive": false,
             "isDeleted": true,
             "name": "Gone A",
-            "password": "x",
             "role": "MANAGER",
             "twoFactorEnabled": false,
             "utilityCompanyIds": []

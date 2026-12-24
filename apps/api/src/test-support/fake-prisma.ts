@@ -358,6 +358,7 @@ type FindArgs = {
   distinct?: string | string[];
   include?: Record<string, unknown>;
   select?: Record<string, unknown>;
+  omit?: Record<string, unknown>;
 };
 
 export class FakePrisma {
@@ -595,14 +596,16 @@ export class FakePrisma {
         const rel = schema.get(model)?.relations.get(field);
         if (!rel) continue;
         const sub = (isOps(spec) ? spec : {}) as FindArgs;
+        // A relation read with `omit` comes back without those fields, as from the real client.
+        const without = (d: Doc): Doc => Object.fromEntries(Object.entries(d).filter(([k]) => sub.omit?.[k] !== true));
         const related = resolve(model, doc, field) ?? [];
         if (rel.isList) {
           let docs = sortDocs(related.filter((d) => matchesWhere(d, sub.where, rel.target, resolve)), sub.orderBy);
           docs = docs.slice(sub.skip ?? 0);
           if (sub.take !== undefined) docs = docs.slice(0, sub.take);
-          out[field] = docs.map((d) => shape(rel.target, d, sub));
+          out[field] = docs.map((d) => without(shape(rel.target, d, sub)));
         } else {
-          out[field] = related[0] ? shape(rel.target, related[0], sub) : null;
+          out[field] = related[0] ? without(shape(rel.target, related[0], sub)) : null;
         }
       }
       return out;

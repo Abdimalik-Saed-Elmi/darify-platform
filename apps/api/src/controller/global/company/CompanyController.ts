@@ -6,7 +6,7 @@ import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
 import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
 import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/platform/company-time-zone";
 import { colourPairWarnings } from "@/platform/company-colours";
-import { BuildingKind, UserRole } from "@prisma/client";
+import { BuildingKind, UserRole, type Prisma } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import { getInvitationUrl, sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
@@ -460,10 +460,13 @@ export const createCompany = async (req: Request, res: Response) => {
   }
 };
 
+/** A Company's logins, whole but for the password field, which is not part of an answer (prisma-client-options.ts hides it too). */
+const COMPANY_LOGINS = { omit: { password: true } } satisfies Prisma.Company$usersArgs;
+
 export const getAllCompanies = async (_req: Request, res: Response) => {
   try {
     const found = await prisma.company.findMany({
-      include: { users: true },
+      include: { users: COMPANY_LOGINS },
       orderBy: { createdAt: "desc" },
     });
     const listsOf = await companyListsForCompanyPage(found.map((c) => c.id));
@@ -489,7 +492,7 @@ export const getCompanyById = async (req: Request, res: Response) => {
   try {
     const found = await prisma.company.findUnique({
       where: { id: req.params.id },
-      include: { users: true },
+      include: { users: COMPANY_LOGINS },
     });
 
     if (!found) {
