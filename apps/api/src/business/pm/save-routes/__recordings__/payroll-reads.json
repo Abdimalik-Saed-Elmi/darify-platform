@@ -1,0 +1,2330 @@
+{
+  "admin | GET /hrm/advances | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/advances | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 50,
+          "remainingBalance": 0,
+          "requestDate": "2026-08-03T00:00:00.000Z",
+          "repaymentType": "LUMP_SUM",
+          "reason": null,
+          "status": "REPAID",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0c",
+          "employeeId": "000000000000000000005004",
+          "accountId": "000000000000000000008023",
+          "employee": {
+            "id": "000000000000000000005004",
+            "fullName": "Deka",
+            "employeeCode": "DEKA",
+            "email": null
+          },
+          "account": {
+            "id": "000000000000000000008023",
+            "name": "Other bank",
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/advances | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/advances | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "amount": 100,
+          "remainingBalance": 100,
+          "requestDate": "2026-08-03T00:00:00.000Z",
+          "repaymentType": "LUMP_SUM",
+          "reason": "School fees",
+          "status": "APPROVED",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "employeeId": "000000000000000000005002",
+          "accountId": "000000000000000000008021",
+          "employee": {
+            "id": "000000000000000000005002",
+            "fullName": "Omar",
+            "employeeCode": "OMAR",
+            "email": null
+          },
+          "account": {
+            "id": "000000000000000000008021",
+            "name": "Main bank",
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Advance not found"
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Advance not found"
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Advance not found"
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Advance not found"
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/advances/:advanceId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "amount": 100,
+        "remainingBalance": 100,
+        "requestDate": "2026-08-03T00:00:00.000Z",
+        "repaymentType": "LUMP_SUM",
+        "reason": "School fees",
+        "status": "APPROVED",
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0c",
+        "employeeId": "000000000000000000005002",
+        "accountId": "000000000000000000008021",
+        "employee": {
+          "id": "000000000000000000005002",
+          "fullName": "Omar",
+          "employeeCode": "OMAR",
+          "email": null
+        },
+        "account": {
+          "id": "000000000000000000008021",
+          "name": "Main bank",
+          "code": null
+        }
+      }
+    }
+  },
+  "admin | GET /hrm/allowances | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/allowances | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005104",
+          "name": "Housing",
+          "code": "HOU",
+          "type": "FIXED_AMOUNT",
+          "amount": 90,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/allowances | bad input: includeInactive that is neither": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005101",
+          "name": "Housing",
+          "code": "HOU",
+          "type": "FIXED_AMOUNT",
+          "amount": 150.5,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005103",
+          "name": "Phone",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 20,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005102",
+          "name": "Transport",
+          "code": "TRN",
+          "type": "FIXED_AMOUNT",
+          "amount": 49.5,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/allowances | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/allowances | the inactive ones too": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005101",
+          "name": "Housing",
+          "code": "HOU",
+          "type": "FIXED_AMOUNT",
+          "amount": 150.5,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005105",
+          "name": "Meals",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 15,
+          "isTaxable": false,
+          "description": null,
+          "isActive": false,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005103",
+          "name": "Phone",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 20,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005102",
+          "name": "Transport",
+          "code": "TRN",
+          "type": "FIXED_AMOUNT",
+          "amount": 49.5,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/allowances | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005101",
+          "name": "Housing",
+          "code": "HOU",
+          "type": "FIXED_AMOUNT",
+          "amount": 150.5,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005103",
+          "name": "Phone",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 20,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005102",
+          "name": "Transport",
+          "code": "TRN",
+          "type": "FIXED_AMOUNT",
+          "amount": 49.5,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Allowance not found"
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Allowance not found"
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Allowance not found"
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Allowance not found"
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/allowances/:allowanceId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005101",
+        "name": "Housing",
+        "code": "HOU",
+        "type": "FIXED_AMOUNT",
+        "amount": 150.5,
+        "isTaxable": false,
+        "description": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c0c"
+      }
+    }
+  },
+  "admin | GET /hrm/deductions | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/deductions | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005203",
+          "name": "Tax",
+          "code": "TAX",
+          "type": "FIXED_AMOUNT",
+          "amount": 40,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/deductions | bad input: includeInactive that is neither": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005201",
+          "name": "Tax",
+          "code": "TAX",
+          "type": "FIXED_AMOUNT",
+          "amount": 80.25,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005202",
+          "name": "Uniform",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 10,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/deductions | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/deductions | the inactive ones too": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005204",
+          "name": "Meals",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 15,
+          "isTaxable": false,
+          "description": null,
+          "isActive": false,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005201",
+          "name": "Tax",
+          "code": "TAX",
+          "type": "FIXED_AMOUNT",
+          "amount": 80.25,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005202",
+          "name": "Uniform",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 10,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/deductions | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005201",
+          "name": "Tax",
+          "code": "TAX",
+          "type": "FIXED_AMOUNT",
+          "amount": 80.25,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        },
+        {
+          "id": "000000000000000000005202",
+          "name": "Uniform",
+          "code": null,
+          "type": "FIXED_AMOUNT",
+          "amount": 10,
+          "isTaxable": false,
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c"
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deduction not found"
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deduction not found"
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deduction not found"
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Deduction not found"
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/deductions/:deductionId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005201",
+        "name": "Tax",
+        "code": "TAX",
+        "type": "FIXED_AMOUNT",
+        "amount": 80.25,
+        "isTaxable": false,
+        "description": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c0c"
+      }
+    }
+  },
+  "admin | GET /hrm/payrolls | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/payrolls | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "year": 2026,
+          "month": 11,
+          "payDate": "2026-11-28T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "status": "DRAFT",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0c",
+          "_count": {
+            "lines": 1,
+            "payslips": 0
+          }
+        },
+        {
+          "id": "<id 2>",
+          "year": 2026,
+          "month": 10,
+          "payDate": "2026-10-28T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "status": "PROCESSED",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000d0c",
+          "_count": {
+            "lines": 1,
+            "payslips": 1
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/payrolls | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/payrolls | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "year": 2026,
+          "month": 11,
+          "payDate": "2026-11-28T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "status": "DRAFT",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "_count": {
+            "lines": 2,
+            "payslips": 0
+          }
+        },
+        {
+          "id": "<id 2>",
+          "year": 2026,
+          "month": 10,
+          "payDate": "2026-10-28T00:00:00.000Z",
+          "periodStart": "2026-10-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "status": "PAID",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "_count": {
+            "lines": 1,
+            "payslips": 1
+          }
+        },
+        {
+          "id": "<id 3>",
+          "year": 2026,
+          "month": 9,
+          "payDate": "2026-09-28T00:00:00.000Z",
+          "periodStart": "2026-09-01T00:00:00.000Z",
+          "periodEnd": "2026-09-30T00:00:00.000Z",
+          "status": "PROCESSED",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "_count": {
+            "lines": 1,
+            "payslips": 1
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "year": 2026,
+        "month": 9,
+        "payDate": "2026-09-28T00:00:00.000Z",
+        "periodStart": "2026-09-01T00:00:00.000Z",
+        "periodEnd": "2026-09-30T00:00:00.000Z",
+        "status": "PROCESSED",
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "<the real clock>",
+        "companyId": "000000000000000000000c0c",
+        "lines": [
+          {
+            "id": "<id 2>",
+            "basicSalary": 800,
+            "grossSalary": 1000,
+            "totalAllowances": 200,
+            "totalDeductions": 80.25,
+            "advanceDeduction": 0,
+            "netSalary": 919.75,
+            "status": "PROCESSED",
+            "paidAt": null,
+            "allowanceBreakdown": [
+              {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "amount": 150.5
+              },
+              {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "amount": 49.5
+              }
+            ],
+            "deductionBreakdown": [
+              {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "amount": 80.25
+              }
+            ],
+            "accountId": null,
+            "payrollId": "<id 1>",
+            "employeeId": "000000000000000000005001",
+            "salaryStructureId": "000000000000000000005301",
+            "employee": {
+              "id": "000000000000000000005001",
+              "fullName": "Asha",
+              "employeeCode": "ASHA",
+              "email": null
+            },
+            "payslip": {
+              "id": "<id 3>"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | a line of another payroll": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll line not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll line not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll line not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | another Company's line under a payroll of its own": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll line not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll line not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payroll line not found"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/payrolls/:payrollId/lines/:lineId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "basicSalary": 750,
+        "grossSalary": 950,
+        "totalAllowances": 200,
+        "totalDeductions": 80.25,
+        "advanceDeduction": 0,
+        "netSalary": 869.75,
+        "status": "DRAFT",
+        "paidAt": null,
+        "allowanceBreakdown": [
+          {
+            "id": "000000000000000000005101",
+            "name": "Housing",
+            "amount": 150.5
+          },
+          {
+            "id": "000000000000000000005102",
+            "name": "Transport",
+            "amount": 49.5
+          }
+        ],
+        "deductionBreakdown": [
+          {
+            "id": "000000000000000000005201",
+            "name": "Tax",
+            "amount": 80.25
+          }
+        ],
+        "accountId": null,
+        "payrollId": "<id 2>",
+        "employeeId": "000000000000000000005001",
+        "salaryStructureId": "000000000000000000005301",
+        "employee": {
+          "id": "000000000000000000005001",
+          "fullName": "Asha",
+          "employeeCode": "ASHA",
+          "email": null
+        },
+        "payroll": {
+          "id": "<id 2>",
+          "year": 2026,
+          "month": 11,
+          "payDate": "2026-11-28T00:00:00.000Z",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "status": "DRAFT",
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c"
+        },
+        "payslip": null,
+        "account": null
+      }
+    }
+  },
+  "admin | GET /hrm/payslips | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/payslips | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "basicSalary": 500,
+          "grossSalary": 590,
+          "totalAllowances": 90,
+          "totalDeductions": 40,
+          "advanceDeduction": 50,
+          "netSalary": 500,
+          "allowanceBreakdown": [
+            {
+              "id": "000000000000000000005104",
+              "name": "Housing",
+              "amount": 90
+            }
+          ],
+          "deductionBreakdown": [
+            {
+              "id": "000000000000000000005203",
+              "name": "Tax",
+              "amount": 40
+            }
+          ],
+          "createdAt": "<the real clock>",
+          "companyId": "000000000000000000000d0c",
+          "payrollId": "<id 2>",
+          "employeeId": "000000000000000000005004",
+          "payrollLineId": "<id 3>",
+          "employee": {
+            "id": "000000000000000000005004",
+            "fullName": "Deka",
+            "employeeCode": "DEKA",
+            "email": null,
+            "designation": null
+          },
+          "payroll": {
+            "id": "<id 2>",
+            "year": 2026,
+            "month": 10,
+            "payDate": "2026-10-28T00:00:00.000Z",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z"
+          },
+          "payrollLine": {
+            "id": "<id 3>",
+            "basicSalary": 500,
+            "grossSalary": 590,
+            "totalAllowances": 90,
+            "totalDeductions": 40,
+            "advanceDeduction": 50,
+            "netSalary": 500,
+            "status": "PROCESSED",
+            "paidAt": null,
+            "allowanceBreakdown": [
+              {
+                "id": "000000000000000000005104",
+                "name": "Housing",
+                "amount": 90
+              }
+            ],
+            "deductionBreakdown": [
+              {
+                "id": "000000000000000000005203",
+                "name": "Tax",
+                "amount": 40
+              }
+            ],
+            "accountId": null,
+            "payrollId": "<id 2>",
+            "employeeId": "000000000000000000005004",
+            "salaryStructureId": "000000000000000000005303"
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/payslips | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/payslips | of a staff member with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /hrm/payslips | of another Company's payroll": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /hrm/payslips | of another Company's staff member": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": []
+    }
+  },
+  "admin | GET /hrm/payslips | of one payroll": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "totalAllowances": 200,
+          "totalDeductions": 80.25,
+          "advanceDeduction": 0,
+          "netSalary": 919.75,
+          "allowanceBreakdown": [
+            {
+              "id": "000000000000000000005101",
+              "name": "Housing",
+              "amount": 150.5
+            },
+            {
+              "id": "000000000000000000005102",
+              "name": "Transport",
+              "amount": 49.5
+            }
+          ],
+          "deductionBreakdown": [
+            {
+              "id": "000000000000000000005201",
+              "name": "Tax",
+              "amount": 80.25
+            }
+          ],
+          "createdAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "payrollId": "<id 2>",
+          "employeeId": "000000000000000000005001",
+          "payrollLineId": "<id 3>",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null,
+            "designation": null
+          },
+          "payroll": {
+            "id": "<id 2>",
+            "year": 2026,
+            "month": 9,
+            "payDate": "2026-09-28T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-09-30T00:00:00.000Z"
+          },
+          "payrollLine": {
+            "id": "<id 3>",
+            "basicSalary": 800,
+            "grossSalary": 1000,
+            "totalAllowances": 200,
+            "totalDeductions": 80.25,
+            "advanceDeduction": 0,
+            "netSalary": 919.75,
+            "status": "PROCESSED",
+            "paidAt": null,
+            "allowanceBreakdown": [
+              {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "amount": 150.5
+              },
+              {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "amount": 49.5
+              }
+            ],
+            "deductionBreakdown": [
+              {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "amount": 80.25
+              }
+            ],
+            "accountId": null,
+            "payrollId": "<id 2>",
+            "employeeId": "000000000000000000005001",
+            "salaryStructureId": "000000000000000000005301"
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/payslips | of one staff member": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "totalAllowances": 200,
+          "totalDeductions": 80.25,
+          "advanceDeduction": 0,
+          "netSalary": 919.75,
+          "allowanceBreakdown": [
+            {
+              "id": "000000000000000000005101",
+              "name": "Housing",
+              "amount": 150.5
+            },
+            {
+              "id": "000000000000000000005102",
+              "name": "Transport",
+              "amount": 49.5
+            }
+          ],
+          "deductionBreakdown": [
+            {
+              "id": "000000000000000000005201",
+              "name": "Tax",
+              "amount": 80.25
+            }
+          ],
+          "createdAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "payrollId": "<id 2>",
+          "employeeId": "000000000000000000005001",
+          "payrollLineId": "<id 3>",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null,
+            "designation": null
+          },
+          "payroll": {
+            "id": "<id 2>",
+            "year": 2026,
+            "month": 10,
+            "payDate": "2026-10-28T00:00:00.000Z",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z"
+          },
+          "payrollLine": {
+            "id": "<id 3>",
+            "basicSalary": 800,
+            "grossSalary": 1000,
+            "totalAllowances": 200,
+            "totalDeductions": 80.25,
+            "advanceDeduction": 0,
+            "netSalary": 919.75,
+            "status": "PAID",
+            "paidAt": "2026-12-10T09:00:00.000Z",
+            "allowanceBreakdown": [
+              {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "amount": 150.5
+              },
+              {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "amount": 49.5
+              }
+            ],
+            "deductionBreakdown": [
+              {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "amount": 80.25
+              }
+            ],
+            "accountId": "000000000000000000008021",
+            "payrollId": "<id 2>",
+            "employeeId": "000000000000000000005001",
+            "salaryStructureId": "000000000000000000005301"
+          }
+        },
+        {
+          "id": "<id 4>",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "totalAllowances": 200,
+          "totalDeductions": 80.25,
+          "advanceDeduction": 0,
+          "netSalary": 919.75,
+          "allowanceBreakdown": [
+            {
+              "id": "000000000000000000005101",
+              "name": "Housing",
+              "amount": 150.5
+            },
+            {
+              "id": "000000000000000000005102",
+              "name": "Transport",
+              "amount": 49.5
+            }
+          ],
+          "deductionBreakdown": [
+            {
+              "id": "000000000000000000005201",
+              "name": "Tax",
+              "amount": 80.25
+            }
+          ],
+          "createdAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "payrollId": "<id 5>",
+          "employeeId": "000000000000000000005001",
+          "payrollLineId": "<id 6>",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null,
+            "designation": null
+          },
+          "payroll": {
+            "id": "<id 5>",
+            "year": 2026,
+            "month": 9,
+            "payDate": "2026-09-28T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-09-30T00:00:00.000Z"
+          },
+          "payrollLine": {
+            "id": "<id 6>",
+            "basicSalary": 800,
+            "grossSalary": 1000,
+            "totalAllowances": 200,
+            "totalDeductions": 80.25,
+            "advanceDeduction": 0,
+            "netSalary": 919.75,
+            "status": "PROCESSED",
+            "paidAt": null,
+            "allowanceBreakdown": [
+              {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "amount": 150.5
+              },
+              {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "amount": 49.5
+              }
+            ],
+            "deductionBreakdown": [
+              {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "amount": 80.25
+              }
+            ],
+            "accountId": null,
+            "payrollId": "<id 5>",
+            "employeeId": "000000000000000000005001",
+            "salaryStructureId": "000000000000000000005301"
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/payslips | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id 1>",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "totalAllowances": 200,
+          "totalDeductions": 80.25,
+          "advanceDeduction": 0,
+          "netSalary": 919.75,
+          "allowanceBreakdown": [
+            {
+              "id": "000000000000000000005101",
+              "name": "Housing",
+              "amount": 150.5
+            },
+            {
+              "id": "000000000000000000005102",
+              "name": "Transport",
+              "amount": 49.5
+            }
+          ],
+          "deductionBreakdown": [
+            {
+              "id": "000000000000000000005201",
+              "name": "Tax",
+              "amount": 80.25
+            }
+          ],
+          "createdAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "payrollId": "<id 2>",
+          "employeeId": "000000000000000000005001",
+          "payrollLineId": "<id 3>",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null,
+            "designation": null
+          },
+          "payroll": {
+            "id": "<id 2>",
+            "year": 2026,
+            "month": 10,
+            "payDate": "2026-10-28T00:00:00.000Z",
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z"
+          },
+          "payrollLine": {
+            "id": "<id 3>",
+            "basicSalary": 800,
+            "grossSalary": 1000,
+            "totalAllowances": 200,
+            "totalDeductions": 80.25,
+            "advanceDeduction": 0,
+            "netSalary": 919.75,
+            "status": "PAID",
+            "paidAt": "2026-12-10T09:00:00.000Z",
+            "allowanceBreakdown": [
+              {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "amount": 150.5
+              },
+              {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "amount": 49.5
+              }
+            ],
+            "deductionBreakdown": [
+              {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "amount": 80.25
+              }
+            ],
+            "accountId": "000000000000000000008021",
+            "payrollId": "<id 2>",
+            "employeeId": "000000000000000000005001",
+            "salaryStructureId": "000000000000000000005301"
+          }
+        },
+        {
+          "id": "<id 4>",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "totalAllowances": 200,
+          "totalDeductions": 80.25,
+          "advanceDeduction": 0,
+          "netSalary": 919.75,
+          "allowanceBreakdown": [
+            {
+              "id": "000000000000000000005101",
+              "name": "Housing",
+              "amount": 150.5
+            },
+            {
+              "id": "000000000000000000005102",
+              "name": "Transport",
+              "amount": 49.5
+            }
+          ],
+          "deductionBreakdown": [
+            {
+              "id": "000000000000000000005201",
+              "name": "Tax",
+              "amount": 80.25
+            }
+          ],
+          "createdAt": "<the real clock>",
+          "companyId": "000000000000000000000c0c",
+          "payrollId": "<id 5>",
+          "employeeId": "000000000000000000005001",
+          "payrollLineId": "<id 6>",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null,
+            "designation": null
+          },
+          "payroll": {
+            "id": "<id 5>",
+            "year": 2026,
+            "month": 9,
+            "payDate": "2026-09-28T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-09-30T00:00:00.000Z"
+          },
+          "payrollLine": {
+            "id": "<id 6>",
+            "basicSalary": 800,
+            "grossSalary": 1000,
+            "totalAllowances": 200,
+            "totalDeductions": 80.25,
+            "advanceDeduction": 0,
+            "netSalary": 919.75,
+            "status": "PROCESSED",
+            "paidAt": null,
+            "allowanceBreakdown": [
+              {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "amount": 150.5
+              },
+              {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "amount": 49.5
+              }
+            ],
+            "deductionBreakdown": [
+              {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "amount": 80.25
+              }
+            ],
+            "accountId": null,
+            "payrollId": "<id 5>",
+            "employeeId": "000000000000000000005001",
+            "salaryStructureId": "000000000000000000005301"
+          }
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payslip not found"
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payslip not found"
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payslip not found"
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Payslip not found"
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/payslips/:payslipId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id 1>",
+        "basicSalary": 800,
+        "grossSalary": 1000,
+        "totalAllowances": 200,
+        "totalDeductions": 80.25,
+        "advanceDeduction": 0,
+        "netSalary": 919.75,
+        "allowanceBreakdown": [
+          {
+            "id": "000000000000000000005101",
+            "name": "Housing",
+            "amount": 150.5
+          },
+          {
+            "id": "000000000000000000005102",
+            "name": "Transport",
+            "amount": 49.5
+          }
+        ],
+        "deductionBreakdown": [
+          {
+            "id": "000000000000000000005201",
+            "name": "Tax",
+            "amount": 80.25
+          }
+        ],
+        "createdAt": "<the real clock>",
+        "companyId": "000000000000000000000c0c",
+        "payrollId": "<id 2>",
+        "employeeId": "000000000000000000005001",
+        "payrollLineId": "<id 3>",
+        "employee": {
+          "id": "000000000000000000005001",
+          "fullName": "Asha",
+          "employeeCode": "ASHA",
+          "email": null,
+          "designation": null
+        },
+        "payroll": {
+          "id": "<id 2>",
+          "year": 2026,
+          "month": 9,
+          "payDate": "2026-09-28T00:00:00.000Z",
+          "periodStart": "2026-09-01T00:00:00.000Z",
+          "periodEnd": "2026-09-30T00:00:00.000Z"
+        },
+        "payrollLine": {
+          "id": "<id 3>",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "totalAllowances": 200,
+          "totalDeductions": 80.25,
+          "advanceDeduction": 0,
+          "netSalary": 919.75,
+          "status": "PROCESSED",
+          "paidAt": null,
+          "allowanceBreakdown": [
+            {
+              "id": "000000000000000000005101",
+              "name": "Housing",
+              "amount": 150.5
+            },
+            {
+              "id": "000000000000000000005102",
+              "name": "Transport",
+              "amount": 49.5
+            }
+          ],
+          "deductionBreakdown": [
+            {
+              "id": "000000000000000000005201",
+              "name": "Tax",
+              "amount": 80.25
+            }
+          ],
+          "accountId": null,
+          "payrollId": "<id 2>",
+          "employeeId": "000000000000000000005001",
+          "salaryStructureId": "000000000000000000005301"
+        }
+      }
+    }
+  },
+  "admin | GET /hrm/salary-structures | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/salary-structures | another Company's admin sees its own only": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005303",
+          "basicSalary": 500,
+          "grossSalary": 590,
+          "effectiveFrom": "2026-01-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "notes": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000d0c",
+          "employeeId": "000000000000000000005004",
+          "employee": {
+            "id": "000000000000000000005004",
+            "fullName": "Deka",
+            "employeeCode": "DEKA",
+            "email": null
+          },
+          "allowances": [
+            {
+              "id": "000000000000000000005303-000000000000000000005104",
+              "salaryStructureId": "000000000000000000005303",
+              "allowanceId": "000000000000000000005104",
+              "allowance": {
+                "id": "000000000000000000005104",
+                "name": "Housing",
+                "code": "HOU",
+                "type": "FIXED_AMOUNT",
+                "amount": 90,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000d0c"
+              }
+            }
+          ],
+          "deductions": [
+            {
+              "id": "000000000000000000005303-000000000000000000005203",
+              "salaryStructureId": "000000000000000000005303",
+              "deductionId": "000000000000000000005203",
+              "deduction": {
+                "id": "000000000000000000005203",
+                "name": "Tax",
+                "code": "TAX",
+                "type": "FIXED_AMOUNT",
+                "amount": 40,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000d0c"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/salary-structures | bad input: includeInactive that is neither": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005302",
+          "basicSalary": 600,
+          "grossSalary": 600,
+          "effectiveFrom": "2026-02-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "notes": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "employeeId": "000000000000000000005002",
+          "employee": {
+            "id": "000000000000000000005002",
+            "fullName": "Omar",
+            "employeeCode": "OMAR",
+            "email": null
+          },
+          "allowances": [],
+          "deductions": []
+        },
+        {
+          "id": "000000000000000000005301",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "effectiveFrom": "2026-01-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "notes": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "employeeId": "000000000000000000005001",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null
+          },
+          "allowances": [
+            {
+              "id": "000000000000000000005301-000000000000000000005101",
+              "salaryStructureId": "000000000000000000005301",
+              "allowanceId": "000000000000000000005101",
+              "allowance": {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "code": "HOU",
+                "type": "FIXED_AMOUNT",
+                "amount": 150.5,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            },
+            {
+              "id": "000000000000000000005301-000000000000000000005102",
+              "salaryStructureId": "000000000000000000005301",
+              "allowanceId": "000000000000000000005102",
+              "allowance": {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "code": "TRN",
+                "type": "FIXED_AMOUNT",
+                "amount": 49.5,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            }
+          ],
+          "deductions": [
+            {
+              "id": "000000000000000000005301-000000000000000000005201",
+              "salaryStructureId": "000000000000000000005301",
+              "deductionId": "000000000000000000005201",
+              "deduction": {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "code": "TAX",
+                "type": "FIXED_AMOUNT",
+                "amount": 80.25,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/salary-structures | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/salary-structures | the inactive ones too": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005302",
+          "basicSalary": 600,
+          "grossSalary": 600,
+          "effectiveFrom": "2026-02-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "notes": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "employeeId": "000000000000000000005002",
+          "employee": {
+            "id": "000000000000000000005002",
+            "fullName": "Omar",
+            "employeeCode": "OMAR",
+            "email": null
+          },
+          "allowances": [],
+          "deductions": []
+        },
+        {
+          "id": "000000000000000000005301",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "effectiveFrom": "2026-01-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "notes": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "employeeId": "000000000000000000005001",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null
+          },
+          "allowances": [
+            {
+              "id": "000000000000000000005301-000000000000000000005101",
+              "salaryStructureId": "000000000000000000005301",
+              "allowanceId": "000000000000000000005101",
+              "allowance": {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "code": "HOU",
+                "type": "FIXED_AMOUNT",
+                "amount": 150.5,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            },
+            {
+              "id": "000000000000000000005301-000000000000000000005102",
+              "salaryStructureId": "000000000000000000005301",
+              "allowanceId": "000000000000000000005102",
+              "allowance": {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "code": "TRN",
+                "type": "FIXED_AMOUNT",
+                "amount": 49.5,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            }
+          ],
+          "deductions": [
+            {
+              "id": "000000000000000000005301-000000000000000000005201",
+              "salaryStructureId": "000000000000000000005301",
+              "deductionId": "000000000000000000005201",
+              "deduction": {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "code": "TAX",
+                "type": "FIXED_AMOUNT",
+                "amount": 80.25,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/salary-structures | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000005302",
+          "basicSalary": 600,
+          "grossSalary": 600,
+          "effectiveFrom": "2026-02-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "notes": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "employeeId": "000000000000000000005002",
+          "employee": {
+            "id": "000000000000000000005002",
+            "fullName": "Omar",
+            "employeeCode": "OMAR",
+            "email": null
+          },
+          "allowances": [],
+          "deductions": []
+        },
+        {
+          "id": "000000000000000000005301",
+          "basicSalary": 800,
+          "grossSalary": 1000,
+          "effectiveFrom": "2026-01-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "notes": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "<the real clock>",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "companyId": "000000000000000000000c0c",
+          "employeeId": "000000000000000000005001",
+          "employee": {
+            "id": "000000000000000000005001",
+            "fullName": "Asha",
+            "employeeCode": "ASHA",
+            "email": null
+          },
+          "allowances": [
+            {
+              "id": "000000000000000000005301-000000000000000000005101",
+              "salaryStructureId": "000000000000000000005301",
+              "allowanceId": "000000000000000000005101",
+              "allowance": {
+                "id": "000000000000000000005101",
+                "name": "Housing",
+                "code": "HOU",
+                "type": "FIXED_AMOUNT",
+                "amount": 150.5,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            },
+            {
+              "id": "000000000000000000005301-000000000000000000005102",
+              "salaryStructureId": "000000000000000000005301",
+              "allowanceId": "000000000000000000005102",
+              "allowance": {
+                "id": "000000000000000000005102",
+                "name": "Transport",
+                "code": "TRN",
+                "type": "FIXED_AMOUNT",
+                "amount": 49.5,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            }
+          ],
+          "deductions": [
+            {
+              "id": "000000000000000000005301-000000000000000000005201",
+              "salaryStructureId": "000000000000000000005301",
+              "deductionId": "000000000000000000005201",
+              "deduction": {
+                "id": "000000000000000000005201",
+                "name": "Tax",
+                "code": "TAX",
+                "type": "FIXED_AMOUNT",
+                "amount": 80.25,
+                "isTaxable": false,
+                "description": null,
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "<the real clock>",
+                "updatedAt": "2026-11-20T00:00:00.000Z",
+                "companyId": "000000000000000000000c0c"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | an id nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Salary structure not found"
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | another Company's admin": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Salary structure not found"
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | another Company's record": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Salary structure not found"
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Salary structure not found"
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "admin | GET /hrm/salary-structures/:structureId | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000005301",
+        "basicSalary": 800,
+        "grossSalary": 1000,
+        "effectiveFrom": "2026-01-01T00:00:00.000Z",
+        "effectiveTo": null,
+        "notes": null,
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "companyId": "000000000000000000000c0c",
+        "employeeId": "000000000000000000005001",
+        "employee": {
+          "id": "000000000000000000005001",
+          "fullName": "Asha",
+          "employeeCode": "ASHA",
+          "email": null
+        },
+        "allowances": [
+          {
+            "id": "000000000000000000005301-000000000000000000005101",
+            "salaryStructureId": "000000000000000000005301",
+            "allowanceId": "000000000000000000005101",
+            "allowance": {
+              "id": "000000000000000000005101",
+              "name": "Housing",
+              "code": "HOU",
+              "type": "FIXED_AMOUNT",
+              "amount": 150.5,
+              "isTaxable": false,
+              "description": null,
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c0c"
+            }
+          },
+          {
+            "id": "000000000000000000005301-000000000000000000005102",
+            "salaryStructureId": "000000000000000000005301",
+            "allowanceId": "000000000000000000005102",
+            "allowance": {
+              "id": "000000000000000000005102",
+              "name": "Transport",
+              "code": "TRN",
+              "type": "FIXED_AMOUNT",
+              "amount": 49.5,
+              "isTaxable": false,
+              "description": null,
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c0c"
+            }
+          }
+        ],
+        "deductions": [
+          {
+            "id": "000000000000000000005301-000000000000000000005201",
+            "salaryStructureId": "000000000000000000005301",
+            "deductionId": "000000000000000000005201",
+            "deduction": {
+              "id": "000000000000000000005201",
+              "name": "Tax",
+              "code": "TAX",
+              "type": "FIXED_AMOUNT",
+              "amount": 80.25,
+              "isTaxable": false,
+              "description": null,
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c0c"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

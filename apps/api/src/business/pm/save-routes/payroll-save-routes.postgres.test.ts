@@ -9,8 +9,10 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
+import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, figures, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0c); // Hamar Homes
@@ -21,13 +23,13 @@ const MANAGER = person(2, "Hassan", "MANAGER", C);
 const D_ADMIN = person(3, "Farah", "ADMIN", D);
 
 const STAFF = { asha: hexId(0x5001), omar: hexId(0x5002), ilhan: hexId(0x5003), foreign: hexId(0x5004) };
-const ALLOWANCE = { housing: hexId(0x5101), transport: hexId(0x5102), spare: hexId(0x5103), foreign: hexId(0x5104) };
-const DEDUCTION = { tax: hexId(0x5201), spare: hexId(0x5202), foreign: hexId(0x5203) };
+const ALLOWANCE = { housing: hexId(0x5101), transport: hexId(0x5102), spare: hexId(0x5103), foreign: hexId(0x5104), off: hexId(0x5105) };
+const DEDUCTION = { tax: hexId(0x5201), spare: hexId(0x5202), foreign: hexId(0x5203), off: hexId(0x5204) };
 const STRUCTURE = { asha: hexId(0x5301), omar: hexId(0x5302), foreign: hexId(0x5303) };
 const CASH = { bank: hexId(0x8021), mobile: hexId(0x8022), foreign: hexId(0x8023) };
 const LEDGER = { bank: hexId(0x8421), capital: hexId(0x8422), foreignBank: hexId(0x8423), foreignCapital: hexId(0x8424) };
 /** Ids the app makes in the seed. */
-const made = { advance: "", foreignAdvance: "", sep: "", sepLine: "", oct: "", octLine: "", nov: "", novAsha: "", novOmar: "", foreign: "", foreignLine: "" };
+const made = { advance: "", foreignAdvance: "", sep: "", sepLine: "", oct: "", octLine: "", nov: "", novAsha: "", novOmar: "", foreign: "", foreignLine: "", sepPayslip: "", foreignPayslip: "" };
 const madeIds = (params: Record<string, keyof typeof made>) =>
   Object.defineProperties({}, Object.fromEntries(Object.entries(params).map(([p, of]) => [p, { get: () => made[of], enumerable: true }]))) as Record<string, string>;
 
@@ -53,15 +55,18 @@ async function seed(app: SaveRouteApp) {
   ] as const) {
     for (const [id, company_id, name, code, amount] of rows) await add(table, { id, company_id, name, code, amount, is_active: true, ...at });
   }
+  // Each structure of a Company has its own first day: the list is in that order.
   for (const [id, company_id, employee_id, basic, gross, allowances, deductions] of [
     [STRUCTURE.asha, C, STAFF.asha, 800, 1000, [ALLOWANCE.housing, ALLOWANCE.transport], [DEDUCTION.tax]],
     [STRUCTURE.omar, C, STAFF.omar, 600, 600, [], []],
     [STRUCTURE.foreign, D, STAFF.foreign, 500, 590, [ALLOWANCE.foreign], [DEDUCTION.foreign]],
   ] as const) {
-    await add("salary_structure", { id, company_id, employee_id, basic_salary: basic, gross_salary: gross, effective_from: day("2026-01-01"), is_active: true, ...at });
+    await add("salary_structure", { id, company_id, employee_id, basic_salary: basic, gross_salary: gross, effective_from: day(id === STRUCTURE.omar ? "2026-02-01" : "2026-01-01"), is_active: true, ...at });
     for (const a of allowances) await add("salary_structure_allowance", { id: `${id}-${a}`, company_id, salary_structure_id: id, allowance_id: a });
     for (const d of deductions) await add("salary_structure_deduction", { id: `${id}-${d}`, company_id, salary_structure_id: id, deduction_id: d });
   }
+  await add("allowance", { id: ALLOWANCE.off, company_id: C, name: "Meals", amount: 15, is_active: false, ...at });
+  await add("deduction", { id: DEDUCTION.off, company_id: C, name: "Meals", amount: 15, is_active: false, ...at });
   await add("account", { id: CASH.bank, company_id: C, name: "Main bank", type: "BANK", balance: 0, ...at });
   await add("account", { id: CASH.mobile, company_id: C, name: "EVC wallet", type: "MOBILE_MONEY", balance: 0, ...at });
   await add("account", { id: CASH.foreign, company_id: D, name: "Other bank", type: "BANK", balance: 0, ...at });
@@ -105,6 +110,10 @@ async function seed(app: SaveRouteApp) {
   await send(ADMIN, "PUT", `/payrolls/${made.nov}/lines/${made.novAsha}`, { basicSalary: 750, allowanceBreakdown: BREAKDOWN.allowances, deductionBreakdown: BREAKDOWN.deductions });
   const foreign = await payroll(D_ADMIN, 11, [STAFF.foreign]);
   [made.foreign, made.foreignLine] = [foreign.id, foreign.lines[0].id];
+  // D's October, processed, so that it has a payslip.
+  const foreignOct = await payroll(D_ADMIN, 10, [STAFF.foreign]);
+  await send(D_ADMIN, "POST", `/payrolls/${foreignOct.id}/process`);
+  for (const [of, payrollId] of [["sepPayslip", made.sep], ["foreignPayslip", foreignOct.id]] as const) made[of] = (await prisma.payslip.findFirstOrThrow({ where: { payrollId } })).id;
 }
 
 const BREAKDOWN = {
@@ -756,7 +765,67 @@ const also = [
   },
 ];
 
-const GROUP = /^\w+ \/api\/v1\/admin\/hrm\/(allowances|deductions|salary-structures|advances|payrolls)(\/|$)/;
+// ------------------------------------------------------------------ the reads of HRM's money (ADR-060; pg-read-routes.ts)
+
+const UNDECODABLE = "%E0%A4%A";
+const REFUSED_ASKS: ReadAsk[] = [
+  { why: "a manager is refused", actor: MANAGER },
+  { why: "nobody signed in", actor: null },
+];
+const aList = (more: ReadAsk[] = []): ReadAsk[] => [{ why: "the usual sender" }, { why: "another Company's admin sees its own only", actor: D_ADMIN }, ...REFUSED_ASKS, ...more];
+/** The asks every read of one record shares. `own` and `foreign` are its params in each Company, read when they are sent. */
+const oneRecord = (param: string, own: () => Record<string, string>, foreign: () => Record<string, string>): ReadAsk[] => {
+  const ask = (why: string, params: () => Record<string, string>, more: Partial<ReadAsk> = {}): ReadAsk => ({ why, ...more, get params() { return params(); } });
+  return [
+    ask("the usual sender", own),
+    ask("another Company's record", foreign),
+    ask("another Company's admin", own, { actor: D_ADMIN }),
+    ask("an id nobody has", () => ({ ...own(), [param]: hexId(0xffff) })),
+    ask("bad input: an id that is not an id", () => ({ ...own(), [param]: "not-an-id" })),
+    ask("bad input: an id that cannot be decoded", () => ({ ...own(), [param]: UNDECODABLE })),
+    ...REFUSED_ASKS.map(({ why, actor }) => ask(why, own, { actor })),
+  ];
+};
+const one = (param: string, own: string, foreign: string) => oneRecord(param, () => ({ [param]: own }), () => ({ [param]: foreign }));
+const INACTIVE: ReadAsk[] = [
+  { why: "the inactive ones too", query: "includeInactive=true" },
+  { why: "bad input: includeInactive that is neither", query: "includeInactive=1" },
+];
+const READS: Array<Omit<ReadRouteCase, "mounts">> = [
+  { route: "GET /hrm/allowances", asks: aList(INACTIVE) },
+  { route: "GET /hrm/allowances/:allowanceId", asks: one("allowanceId", ALLOWANCE.housing, ALLOWANCE.foreign) },
+  { route: "GET /hrm/deductions", asks: aList(INACTIVE) },
+  { route: "GET /hrm/deductions/:deductionId", asks: one("deductionId", DEDUCTION.tax, DEDUCTION.foreign) },
+  { route: "GET /hrm/salary-structures", asks: aList(INACTIVE) },
+  { route: "GET /hrm/salary-structures/:structureId", asks: one("structureId", STRUCTURE.asha, STRUCTURE.foreign) },
+  { route: "GET /hrm/advances", asks: aList() },
+  { route: "GET /hrm/advances/:advanceId", asks: oneRecord("advanceId", () => ({ advanceId: made.advance }), () => ({ advanceId: made.foreignAdvance })) },
+  { route: "GET /hrm/payrolls", asks: aList() },
+  // September, of one line: the app reads a payroll's lines in no order of its own, so one of two lines answers differently from run to run.
+  { route: "GET /hrm/payrolls/:payrollId", asks: oneRecord("payrollId", () => ({ payrollId: made.sep }), () => ({ payrollId: made.foreign })) },
+  {
+    route: "GET /hrm/payrolls/:payrollId/lines/:lineId",
+    asks: [
+      ...oneRecord("lineId", () => ({ payrollId: made.nov, lineId: made.novAsha }), () => ({ payrollId: made.foreign, lineId: made.foreignLine })),
+      { why: "a line of another payroll", get params() { return { payrollId: made.nov, lineId: made.sepLine }; } },
+      { why: "another Company's line under a payroll of its own", get params() { return { payrollId: made.nov, lineId: made.foreignLine }; } },
+    ],
+  },
+  {
+    route: "GET /hrm/payslips",
+    asks: aList([
+      { why: "of one staff member", query: `employeeId=${STAFF.asha}` },
+      { why: "of a staff member with none", query: `employeeId=${STAFF.omar}` },
+      { why: "of another Company's staff member", query: `employeeId=${STAFF.foreign}` },
+      { why: "of one payroll", get query() { return `payrollId=${made.sep}`; } },
+      { why: "of another Company's payroll", get query() { return `payrollId=${made.foreign}`; } },
+    ]),
+  },
+  { route: "GET /hrm/payslips/:payslipId", asks: oneRecord("payslipId", () => ({ payslipId: made.sepPayslip }), () => ({ payslipId: made.foreignPayslip })) },
+];
+const reads: ReadRouteCase[] = READS.map((c) => ({ ...c, mounts: ["admin"] }));
+
+const GROUP = /^\w+ \/api\/v1\/admin\/hrm\/(allowances|deductions|salary-structures|advances|payrolls|payslips)(\/|$)/;
 proveSaveRoutes({
   name: "payroll",
   group: GROUP,
@@ -773,5 +842,6 @@ proveSaveRoutes({
   seed,
   cases,
   also,
+  reads: { recording: path.join(__dirname, "__recordings__", "payroll-reads.json"), cases: reads },
   named: {},
 });
