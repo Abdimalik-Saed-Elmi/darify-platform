@@ -633,6 +633,11 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     if (role !== undefined && rejectManagerAdminRole(req, res, role)) return;
 
+    // Only a real true or false switches a login on or off.
+    if (isActive !== undefined && typeof isActive !== "boolean") {
+      return res.status(400).json({ success: false, error: "isActive must be true or false" });
+    }
+
     if (role !== undefined && !rolesForRequest(req).includes(role as UserRole)) {
       return res.status(400).json({
         success: false,
@@ -838,7 +843,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
             phone: phone === null ? null : String(phone),
           }),
           ...(role !== undefined && { role: role as UserRole }),
-          ...(isActive !== undefined && { isActive: Boolean(isActive) }),
+          ...(isActive !== undefined && { isActive }),
           ...(twoFactorEnabled !== undefined && {
             twoFactorEnabled: Boolean(twoFactorEnabled),
           }),
@@ -848,7 +853,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
           ...(hashedPassword && { password: hashedPassword, failedSignIns: 0, signInLockedUntil: null }),
           // A new password, the login switched off, or a role taken on or left that must use the authenticator app,
           // ends every session it had, in this same write.
-          ...((hashedPassword || (isActive !== undefined && !isActive) || roleChangeEndsSessions(user.role, role === undefined ? undefined : String(role))) && {
+          ...((hashedPassword || isActive === false || roleChangeEndsSessions(user.role, role === undefined ? undefined : String(role))) && {
             sessionVersion: await nextSession(tx, userId),
           }),
         },
