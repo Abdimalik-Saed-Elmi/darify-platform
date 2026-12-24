@@ -77,6 +77,12 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     ["Invoice", "leaseId"],
     // An invitation not yet accepted (user-invitation.service.ts); nullable, no default, never written at creation.
     ["UserInvitation", "acceptedAt"],
+    // An Association's rows and a title link not ended yet; nullable, no default in both schemas. Not measured on MongoDB.
+    ["AssocUnit", "effectiveTo"],
+    ["ParticipationQuota", "effectiveTo"],
+    ["AssocSharedPart", "effectiveTo"],
+    ["AssocCommitteeMember", "effectiveTo"],
+    ["TitleLink", "relinquishedOn"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {

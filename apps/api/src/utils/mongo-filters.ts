@@ -104,6 +104,13 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // An invitation not yet accepted: nullable, no default, never written when the row is made, so absent and NULL are
   // the same state (src/platform/onboarding/user-invitation.service.ts).
   ["UserInvitation.acceptedAt", "null"],
+  // Not ended yet: a Unit, a share, a shared part and a committee term of an Association, and the last link of a title
+  // chain. All five nullable with no default in both schemas, so absent and NULL are the same state. Not measured on MongoDB.
+  ["AssocUnit.effectiveTo", "null"],
+  ["ParticipationQuota.effectiveTo", "null"],
+  ["AssocSharedPart.effectiveTo", "null"],
+  ["AssocCommitteeMember.effectiveTo", "null"],
+  ["TitleLink.relinquishedOn", "null"],
 ]);
 
 function onPostgres(): boolean {
