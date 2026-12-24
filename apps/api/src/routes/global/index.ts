@@ -2,8 +2,6 @@ import { Router } from "express";
 
 import { authenticate, authorize } from "../../middlewares/auth";
 import { UserRole } from "@prisma/client";
-// Import the route modules
-import integrationSettingsRoutes from "./integrationSettingsRoutes";
 
 const globalRoutes = Router();
 
@@ -17,12 +15,10 @@ globalRoutes.use(authorize(UserRole.GLOBAL_ADMIN));
 
 // ADR-060: /user, every route of it, is served by NestJS (src/platform/platform-users), behind this same chain.
 
-// Mount sub-routes
+// Every route of this mount is served by NestJS. The guards above stay, so that an address nobody serves is refused as before.
 // ADR-060: /dashboard and /reports are served by NestJS (src/routes/nest/binders/reports.ts).
-// ADR-060: /settings/system, /health, /export and /email-templates are served by NestJS (src/platform/platform-settings). Their
-// router signed every /settings request in a second time, the integrations' too: that step stays in front of what is left.
-globalRoutes.use("/settings", authenticate, authorize(UserRole.GLOBAL_ADMIN));
-globalRoutes.use("/settings/integrations", integrationSettingsRoutes);
+// ADR-060: /settings, every route of it, is served by NestJS (src/platform/platform-settings, and
+// src/platform/billing/platform-waafipay-settings for the platform's WaafiPay), behind this same chain twice, as it was.
 // ADR-060: /audit-logs (src/platform/audit-log) and /alarms (src/business/books/alarms) are served by NestJS, every route of
 // them, behind this same chain.
 // ADR-060: /notifications is served by NestJS (src/platform/messaging), every route of it, behind this same chain and its own.

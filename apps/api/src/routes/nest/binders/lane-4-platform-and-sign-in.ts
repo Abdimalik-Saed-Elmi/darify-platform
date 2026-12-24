@@ -5,6 +5,7 @@ import { auditLogBinder } from "./audit-log";
 import { automationBinder } from "./automation";
 import { companiesBinder } from "./companies";
 import { companyBillingBinder } from "./company-billing";
+import { platformIntegrationsBinder } from "./platform-integrations";
 import { platformSettingsBinder } from "./platform-settings";
 import { platformUsersBinder } from "./platform-users";
 import { companyUsersBinder } from "./company-users";
@@ -25,4 +26,5 @@ export const LANE_4_BINDERS: readonly AreaBinder[] = [
   platformUsersBinder, // platform staff's logins, global mount only
   platformSettingsBinder, // Module switches, system settings and e-mail templates, global mount only
   companyBillingBinder, // what the platform bills a Company, global mount only
+  platformIntegrationsBinder, // the platform's own e-mail, SMS, WhatsApp and WaafiPay, global mount only
 ];

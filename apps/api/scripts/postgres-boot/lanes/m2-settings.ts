@@ -5,10 +5,7 @@
  * imports exactly the routers it mounts. The block below is the lane's `if (lane === ...)` block of
  * lane-mounts.ts at c7af2230, moved VERBATIM - its mounts, their order and their comments are unchanged.
  */
-import { Router, type Express } from "express";
-import { UserRole } from "@prisma/client";
-import { authorize } from "@/middlewares/auth";
-import integrationSettingsRoutes from "@/routes/global/integrationSettingsRoutes";
+import type { Express } from "express";
 
 /**
  * #233: the six utility/settings reads are served by NestJS (src/business/utility/portal-settings, through
@@ -27,16 +24,15 @@ export const ported = [
   "GET /api/v1/global/settings/export",
   "GET /api/v1/global/settings/email-templates",
   "GET /api/v1/global/settings/email-templates/:id",
+  // ADR-060: the platform's own providers (src/platform/platform-settings, src/platform/billing/platform-waafipay-settings).
+  "GET /api/v1/global/settings/integrations/email",
+  "GET /api/v1/global/settings/integrations/sms",
+  "GET /api/v1/global/settings/integrations/whatsapp",
+  "GET /api/v1/global/settings/integrations/waafipay",
 ] as const;
 
-export function mount(app: Express): void {
-  // ---- routes/global/index.ts: authenticate (harness), authorize(GLOBAL_ADMIN), then the mounts
-  // in that file's own order - /settings's own sign-in step first, then /settings/integrations. The rest is NestJS's (`ported`).
-  const global = Router();
-  global.use(authorize(UserRole.GLOBAL_ADMIN));
-  global.use("/settings", authorize(UserRole.GLOBAL_ADMIN));
-  global.use("/settings/integrations", integrationSettingsRoutes);
-  app.use("/api/v1/global", global);
+export function mount(_app: Express): void {
+  // ADR-060: every route of /global/settings is served by NestJS; see `ported`.
 
   // #233: routes/utility/index.ts's /settings reads are served by NestJS; see `ported`.
 }
