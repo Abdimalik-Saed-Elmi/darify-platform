@@ -76,6 +76,13 @@ export function listRoutes(router: Handle, prefix = "", inherited: Mounted[] = [
   return out;
 }
 
+/** What an Express app still answers under `mount` ("/api/v1/admin"), each path as that mount's own router would list it. */
+export function listRoutesUnder(app: unknown, mount: string): ListedRoute[] {
+  return listRoutes((app as { _router: Handle })._router)
+    .filter((r) => appliesTo(r.path, mount))
+    .map((r) => ({ ...r, path: r.path.slice(mount.length) || "/" }));
+}
+
 /** Fill `:params` with a value per name (or a fixed ObjectId-shaped default). */
 export function fillPath(path: string, values: Record<string, string> = {}, fallback = "665f00000000000000000fff"): string {
   return path.replace(/:(\w+)/g, (_m, name: string) => values[name] ?? fallback);

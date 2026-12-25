@@ -17,8 +17,8 @@ export type BoundRoute = { path: string; method: number };
  * company, role and manager-scope 403/404s). So nothing in that chain is re-implemented: each ported path
  * runs THE SAME middleware instances the legacy app runs (`front`, collected by createLegacyExpressApp in
  * its own order - one rate limiter, one window, counting legacy and Nest requests together), then the
- * upload error middleware the legacy app has after them, then the mount's own guards as its router file
- * applies them (src/routes/admin/index.ts lines 97-101; Manager.Routes.ts lines 56-59).
+ * upload error middleware the legacy app has after them, then the mount's own guards, in the order
+ * its Express router applied them (they are written out in src/routes/nest/ported-routes.ts; the routers are gone, ADR-060).
  *
  * They run inside a small Express 4 app with the legacy app's one setting that changes an answer (trust
  * proxy 1, which decides req.ip for the limiter and the audit row), after handBackAsNodeMadeIt, so they

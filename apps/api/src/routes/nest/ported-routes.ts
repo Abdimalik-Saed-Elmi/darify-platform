@@ -127,8 +127,8 @@ export class PortedRoutesModule implements NestModule {
     const ROUTE_UPLOAD = [companyDocumentsUpload, validateUploadedFileContent] as express.RequestHandler[];
     const adminUpload = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN), ...ROUTE_UPLOAD]);
     const managerUpload = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope, ...ROUTE_UPLOAD]);
-    // #153: the global mount's chain - authenticate, then authorize(GLOBAL_ADMIN), and nothing else
-    // (src/routes/global/index.ts lines 48-52). No requireWritableCompany: platform staff act on any Company.
+    // #153: the global mount's chain - authenticate, then authorize(GLOBAL_ADMIN), and nothing else.
+    // No requireWritableCompany: platform staff act on any Company.
     const global = legacyChain(input.front, [authn, authorize(UserRole.GLOBAL_ADMIN)]);
     // #110: the three businesses' doors, each the admin mount's guards and then what its router mount ran (./binders/business-doors.ts).
     const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)] as express.RequestHandler[];

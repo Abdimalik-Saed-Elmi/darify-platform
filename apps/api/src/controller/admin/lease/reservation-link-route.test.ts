@@ -57,7 +57,8 @@ import { viewReservationLink } from "@/controller/public/ReservationLinkPageCont
 import { reservationHandlers } from "@/business/pm/reservation/reservations.module";
 import { hashReservationLinkToken } from "@/business/pm/reservation/reservation-link.service";
 import { defaultLinkDelivery, getReservationLinkUrl, reservationLinkUrlOff } from "@/business/pm/reservation/reservation-link-delivery";
-import authRouter, { authLimiter, RESERVATION_LINK_LIMIT, reservationLinkLimiter } from "@/routes/authRoutes";
+import { authLimiter, RESERVATION_LINK_LIMIT, reservationLinkLimiter } from "@/lib/route-limiters";
+import { listRoutesUnder } from "@/test-support/express-routes";
 
 registerBooksModulePorts();
 
@@ -507,20 +508,19 @@ describe("POST /admin/units/:unitId/reservations with reservationLinkId", () => 
 describe("the public route's own rate limit, over HTTP through the gateway that ships", () => {
   let gateway: INestApplication;
   let server: http.Server;
+  let expressApp: unknown;
   const base = () => `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/auth`;
   beforeAll(async () => {
     const { createLegacyExpressApp } = await import("@/legacy-express-app");
     const { createGateway } = await import("@/gateway/create-gateway");
-    gateway = await createGateway(createLegacyExpressApp().app as never, { logger: false });
+    expressApp = createLegacyExpressApp().app;
+    gateway = await createGateway(expressApp as never, { logger: false });
     server = http.createServer(gateway.getHttpAdapter().getInstance()).listen(0);
   }, 180_000);
   afterAll(async () => {
     server?.close();
     await gateway?.close();
   });
-
-  type Layer = { route?: { path: string; stack: Array<{ handle: unknown }> } };
-  const express4 = (authRouter as unknown as { stack: Layer[] }).stack.flatMap((l) => (l.route ? [l.route] : []));
 
   it("PLANTED: the page is one GET behind its OWN limiter - not the one sign-in is behind - and nothing else answers on that path", async () => {
     // What the real binder puts in front of the page (ADR-060): its own limiter and nothing else.
@@ -535,7 +535,7 @@ describe("the public route's own rate limit, over HTTP through the gateway that 
     const mine = boundBy(reservationsBinder).filter((r) => r.path.includes("/reservation-link"));
     expect(mine).toEqual([{ path: "api/v1/auth/reservation-link/:token", method: RequestMethod.GET, guards: [reservationLinkLimiter] }]);
     expect(reservationHandlers.viewReservationLink).toBe(viewReservationLink);
-    expect(express4.filter((r) => r.path.startsWith("/reservation-link"))).toEqual([]);
+    expect(listRoutesUnder(expressApp, "/api/v1/auth").map((r) => `${r.method} ${r.path}`)).toEqual([]); // the Express app answers none of /auth
     // Sign-in, which NestJS serves too, is behind its own limiter, and that is another one.
     const login = boundBy(signInBinder).filter((r) => r.path === "api/v1/auth/login");
     expect(login).toEqual([{ path: "api/v1/auth/login", method: RequestMethod.POST, guards: [authLimiter] }]);

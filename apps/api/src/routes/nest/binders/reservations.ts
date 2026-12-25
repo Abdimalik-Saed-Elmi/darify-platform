@@ -2,7 +2,7 @@ import type express from "express";
 import { RequestMethod } from "@nestjs/common";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { reservationLinkLimiter } from "@/routes/authRoutes";
+import { reservationLinkLimiter } from "@/lib/route-limiters";
 import { LEASE_TENANT_BY_ID_ROUTES } from "@/business/pm/leases/presentation/leases.routes";
 import {
   RESERVATION_BY_ID_ROUTE,

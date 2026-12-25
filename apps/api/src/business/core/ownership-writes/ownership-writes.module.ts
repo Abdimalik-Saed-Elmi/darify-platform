@@ -7,7 +7,7 @@ import { OwnershipWritesController } from "./presentation/ownership-writes.contr
 
 /**
  * The handlers, bound to the port by token (the golden master composes the controller from the same function). The
- * handover's Module ports are the composition root's (src/routes/admin/unit/UnitHandover.Routes.ts UNIT_HANDOVER_PORTS,
+ * handover's Module ports are the composition root's (src/routes/unit-handover-ports.ts UNIT_HANDOVER_PORTS,
  * where pm, assoc and sales meet): core does not read them, it is handed them, as its Express router was.
  */
 export const ownershipWriteHandlers = (ports: HandoverPorts): OwnershipWriteHandlers =>

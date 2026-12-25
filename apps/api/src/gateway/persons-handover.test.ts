@@ -306,11 +306,27 @@ describe("#106: POST /persons, GET /persons and GET /persons/:personId through t
     );
   });
 
+  /**
+   * ADR-060: no route serves this address, and the Express router whose guards refused it first is gone. Without a token it
+   * answers, byte for byte, what the same request was recorded to answer an administrator: the legacy 404. What the general limit
+   * has left (RateLimit-Remaining) counts every request, so that one header stays this scenario's own recorded one.
+   */
+  const UNKNOWN_WITHOUT_TOKEN = "neighbour: PUT /persons/:personId without a token answers 401 (the mount's guards run first)";
+  const UNKNOWN_AS_ADMIN = "neighbour: PUT /persons/:personId answers the legacy 404 after the guards";
+
   it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
+    const recordedAs = (name: string) => recording.scenarios.find((r) => r.name === name)!;
+    expect([recordedAs(UNKNOWN_WITHOUT_TOKEN).answer.status, recordedAs(UNKNOWN_AS_ADMIN).answer.status]).toEqual([401, 404]);
+    const unknownAnswer = (own: Recorded): Recorded["answer"] => {
+      const asAdmin = recordedAs(UNKNOWN_AS_ADMIN).answer;
+      const left = own.answer.headers.find(([k]) => k === "RateLimit-Remaining")!;
+      return { ...asAdmin, headers: asAdmin.headers.map((h) => (h[0] === "RateLimit-Remaining" ? left : h)) };
+    };
     for (let i = 0; i < SCENARIOS.length; i++) {
-      const rec = recording.scenarios[i];
+      const own = recording.scenarios[i];
+      const rec = own.name === UNKNOWN_WITHOUT_TOKEN ? { ...own, answer: unknownAnswer(own) } : own;
       const got = comparable(gatewayAnswers[i].answer);
       expect({ name: rec.name, status: got.status, headers: got.headers, body: Buffer.from(got.body, "base64").toString("utf8") }).toEqual({
         name: rec.name,
@@ -388,7 +404,8 @@ describe("#106: POST /persons, GET /persons and GET /persons/:personId through t
     expect(personsAfter("query string on POST is ignored").find((p) => p.name === "Query Person")).toMatchObject({ companyId: C });
     expect(status("preflight OPTIONS on /persons, allowed Origin")).toBe(204);
     expect(body("neighbour: PUT /persons/:personId answers the legacy 404 after the guards").error).toBe("Route not found");
-    expect(status("neighbour: PUT /persons/:personId without a token answers 401 (the mount's guards run first)")).toBe(401);
+    expect(status(UNKNOWN_WITHOUT_TOKEN)).toBe(404);
+    expect(body(UNKNOWN_WITHOUT_TOKEN)).toEqual(body(UNKNOWN_AS_ADMIN));
     expect(status("neighbour still on Express: GET /unit-types")).toBe(200);
   });
 });

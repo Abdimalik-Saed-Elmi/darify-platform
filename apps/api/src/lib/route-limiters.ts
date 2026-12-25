@@ -1,10 +1,15 @@
-import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { getRedisClient, isRedisConnected } from '../lib/redis';
+import { getRedisClient, isRedisConnected } from './redis';
 import RedisStore from 'rate-limit-redis';
-import { REFUSED_SIGN_INS_PER_ADDRESS, REQUEST_WINDOW_MS, visitorAddress } from '../lib/request-limit';
+import { REFUSED_SIGN_INS_PER_ADDRESS, REQUEST_WINDOW_MS, visitorAddress } from './request-limit';
 
-const authRouter = Router();
+/*
+ * THE LIMITERS THAT BELONG TO SINGLE ROUTES: sign-in's, the profile's and the reservation link's. The API's general limit,
+ * which counts every request, is src/lib/request-limit.ts's.
+ *
+ * ADR-060: each limiter here is the only one of its kind. The routes that share it stand behind this same instance
+ * (src/routes/nest/binders/sign-in.ts and reservations.ts): a second one would keep a second count.
+ */
 
 // Get Redis client for rate limiting
 const redisClient = getRedisClient();
@@ -13,10 +18,8 @@ const redisClient = getRedisClient();
 const WINDOW_MS = REQUEST_WINDOW_MS;
 const MAX_ATTEMPTS = REFUSED_SIGN_INS_PER_ADDRESS;
 
-/*
- * ADR-060: THE LIMITERS OF THIS FILE ARE THE ONLY ONES. The routes NestJS took over stand behind these same instances
- * (src/routes/nest/binders/sign-in.ts): a second one would keep a second count.
- */
+// Sign-in, its codes and an invitation share it. The two routes of an invitation are public - the person holding the link has no
+// login yet - and stand behind the same limit as sign-in, because a token in a URL is exactly what a guesser would hammer.
 export const authLimiter = rateLimit({
   store: redisClient && isRedisConnected()
     ? new RedisStore({
@@ -83,10 +86,6 @@ export const profileLimiter = rateLimit({
   }
 });
 
-// ADR-060: every route of sign-in is served by NestJS (src/platform/sign-in), and this router holds none. The two of an
-// invitation are public - the person holding the link has no login yet - and stand behind the same limit as sign-in,
-// because a token in a URL is exactly what a guesser would hammer.
-
 /*
  * THE NAMED RESERVATION LINK'S PUBLIC PAGE (the owner, 18 November 2026, 15:25 section 1).
  * One GET, unauthenticated - the person holding the link is a prospect with no login - and a read:
@@ -129,7 +128,3 @@ export const reservationLinkLimiter = rateLimit({
     code: 'RATE_LIMIT_EXCEEDED'
   }
 });
-
-// ADR-060: GET /reservation-link/:token is served by NestJS, behind this limiter (src/routes/nest/binders/reservations.ts).
-
-export default authRouter;

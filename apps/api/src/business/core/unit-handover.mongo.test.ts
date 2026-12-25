@@ -14,7 +14,7 @@ import { fixPaymentSplit } from "@/services/financial/payment-split.service";
 import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { getOwnerBalance, postOwnerRentCollection } from "@/services/owner-ledger.service";
-import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
+import { UNIT_HANDOVER_PORTS } from "@/routes/unit-handover-ports";
 import { runBooksCatchUp } from "@/services/books/books-catch-up.service";
 import { syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { syncExpenseOwnerCharge } from "@/services/owner-charge.service";

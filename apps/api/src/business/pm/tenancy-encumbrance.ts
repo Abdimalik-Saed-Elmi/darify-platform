@@ -30,7 +30,7 @@ export type TenancyEncumbrance = { subjectToTenancy: boolean; tenancyEndsOn: Dat
  * The same occupancy rule as readTenancyEncumbrance, plus whether a Security Deposit is HELD on that
  * Lease, by pm's own rule (securityDepositHeld: the deposit share of its Payments, less any applied
  * to rent). Booleans and a date only: no tenant, no amount, no rent, no arrears (ADR-012 visibility).
- * Read-only. Handed to core by the composition root (src/routes/admin/unit/UnitHandover.Routes.ts).
+ * Read-only. Handed to core by the composition root (src/routes/unit-handover-ports.ts).
  */
 export type TenancyDisclosure = { subjectToTenancy: boolean; depositHeld: boolean; leaseEndsOn: string | null };
 

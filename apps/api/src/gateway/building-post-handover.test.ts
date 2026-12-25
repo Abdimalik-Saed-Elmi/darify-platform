@@ -232,8 +232,8 @@ const SCENARIOS: Scenario[] = [
 
 /**
  * THE RETIRED DOOR (owner ruling, 6 Dec): POST /admin/branches, the ownerless registration. Recorded at the pin as
- * Express answered it (createBuilding, the alias's own word "Branch"); after it, no route answers it: the admin
- * mount's guards still run, then the legacy app's 404.
+ * Express answered it (createBuilding, the alias's own word "Branch"); after it, no route answers it: the
+ * legacy app's 404, whoever asks (ADR-060: the Express router whose guards refused first is gone).
  */
 const RETIRED: Scenario[] = [
   { name: "branches 201 registered at the pin: the alias's own word, Branch", actor: "admin", path: BRANCHES, json: { name: "Branch Door", streetAddress: "Door Road" }, headers: { origin: ORIGIN } },
@@ -530,10 +530,9 @@ describe("#109: POST /branches is retired - the ownerless registration door answ
       expect(r.auditLogs, name).toHaveLength(0);
     }
     const now = (i: number) => ({ status: retiredGateway[i].answer.status, body: JSON.parse(retiredGateway[i].answer.body.toString("utf8") || "null") });
-    // An administrator now meets the legacy 404; the admin mount's guards still answer first.
-    for (const i of [0, 1, 2, 5]) expect(now(i), RETIRED[i].name).toEqual({ status: 404, body: { error: "Route not found", path: RETIRED[i].path } });
-    expect(now(3).status).toBe(401);
-    expect(now(4)).toMatchObject({ status: 403, body: { code: "INSUFFICIENT_PERMISSIONS" } });
+    // Everybody meets the legacy 404, signed in or not; at the pin the admin mount's guards refused the fourth and the fifth.
+    expect([3, 4].map((i) => recording.retired[i].answer.status)).toEqual([401, 403]);
+    for (let i = 0; i < RETIRED.length; i++) expect(now(i), RETIRED[i].name).toEqual({ status: 404, body: { error: "Route not found", path: RETIRED[i].path } });
   });
 });
 

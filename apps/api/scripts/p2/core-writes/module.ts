@@ -2,9 +2,9 @@
  * P2-01 (issue #99) - WHICH WRITE REGISTRATIONS ARE THE buildings/core MODULE'S, TAKEN FROM THE
  * REAL ROUTER, NOT FROM A PATH GUESS.
  *
- * The app below mounts THE APPLICATION'S OWN admin and manager routers at the prefixes
- * src/index.ts mounts them at (`/api/v1/admin`, `/api/v1/manager`), so the outer guard chain and
- * every `adminRoutes.use(...)` / `router.use(...)` mount is the real one. It is walked with the A/B
+ * The app below is THE APPLICATION'S OWN Express app, whole (src/legacy-express-app.ts): the admin, manager, global and
+ * utility routers it used to mount are deleted (ADR-060, NestJS serves every route of them), so a write that comes back
+ * under one of the prefixes below, on any router, is found here and reddens the gate. It is walked with the A/B
  * comparator's own walker (scripts/ab-comparator/route-table.ts `walkRouteLayers`, the walk
  * `enumerateRouteTable` is made of) - NOT its GET filter, because what is wanted here is the writes.
  *
@@ -20,12 +20,8 @@
  * that no longer matches a registration is itself a failure (a stale exclusion hides nothing, but
  * it says something false).
  */
-import express from "express";
-import adminRoutes from "@/routes/admin";
-import managerRoutes from "@/routes/manager/Manager.Routes";
-import globalRoutes from "@/routes/global";
-import financialRoutes from "@/routes/admin/financial/Financial.Routes";
-import utilityRoutes from "@/routes/utility";
+import type express from "express";
+import { createLegacyExpressApp } from "@/legacy-express-app";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global", utility: "/api/v1/utility" } as const;
@@ -46,8 +42,8 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #104: the facility router is deleted - every facility route is served by NestJS (src/business/core/facility).
   // #153 (P3-1): the Company overrides' router on the GLOBAL mount (`/selling`) was walked here at the pin, so the write
   // comparator could read the two writes' declared models; it is deleted - every /selling route is served by NestJS
-  // (src/platform/billing/overrides). The global mount stays walked for the neighbour net: a write that comes back under
-  // /global/selling on Express reddens the gate.
+  // (src/platform/billing/overrides). A write that comes back under
+  // /global/selling on Express reddens the gate (the neighbour net).
   // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
   // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
   // other write on the two shared routers were carved out below, each with its reason. ADR-060: Sales.Routes.ts is deleted, its
@@ -77,11 +73,11 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // route's declared model set from this inventory (run.ts INVENTORY), as #153 walked `/selling`. Its nine Cash & Bank
   // writes (/accounts 4, /payment-methods 3, /bank-deposits 2) were walked here at the pin, and observations.json keeps
   // what each was observed to change (CB1-CB9); all eighteen registrations are served by NestJS now
-  // (src/business/books/cash-and-bank). The router stays walked: of its 26 Property Management writes, #222 (P3 M02) walked three
+  // (src/business/books/cash-and-bank). Of its 26 Property Management writes, #222 (P3 M02) walked three
   // (an Invoice's send-reminder, cancel and DELETE, IV1-IV3) at its pin, and NestJS serves them now (src/business/pm/invoices); the other 23 were carved out below while they were walked,
   // and NestJS serves them now (ADR-060: src/business/pm - payments, invoices, owner-invoices, utility-charges; the expense-, payment- and
-  // utility-save-routes.postgres.test.ts files prove them). A write that comes back on this router on Express reddens the gate.
-  ["routes/admin/financial/Financial.Routes.ts#default", financialRoutes],
+  // utility-save-routes.postgres.test.ts files prove them). Financial.Routes.ts is deleted; a write that comes back under /financial on
+  // Express is a neighbour, and reddens the gate.
   // #204 (P3 M25, platform billing A - the catalogue): the plans and promo-codes routers of the GLOBAL mount
   // (src/routes/global/plansRoutes.ts, promoCodesRoutes.ts) were walked here at the pin, and observations.json keeps
   // what each of their fourteen writes was observed to change (PL1-PL10, PC1-PC4); both routers are deleted - every
@@ -140,14 +136,7 @@ export const MODULE_PREFIX_RE = new RegExp(
 );
 
 export function buildApp(): express.Express {
-  const app = express();
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ extended: true, limit: "50mb" }));
-  app.use(MOUNTS.admin, adminRoutes);
-  app.use(MOUNTS.manager, managerRoutes);
-  app.use(MOUNTS.global, globalRoutes);
-  app.use(MOUNTS.utility, utilityRoutes);
-  return app;
+  return createLegacyExpressApp().app;
 }
 
 export type ModuleWrite = {
