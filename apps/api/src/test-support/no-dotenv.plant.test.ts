@@ -27,6 +27,10 @@ describe("the environment cannot decide a verdict", () => {
     expect(process.env.SMS_CREDENTIALS_KEY ?? "", "SMS_CREDENTIALS_KEY decides cryptoConfigured, so it decides a route's status code").toBe("");
   });
 
+  it.each(["AUTOMATION_ENABLED", "AUTOMATION_DISABLED", "AUTOMATION_DEMO_JOB"])("%s is blank: a suite that runs src/index.ts must not schedule the real jobs", (name) => {
+    expect(process.env[name]).toBe("");
+  });
+
   /*
    * AND WHAT IS DELIBERATELY NOT TESTED HERE. `DATABASE_URL` is kept rather than blanked, because
    * `src/lib/prisma.ts` reads it to construct a client and the in-memory fake is reached THROUGH that

@@ -25,15 +25,13 @@ const before = signals.map((s) => process.listeners(s));
 let server: http.Server | undefined;
 
 /** Starts src/index.ts with this setting; answers when the server listens and what follows on that has run. */
-async function startServer(enabled: string | undefined): Promise<void> {
+async function startServer(enabled: string): Promise<void> {
   vi.stubEnv("NODE_ENV", "test");
   vi.stubEnv("SUKAAN_DB", "mongo");
   vi.stubEnv("DATABASE_URL", "mongodb://127.0.0.1:1/never-opened");
   vi.stubEnv("JWT_SECRET_KEY", "server-start-test-key-of-at-least-32-characters");
-  vi.stubEnv("REDIS_URL", undefined);
-  vi.stubEnv("AUTOMATION_DISABLED", undefined);
-  vi.stubEnv("AUTOMATION_DEMO_JOB", undefined);
-  vi.stubEnv("AUTOMATION_CRON", undefined);
+  // "" and not deleted: dotenv would fill a deleted one again from a developer's .env.
+  for (const name of ["REDIS_URL", "AUTOMATION_DISABLED", "AUTOMATION_DEMO_JOB", "AUTOMATION_CRON"]) vi.stubEnv(name, "");
   vi.stubEnv("AUTOMATION_ENABLED", enabled);
   vi.resetModules();
   const createServer = vi.spyOn(http, "createServer");
@@ -59,8 +57,8 @@ describe("src/index.ts starts the scheduled jobs by their setting", () => {
     expect(seen.scheduled).toEqual(["0 * * * *"]);
   }, 120_000);
 
-  it("schedules nothing when the setting is absent", async () => {
-    await startServer(undefined);
+  it("schedules nothing when the setting is empty", async () => {
+    await startServer("");
     expect(seen.scheduled).toEqual([]);
   }, 120_000);
 });

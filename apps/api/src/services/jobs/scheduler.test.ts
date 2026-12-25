@@ -26,9 +26,12 @@ const DEMO_JOB = "scheduled-demo-messages";
 const HOURLY = "0 * * * *";
 const EVERY_MINUTE = "* * * * *";
 
-/** A server that starts with these settings and no other: the module remembers that it started, so each case loads its own. */
+/**
+ * A server that starts with these settings and no other: the module remembers that it started, so each case loads its own.
+ * A setting that is not named is "" and not deleted: dotenv would fill a deleted one again from a developer's .env.
+ */
 async function start(settings: Record<string, string>) {
-  for (const name of ["AUTOMATION_ENABLED", "AUTOMATION_DISABLED", "AUTOMATION_DEMO_JOB", "AUTOMATION_CRON"]) vi.stubEnv(name, settings[name]);
+  for (const name of ["AUTOMATION_ENABLED", "AUTOMATION_DISABLED", "AUTOMATION_DEMO_JOB", "AUTOMATION_CRON"]) vi.stubEnv(name, settings[name] ?? "");
   vi.resetModules();
   const { startAutomationScheduler } = await import("@/services/jobs/scheduler");
   startAutomationScheduler();
@@ -48,7 +51,7 @@ describe("the settings that start the scheduled jobs", { timeout: 60_000 }, () =
     expect(seen.said).toEqual([expect.stringContaining("AUTOMATION_ENABLED")]);
   });
 
-  it.each(["", "false", "1", "yes", "TRUE"])("schedules nothing with AUTOMATION_ENABLED=%j: only true starts it", async (value) => {
+  it.each(["", "false", "1", "yes", "on", "TRUE", " true "])("schedules nothing with AUTOMATION_ENABLED=%j: only true starts it", async (value) => {
     await start({ AUTOMATION_ENABLED: value, AUTOMATION_DEMO_JOB: "true" });
     expect(scheduled()).toEqual([]);
     expect(seen.said).toHaveLength(1);
@@ -66,10 +69,20 @@ describe("the settings that start the scheduled jobs", { timeout: 60_000 }, () =
     expect(seen.ran).toContain("auto-generate-invoices");
   });
 
-  it("schedules nothing with AUTOMATION_DISABLED=true, whatever the other two say", async () => {
-    await start({ AUTOMATION_DISABLED: "true", AUTOMATION_ENABLED: "true", AUTOMATION_DEMO_JOB: "true" });
+  it.each(["true", "TRUE", "True", "1", "yes", "YES", "on", "On", " true ", "\t1 "])("schedules nothing with AUTOMATION_DISABLED=%j, whatever the other two say", async (value) => {
+    await start({ AUTOMATION_DISABLED: value, AUTOMATION_ENABLED: "true", AUTOMATION_DEMO_JOB: "true" });
     expect(scheduled()).toEqual([]);
-    expect(seen.said).toEqual([expect.stringContaining("AUTOMATION_DISABLED=true")]);
+    expect(seen.said).toEqual([expect.stringContaining("AUTOMATION_DISABLED")]);
+  });
+
+  it.each(["", " ", "false", "0", "no", "off"])("AUTOMATION_DISABLED=%j stops nothing", async (value) => {
+    await start({ AUTOMATION_DISABLED: value, AUTOMATION_ENABLED: "true" });
+    expect(expressions()).toEqual([HOURLY]);
+  });
+
+  it.each(["", "1", "TRUE", " true "])("AUTOMATION_DEMO_JOB=%j does not start the demo job: only true does", async (value) => {
+    await start({ AUTOMATION_ENABLED: "true", AUTOMATION_DEMO_JOB: value });
+    expect(expressions()).toEqual([HOURLY]);
   });
 
   it("schedules the demo job only with AUTOMATION_DEMO_JOB=true as well", async () => {
