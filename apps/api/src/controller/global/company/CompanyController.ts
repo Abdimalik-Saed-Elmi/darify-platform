@@ -6,6 +6,7 @@ import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
 import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
 import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/platform/company-time-zone";
 import { colourPairWarnings } from "@/platform/company-colours";
+import { answeredNoAdministrator, mustHaveAnAdministrator } from "@/platform/access/last-administrator";
 import { BuildingKind, UserRole, type Prisma } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
@@ -567,6 +568,15 @@ const COMPANY_UPDATE_PRISMA_KEYS = [
   "secondaryColor",
 ] as const;
 
+/** Platform staff's write of a Company. One that switches it on is refused while the Company has no active administrator. */
+const writeCompany = (id: string, data: Prisma.CompanyUpdateInput) => {
+  if (data.isActive !== true) return prisma.company.update({ where: { id }, data });
+  return prisma.$transaction(async (tx) => {
+    await mustHaveAnAdministrator(tx, id);
+    return tx.company.update({ where: { id }, data });
+  });
+};
+
 /**
  * PUT /company/update/:id (platform staff). Brief 15 A: the time zone is one of the list, and locked
  * from the Company's first posting (R10-R9(a)): the same guard as the company admin's profile.
@@ -633,11 +643,9 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
 
     let updatedCompany;
     try {
-      updatedCompany = await prisma.company.update({
-        where: { id: req.params.id },
-        data: prismaPayload,
-      });
+      updatedCompany = await writeCompany(req.params.id, prismaPayload);
     } catch (writeError) {
+      if (answeredNoAdministrator(writeError, res)) return;
       // Another Company took the address between the check above and this write.
       if (uniqueViolationTarget(writeError)) return res.status(400).json({ success: false, error: EMAIL_TAKEN_BY_ANOTHER_COMPANY, code: "EMAIL_TAKEN" });
       throw writeError;
@@ -782,10 +790,7 @@ export const toggleCompanyActiveStatus = async (req: Request, res: Response) => 
       return res.status(404).json({ success: false, error: "Company not found" });
     }
 
-    const updatedCompany = await prisma.company.update({
-      where: { id: req.params.id },
-      data: { isActive: !company.isActive },
-    });
+    const updatedCompany = await writeCompany(req.params.id, { isActive: !company.isActive });
 
     await createAuditLog({
       action: "UPDATE",
@@ -806,6 +811,7 @@ export const toggleCompanyActiveStatus = async (req: Request, res: Response) => 
 
     return res.status(200).json({ success: true, data: updatedCompany });
   } catch (error) {
+    if (answeredNoAdministrator(error, res)) return;
     console.error("Error toggling company active status:", error);
     return res.status(500).json({ success: false, error: "Failed to toggle company active status" });
   }

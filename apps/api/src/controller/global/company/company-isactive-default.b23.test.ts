@@ -30,6 +30,7 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { makeUpdateCompany } from "@/controller/global/company/CompanyController";
 
 const ID = "665f0000000000000000c001";
+const ADMINISTRATOR = "665f0000000000000000a001";
 
 /** The time-zone port: whether the Company has postings, which fix its time zone. */
 const books = { posted: false };
@@ -50,6 +51,7 @@ function seed() {
     isActive: true,
     isDeleted: false,
   });
+  h.db.seed("user", { id: ADMINISTRATOR, companyId: ID, role: "ADMIN", name: "Ahmed", email: "ahmed@hamarhomes.test", isActive: true, isDeleted: false, lastLogin: null });
 }
 
 function put(body: Record<string, unknown>) {
@@ -105,5 +107,13 @@ describe("the platform company edit and isActive", () => {
     expect(company().isActive).toBe(false);
     await put({ isActive: "true" });
     expect(company().isActive, "and back on again").toBe(true);
+  });
+
+  it("a Company with no active administrator is not switched on, and nothing of that edit is written", async () => {
+    await put({ isActive: false });
+    await h.db.asGlobalClient.user.update({ where: { id: ADMINISTRATOR }, data: { isActive: false } });
+    const out = await put({ isActive: true, name: "Hamar Homes Ltd" });
+    expect(out).toEqual({ status: 409, body: { success: false, error: "This Company has no active administrator, so it cannot be switched on.", code: "COMPANY_HAS_NO_ADMINISTRATOR" } });
+    expect(company()).toMatchObject({ isActive: false, name: "Hamar Homes" });
   });
 });

@@ -1248,13 +1248,13 @@ const STEP = 30_000;
 /**
  * The harness's atOnce, for requests whose first write is the lock's own raw statement (UPDATE "user" ... failed_sign_ins),
  * which names no schema and so is not what atOnce counts as waiting: the table is held, all are sent, and it is let go
- * only once each waits on it. `statement` is the one each must be waiting in, when it is not that one.
+ * only once each waits on it. `statement` is the one each must be waiting in, and `table` the one held, when it is not that one.
  */
-async function allAtOnce(app: SaveRouteApp, requests: Array<() => Promise<Answer>>, statement = "failed_sign_ins") {
+async function allAtOnce(app: SaveRouteApp, requests: Array<() => Promise<Answer>>, statement = "failed_sign_ins", table = "user") {
   const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%${statement}%'`;
   let [waited, answers] = [0, [] as Array<Promise<Answer>>];
   await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
-    await tx.$executeRawUnsafe(`LOCK TABLE "user" IN EXCLUSIVE MODE`);
+    await tx.$executeRawUnsafe(`LOCK TABLE "${table}" IN EXCLUSIVE MODE`);
     answers = requests.map((r) => r());
     for (let i = 0; i < 400 && waited < requests.length; i++) {
       await new Promise((r) => setTimeout(r, 10));
@@ -1551,7 +1551,7 @@ const lockAlso = [
 
 // ------------------------------------------------------------------ a Company keeps one active administrator
 
-const LAST_ADMIN = "This is the Company's last active administrator. Make another login an administrator first, then try again.";
+const LAST_ADMIN = "This is the Company's last active administrator. Another administrator must sign in first, then try again.";
 /** The statement src/platform/access/last-administrator.ts locks a Company's administrators with. */
 const LOCKS_ADMINISTRATORS = "FOR NO KEY UPDATE OF u";
 const EMPLOYEE = { [ADMIN.id]: hexId(0x6401), [ADMIN_TWO.id]: hexId(0x6402) };
@@ -1571,6 +1571,19 @@ async function administrators(app: SaveRouteApp, ...active: Actor[]) {
 }
 const activeAdministrators = async (app: SaveRouteApp) =>
   (await app.raw.$queryRawUnsafe<Array<{ id: string }>>(`SELECT id FROM "user" WHERE company_id = $1 AND role = 'ADMIN' AND is_active AND NOT is_deleted ORDER BY id`, C)).map((r) => r.id);
+
+/** These have signed in; the others never have (`last_login` is empty in the seed). */
+const signedIn = (app: SaveRouteApp, ...logins: Actor[]) =>
+  app.raw.$executeRawUnsafe(`UPDATE "user" SET last_login = '2026-11-01' WHERE id = ANY($1::text[])`, logins.map((u) => u.id));
+const switchedOff = (app: SaveRouteApp) => app.raw.$executeRawUnsafe(`UPDATE "company" SET is_active = false WHERE id = $1`, C);
+const companyIsOn = async (app: SaveRouteApp) => (await app.raw.$queryRawUnsafe<Array<{ is_active: boolean }>>(`SELECT is_active FROM "company" WHERE id = $1`, C))[0].is_active;
+
+const NO_ADMIN = { success: false, error: "This Company has no active administrator, so it cannot be switched on.", code: "COMPANY_HAS_NO_ADMINISTRATOR" };
+/** The two requests that switch a Company on. */
+const SWITCH_ON: Array<[what: string, method: string, path: string, body?: unknown]> = [
+  ["toggle-status", "PATCH", `/global/company/toggle-status/${C}`],
+  ["update", "PUT", `/global/company/update/${C}`, { isActive: true, name: "Hamar Homes Ltd" }],
+];
 
 /** Every request that ends a login's time as an active administrator: what it does, and the request about `u`. */
 type Removal = [what: string, ask: (u: Actor) => [method: string, path: string, body?: unknown]];
@@ -1638,6 +1651,65 @@ const administratorsAlso = [
       }
     },
   },
+  {
+    title: "an administrator who has never signed in does not stand in for the last one who has: that one stays on every route, and the one who has not is switched off, deleted or given another role",
+    async run(app: SaveRouteApp) {
+      const ROUTES = [[ADMIN, [...BY_BUILDING, ...AS_STAFF]], [ADMIN_TWO, COMPANY_USERS], [PLATFORM, BY_PLATFORM]] as const;
+      await administrators(app, ADMIN, ADMIN_TWO);
+      await signedIn(app, ADMIN);
+      for (const [by, removals] of ROUTES) {
+        for (const [what, ask] of removals) {
+          const changes = await changesOfRun(app, async () => {
+            const answer = await app.request(by, ...ask(ADMIN));
+            expect({ status: answer.status, body: answer.body }, what).toEqual({ status: 409, body: { success: false, error: LAST_ADMIN, code: "LAST_ADMINISTRATOR" } });
+          });
+          nothingChanged(changes);
+        }
+      }
+      for (const [by, removals] of [[ADMIN, [...COMPANY_USERS, ...BY_BUILDING, ...AS_STAFF]], [PLATFORM, BY_PLATFORM]] as const) {
+        for (const [what, ask] of removals) {
+          await app.restore();
+          await administrators(app, ADMIN, ADMIN_TWO);
+          await signedIn(app, ADMIN);
+          const answer = await app.request(by, ...ask(ADMIN_TWO));
+          expect(answer.status, `${what}: ${answer.text}`).toBe(200);
+          expect(await activeAdministrators(app), what).toEqual([ADMIN.id]);
+        }
+      }
+    },
+  },
+  {
+    title: "of two administrators who have both signed in, one is switched off, deleted or given another role on every route",
+    async run(app: SaveRouteApp) {
+      for (const [by, removals] of [[ADMIN, [...COMPANY_USERS, ...BY_BUILDING, ...AS_STAFF]], [PLATFORM, BY_PLATFORM]] as const) {
+        for (const [what, ask] of removals) {
+          await app.restore();
+          await administrators(app, ADMIN, ADMIN_TWO);
+          await signedIn(app, ADMIN, ADMIN_TWO);
+          const answer = await app.request(by, ...ask(ADMIN_TWO));
+          expect(answer.status, `${what}: ${answer.text}`).toBe(200);
+          expect(await activeAdministrators(app), what).toEqual([ADMIN.id]);
+        }
+      }
+    },
+  },
+  {
+    title: `two administrators who have signed in, each deleted by the other at once, with a third who never has, ${RUNS} runs: one request wins; the other is refused 409, and one who has signed in is left`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        await administrators(app, ADMIN, ADMIN_TWO);
+        await app.raw.$executeRawUnsafe(`UPDATE "user" SET is_active = true, is_deleted = false WHERE id = $1`, NO_APP_ADMIN.id);
+        await signedIn(app, ADMIN, ADMIN_TWO);
+        const race = await allAtOnce(app, [[ADMIN, ADMIN_TWO], [ADMIN_TWO, ADMIN]].map(([by, whom]) => () => app.request(by, "DELETE", `/admin/users/${whom.id}`)), LOCKS_ADMINISTRATORS);
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 409, LAST_ADMIN);
+        const left = await activeAdministrators(app);
+        expect(left).toHaveLength(2);
+        expect(left).toContain(NO_APP_ADMIN.id);
+      }
+    },
+  },
   ...[...COMPANY_USERS, ...BY_BUILDING, ...AS_STAFF].map(([what, ask]) => ({
     title: `two administrators, each ${what} by the other at once, ${RUNS} runs: one request wins; the other is refused 409, and one administrator is left`,
     async run(app: SaveRouteApp) {
@@ -1702,6 +1774,80 @@ const administratorsAlso = [
       expect(await activeAdministrators(app)).toEqual([ADMIN.id]);
     },
   },
+  {
+    title: "a Company with no active administrator is not switched on: 409, and every table stays as it was; its other changes, and switching a Company off, are saved as before",
+    async run(app: SaveRouteApp) {
+      await administrators(app);
+      await switchedOff(app);
+      for (const [what, ...ask] of SWITCH_ON) {
+        const changes = await changesOfRun(app, async () => {
+          const answer = await app.request(PLATFORM, ...ask);
+          expect({ status: answer.status, body: answer.body }, what).toEqual({ status: 409, body: NO_ADMIN });
+        });
+        nothingChanged(changes);
+      }
+      await ok(app.request(PLATFORM, "PUT", `/global/company/update/${C}`, { name: "Hamar Homes Ltd", isActive: false }));
+      await ok(app.request(PLATFORM, "PUT", `/global/company/update/${C}`, { name: "Hamar Homes" }));
+      expect(await companyIsOn(app)).toBe(false);
+      // One that is on already with no administrator is changed, and switched off, as before.
+      await app.raw.$executeRawUnsafe(`UPDATE "company" SET is_active = true WHERE id = $1`, C);
+      await ok(app.request(PLATFORM, "PUT", `/global/company/update/${C}`, { name: "Hamar Homes Ltd", isActive: true }));
+      expect(await companyIsOn(app)).toBe(true);
+      await ok(app.request(PLATFORM, "PATCH", `/global/company/toggle-status/${C}`));
+      expect(await companyIsOn(app)).toBe(false);
+    },
+  },
+  {
+    title: "a Company is switched on when it has an active administrator, one who has never signed in too, and once platform staff switch an administrator's login on",
+    async run(app: SaveRouteApp) {
+      for (const [what, ...ask] of SWITCH_ON) {
+        await app.restore();
+        await administrators(app, ADMIN);
+        await switchedOff(app);
+        await ok(app.request(PLATFORM, "PUT", `/global/user/update/${ADMIN.id}`, { isActive: false }));
+        expect((await ok(app.request(PLATFORM, ...ask), 409)).body, what).toEqual(NO_ADMIN);
+        await ok(app.request(PLATFORM, "PUT", `/global/user/update/${ADMIN.id}`, { isActive: true }));
+        await ok(app.request(PLATFORM, ...ask));
+        expect(await companyIsOn(app), what).toBe(true);
+      }
+    },
+  },
+  ...SWITCH_ON.map(([what, ...ask]) => ({
+    title: `a Company's last active administrator deleted by platform staff while the Company is switched on (${what}), at once, ${RUNS} runs: one request wins, and a Company that is on has an administrator`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        await administrators(app, ADMIN);
+        await switchedOff(app);
+        const asks = [() => app.request(PLATFORM, ...ask), () => app.request(PLATFORM, "DELETE", `/global/user/delete/${ADMIN.id}`)];
+        const race = await allAtOnce(app, run % 2 ? asks : [...asks].reverse(), " OF c", "company");
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 409, NO_ADMIN.error, LAST_ADMIN);
+        expect((await activeAdministrators(app)).length === 1).toBe(await companyIsOn(app));
+      }
+    },
+  })),
+  ...SWITCH_ON.map(([what, ...ask]) => ({
+    title: `a Company switched on (${what}) while its last active administrator is being deleted: it waits for the delete and is refused 409`,
+    async run(app: SaveRouteApp) {
+      await administrators(app, ADMIN);
+      await switchedOff(app);
+      const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FOR NO KEY UPDATE OF c%'`;
+      let [waited, answer] = [0, undefined as Promise<Answer> | undefined];
+      await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+        await tx.$queryRawUnsafe(`SELECT id FROM "company" WHERE id = $1 FOR SHARE`, C);
+        await tx.$executeRawUnsafe(`UPDATE "user" SET is_active = false, is_deleted = true WHERE id = $1`, ADMIN.id);
+        answer = app.request(PLATFORM, ...ask);
+        for (const end = Date.now() + STEP / 3; waited < 1 && Date.now() < end; ) {
+          await new Promise((r) => setTimeout(r, 25));
+          [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+        }
+      }, { timeout: STEP, maxWait: STEP });
+      expect(waited).toBe(1);
+      expect(await answer).toMatchObject({ status: 409, body: NO_ADMIN });
+      expect(await companyIsOn(app)).toBe(false);
+    },
+  })),
 ];
 
 const also = [
@@ -2167,6 +2313,7 @@ const also = [
         return String((await ok(app.request(null, "POST", "/auth/login", loginBody(email)))).body?.data.token);
       };
       try {
+        await signedIn(app, ADMIN);
         const company = await login(ADMIN_TWO.email);
         await ok(app.request(ADMIN, "PATCH", `/admin/users/${ADMIN_TWO.id}/status`, { isActive: false }));
         await ok(app.request(ADMIN, "PATCH", `/admin/users/${ADMIN_TWO.id}/status`, { isActive: true }));
