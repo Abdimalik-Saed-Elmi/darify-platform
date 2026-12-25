@@ -5,6 +5,7 @@ import Link from '@/lib/portal-link'
 import { useRouter } from '@/lib/portal-nav'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api-client'
+import { fetchEveryPage } from '@/lib/fetch-every-page'
 import { adminToast } from '@/lib/admin-toast'
 import { invalidateInventoryRelatedCaches } from '@/lib/admin-query-invalidation'
 import { formatMoney } from '@/lib/money'
@@ -83,23 +84,13 @@ export function RecordUsageForm({ item, embedded, onDone }: RecordUsageFormProps
 
   const { data: maintenanceRequests = [] } = useQuery({
     queryKey: ['maintenance-requests', 'usage-form'],
-    queryFn: async () => {
-      const res = await apiFetch<MaintenanceOption[]>(
-        '/api/v1/admin/maintenance-requests?page=1&limit=200',
-      )
-      if (!res.success) throw new Error(formatApiError(res.error))
-      return res.data || []
-    },
+    queryFn: () => fetchEveryPage<MaintenanceOption>('/api/v1/admin/maintenance-requests'),
     staleTime: 60_000,
   })
 
   const { data: units = [] } = useQuery({
     queryKey: ['units', 'usage-form'],
-    queryFn: async () => {
-      const res = await apiFetch<UnitOption[]>('/api/v1/admin/units?page=1&limit=500')
-      if (!res.success) throw new Error(formatApiError(res.error))
-      return res.data || []
-    },
+    queryFn: () => fetchEveryPage<UnitOption>('/api/v1/admin/units'),
     staleTime: 60_000,
   })
 

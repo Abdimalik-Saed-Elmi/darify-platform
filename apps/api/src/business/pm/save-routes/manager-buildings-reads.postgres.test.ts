@@ -7,7 +7,7 @@
  * Bakara, which reached two Tenants of Hodan; one to every Tenant, with a message in each Building; and one to
  * a Tenant of Hodan alone. The last two name no Building.
  *
- * Two of the reads are the manager's alone since 25 December 2026, and Express never had them: the look of the documents he
+ * Two of the administrator's reads are a manager's too since 25 December 2026, and Express never had his: the look of the documents he
  * prints (recorded below) and the business of a Building (recorded in lease-save-routes.postgres.test.ts, its trimming proved here).
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
