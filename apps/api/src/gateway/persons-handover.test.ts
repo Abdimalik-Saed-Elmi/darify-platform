@@ -206,7 +206,7 @@ const SCENARIOS: Scenario[] = [
   { name: "preflight OPTIONS on /persons, allowed Origin", actor: null, method: "OPTIONS", path: A, headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "content-type,authorization" } },
   { name: "preflight OPTIONS on /persons/:personId, allowed Origin", actor: null, method: "OPTIONS", path: `${A}/${P_SAHRA}`, headers: { origin: ORIGIN, "access-control-request-method": "GET", "access-control-request-headers": "authorization" } },
   { name: "neighbour: PUT /persons/:personId answers the legacy 404 after the guards", actor: "admin", method: "PUT", path: `${A}/${P_SAHRA}`, json: { name: "x" } },
-  { name: "neighbour: PUT /persons/:personId without a token answers 401 (the mount's guards run first)", actor: null, method: "PUT", path: `${A}/${P_SAHRA}`, json: { name: "x" } },
+  { name: "neighbour: PUT /persons/:personId without a token", actor: null, method: "PUT", path: `${A}/${P_SAHRA}`, json: { name: "x" } },
   { name: "neighbour: DELETE /persons/:personId answers the legacy 404", actor: "admin", method: "DELETE", path: `${A}/${P_SAHRA}` },
   { name: "neighbour: POST /persons/:personId with a malformed escape: the path decoder's error", actor: "admin", method: "POST", path: `${A}/%E0%A4%A`, json: { name: "x" } },
   { name: "neighbour still on Express: POST /persons/:personId/owner-login", actor: "admin", method: "POST", path: `${A}/${P_NONE}/owner-login`, json: {} },
@@ -311,7 +311,7 @@ describe("#106: POST /persons, GET /persons and GET /persons/:personId through t
    * answers, byte for byte, what the same request was recorded to answer an administrator: the legacy 404. What the general limit
    * has left (RateLimit-Remaining) counts every request, so that one header stays this scenario's own recorded one.
    */
-  const UNKNOWN_WITHOUT_TOKEN = "neighbour: PUT /persons/:personId without a token answers 401 (the mount's guards run first)";
+  const UNKNOWN_WITHOUT_TOKEN = "neighbour: PUT /persons/:personId without a token";
   const UNKNOWN_AS_ADMIN = "neighbour: PUT /persons/:personId answers the legacy 404 after the guards";
 
   it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {

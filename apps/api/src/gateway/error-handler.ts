@@ -1,5 +1,5 @@
 import type express from "express";
-import logger from "./lib/logger";
+import logger from "@/lib/logger";
 
 /**
  * THE LEGACY APP'S GLOBAL ERROR HANDLER, as a function of its CORS whitelist (moved verbatim out of
@@ -9,7 +9,7 @@ import logger from "./lib/logger";
  * NestJS serves there, so an escaping error is answered as production answers it - not by Express's default
  * HTML handler - once a read has moved (the #135 review).
  */
-export function createLegacyGlobalErrorHandler(whitelist: ReadonlyArray<string | undefined>): express.ErrorRequestHandler {
+export function createGlobalErrorHandler(whitelist: ReadonlyArray<string | undefined>): express.ErrorRequestHandler {
   return (
     err: any, // eslint-disable-line @typescript-eslint/no-explicit-any
     req: express.Request,

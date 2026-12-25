@@ -202,7 +202,7 @@ const SCENARIOS: Scenario[] = [
   { name: "query string on PUT is ignored", actor: "admin", method: "PUT", path: `${A}/${F_POOL}?companyId=${C_OFF}`, json: { name: "Query" } },
   { name: "preflight OPTIONS on /facilities/:facilityId, allowed Origin", actor: null, method: "OPTIONS", path: `${A}/${F_POOL}`, headers: { origin: ORIGIN, "access-control-request-method": "PUT", "access-control-request-headers": "content-type,authorization" } },
   { name: "neighbour: POST /facilities/:facilityId answers the legacy 404 after the guards", actor: "admin", method: "POST", path: `${A}/${F_POOL}`, json: { name: "x" } },
-  { name: "neighbour: POST /facilities/:facilityId without a token answers 401 (the mount's guards run first)", actor: null, method: "POST", path: `${A}/${F_POOL}`, json: { name: "x" } },
+  { name: "neighbour: POST /facilities/:facilityId without a token", actor: null, method: "POST", path: `${A}/${F_POOL}`, json: { name: "x" } },
   { name: "neighbour: PATCH /facilities/:facilityId answers the legacy 404", actor: "admin", method: "PATCH", path: `${A}/${F_POOL}`, json: { name: "x" } },
   { name: "neighbour: GET under /facilities/:facilityId answers the legacy 404", actor: "admin", method: "GET", path: `${A}/${F_POOL}/units` },
   { name: "neighbour still on Express: GET /unit-types", actor: "admin", method: "GET", path: "/api/v1/admin/unit-types" },
@@ -302,7 +302,7 @@ describe("#104: GET, PUT and DELETE /facilities through the gateway answer their
    * answers, byte for byte, what the same request was recorded to answer an administrator: the legacy 404. What the general limit
    * has left (RateLimit-Remaining) counts every request, so that one header stays this scenario's own recorded one.
    */
-  const UNKNOWN_WITHOUT_TOKEN = "neighbour: POST /facilities/:facilityId without a token answers 401 (the mount's guards run first)";
+  const UNKNOWN_WITHOUT_TOKEN = "neighbour: POST /facilities/:facilityId without a token";
   const UNKNOWN_AS_ADMIN = "neighbour: POST /facilities/:facilityId answers the legacy 404 after the guards";
 
   it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {

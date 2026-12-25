@@ -17210,7 +17210,7 @@
       }
     },
     {
-      "name": "neighbour: PUT /persons/:personId without a token answers 401 (the mount's guards run first)",
+      "name": "neighbour: PUT /persons/:personId without a token",
       "request": {
         "method": "PUT",
         "path": "/api/v1/admin/persons/665f0000000000000000e001"
