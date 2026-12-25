@@ -41,7 +41,7 @@ const INBOX_ROUTES: BoundRoute[] = [
  *   /global/notifications                          the global mount's, then its router's own authenticate and role
  *
  * The inbox's router signed the request in a second time. That is kept, with the same step. The general limit leaves the
- * inbox out by its path (legacy-express-app.ts), which the chain sees whole, as Express did.
+ * inbox out by its path (src/platform/request-front.ts), which the chain sees whole, as Express did.
  */
 export const messagingBinder: AreaBinder = {
   area: "lane 5: messages",

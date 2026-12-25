@@ -76,7 +76,7 @@ export function listRoutes(router: Handle, prefix = "", inherited: Mounted[] = [
   return out;
 }
 
-/** What an Express app still answers under `mount` ("/api/v1/admin"), each path as that mount's own router would list it. */
+/** What an Express app answers under `mount` ("/api/v1/admin"), each path as that mount's own router would list it. */
 export function listRoutesUnder(app: unknown, mount: string): ListedRoute[] {
   return listRoutes((app as { _router: Handle })._router)
     .filter((r) => appliesTo(r.path, mount))

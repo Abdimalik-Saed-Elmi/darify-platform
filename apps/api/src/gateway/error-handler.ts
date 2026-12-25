@@ -2,12 +2,11 @@ import type express from "express";
 import logger from "@/lib/logger";
 
 /**
- * THE LEGACY APP'S GLOBAL ERROR HANDLER, as a function of its CORS whitelist (moved verbatim out of
- * createLegacyExpressApp for issue #104). The legacy app mounts it last and hands it to the gateway, whose
- * LegacyErrorFilter answers every error a NestJS route lets escape with it (src/gateway/handover.ts). The read
+ * THE API'S GLOBAL ERROR HANDLER, as a function of the CORS whitelist. The gateway answers every error a NestJS
+ * route lets escape with it (LegacyErrorFilter), and the last step (src/platform/last-step.ts) ends in it. The read
  * harness (scripts/postgres-boot/serve-aggregate.ts) hands the same function to the gateway for the routes
  * NestJS serves there, so an escaping error is answered as production answers it - not by Express's default
- * HTML handler - once a read has moved (the #135 review).
+ * HTML handler (the #135 review).
  */
 export function createGlobalErrorHandler(whitelist: ReadonlyArray<string | undefined>): express.ErrorRequestHandler {
   return (

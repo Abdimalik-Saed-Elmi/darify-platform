@@ -7,11 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
  *
  * /health, an address nobody serves, a preflight, a body that is not JSON or is too large, an Origin that is not allowed: each is
  * asked of the real gateway, and the whole answer (status, every header in the order it is sent, body) must be the one RECORDED
- * from the Express app that answered these before:
- *
- *   RECORD_LAST_STEP=1 vitest run src/gateway/last-step.test.ts
- *
- * The Express app is still underneath the gateway, and the last test holds that it is asked nothing.
+ * from the Express app that answered these before. The app is gone, so the recording is never taken again.
  */
 vi.hoisted(() => {
   process.env.JWT_SECRET_KEY ||= "last-step-test-secret-at-least-32-characters";
@@ -23,36 +19,21 @@ vi.hoisted(() => {
 });
 vi.mock("@/lib/prisma", () => ({ default: {} }));
 
-import { handoverOf, registerHandover } from "./handover";
-import { send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { send, startGateway, type RawAnswer, type RawRequest, type Served } from "@/test-support/gateway-arms";
 
 const ORIGIN = "https://app.example.test";
 const STRANGER = "https://not-allowed.example";
 const RECORDING = path.join(__dirname, "__recordings__", "last-step.json");
-const RECORD = process.env.RECORD_LAST_STEP === "1";
-const underneath: string[] = [];
-let arms: Arms;
+let served: Served;
 let callers = 0;
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-06T09:00:00.000Z") });
   vi.spyOn(process, "uptime").mockReturnValue(42);
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("./create-gateway");
-  arms = await startArms(
-    () => createLegacyExpressApp().app as never,
-    (legacy) => {
-      const watched: typeof legacy = (req, res) => {
-        underneath.push(`${req.method} ${req.url}`);
-        legacy(req, res);
-      };
-      registerHandover(watched, handoverOf(legacy)!);
-      return createGateway(watched, { logger: false });
-    },
-  );
+  served = await startGateway();
 }, 180_000);
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -108,27 +89,24 @@ const CASES: Record<string, () => RawRequest> = {
 };
 
 const written = (a: RawAnswer) => ({ status: `${a.status} ${a.statusMessage}`, headers: a.headers.map(([k, v]) => `${k}: ${v}`), body: a.body.toString("utf8") });
-const recorded: Record<string, unknown> = fs.existsSync(RECORDING) ? JSON.parse(fs.readFileSync(RECORDING, "utf8")) : {};
-const taken: Record<string, unknown> = {};
+const recorded: Record<string, unknown> = JSON.parse(fs.readFileSync(RECORDING, "utf8"));
 
 describe("the gateway's own answers", () => {
   it.each(Object.keys(CASES))(
     "%s",
     async (name) => {
       const address = `10.1.${callers >> 8}.${callers++ & 255}`;
-      if (RECORD) taken[name] = written(await send(arms.before, from(address, CASES[name]())));
-      expect(written(await send(arms.after, from(address, CASES[name]())))).toEqual(RECORD ? taken[name] : recorded[name]);
+      expect(written(await send(served.base, from(address, CASES[name]())))).toEqual(recorded[name]);
     },
     60_000,
   );
 
   it("are recorded, each and no other", () => {
-    if (RECORD) fs.writeFileSync(RECORDING, `${JSON.stringify(taken, null, 2)}\n`);
-    else expect(Object.keys(recorded)).toEqual(Object.keys(CASES));
+    expect(Object.keys(recorded)).toEqual(Object.keys(CASES));
   });
 
   it("an address nobody serves and one that is served are counted together, and both are refused past the limit", async () => {
-    const asked = (to: string) => send(arms.after, from("10.2.0.1", get(to)));
+    const asked = (to: string) => send(served.base, from("10.2.0.1", get(to)));
     const left = (a: RawAnswer) => Number(a.headers.find(([k]) => k === "RateLimit-Remaining")?.[1]);
     const first = left(await asked("/api/v1/no-such-address"));
     expect(first).toBeGreaterThan(10);
@@ -138,23 +116,4 @@ describe("the gateway's own answers", () => {
       expect([refused.status, refused.body.toString("utf8")], to).toEqual([429, "Too many requests from this IP, please try again later."]);
     }
   });
-
-  it("the Express app underneath was asked nothing", async () => {
-    expect(underneath).toEqual([]);
-    // The watch itself holds: without the last step, the same address reaches the app underneath.
-    const { createLegacyExpressApp } = await import("@/legacy-express-app");
-    const { createGateway } = await import("./create-gateway");
-    const { app } = createLegacyExpressApp();
-    const reached: string[] = [];
-    const watched = (req: { url?: string }, res: { end(): void }) => {
-      reached.push(req.url ?? "");
-      res.end();
-    };
-    registerHandover(watched, { ...handoverOf(app)!, lastStep: undefined });
-    const { gateway, after, close } = await startArms(() => watched as never, (legacy) => createGateway(legacy, { logger: false }));
-    expect(gateway).toBeDefined();
-    await send(after, get("/api/v1/no-such-address"));
-    await close();
-    expect(reached).toEqual(["/api/v1/no-such-address"]);
-  }, 120_000);
 });

@@ -7,7 +7,7 @@ import type express from "express";
  * answer the same and still be wrong: a second rate limiter keeps a count of its own, so a caller would get the limit twice.
  *
  * The chains are read from the inside: `authenticate` is replaced by a guard that answers with the stack of the Express
- * app it runs in (`req.app`), the chain's own. The last step's stack is read from the handover.
+ * app it runs in (`req.app`), the chain's own. The last step's stack is read from what the gateway was built from.
  */
 type Handle = (...args: unknown[]) => unknown;
 /** An Express 4 app, as far as its stack is read here. */
@@ -44,32 +44,28 @@ vi.mock("@/middlewares/auth", async (original) => ({
   },
 }));
 
-import { handoverOf } from "@/gateway/handover";
 import fileUploadErrorHandler from "@/middlewares/fileUploadErrorHandler";
-import { send, startArms, type Arms } from "@/test-support/gateway-arms";
+import { send, startGateway, type Served } from "@/test-support/gateway-arms";
 
-let arms: Arms;
-let legacy: object;
+let served: Served;
+let input: ReturnType<typeof import("@/routes/gateway-input").createGatewayInput>;
 beforeAll(async () => {
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  const { app } = createLegacyExpressApp();
-  legacy = app;
-  arms = await startArms(() => app as never, (legacy) => createGateway(legacy, { logger: false }));
+  input = (await import("@/routes/gateway-input")).createGatewayInput();
+  served = await startGateway(input);
 }, 180_000);
-afterAll(() => arms?.close());
+afterAll(() => served?.close());
 
 /** The handlers of the app that answered `path`, after the two every Express 4 app starts with (query, expressInit). */
 async function stackOf(path: string): Promise<Handle[]> {
   seen.stack = [];
-  const answer = await send(arms.after, { method: "GET", path, headers: {} });
+  const answer = await send(served.base, { method: "GET", path, headers: {} });
   expect([answer.status, JSON.parse(answer.body.toString("utf8"))], path).toEqual([401, { trustProxy: 1 }]);
   return seen.stack.slice(2) as Handle[];
 }
 
 /** The layers of the gateway's last step, after the same two. */
 function lastStep() {
-  const app = handoverOf(legacy)!.lastStep as unknown as Stacked;
+  const app = input.lastStep as unknown as Stacked;
   expect(app.get("trust proxy")).toBe(1);
   const layers = app._router.stack.slice(2);
   return { handles: layers.map((l) => l.handle) as Handle[], routes: layers.map((l) => l.route?.path) };
@@ -103,7 +99,7 @@ describe("the request front", () => {
     const res = { status: (code: number) => (answered.push(code), res), json: (body: unknown) => void answered.push(body) };
     notFound({ headers: {}, originalUrl: "/asked" }, res);
     expect(answered).toEqual([404, { error: "Route not found", path: "/asked" }]);
-    expect(errorHandler).toBe(handoverOf(legacy)!.errorHandler);
+    expect(errorHandler).toBe(input.errorHandler);
     expect(more).toEqual([]);
 
     for (const path of ["admin/buildings", "admin/financial/invoices", "admin/sales/listings", "manager/buildings", "global/company/get", "tenant/invoices", "property-owner/units", "utility/bills", "auth/profile"]) {

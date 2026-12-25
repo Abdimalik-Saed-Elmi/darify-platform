@@ -6,7 +6,7 @@ type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: u
  * A MALFORMED PERCENT-ESCAPE WHERE A :param STANDS, ON A ROUTE NESTJS NOW SERVES (issue #107; #104 found it
  * for /facilities/:facilityId). PURE, apart from running the chain it is given.
  *
- * In the legacy app helmet, CORS and the rate limiter ran at app level and the mount's guards at mount level,
+ * In the Express app that served these routes before, helmet, CORS and the rate limiter ran at app level and the mount's guards at mount level,
  * BEFORE the router's `/:id/...` layer failed to decode the segment (Express 4 decode_param: URIError "Failed
  * to decode param '<raw>'", status 400 - for every method, because Express 4 matches a route layer's path
  * before its method) and the global handler answered 500. Express 5 fails the same decode when it MATCHES the

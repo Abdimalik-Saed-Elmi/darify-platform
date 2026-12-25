@@ -14,7 +14,7 @@ export const waafiPayWebhookRoutes = (): BoundRoute[] =>
   ]);
 
 /**
- * THE WAAFIPAY WEBHOOKS (ADR-060, lane 1). legacy-express-app.ts mounted both with no guard, straight after the app's own
+ * THE WAAFIPAY WEBHOOKS (ADR-060, lane 1). The Express app mounted both with no guard, straight after the app's own
  * middleware: the chain is that middleware and nothing more. Among it, the same instances as Express ran:
  *
  *   the limiter        which leaves /api/v1/webhooks/ out (lib/request-limit.ts notCounted, by the original address);

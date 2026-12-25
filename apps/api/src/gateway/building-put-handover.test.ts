@@ -13,11 +13,10 @@ import jwt from "jsonwebtoken";
  * The reference is a RECORDING (ADR-057), not a live twin: `__recordings__/building-put.json` was written
  * by THIS file at the pinned ref - the last commit with the Express route - from the legacy app served
  * directly (`http.createServer(app)`), after checking that the gateway's fall-through answered the same
- * bytes:
+ * bytes. The Express
+ * app is gone, so it is never taken again.
  *
- *   P2_RECORD_BUILDING_PUT=1 npx vitest run src/gateway/building-put-handover.test.ts
- *
- * Without the variable the gateway's answer to every scenario must equal its recording: status, status
+ * The gateway's answer to every scenario must equal its recording: status, status
  * message, every raw header IN WIRE ORDER (only `Date` masked), the body byte for byte, and the rows the
  * request left - the Building, its Address (synced from the edit, the pin on it) and the audit row.
  *
@@ -54,10 +53,9 @@ vi.mock("child_process", async (importActual) => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 
 const RECORDING = path.join(__dirname, "__recordings__", "building-put.json");
-const RECORD = process.env.P2_RECORD_BUILDING_PUT === "1";
 
 const C = "665f0000000000000000c001";
 const C_OFF = "665f0000000000000000c002";
@@ -222,10 +220,9 @@ async function run(base: string, s: Scenario): Promise<{ answer: RawAnswer; rows
   return { answer, rows: await rowsOf() };
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Array<{ answer: RawAnswer; rows: unknown }> = [];
-const legacyAnswers: Array<{ answer: RawAnswer; rows: unknown }> = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-07T09:00:00.000Z") });
@@ -242,16 +239,13 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  served = await startGateway();
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw.
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
 }, 240_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -268,20 +262,7 @@ type Rows = { buildings: Array<Record<string, unknown>>; addresses: Array<Record
 const rows = (name: string) => gatewayAnswers[at(name)].rows as Rows;
 
 describe("#107: PUT /buildings/:buildingId through the gateway answers its Express recording, byte for byte", () => {
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(comparable(gatewayAnswers[i].answer), SCENARIOS[i].name).toEqual(comparable(legacyAnswers[i].answer));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-    }
-    const recorded: Recorded[] = SCENARIOS.map((s, i) => {
-      const r = request(s);
-      return { name: s.name, request: { method: r.method, path: r.path }, answer: comparable(legacyAnswers[i].answer), rows: JSON.parse(JSON.stringify(legacyAnswers[i].rows)) };
-    });
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(RECORDING, JSON.stringify({ $comment: "Written by building-put-handover.test.ts with P2_RECORD_BUILDING_PUT=1 at the pinned ref (the last commit with PUT /buildings/:buildingId on Express). Raw answers of the legacy app served directly; Date masked; bodies base64.", scenarios: recorded }, null, 2) + "\n");
-  });
-
-  it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
+  it("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {
@@ -351,12 +332,8 @@ describe("#107: PUT /buildings/:buildingId through the gateway answers its Expre
 });
 
 describe("#107: the route left Express on all three registrations - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to each; the gateway's router holds the Nest routes", () => {
-    for (const name of ["admin 200 edited, allowed Origin: fields, the Address re-synced, the pin replaced", "branch 200 edited: the alias's own word, Branch", "manager 200, assigned building with a pin, allowed Origin"]) {
-      expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
-      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
-    }
-    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+  it("the gateway's router holds the Nest routes", () => {
+    const stack = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     expect(routes).toEqual(
       expect.arrayContaining(["put /api/v1/admin/buildings/:buildingId", "put /api/v1/manager/buildings/:buildingId", "put /api/v1/admin/branches/:branchId"]),
@@ -371,16 +348,12 @@ describe("#107: the rate limiter counts Nest-routed and legacy requests in one w
     for (;;) {
       n++;
       fresh();
-      last = await send(arms.after, request({ name: "rate", actor: "admin", path: admin(B), json: { notes: "rate" } }));
+      last = await send(served.base, request({ name: "rate", actor: "admin", path: admin(B), json: { notes: "rate" } }));
       if (last.status === 429) break;
       expect(n).toBeLessThan(150);
     }
     const answer = comparable(last);
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; rateLimit?: { refusedAtRequest: number; answer: ReturnType<typeof comparable> } };
-    if (RECORD) {
-      recording.rateLimit = { refusedAtRequest: n, answer };
-      fs.writeFileSync(RECORDING, JSON.stringify(recording, null, 2) + "\n");
-    }
     expect({ refusedAtRequest: n, answer }).toEqual(recording.rateLimit);
     expect(last.body.toString("utf8")).toBe("Too many requests from this IP, please try again later.");
   }, 120_000);

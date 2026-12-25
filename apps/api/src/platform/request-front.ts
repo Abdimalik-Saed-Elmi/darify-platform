@@ -19,8 +19,8 @@ import { sanitizeAll } from "@/middlewares/sanitize";
  * cookies, the sanitiser and the API log. The order is part of what a caller sees: a request over the limit has its CORS headers
  * already, and a body is read only for a request inside the limit.
  *
- * It is built ONCE for each app (src/legacy-express-app.ts), which runs these instances itself and hands the same ones to
- * the routes NestJS serves (src/routes/nest/binders/chain.ts): one rate limiter, so one count for all of them. Whoever runs them sets
+ * It is built ONCE for each gateway (src/routes/gateway-input.ts), and the same instances stand in front of the routes NestJS serves
+ * (src/routes/nest/binders/chain.ts) and of the last step (./last-step.ts): one rate limiter, so one count for all. Whoever runs them sets
  * `trust proxy` to 1 on its own Express app, which decides the address the limiter and the log see.
  *
  * `whitelist` is the origins CORS lets in. The 404, the error handler and socket.io answer by the same list.

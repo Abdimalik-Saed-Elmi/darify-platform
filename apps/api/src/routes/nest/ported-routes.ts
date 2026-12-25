@@ -60,7 +60,7 @@ import {
 import { APPENDED_BINDERS, type BinderContext } from "./binders";
 
 /**
- * THE COMPOSITION ROOT OF THE ROUTES NESTJS SERVES (issue #103). Why each ported path runs the legacy app's own chain,
+ * THE COMPOSITION ROOT OF THE ROUTES NESTJS SERVES (issue #103). Why each ported path runs the Express app's own chain,
  * and how: ./binders/chain.ts (legacyChain).
  *
  * Phase 3 F3 split the areas out, one binder file per area under ./binders/ - each area's route lists, :param
@@ -69,7 +69,7 @@ import { APPENDED_BINDERS, type BinderContext } from "./binders";
  * AreaBinder to ./binders/index.ts (APPENDED_BINDERS) and does not edit this file.
  */
 export type PortedRoutesInput = {
-  /** The request front (src/platform/request-front.ts): the instances the legacy app runs, in the same order. */
+  /** The request front (src/platform/request-front.ts): the instances the gateway's last step runs too, in the same order. */
   front: readonly express.RequestHandler[];
   /**
    * The authentication step at the head of each mount's guards. Production passes none and gets the real
@@ -83,7 +83,7 @@ export type PortedRoutesInput = {
 
 const PORTED_ROUTES_INPUT = Symbol("PORTED_ROUTES_INPUT");
 
-/** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
+/** Each gateway registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {

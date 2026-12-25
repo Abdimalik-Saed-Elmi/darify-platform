@@ -1,68 +1,65 @@
 import type { IncomingMessage, ServerResponse } from "http";
-import { Inject, Module, type DynamicModule, type OnModuleInit, type Provider } from "@nestjs/common";
+import type express from "express";
+import { Inject, Module, type DynamicModule, type OnModuleInit, type Type } from "@nestjs/common";
 import { APP_FILTER, HttpAdapterHost } from "@nestjs/core";
 import { ApiDocsModule } from "./api-docs/api-docs.module";
 import { apiDocsOn } from "./api-docs/setting";
 import { handBackAsNodeMadeIt } from "./hand-back";
-import { handoverOf } from "./handover";
 import { LEGACY_ERROR_HANDLER, LegacyErrorFilter } from "./legacy-error.filter";
 
-/**
- * The legacy Express app as the gateway sees it: a plain Node request handler.
- *
- * It is called with TWO arguments and never with `next`, which is exactly how `http.createServer(app)`
- * called it before the gateway existed. So a request the legacy app does not answer ends in the legacy
- * app's own 404 handler and its own finalhandler - never in Nest's 404 or Nest's exception filter.
- */
-export type LegacyRequestHandler = (req: IncomingMessage, res: ServerResponse) => void;
+/** What a gateway is built from. The product's own is src/routes/gateway-input.ts; a test may give its own parts. */
+export interface GatewayInput {
+  /** The modules whose routes it serves, each route behind the chain its composition root puts in front of it. */
+  modules: Array<Type<unknown> | DynamicModule>;
+  /**
+   * What answers a request no route took (src/platform/last-step.ts). It is called with TWO arguments and never with `next`,
+   * as `http.createServer` calls a handler, so such a request never ends in Nest's 404 or Nest's exception filter.
+   */
+  lastStep: (req: IncomingMessage, res: ServerResponse) => void;
+  /** Answers whatever a route or a middleware lets escape (LegacyErrorFilter). */
+  errorHandler: express.ErrorRequestHandler;
+}
 
-export const LEGACY_REQUEST_HANDLER = Symbol("LEGACY_REQUEST_HANDLER");
+export const LAST_STEP = Symbol("LAST_STEP");
 
 /**
- * THE GATEWAY'S ROOT MODULE (P2-03). It registers no controller and no middleware of its own.
+ * THE GATEWAY'S ROOT MODULE (P2-03). It registers no controller and no middleware of its own: it imports the modules it is
+ * given, installs one global filter (LegacyErrorFilter), and puts the last step where it belongs.
  *
- * Since #103 it imports the modules the legacy app HANDED OVER (handover.ts): the routes NestJS now
- * serves, each behind the legacy chain its composition root puts in front of it. With a handover it also
- * installs one global filter, LegacyErrorFilter, so an error escaping a Nest route answers what the legacy
- * global error handler answered. Without a handover (a bare probe app) it is the P2-03 shell exactly.
- *
- * Its one job is to put the legacy app BEHIND every route Nest will ever register and IN FRONT OF
- * Nest's own 404 and exception handlers. NestApplication.init() runs, in this order (Nest 11,
- * nest-application.js `init`): registerModules, registerRouter (every controller's routes),
- * callInitHook (this `onModuleInit`), registerRouterHooks (Nest's 404 and error handlers). So the
- * fallback appended here sits exactly between the two, and a route a later port registers wins over it
- * without anything here changing.
- *
- * A handover that brings a last step (src/platform/last-step.ts) has every such request answered by it, and the handler
- * underneath is asked nothing: src/index.ts's gateway is built so. Without one, the request goes to the handler as it did.
+ * That place is BEHIND every route Nest will ever register and IN FRONT OF Nest's own 404 and exception
+ * handlers. NestApplication.init() runs, in this order (Nest 11, nest-application.js `init`):
+ * registerModules, registerRouter (every controller's routes), callInitHook (this `onModuleInit`),
+ * registerRouterHooks (Nest's 404 and error handlers). So the step appended here sits exactly between the
+ * two, and a route added later wins over it without anything here changing.
  *
  * Constructor parameters are injected with explicit tokens, so nothing depends on
  * `emitDecoratorMetadata` (vitest's esbuild transform does not emit it).
  */
 @Module({})
 export class GatewayModule implements OnModuleInit {
-  static forLegacyApp(legacy: LegacyRequestHandler): DynamicModule {
-    const handover = handoverOf(legacy);
-    const providers: Provider[] = [{ provide: LEGACY_REQUEST_HANDLER, useValue: handover?.lastStep ?? legacy }];
-    if (handover) {
-      providers.push({ provide: LEGACY_ERROR_HANDLER, useValue: handover.errorHandler }, { provide: APP_FILTER, useClass: LegacyErrorFilter });
-    }
-    // ADR-060: Swagger at /docs, only where the setting shows it (./api-docs/setting.ts).
-    return { module: GatewayModule, imports: [...(handover?.modules ?? []), ...(apiDocsOn() ? [ApiDocsModule] : [])], providers };
+  static of(input: GatewayInput): DynamicModule {
+    return {
+      module: GatewayModule,
+      // ADR-060: Swagger at /docs, only where the setting shows it (./api-docs/setting.ts).
+      imports: [...input.modules, ...(apiDocsOn() ? [ApiDocsModule] : [])],
+      providers: [
+        { provide: LAST_STEP, useValue: input.lastStep },
+        { provide: LEGACY_ERROR_HANDLER, useValue: input.errorHandler },
+        { provide: APP_FILTER, useClass: LegacyErrorFilter },
+      ],
+    };
   }
 
   constructor(
     @Inject(HttpAdapterHost) private readonly adapterHost: HttpAdapterHost,
-    @Inject(LEGACY_REQUEST_HANDLER) private readonly legacy: LegacyRequestHandler,
+    @Inject(LAST_STEP) private readonly lastStep: GatewayInput["lastStep"],
   ) {}
 
   onModuleInit(): void {
-    const legacy = this.legacy;
+    const { lastStep } = this;
     this.adapterHost.httpAdapter.use((req: IncomingMessage, res: ServerResponse) => {
       handBackAsNodeMadeIt(req, res);
-      legacy(req, res);
+      lastStep(req, res);
     });
   }
 }
-
-export { handBackAsNodeMadeIt } from "./hand-back";

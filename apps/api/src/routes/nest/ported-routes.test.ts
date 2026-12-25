@@ -22,18 +22,16 @@ vi.mock("@/lib/prisma", () => ({
 
 import express from "express";
 import { createGateway } from "@/gateway/create-gateway";
-import { registerHandover, type LegacyErrorHandler } from "@/gateway/handover";
 import { PortedRoutesModule, type PortedRoutesInput } from "./ported-routes";
 
 type Served = { base: string; close: () => Promise<void>; order: string[] };
 
 async function serve(input: (order: string[]) => PortedRoutesInput): Promise<Served> {
   const order: string[] = [];
-  const legacy = express();
-  legacy.use((_req, res) => res.status(299).json({ fellThrough: true }));
-  const errorHandler: LegacyErrorHandler = (err, _req, _res, next) => next(err);
-  registerHandover(legacy, { modules: [PortedRoutesModule.register(input(order))], errorHandler });
-  const gateway = await createGateway(legacy, { logger: false });
+  const lastStep = express();
+  lastStep.use((_req, res) => res.status(299).json({ fellThrough: true }));
+  const errorHandler: express.ErrorRequestHandler = (err, _req, _res, next) => next(err);
+  const gateway = await createGateway({ modules: [PortedRoutesModule.register(input(order))], lastStep, errorHandler }, { logger: false });
   const server = http.createServer(gateway.getHttpAdapter().getInstance());
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
   const { port } = server.address() as AddressInfo;
@@ -87,7 +85,7 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
     expect(given.order.at(-1)).toBe("authenticate POST /api/v1/manager/facilities");
   });
 
-  it("leaves a path NestJS does not serve to the legacy app, its chain not run", async () => {
+  it("leaves a path NestJS does not serve to the last step, its chain not run", async () => {
     for (const [method, path] of [["GET", "/api/v1/admin/units/u-1/no-such-list"], ["POST", "/api/v1/admin/facilities/f-1"], ["PATCH", "/api/v1/manager/facilities/f-1"], ["GET", "/api/v1/admin/facilities/f-1/units"]]) {
       const before = given.order.length;
       const res = await fetch(`${given.base}${path}`, { method });

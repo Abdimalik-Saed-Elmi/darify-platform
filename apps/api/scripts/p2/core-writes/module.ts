@@ -2,9 +2,9 @@
  * P2-01 (issue #99) - WHICH WRITE REGISTRATIONS ARE THE buildings/core MODULE'S, TAKEN FROM THE
  * REAL ROUTER, NOT FROM A PATH GUESS.
  *
- * The app below is THE APPLICATION'S OWN Express app, whole (src/legacy-express-app.ts): the admin, manager, global and
- * utility routers it used to mount are deleted (ADR-060, NestJS serves every route of them), so a write that comes back
- * under one of the prefixes below, on any router, is found here and reddens the gate. It is walked with the A/B
+ * The app below is THE GATEWAY'S LAST STEP (src/platform/last-step.ts), the only Express app that answers beside NestJS:
+ * the admin, manager, global and utility routers are deleted (ADR-060, NestJS serves every route of them), so a write that
+ * comes back on Express under one of the prefixes below, on any router, is found here and reddens the gate. It is walked with the A/B
  * comparator's own walker (scripts/ab-comparator/route-table.ts `walkRouteLayers`, the walk
  * `enumerateRouteTable` is made of) - NOT its GET filter, because what is wanted here is the writes.
  *
@@ -21,7 +21,7 @@
  * it says something false).
  */
 import type express from "express";
-import { createLegacyExpressApp } from "@/legacy-express-app";
+import { createGatewayInput } from "@/routes/gateway-input";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global", utility: "/api/v1/utility" } as const;
@@ -136,7 +136,7 @@ export const MODULE_PREFIX_RE = new RegExp(
 );
 
 export function buildApp(): express.Express {
-  return createLegacyExpressApp().app;
+  return createGatewayInput().lastStep;
 }
 
 export type ModuleWrite = {

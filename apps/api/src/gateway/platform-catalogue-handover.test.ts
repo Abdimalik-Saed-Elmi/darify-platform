@@ -13,11 +13,10 @@ import jwt from "jsonwebtoken";
  *
  * The reference is a RECORDING (ADR-057): `__recordings__/platform-catalogue.json` was written by THIS file at the
  * pinned ref, from the legacy app served directly, after checking that the gateway's fall-through answered the same
- * bytes:
+ * bytes. The Express
+ * app is gone, so it is never taken again.
  *
- *   P2_RECORD_PLATFORM_CATALOGUE=1 npx vitest run src/gateway/platform-catalogue-handover.test.ts
- *
- * Without the variable the gateway's answer to every scenario must equal its recording: status, status message, every
+ * The gateway's answer to every scenario must equal its recording: status, status message, every
  * raw header in wire order (only `Date` masked), the body byte for byte, and the rows the requests left - the plans,
  * their versions and feature values (MONEY: every price as given), the feature definitions, the promo codes (their
  * discounts), the memberships and the audit rows.
@@ -60,10 +59,9 @@ vi.mock("child_process", async (importActual) => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 
 const RECORDING = path.join(__dirname, "__recordings__", "platform-catalogue.json");
-const RECORD = process.env.P2_RECORD_PLATFORM_CATALOGUE === "1";
 
 const C = "665f0000000000000000c001";
 const C2 = "665f0000000000000000c002";
@@ -235,10 +233,9 @@ async function run(base: string, s: Scenario): Promise<Ran> {
   return { answers, rows: await rowsOf() };
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Ran[] = [];
-const legacyAnswers: Ran[] = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-07T09:00:00.000Z") });
@@ -255,15 +252,12 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  served = await startGateway();
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
 }, 240_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -281,36 +275,8 @@ type Row = Record<string, unknown>;
 type Rows = { plans: Row[]; versions: Row[]; features: Row[]; featureDefs: Row[]; promoCodes: Row[]; memberships: Row[]; auditLogs: Row[] };
 const rows = (name: string) => gatewayAnswers[at(name)].rows as Rows;
 
-const recordOf = (list: Scenario[], ran: Ran[]): Recorded[] =>
-  list.map((s, i) => ({
-    name: s.name,
-    requests: s.requests.map((r) => ({ method: r.method ?? "POST", path: r.path })),
-    answers: ran[i].answers.map(comparable),
-    rows: JSON.parse(JSON.stringify(ran[i].rows)),
-  }));
-
 describe("#204: the plans and promo codes through the gateway answer their Express recording, byte for byte", () => {
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(gatewayAnswers[i].answers.map(comparable), SCENARIOS[i].name).toEqual(legacyAnswers[i].answers.map(comparable));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-    }
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(
-      RECORDING,
-      JSON.stringify(
-        {
-          $comment:
-            "Written by platform-catalogue-handover.test.ts with P2_RECORD_PLATFORM_CATALOGUE=1 at the pinned ref (the last commit with /global/plans and /global/promo-codes on Express). Raw answers of the legacy app served directly; Date masked; bodies base64.",
-          scenarios: recordOf(SCENARIOS, legacyAnswers),
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  });
-
-  it.skipIf(RECORD)("every scenario: the gateway's raw answers and the rows they left equal the recording", () => {
+  it("every scenario: the gateway's raw answers and the rows they left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {

@@ -173,16 +173,15 @@ describe("query values that are secrets", () => {
     const lines: string[] = [];
     const out = vi.spyOn(process.stdout, "write").mockImplementation((text) => (lines.push(String(text)), true));
     vi.stubEnv("JWT_SECRET_KEY", "harness-only-not-a-secret-at-least-32-characters-long");
-    const { createLegacyExpressApp } = await import("@/legacy-express-app");
-    const server = createLegacyExpressApp().app.listen(0, "127.0.0.1");
+    const { startGateway } = await import("@/test-support/gateway-arms");
+    const { base, close } = await startGateway();
     try {
-      await new Promise((done) => server.once("listening", done));
-      const at = `http://127.0.0.1:${(server.address() as { port: number }).port}/no-such-route`;
+      const at = `${base}/no-such-route`;
       for (const query of [`?${new URLSearchParams({ ...SECRET_QUERY, ...PLAIN_QUERY })}`, "?%74oken=tok-7&TOKEN=tok-8&token[]=tok-9", "?page=2&bad=%E0%A4%A", "", "/auth/invitation/inv-tok-1/accept?page=2"]) {
         await (await fetch(at + query)).text();
       }
     } finally {
-      await new Promise((done) => server.close(done));
+      await close();
       out.mockRestore();
     }
     const urls = stripVTControlCharacters(lines.join("")).split("\n").flatMap((line) => line.match(/\/no-such-route\S*/) ?? []);

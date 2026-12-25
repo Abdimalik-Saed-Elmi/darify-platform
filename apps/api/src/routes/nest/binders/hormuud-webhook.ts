@@ -4,7 +4,7 @@ import { HORMUUD_DLR_ROUTE } from "@/platform/hormuud-webhook/presentation/hormu
 import type { AreaBinder } from "./index";
 
 /**
- * HORMUUD'S DELIVERY WEBHOOK (ADR-060, lane 5). legacy-express-app.ts mounted it with no guard, straight after the app's own
+ * HORMUUD'S DELIVERY WEBHOOK (ADR-060, lane 5). The Express app mounted it with no guard, straight after the app's own
  * middleware: the chain is that middleware and nothing more. Among it, the same instances as Express ran:
  *
  *   the limiter        which leaves /api/v1/webhooks/ out (lib/request-limit.ts notCounted, by the original address);

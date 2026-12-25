@@ -11,9 +11,8 @@ import path from "path";
  * callback) or the secret in the address (the platform's). So the proof is on the wire, with the real handlers and the
  * real signature check: status, every raw header in wire order (only `Date` masked), the body byte for byte, and the rows
  * left. `__recordings__/waafipay-webhooks.json` was written by THIS file while Express still served the routes, from the
- * legacy app served directly, after checking that the gateway's fall-through answered the same bytes:
- *
- *   RECORD_WAAFIPAY_WEBHOOKS=1 npx vitest run src/gateway/waafipay-webhooks-handover.test.ts
+ * legacy app served directly, after checking that the gateway's fall-through answered the same bytes. The Express
+ * app is gone, so it is never taken again.
  *
  * What a real payment writes is proven on PostgreSQL (business/pm/save-routes/payment-save-routes.postgres.test.ts).
  * The database here is the in-memory client, freshly seeded before every request; Date is frozen.
@@ -48,11 +47,10 @@ vi.mock("child_process", async (importActual) => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 import { encryptSmsSecret } from "@/utils/sms-credentials-crypto";
 
 const RECORDING = path.join(__dirname, "__recordings__", "waafipay-webhooks.json");
-const RECORD = process.env.RECORD_WAAFIPAY_WEBHOOKS === "1";
 
 const NOW = new Date("2026-12-06T09:00:00.000Z");
 const C = "665f0000000000000000c001";
@@ -163,10 +161,9 @@ async function run(base: string, s: Scenario): Promise<Ran> {
   return { answer, events: events.map((e) => [e.eventId, e.companyId, e.event]) };
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Ran[] = [];
-const legacyAnswers: Ran[] = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
@@ -182,31 +179,18 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  served = await startGateway();
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
 }, 240_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
 describe("the WaafiPay webhooks through the gateway answer their Express recording, byte for byte", () => {
-  it.runIf(RECORD)("RECORDING while Express serves them: the legacy app answers, and the gateway's fall-through the same bytes", () => {
-    const recorded: Recorded[] = SCENARIOS.map((s, i) => {
-      expect(comparable(gatewayAnswers[i].answer), s.name).toEqual(comparable(legacyAnswers[i].answer));
-      expect(gatewayAnswers[i].events, s.name).toEqual(legacyAnswers[i].events);
-      return { name: s.name, answer: comparable(legacyAnswers[i].answer), events: legacyAnswers[i].events };
-    });
-    const $comment = "Written by waafipay-webhooks-handover.test.ts with RECORD_WAAFIPAY_WEBHOOKS=1 while Express served the routes. Raw answers of the legacy app served directly; Date masked; bodies base64.";
-    fs.writeFileSync(RECORDING, JSON.stringify({ $comment, scenarios: recorded }, null, 2) + "\n");
-  });
-
   it("every scenario: the raw answer and the events recorded as handled equal the recording", () => {
     const { scenarios } = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
@@ -232,7 +216,7 @@ describe("the WaafiPay webhooks through the gateway answer their Express recordi
 
   it("the general limit leaves the webhooks out: 120 calls from one address, none refused and none counted", async () => {
     for (let i = 0; i < 120; i++) {
-      const { answer } = await run(arms.after, i % 2 ? { name: "ping", body: '{"event":"webhook.test"}' } : { name: "platform", path: PLATFORM, body: "{}" });
+      const { answer } = await run(served.base, i % 2 ? { name: "ping", body: '{"event":"webhook.test"}' } : { name: "platform", path: PLATFORM, body: "{}" });
       expect(answer.status).toBe(i % 2 ? 200 : 401);
       expect(answer.headers.filter(([name]) => /^ratelimit/i.test(name))).toEqual([]);
     }
@@ -240,21 +224,17 @@ describe("the WaafiPay webhooks through the gateway answer their Express recordi
 
   it("the 50 MB limit: a signed body of 5 MB is accepted whole, one of 51 MB is refused", async () => {
     const sized = (mb: number) => EVENT.replace("caf", "x".repeat(mb * 1024 * 1024));
-    const big = await run(arms.after, { name: "big", headers: signed(sized(5)), body: sized(5) });
+    const big = await run(served.base, { name: "big", headers: signed(sized(5)), body: sized(5) });
     expect([big.answer.status, big.answer.body.toString("utf8")]).toEqual([200, "OK"]);
-    const huge = await run(arms.after, { name: "huge", headers: signed(sized(51)), body: sized(51) });
+    const huge = await run(served.base, { name: "huge", headers: signed(sized(51)), body: sized(51) });
     expect(huge.answer.status).toBeGreaterThanOrEqual(400);
     expect(huge.events).toEqual([["event-done", C, "refund"]]);
   }, 120_000);
 });
 
 describe("the routes left Express: nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404, and the gateway's router holds all four", () => {
-    for (const name of ["200 a signed event, its raw bytes unlike its parsed form", "GET with nothing", "platform 401 no token", "platform GET 401"]) {
-      const { answer } = legacyAnswers[SCENARIOS.findIndex((s) => s.name === name)];
-      expect([answer.status, JSON.parse(answer.body.toString("utf8")).error], name).toEqual([404, "Route not found"]);
-    }
-    const { stack } = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router;
+  it("the gateway's router holds all four", () => {
+    const { stack } = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router;
     const held = new Set(stack.flatMap((l) => (l.route ? Object.keys(l.route.methods).map((m) => `${m} ${l.route!.path}`) : [])));
     for (const at of [CALLBACK, PLATFORM]) for (const m of ["get", "post"]) expect(held).toContain(`${m} ${at}`);
   });

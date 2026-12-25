@@ -6,7 +6,7 @@
  *   ts-node -r tsconfig-paths/register --transpile-only scripts/p2/write-comparator/run.ts
  *     --route="POST /api/v1/admin/facilities" --report=<report.json> [--plant=<name>] [--scenarios=<probe>]
  *
- * The two arms are serve-arm.ts (the production chain: createLegacyExpressApp behind the NestJS
+ * The two arms are serve-arm.ts (the production chain: the NestJS
  * gateway), running one per database before this starts; run-lane.sh is the from-nothing driver that
  * builds both, restarts them before every run, and runs this. Environment:
  *   P2_MONGO_BASE / P2_PG_BASE   the two arms' base URLs
