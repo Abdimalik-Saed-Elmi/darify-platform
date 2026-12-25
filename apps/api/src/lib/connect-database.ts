@@ -25,6 +25,25 @@ export function databaseStartFailure(error: unknown): string {
 }
 
 type Sql = { $queryRawUnsafe: (query: string) => Promise<unknown> };
+type Ping = { $runCommandRaw: (command: Record<string, unknown>) => Promise<unknown> };
+
+/** True when the database answers one query within `withinMs`. For GET /health/ready; never throws, never waits longer. */
+export async function databaseAnswers(client: PrismaClient, withinMs = 2_000): Promise<boolean> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), withinMs);
+  });
+  try {
+    const asked = (usePostgres ? (client as unknown as Sql).$queryRawUnsafe("SELECT 1") : (client as unknown as Ping).$runCommandRaw({ ping: 1 })).then(
+      () => true as const,
+    );
+    return await Promise.race([asked, late]);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** Connect, and on PostgreSQL read one table, so a server never starts on a database that was not prepared. */
 export async function connectDatabase(client: PrismaClient): Promise<void> {

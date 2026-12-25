@@ -52,7 +52,7 @@ export const authLimiter = rateLimit({
   legacyHeaders: false,
   skip: (req) => {
     // Don't count health checks
-    return req.path === '/health';
+    return req.path === '/health' || req.path === '/health/ready';
   },
 });
 

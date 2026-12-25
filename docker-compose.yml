@@ -91,6 +91,8 @@ services:
     <<: *api
     restart: unless-stopped
     init: true
+    # A stop lets the requests in flight finish, up to 20 s (SHUTDOWN_GRACE_MS in apps/api/src/index.ts), before it is killed.
+    stop_grace_period: 30s
     # The website shares this service's network (see web), so its port is published here too.
     ports:
       - "${API_BIND:-127.0.0.1:4000}:4000"

@@ -36,7 +36,7 @@ Needed at the least: `POSTGRES_PASSWORD` and `NEXT_PUBLIC_API_URL` in `.env`; `J
     docker compose up -d
     docker compose ps
 
-**See** `db`, `api` and `web` as `healthy`. `http://127.0.0.1:4000/health` answers `"status":"OK"` and
+**See** `db`, `api` and `web` as `healthy`. `http://127.0.0.1:4000/health/ready` answers `"database":"up"` and
 `http://127.0.0.1:3000/auth/sign-in` shows the sign-in page. **If not:** `docker compose logs api` names the setting
 that is missing or wrong, never its value.
 
@@ -123,6 +123,10 @@ the database, the API of the version before refuses to start on it. Then going b
 the backup made before the update**: restore that backup as above, from `/backups/before-update`, and start again.
 
 ## Good to know
+
+- `/health` says the API answers; `/health/ready` says it also reaches its database, and answers 503 when it does not.
+  Point a watching service such as UptimeRobot at `https://api.YOURDOMAIN/health/ready`.
+- A stop or an update lets the requests in flight finish, up to 20 seconds, before the API ends.
 
 - The database has no network address: the API reaches it on its socket, through the volume `db-socket`. A database
   on another machine goes in `DATABASE_URL_POSTGRES` with its certificate checked (`deploy/docker/compose.env.example`).

@@ -67,6 +67,6 @@ RUN install -d -o node -g node -m 700 .wwebjs_auth /backups /home/node/.ssh
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 # As the systemd service does: it does not start on a database that is behind or ahead of this version.
 CMD ["sh", "-c", "node scripts/install/migrate.js --status && exec node dist/index.js"]

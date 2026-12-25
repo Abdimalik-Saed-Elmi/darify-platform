@@ -54,6 +54,7 @@ say "docker compose up: the database, the database step, the API, the website"
 docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the stack did not come up healthy"
 docker compose logs migrate | grep -q "Up to date" || fail "the database step did not say the database is up to date"
 get http://127.0.0.1:4000/health | grep -q '"status":"OK"' || fail "the API's /health does not answer OK"
+get http://127.0.0.1:4000/health/ready | grep -q '"database":"up"' || fail "the API's /health/ready does not see its database"
 get --output /dev/null http://127.0.0.1:3000/auth/sign-in || fail "the website's sign-in page does not answer"
 
 say "HTTPS: both addresses answer through the proxy, with its own certificate checked"
@@ -95,6 +96,12 @@ tools() { docker compose run --rm -T tools "$@"; }
 tools node scripts/install/backup.js --to /backups >/dev/null || fail "the backup failed"
 dump="$(tools sh -c 'ls /backups/*.dump | tail -1')"
 tools node scripts/install/backup.js --test "$dump" | grep -q "Restore checked" || fail "the backup did not restore the same"
+
+say "a stop is clean: the API finishes and ends by itself, it is not killed"
+api_container="$(docker compose ps -q api)"
+docker compose stop web api
+[ "$(docker inspect --format '{{.State.ExitCode}}' "$api_container")" = 0 ] || fail "the API did not end cleanly when stopped"
+docker compose logs api | grep -q "Database disconnected" || fail "the API did not disconnect its database when stopped"
 
 say "a restart keeps the data, and the database step applies nothing twice"
 docker compose down
