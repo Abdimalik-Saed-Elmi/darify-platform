@@ -1,0 +1,2 @@
+# Filled-in settings hold secrets: only the examples are committed.
+*.env

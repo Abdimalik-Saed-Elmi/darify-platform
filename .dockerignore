@@ -1,0 +1,21 @@
+# What the Docker builds never need. Both images are built from the repository root.
+.git
+.github
+.turbo
+.newstack
+.pnpm-store
+docs
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+# Settings and secrets never go into an image.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.env
+# The website's page harness and the API's old evidence: tests and records, not the program.
+apps/web/harness
+apps/api/scripts/postgres-boot/evidence-*
+apps/api/.wwebjs_auth

@@ -1,0 +1,130 @@
+# Darify on one machine: PostgreSQL 16, the API and the website. deploy/DEPLOYMENT.md says how to use it.
+#
+#   cp deploy/docker/compose.env.example .env                      and fill it in
+#   cp deploy/docker/api.env.example deploy/docker/api.env         and fill it in
+#   cp deploy/docker/web.env.example deploy/docker/web.env         and fill it in
+#   docker compose build
+#   docker compose up -d
+#
+# The database answers on its socket only, which the API and the database step share through a volume: it has no
+# network address and no port, inside or outside. The API's install commands accept a database on this machine's
+# socket, and one on another machine only with its certificate checked (DATABASE_URL_POSTGRES in the .env file).
+name: darify
+
+x-api: &api
+  image: ${API_IMAGE:-darify-api:local}
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+    args:
+      WITH_CHROMIUM: ${WITH_CHROMIUM:-1}
+  env_file:
+    - deploy/docker/api.env
+  environment: &api-environment
+    NODE_ENV: production
+    SUKAAN_DB: postgres
+    PORT: "4000"
+    DATABASE_URL_POSTGRES: ${DATABASE_URL_POSTGRES:-postgresql://darify:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the .env file}@localhost/darify?host=/var/run/postgresql}
+  volumes:
+    - db-socket:/var/run/postgresql
+    - backups:/backups
+    - backup-key:/home/node/.ssh
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    network_mode: none
+    environment:
+      POSTGRES_USER: darify
+      POSTGRES_DB: darify
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the .env file}
+      # The password is asked for on the socket too. UTF8 is what the database step requires.
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --auth=scram-sha-256
+    command: ["postgres", "-c", "listen_addresses="]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U darify -d darify"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # The database step, as its own service: it brings the database to this version and ends. It applies what is
+  # missing and nothing twice. On a database that already holds work, make a backup first (deploy/DEPLOYMENT.md).
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["node", "scripts/install/migrate.js"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # The API's own commands (backup, restore, the first administrator) while the API is stopped or running:
+  #   docker compose run --rm tools node scripts/install/backup.js --to /backups
+  # It is not started by "docker compose up".
+  tools:
+    <<: *api
+    profiles: ["tools"]
+    restart: "no"
+    command: ["node", "scripts/install/migrate.js", "--status"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    restart: unless-stopped
+    init: true
+    # The website shares this service's network (see web), so its port is published here too.
+    ports:
+      - "${API_BIND:-127.0.0.1:4000}:4000"
+      - "${WEB_BIND:-127.0.0.1:3000}:3000"
+    volumes:
+      - db-socket:/var/run/postgresql
+      - backups:/backups
+      - backup-key:/home/node/.ssh
+      - whatsapp-sessions:/app/apps/api/.wwebjs_auth
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: ${WEB_IMAGE:-darify-web:local}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL in the .env file}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-}
+        NEXT_PUBLIC_MAP_TILE_URL: ${NEXT_PUBLIC_MAP_TILE_URL:-}
+        SKIP_TS_BUILD_CHECK: ${SKIP_TS_BUILD_CHECK:-}
+        WITH_CHROMIUM: ${WITH_CHROMIUM:-1}
+    restart: unless-stopped
+    init: true
+    # The website's own server signs people in by calling NEXT_PUBLIC_API_URL, the address the browser uses. Sharing
+    # the API's network makes that address work from here in both cases: http://localhost:4000 on a trial machine,
+    # and the public https address on a server.
+    network_mode: service:api
+    env_file:
+      - deploy/docker/web.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+
+volumes:
+  db-data:
+  db-socket:
+  whatsapp-sessions:
+  backups:
+  backup-key:

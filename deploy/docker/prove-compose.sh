@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# From a clean checkout to a signed-in administrator, with docker compose only. CI runs it at every change
+# (.github/workflows/docker.yml); it also runs on any machine with Docker and Node 22, from the repository's root:
+#
+#   bash deploy/docker/prove-compose.sh            builds both images first
+#   bash deploy/docker/prove-compose.sh --no-build uses the images that are there
+#
+# It makes its own throwaway settings and refuses to run where settings already exist, so it never touches a real
+# install. It leaves the stack running; "docker compose down --volumes" removes it and its data.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/../.."
+
+say() { echo; echo "##### $* (at ${SECONDS}s)"; }
+fail() { echo "::error::$*"; docker compose ps --all || true; docker compose logs --tail 60 || true; exit 1; }
+random() { openssl rand -hex "$1"; }
+get() { curl --silent --fail --max-time 10 --noproxy '*' "$@"; }
+
+for file in .env deploy/docker/api.env deploy/docker/web.env; do
+  [ ! -e "$file" ] || { echo "$file exists: this proof only runs where nothing is installed" >&2; exit 1; }
+done
+
+say "throwaway settings, from the three examples"
+fill() { # <example> <target> NAME=value...
+  local text pair example="$1" target="$2"; shift 2
+  text="$(cat "$example")"
+  for pair in "$@"; do
+    grep -q "^${pair%%=*}=" <<<"$text" || fail "${pair%%=*} is not in $example"
+    text="$(sed "s|^${pair%%=*}=.*|${pair}|" <<<"$text")"
+  done
+  (umask 077; cat >"$target" <<<"$text")
+}
+admin_email="first.admin@example.test"; admin_password="Aa1!$(random 12)"
+fill deploy/docker/compose.env.example .env "POSTGRES_PASSWORD=$(random 24)" \
+  NEXT_PUBLIC_API_URL=http://localhost:4000 NEXT_PUBLIC_APP_URL=http://localhost:3000
+fill deploy/docker/api.env.example deploy/docker/api.env "JWT_SECRET_KEY=$(random 32)" "SMS_CREDENTIALS_KEY=$(random 32)" \
+  FRONTEND_URL=http://localhost:3000
+fill deploy/docker/web.env.example deploy/docker/web.env "AUTH_SECRET=$(random 32)"
+
+if [ "${1:-}" != --no-build ]; then
+  say "building both images"
+  # CI type-checks the same commit in its own job, so the website's build leaves that pass out here.
+  SKIP_TS_BUILD_CHECK=1 docker compose build
+fi
+
+say "docker compose up: the database, the database step, the API, the website"
+docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the stack did not come up healthy"
+docker compose logs migrate | grep -q "Up to date" || fail "the database step did not say the database is up to date"
+get http://127.0.0.1:4000/health | grep -q '"status":"OK"' || fail "the API's /health does not answer OK"
+get --output /dev/null http://127.0.0.1:3000/auth/sign-in || fail "the website's sign-in page does not answer"
+
+say "nothing runs as root, and the database has no network address"
+for service in api web; do
+  [ "$(docker compose exec -T "$service" id -u)" != 0 ] || fail "$service runs as root"
+done
+[ "$(docker compose exec -T db ls /sys/class/net | tr -d '[:space:]')" = lo ] || fail "the database has a network address"
+
+say "the website's own server reaches the API at the browser's address"
+docker compose exec -T web node -e "fetch('http://localhost:4000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the website cannot reach the API"
+
+say "the plans and the first administrator"
+docker compose exec -T api node dist/prisma/starting-data.js >/dev/null || fail "the starting data was not written"
+docker compose exec -T -e PLATFORM_ADMIN_EMAIL="$admin_email" -e PLATFORM_ADMIN_PASSWORD="$admin_password" api \
+  node dist/prisma/create-platform-admin.js | grep -q "Created the platform administrator" || fail "the first administrator was not created"
+
+say "signing in: password, then the code of an authenticator app"
+secret="$(APP_PASSWORD="$admin_password" node deploy/prove-app-code.mjs enrol http://127.0.0.1:4000 "$admin_email")" ||
+  fail "the authenticator app could not be set up"
+last="$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT coalesce(app_last_step, 0) FROM \"user\" WHERE email = '"'$admin_email'"'"')"
+code="$(APP_SECRET="$secret" node deploy/prove-app-code.mjs code "$last")"
+answer="$(curl --silent --max-time 20 --noproxy '*' -H 'content-type: application/json' \
+  -d "{\"email\":\"$admin_email\",\"password\":\"$admin_password\",\"appCode\":\"$code\"}" http://127.0.0.1:4000/api/v1/auth/login)"
+grep -q '"success":true' <<<"$answer" && grep -q '"token"' <<<"$answer" || fail "the administrator was not signed in"
+
+say "a backup, restored to a scratch database and compared"
+tools() { docker compose run --rm -T tools "$@"; }
+tools node scripts/install/backup.js --to /backups >/dev/null || fail "the backup failed"
+dump="$(tools sh -c 'ls /backups/*.dump | tail -1')"
+tools node scripts/install/backup.js --test "$dump" | grep -q "Restore checked" || fail "the backup did not restore the same"
+
+say "a restart keeps the data, and the database step applies nothing twice"
+docker compose down
+docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the stack did not come back"
+docker compose logs migrate | grep -q "nothing to apply" || fail "the database step applied something on a database that was up to date"
+get http://127.0.0.1:4000/health >/dev/null || fail "the API did not come back"
+
+say "done: built, started, migrated, signed in, backed up and restarted"
