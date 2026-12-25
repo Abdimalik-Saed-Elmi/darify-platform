@@ -10,7 +10,8 @@
  *
  * and must be the same on NestJS. Never record it after a move. Four answers are not Express's: an address under /settings that no
  * route serves, or a route's address asked with GET, is 404 for a caller who is not signed in too, as under every other mount
- * (src/platform/last-step.ts); the /settings router refused that caller first, with 401. After each request the tables hold what they held, but for
+ * (src/platform/last-step.ts); the /settings router refused that caller first, with 401. And ten answers of GET /auth/profile name the limit the
+ * profile has had since the move, 300 for each login (X-RateLimit-Limit and -Remaining; src/lib/route-limiters.ts). After each request the tables hold what they held, but for
  * the rows named in `writes`. Every value is made up, and what is a secret in an answer (a token, the key of an app, a
  * recovery code) is recorded as `<token 1>`.
  *
@@ -696,19 +697,31 @@ const several = [
     },
   },
   {
-    title: "the profile: a hundred for one address, and the hundred-and-first is answered 429; nobody signed in is refused before the count",
+    title: "the profile: three hundred for one login, whatever address it asks from, and the next is answered 429; another login at the same address is still served; nobody signed in is refused before the count",
     async run() {
-      // The general limit believes the address passed on by this machine; the profile's own counts the machine itself.
-      const profile = (i: number, headers = cookie(sign(MANAGER)) as Record<string, string>) => ask({ method: "GET", path: "/auth/profile", headers: { "x-forwarded-for": "127.0.0.1", "x-visitor-address": `203.0.114.${i}`, ...headers } });
-      expect((await profile(0, {})).status).toBe(401);
-      for (let i = 1; i <= 100; i++) {
-        const a = await profile(i);
-        expect([a.status, headerOf(a, "x-ratelimit-remaining")]).toEqual([200, [String(100 - i)]]);
+      // Two logins no recorded answer of the profile is asked as: their counts begin here. The general limit believes the
+      // visitor's address passed on by this machine, so each request has its own there; the profile's own limit reads neither.
+      const [WEB, ELSEWHERE_ADDRESS] = ["127.0.0.1", "203.0.113.37"];
+      let visitor = 0;
+      const profile = (who: Actor | null, address = WEB) =>
+        ask({ method: "GET", path: "/auth/profile", headers: { "x-forwarded-for": address, ...(address === WEB && { "x-visitor-address": `203.0.${114 + (visitor >> 8)}.${visitor++ & 255}` }), ...(who && cookie(sign(who))) } });
+      const left = (a: RawAnswer) => [a.status, headerOf(a, "x-ratelimit-limit"), headerOf(a, "x-ratelimit-remaining")];
+
+      expect((await profile(null)).status).toBe(401);
+      // Two logins at one address: each has a count of its own.
+      expect(left(await profile(APP_MANAGER))).toEqual([200, ["300"], ["299"]]);
+      expect(left(await profile(TWO_FACTOR))).toEqual([200, ["300"], ["299"]]);
+      // One login at two addresses: one count.
+      expect(left(await profile(APP_MANAGER, ELSEWHERE_ADDRESS))).toEqual([200, ["300"], ["298"]]);
+      for (let i = 3; i <= 300; i++) expect(left(await profile(APP_MANAGER)), `request ${i}`).toEqual([200, ["300"], [String(300 - i)]]);
+
+      for (const address of [WEB, ELSEWHERE_ADDRESS]) {
+        const a = await profile(APP_MANAGER, address);
+        expect([a.status, bodyOf(a)], address).toEqual([429, { success: false, error: "Too many requests. Please try again later.", code: "RATE_LIMIT_EXCEEDED" }]);
+        expect(rateHeaders(a).filter((h) => /^(x-|retry)/i.test(h)), address).toEqual(["X-RateLimit-Limit: 300", "X-RateLimit-Remaining: 0", `X-RateLimit-Reset: ${NOW.getTime() / 1000 + 900}`, "Retry-After: 900"]);
       }
-      const a = await profile(101);
-      expect([a.status, bodyOf(a)]).toEqual([429, { success: false, error: "Too many requests. Please try again later.", code: "RATE_LIMIT_EXCEEDED" }]);
-      expect(rateHeaders(a).filter((h) => /^(x-|retry)/i.test(h))).toEqual(["X-RateLimit-Limit: 100", "X-RateLimit-Remaining: 0", `X-RateLimit-Reset: ${NOW.getTime() / 1000 + 900}`, "Retry-After: 900"]);
-      expect((await profile(102, {})).status).toBe(401);
+      expect(left(await profile(TWO_FACTOR))).toEqual([200, ["300"], ["298"]]);
+      expect((await profile(null)).status).toBe(401);
     },
   },
   {
