@@ -58,21 +58,22 @@ export const said = (a: Answer): string => (a.body === null ? a.text : typeof a.
 
 // ------------------------------------------------------------------ the gate
 
-type Inventory = { writesExcluded: string[]; nestServed: Array<{ route: string }> };
+type Inventory = { nestServed: Array<{ route: string }> };
 const inventory = (): Inventory => JSON.parse(fs.readFileSync(path.join(API, "scripts/m2/route-inventory.json"), "utf8"));
 
 const isSaveRoute = (route: string) => !route.startsWith("GET ");
 
 /**
- * Why the group is not covered; empty when it is. `group` picks the group's routes out of the inventory's save routes
- * on Express (`writesExcluded`: none since ADR-060), so a route added there is a problem until it is tested or named. The
- * group's pattern is a problem when it matches neither such a route nor one NestJS serves.
+ * Why the group is not covered; empty when it is. `group` picks the group's routes out of the save routes NestJS serves
+ * (every route of the inventory's `nestServed` but a GET), so a route added there is a problem until it is tested or named.
+ * A pattern that matches none is a problem too.
  */
 export function coverageProblems(group: RegExp, tested: string[], named: Record<string, string>, inv: Inventory = inventory()): string[] {
-  const routes = inv.writesExcluded.filter((r) => group.test(r));
-  const known = new Set([...inv.writesExcluded, ...inv.nestServed.map((r) => r.route)]);
+  const served = inv.nestServed.map((r) => r.route);
+  const routes = served.filter((r) => isSaveRoute(r) && group.test(r));
+  const known = new Set(served);
   const problems: string[] = [];
-  if (!routes.length && !inv.nestServed.some((r) => !r.route.startsWith("GET ") && group.test(r.route))) problems.push(`no save route of the inventory matches ${group}`);
+  if (!routes.length) problems.push(`no save route of the inventory matches ${group}`);
   for (const r of routes) if (!tested.includes(r) && !(r in named)) problems.push(`${r} is neither tested nor named`);
   for (const r of tested) {
     if (r in named) problems.push(`${r} is both tested and named`);
