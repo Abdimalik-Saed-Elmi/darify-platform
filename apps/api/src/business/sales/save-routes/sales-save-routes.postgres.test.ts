@@ -1,6 +1,7 @@
 /**
- * THE SAVE ROUTES AND THE READS OF REAL ESTATE SALES, ON A REAL POSTGRESQL: a Building put into sales, the listings, the deals
- * with their deposits, and the double-sale holds.
+ * THE SAVE ROUTES AND THE READS OF REAL ESTATE SALES, ON A REAL POSTGRESQL: a Building put into sales and taken out, the
+ * listings, the deals with their deposits, the double-sale holds, the title chains with their evidence, and the Units in sales
+ * inventory.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. After the cases, `also` proves what takes more than
  * one request.
@@ -41,14 +42,16 @@ const HODAN = hexId(0xb31); // in sales
 const BAKARA = hexId(0xb32); // not in sales yet
 const EMPTY = hexId(0xb33); // no Units
 const D_BUILDING = hexId(0xb34);
+const DAYAX = hexId(0xb35); // in sales, with nothing open: it can be taken out
 const HODAN_PERIOD = hexId(0xb41);
+const DAYAX_PERIOD = hexId(0xb42);
 const PERSON = {
   seller: hexId(0x3301), buyer: hexId(0x3302), second: hexId(0x3303), stranger: hexId(0x3304), ahmed: hexId(0x3305), sahra: hexId(0x3306),
   foreignSeller: hexId(0x3307), foreignBuyer: hexId(0x3308),
 };
 
 /** One Unit for each state a sale can be in, so that no deal is another's double sale. */
-const NUMBERS = { free: "101", draft: "102", listed: "103", offer: "104", reserved: "105", closing: "106", bare: "107", held: "108", sold: "109", back: "110", none: "111", b1: "B1", b2: "B2", foreign: "201" } as const;
+const NUMBERS = { free: "101", draft: "102", listed: "103", offer: "104", reserved: "105", closing: "106", bare: "107", held: "108", sold: "109", back: "110", none: "111", b1: "B1", b2: "B2", foreign: "201", e1: "E1", e2: "E2", e3: "E3", foreignTitled: "202" } as const;
 type Key = keyof typeof NUMBERS;
 const KEYS = Object.keys(NUMBERS) as Key[];
 const ids = (from: number) => Object.fromEntries(KEYS.map((k, i) => [k, hexId(from + i)])) as Record<Key, string>;
@@ -58,10 +61,15 @@ const LISTING = ids(0x1501);
 const DEAL = ids(0x1601);
 const CHAIN = ids(0x1701);
 const LINK = ids(0x1801);
-const companyOf = (k: Key) => (k === "foreign" ? D : C);
-const buildingOf = (k: Key) => (k === "foreign" ? D_BUILDING : k === "b1" || k === "b2" ? BAKARA : HODAN);
+const companyOf = (k: Key) => (k === "foreign" || k === "foreignTitled" ? D : C);
+const buildingOf = (k: Key) => (companyOf(k) === D ? D_BUILDING : k === "b1" || k === "b2" ? BAKARA : k === "e1" || k === "e2" || k === "e3" ? DAYAX : HODAN);
+/** In no sales inventory. */
+const OUTSIDE: Key[] = ["none", "b1", "b2", "e3"];
 const CASH = { bank: hexId(0x8311), till: hexId(0x8312), foreign: hexId(0x8313) };
 const PAPER = hexId(0x8411);
+/** Papers no deal holds: one stored for anyone to read, and another Company's. */
+const LOOSE = { open: hexId(0x8412), foreign: hexId(0x8413) };
+const ADDRESS = { foreign: hexId(0x8511) };
 const made = { hold: "", oldHold: "", foreignHold: "" };
 const madeHold = (of: keyof typeof made) => ({ get holdId() { return made[of]; } }) as Record<string, string>;
 
@@ -87,15 +95,19 @@ async function seed(app: SaveRouteApp) {
     [PERSON.foreignSeller, D, "Ilhan Farah", {}],
     [PERSON.foreignBuyer, D, "Khadra Farah", {}],
   ] as const) await add("core_persons", { id, company_id, kind: "INDIVIDUAL", origin: "RECORDED", name, ...extra, ...at });
-  for (const [id, company_id, name] of [[HODAN, C, "Hodan Towers"], [BAKARA, C, "Bakara Plaza"], [EMPTY, C, "Empty Plot"], [D_BUILDING, D, "Lido House"]]) await add("building", { id, company_id, name, ...at });
+  for (const [id, company_id, name] of [[HODAN, C, "Hodan Towers"], [BAKARA, C, "Bakara Plaza"], [EMPTY, C, "Empty Plot"], [DAYAX, C, "Dayax Court"], [D_BUILDING, D, "Lido House"]]) await add("building", { id, company_id, name, ...at });
   await add("staff_assignment", { id: HODAN, company_id: C, user_id: MANAGER.id, building_id: HODAN, role: "MANAGER", is_active: true, ...at });
   await add("sales_building_attachments", {
     id: HODAN_PERIOD, company_id: C, building_id: HODAN, effective_from: day("2026-09-01"), open_slot: "OPEN", sell_mode: "UNIT_BY_UNIT", capacity: "PRINCIPAL", cost_minor: 50_000_000, currency: "USD",
     owner_person_id: PERSON.seller, owner_origin: "RECORDED", attached_by_user_id: ADMIN.id, ...at,
   });
+  await add("sales_building_attachments", {
+    id: DAYAX_PERIOD, company_id: C, building_id: DAYAX, effective_from: day("2026-10-01"), open_slot: "OPEN", sell_mode: "UNIT_BY_UNIT", capacity: "AGENT", currency: "USD",
+    owner_person_id: PERSON.second, owner_origin: "RECORDED", attached_by_user_id: ADMIN.id, ...at,
+  });
   for (const key of KEYS) {
     await add("unit", { id: UNIT[key], company_id: companyOf(key), building_id: buildingOf(key), unit_number: NUMBERS[key], floor_number: 1, ...at });
-    if (key === "none" || key === "b1" || key === "b2") continue;
+    if (OUTSIDE.includes(key)) continue;
     await add("sales_inventory_items", { id: ITEM[key], company_id: companyOf(key), unit_id: UNIT[key], effective_from: day("2026-09-01"), attached_by_user_id: ADMIN.id, ...at });
   }
   // 102 is let until next October: its listing is sold subject to that tenancy.
@@ -118,6 +130,9 @@ async function seed(app: SaveRouteApp) {
     await add("sales_title_chains", { id: CHAIN[key], company_id: C, unit_id: UNIT[key], plot_number: `HT-${NUMBERS[key]}`, created_by_user_id: ADMIN.id, ...at });
     await add("sales_title_links", { id: LINK[key], company_id: C, title_chain_id: CHAIN[key], sequence: 1, owner_person_id: owner, acquired_on: day(`${2015 + i}-03-01`), recorded_by_user_id: ADMIN.id });
   }
+  await add("sales_title_chains", { id: CHAIN.foreignTitled, company_id: D, unit_id: UNIT.foreignTitled, plot_number: "LH-202", created_by_user_id: D_ADMIN.id, ...at });
+  await add("sales_title_links", { id: LINK.foreignTitled, company_id: D, title_chain_id: CHAIN.foreignTitled, sequence: 1, owner_person_id: PERSON.foreignSeller, acquired_on: day("2016-05-01"), recorded_by_user_id: D_ADMIN.id });
+  await add("core_addresses", { id: ADDRESS.foreign, company_id: D, line: "Lido road 2", city: "Mogadishu", ...at });
 
   // The deals: each an offer first, a day apart.
   let m = 0;
@@ -132,6 +147,8 @@ async function seed(app: SaveRouteApp) {
     await add("sales_deal_events", { id: DEAL[key], company_id: companyOf(key), deal_id: DEAL[key], kind: "TRANSITION", from_state: "LISTED", to_state: "OFFER", occurred_at: created_at, by_user_id: by.id, facts: { effect: "NONE", offerPriceMinor: price }, created_at });
   }
   await add("document", { id: PAPER, company_id: C, unit_id: UNIT.sold, building_id: HODAN, name: "Transfer deed", file_name: "deed.pdf", type: "SALES_TRANSFER_DEED", url: "https://storage.example.invalid/private/deed.pdf", file_size: 1024, file_type: "application/pdf", uploaded_by_id: ADMIN.id, visibility: "PRIVATE", ...at });
+  await add("document", { id: LOOSE.open, company_id: C, building_id: HODAN, name: "Brochure", file_name: "brochure.pdf", type: "OTHER", url: "https://storage.example.invalid/brochure.pdf", file_size: 1024, file_type: "application/pdf", uploaded_by_id: ADMIN.id, ...at });
+  await add("document", { id: LOOSE.foreign, company_id: D, building_id: D_BUILDING, name: "Deed of 202", file_name: "deed.pdf", type: "TITLE_SALE_DEED", url: "https://storage.example.invalid/private/foreign.pdf", file_size: 1024, file_type: "application/pdf", uploaded_by_id: D_ADMIN.id, visibility: "PRIVATE", ...at });
   await add("sales_deal_documents", { id: PAPER, company_id: C, deal_id: DEAL.sold, document_id: PAPER, kind: "TRANSFER_DEED", by_user_id: ADMIN.id, attached_at: day("2026-11-09") });
 
   for (const [id, company_id, name, type] of [[CASH.bank, C, "Main bank", "BANK"], [CASH.till, C, "Office cash", "CASH"], [CASH.foreign, D, "Lido bank", "BANK"]]) await add("account", { id, company_id, name, type, balance: 0, ...at });
@@ -174,6 +191,25 @@ const RESERVE = { depositMinor: 450_000, moneyAccountId: CASH.till, agreedPriceM
 const CORRECTION = { depositMinor: 600_000, note: "Typed 5,000 for 6,000", occurredAt: "2026-12-05" };
 const CASH_MOVED = { account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" };
 const SIGNED = { field: "file", name: "agreement.pdf", type: "application/pdf", bytes: Buffer.from("%PDF-1.4 signed agreement") };
+
+const NO_BUILDING = foreignSays(404, "Building not found");
+const NO_UNIT = foreignSays(404, "Unit not found");
+const NO_CHAIN = foreignSays(404, "Title chain not found");
+const DEED = { field: "file", name: "deed-1998.pdf", type: "application/pdf", bytes: Buffer.from("%PDF-1.4 made-up title deed") };
+const HAWA = { identity: { name: "Hawa Elmi", idType: "NATIONAL_ID", nationalId: "SO-2001", phone: "+252615550301" } };
+const NEW_LINK = { owner: HAWA, acquiredOn: "2021-06-15", acquiredOnPrecision: "MONTH", acquiredBy: "INHERITANCE", note: "From her father" };
+const NEW_CHAIN = { plotNumber: "HT-101", parcelNumber: "P-7", plotDescription: "Corner plot", latitude: 2.0412, longitude: 45.3421, coordinateAccuracyM: 5, address: { line: "Maka al-Mukarama 12", city: "Mogadishu" } };
+/** The holders of a whole Building's title: Hawa, new to the records, and then the seller. */
+const BUILDING_CHAIN = {
+  plotNumber: "HT-0", parcelNumber: "P-1", latitude: 2.0412, longitude: 45.3421,
+  links: [{ owner: HAWA, acquiredOn: "1998-02-01", relinquishedOn: "2015-02-28" }, { owner: { personId: PERSON.seller }, acquiredOn: "2015-02-28" }],
+};
+const WITNESSED = { kind: "WITNESS", documentId: PAPER, linkSequence: 1, person: { identity: { name: "Cali Dhuux", idType: "NATIONAL_ID", nationalId: "SO-2002" } }, issuedOn: "2026-11-20", reference: "W-1", note: "Saw the deed signed" };
+/** The Units of HODAN by what a Building's title chain finds: five have a chain, six have none. */
+const TITLED: Key[] = ["listed", "offer", "reserved", "closing", "held"];
+const UNTITLED: Key[] = ["free", "draft", "bare", "sold", "back", "none"];
+const unitsOf = (keys: Key[]) => keys.map((k) => UNIT[k]).sort();
+const unitIds = (rows: Array<Record<string, unknown>>) => rows.map((r) => String(r.unitId ?? r.unit_id)).sort();
 
 /** What the deals of each Company hold of their buyers' money is what Buyer Deposits Held (2050) holds. */
 function depositFaults(rows: Snapshot): string[] {
@@ -529,6 +565,256 @@ const adminCases: Array<Omit<SaveRouteCase, "mounts">> = [
       { why: "another Company's hold", params: madeHold("foreignHold"), status: 404, error: "Hold not found" },
     ],
   },
+  // ------------------------------------------------------------------ a Building taken out of sales
+  {
+    route: "POST /sales/buildings/:buildingId/attachment/end",
+    params: { buildingId: DAYAX },
+    body: { effectiveTo: "2026-12-01" },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "SALES_BUILDING_ATTACHMENT", entity_id: DAYAX_PERIOD, user_id: ADMIN.id, description: "Building taken out of sales" },
+    writes: { sales_building_attachments: "~1", sales_inventory_items: "~2", core_unit_events: "+2" },
+    strangers: NO_BUILDING,
+    saved({ changes, answer }) {
+      const ended = { effective_to: expect.stringMatching(/^2026-12-01/), detached_by_user_id: ADMIN.id };
+      expect(changes.sales_building_attachments.changed[0]).toMatchObject({ before: { effective_to: null, open_slot: "OPEN" }, after: { id: DAYAX_PERIOD, open_slot: DAYAX_PERIOD, ...ended } });
+      expect(unitIds(changes.sales_inventory_items.changed.map((c) => c.after))).toEqual(unitsOf(["e1", "e2"])); // E3 was never in
+      for (const { after } of changes.sales_inventory_items.changed) expect(after).toMatchObject(ended);
+      expect(unitIds(changes.core_unit_events.added)).toEqual(unitsOf(["e1", "e2"]));
+      expect(answer.body?.data).toMatchObject({ attachment: { id: DAYAX_PERIOD, effectiveTo: "2026-12-01T00:00:00.000Z" }, detachedUnitIds: [UNIT.e1, UNIT.e2] });
+    },
+    refuses: [
+      { why: "no day", body: {}, status: 400, error: /^\{"effectiveTo":/ },
+      { why: "a day that is none", body: { effectiveTo: "2026-02-30" }, status: 400, error: '{"effectiveTo":["That is not a real date"]}' },
+      { why: "a day before it began", body: { effectiveTo: "2026-09-30" }, status: 409, error: "A period in Real Estate cannot end before it began." },
+      { why: "Units with a listing, a deal or a hold still open", params: { buildingId: HODAN }, status: 409, error: /^These units still have open sales business: 102 \(open listing\); 103 \(open listing\); 104 \(open listing, unfinished deal\); .*108 \(open listing, unfinished deal, unresolved double-sale hold\).*Withdraw the listing, finish the deal or resolve the hold first\.$/ },
+      { why: "a day before its last sale closed", params: { buildingId: HODAN }, body: { effectiveTo: "2026-11-06" }, status: 409, error: "A sale in this building closed on 2026-11-07 (unit 109). The building's sales period cannot end before that date: choose 2026-11-07 or later." },
+      { why: "a Building not in sales", params: { buildingId: BAKARA }, status: 409, error: "This building is not in Real Estate." },
+      { why: "another Company's Building", params: { buildingId: D_BUILDING }, status: 404, error: "Building not found" },
+    ],
+  },
+  // ------------------------------------------------------------------ the title of a whole Building
+  {
+    route: "POST /sales/buildings/:buildingId/title-chain",
+    params: { buildingId: HODAN },
+    body: BUILDING_CHAIN,
+    status: 201,
+    audit: [],
+    // The six Units that had no chain; Hawa is recorded once for all of them.
+    writes: { sales_title_chains: "+6", sales_title_links: "+12", core_persons: "+1", core_unit_events: "+18" },
+    strangers: NO_BUILDING,
+    saved({ changes, answer }) {
+      const [hawa] = changes.core_persons.added;
+      expect(hawa).toMatchObject({ company_id: C, name: "Hawa Elmi", id_type: "NATIONAL_ID", national_id: "SO-2001", origin: "RECORDED", is_company_self: false });
+      expect(unitIds(changes.sales_title_chains.added)).toEqual(unitsOf(UNTITLED));
+      for (const chain of changes.sales_title_chains.added) {
+        expect(chain).toMatchObject({ company_id: C, plot_number: "HT-0", parcel_number: "P-1", latitude: 2.0412, longitude: 45.3421, coordinate_decimals: 4, address_id: null, created_by_user_id: ADMIN.id });
+        const links = changes.sales_title_links.added.filter((l) => l.title_chain_id === chain.id).sort((a, b) => Number(a.sequence) - Number(b.sequence));
+        expect(links).toMatchObject([
+          { company_id: C, sequence: 1, owner_person_id: hawa.id, acquired_on: "1998-02-01T00:00:00", relinquished_on: "2015-02-28T00:00:00", acquired_by: "PURCHASE", recorded_by_user_id: ADMIN.id },
+          { company_id: C, sequence: 2, owner_person_id: PERSON.seller, acquired_on: "2015-02-28T00:00:00", relinquished_on: null },
+        ]);
+      }
+      expect(answer.body?.data.created.map((c: { chainId: string }) => c.chainId).sort()).toEqual(changes.sales_title_chains.added.map((c) => c.id).sort());
+      expect(unitIds(answer.body?.data.skipped)).toEqual(unitsOf(TITLED));
+      expect(answer.body?.data.skipped[0]).toEqual({ unitId: UNIT.listed, reason: "Unit 103 already has a title chain." });
+    },
+    refuses: [
+      { why: "a latitude that is none", body: { ...BUILDING_CHAIN, latitude: 91 }, status: 400, error: /^\{"latitude":/ },
+      { why: "a latitude alone", body: { ...BUILDING_CHAIN, longitude: undefined }, status: 400, error: "Latitude and longitude must be given together" },
+      { why: "an owner with no name", body: { ...BUILDING_CHAIN, links: [{ owner: { identity: { name: " " } } }] }, status: 400, error: /^\{"links":/ },
+      { why: "an owner who gave it up before he had it", body: { ...BUILDING_CHAIN, links: [{ owner: HAWA, acquiredOn: "2015-01-01", relinquishedOn: "2014-01-01" }] }, status: 400, error: "An owner cannot give up title before acquiring it" },
+      { why: "another Company's Person, after an owner of its own", body: { ...BUILDING_CHAIN, links: [BUILDING_CHAIN.links[0], { owner: { personId: PERSON.foreignSeller } }] }, status: 404, error: "Person not found in this Company" },
+      { why: "a Building with no Units", params: { buildingId: EMPTY }, status: 409, error: "This building has no units yet, so there is no title chain to write." },
+      { why: "another Company's Building", params: { buildingId: D_BUILDING }, status: 404, error: "Building not found" },
+    ],
+  },
+  {
+    route: "POST /sales/buildings/:buildingId/title-chain/evidence",
+    params: { buildingId: HODAN },
+    body: WITNESSED,
+    status: 201,
+    audit: [],
+    writes: { sales_title_evidence: "+5", core_persons: "+1", core_unit_events: "+5" },
+    strangers: NO_BUILDING,
+    saved({ changes, answer }) {
+      const [witness] = changes.core_persons.added;
+      expect(witness).toMatchObject({ company_id: C, name: "Cali Dhuux", national_id: "SO-2002" });
+      expect(changes.sales_title_evidence.added.map((e) => [e.title_chain_id, e.title_link_id]).sort()).toEqual(TITLED.map((k) => [CHAIN[k], LINK[k]]).sort());
+      for (const e of changes.sales_title_evidence.added) expect(e).toMatchObject({ company_id: C, kind: "WITNESS", person_id: witness.id, document_id: PAPER, issued_on: "2026-11-20T00:00:00", reference: "W-1", note: "Saw the deed signed", recorded_by_user_id: ADMIN.id });
+      expect(answer.body?.data.attached.sort()).toEqual(TITLED.map((k) => CHAIN[k]).sort());
+      expect(unitIds(answer.body?.data.skipped)).toEqual(unitsOf(UNTITLED));
+      expect(answer.body?.data.skipped[0]).toEqual({ chainId: null, unitId: UNIT.free, reason: "Unit 101 has no title chain yet." });
+    },
+    refuses: [
+      { why: "no document", body: { ...WITNESSED, documentId: undefined }, status: 400, error: /^\{"documentId":/ },
+      { why: "a kind that is none", body: { ...WITNESSED, kind: "RUMOUR" }, status: 400, error: /^\{"kind":/ },
+      { why: "a witness who is nobody", body: { ...WITNESSED, person: undefined }, status: 400, error: "A witness must be a Person" },
+      { why: "a witness of no transfer", body: { ...WITNESSED, linkSequence: undefined }, status: 400, error: "A witness witnesses a transfer: give the title link" },
+      { why: "a day to come", body: { ...WITNESSED, issuedOn: "2026-12-20" }, status: 400, error: "Evidence cannot be dated in the future" },
+      { why: "a document anyone can read", body: { ...WITNESSED, documentId: LOOSE.open }, status: 422, error: /^This document is stored public-read, so it cannot be used as title evidence\./ },
+      { why: "another Company's document", body: { ...WITNESSED, documentId: LOOSE.foreign }, status: 404, error: "Document not found in this Company" },
+      { why: "another Company's Person", body: { ...WITNESSED, person: { personId: PERSON.foreignBuyer } }, status: 404, error: "Person not found in this Company" },
+      { why: "a Building with no Units", params: { buildingId: EMPTY }, status: 409, error: "This building has no units yet, so there is no title chain to write." },
+      { why: "another Company's Building", params: { buildingId: D_BUILDING }, status: 404, error: "Building not found" },
+    ],
+  },
+  // ------------------------------------------------------------------ the title of one Unit
+  {
+    route: "POST /sales/title/units/:unitId/chain",
+    params: { unitId: UNIT.free },
+    body: NEW_CHAIN,
+    status: 201,
+    audit: [],
+    writes: { sales_title_chains: "+1", core_addresses: "+1", core_unit_events: "+1" },
+    strangers: NO_UNIT,
+    saved({ changes, answer }) {
+      const [chain] = changes.sales_title_chains.added;
+      const [address] = changes.core_addresses.added;
+      expect(address).toMatchObject({ company_id: C, line: "Maka al-Mukarama 12", city: "Mogadishu" });
+      expect(chain).toMatchObject({ company_id: C, unit_id: UNIT.free, address_id: address.id, plot_number: "HT-101", parcel_number: "P-7", plot_description: "Corner plot", latitude: 2.0412, longitude: 45.3421, coordinate_accuracy_m: 5, coordinate_decimals: 4, created_by_user_id: ADMIN.id });
+      expect(changes.core_unit_events.added[0]).toMatchObject({ company_id: C, unit_id: UNIT.free, type: "TITLE_EVIDENCE_RECORDED", source_ref: chain.id, authorised_by_person_id: PERSON.ahmed, summary: { facts: { kind: "CHAIN_OPENED", plotNumber: "HT-101" } } });
+      expect(answer.body?.data).toMatchObject({ chain: { id: chain.id, unitId: UNIT.free, plotNumber: "HT-101" }, unit: { unitNumber: "101" }, address: { id: address.id }, links: [], evidence: [] });
+      expect(answer.body?.data.completeness).toBeDefined();
+    },
+    refuses: [
+      { why: "a longitude that is none", body: { ...NEW_CHAIN, longitude: 181 }, status: 400, error: /^\{"longitude":/ },
+      { why: "a longitude alone", body: { ...NEW_CHAIN, latitude: undefined }, status: 400, error: "Latitude and longitude must be given together" },
+      { why: "a Unit that has a chain", params: { unitId: UNIT.listed }, status: 409, error: `This Unit already has a title chain (${CHAIN.listed})` },
+      { why: "another Company's address", body: { ...NEW_CHAIN, address: undefined, addressId: ADDRESS.foreign }, status: 404, error: "Address not found in this Company" },
+      { why: "another Company's Unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
+      { why: "a Unit that is none", params: { unitId: NONE }, status: 404, error: "Unit not found" },
+    ],
+  },
+  {
+    route: "PATCH /sales/title/chains/:chainId",
+    params: { chainId: CHAIN.listed },
+    body: { ...NEW_CHAIN, plotNumber: "HT-103B" },
+    status: 200,
+    audit: [],
+    writes: { sales_title_chains: "~1", core_addresses: "+1", core_unit_events: "+1" },
+    strangers: NO_CHAIN,
+    saved({ changes, answer }) {
+      const [address] = changes.core_addresses.added;
+      expect(address).toMatchObject({ company_id: C, line: "Maka al-Mukarama 12" });
+      expect(changes.sales_title_chains.changed[0]).toMatchObject({
+        before: { plot_number: "HT-103", parcel_number: null, latitude: null },
+        after: { id: CHAIN.listed, unit_id: UNIT.listed, address_id: address.id, plot_number: "HT-103B", parcel_number: "P-7", latitude: 2.0412, longitude: 45.3421, coordinate_decimals: 4 },
+      });
+      // The Unit's history keeps what it was.
+      expect(changes.core_unit_events.added[0]).toMatchObject({ unit_id: UNIT.listed, source_ref: CHAIN.listed, authorised_by_person_id: PERSON.ahmed, summary: { facts: { kind: "CHAIN_LOCATION_CHANGED", before: { plotNumber: "HT-103", latitude: null, addressId: null }, after: { plotNumber: "HT-103B", latitude: 2.0412, addressId: address.id } } } });
+      expect(answer.body?.data).toMatchObject({ chain: { id: CHAIN.listed, plotNumber: "HT-103B" }, address: { id: address.id }, links: [{ id: LINK.listed, owner: { id: PERSON.seller, name: "Hodan Yusuf" } }] });
+    },
+    refuses: [
+      { why: "a latitude that is none", body: { latitude: -91, longitude: 45 }, status: 400, error: /^\{"latitude":/ },
+      { why: "a latitude alone", body: { latitude: 2.0412 }, status: 400, error: "Latitude and longitude must be given together" },
+      { why: "another Company's address", body: { addressId: ADDRESS.foreign }, status: 404, error: "Address not found in this Company" },
+      { why: "another Company's chain", params: { chainId: CHAIN.foreignTitled }, status: 404, error: "Title chain not found" },
+      { why: "a chain that is none", params: { chainId: NONE }, status: 404, error: "Title chain not found" },
+    ],
+  },
+  {
+    route: "POST /sales/title/chains/:chainId/links",
+    params: { chainId: CHAIN.listed },
+    body: NEW_LINK,
+    status: 201,
+    audit: [],
+    writes: { sales_title_links: "+1", core_persons: "+1", core_unit_events: "+1" },
+    strangers: NO_CHAIN,
+    saved({ changes, answer }) {
+      const [hawa] = changes.core_persons.added;
+      const [link] = changes.sales_title_links.added;
+      expect(hawa).toMatchObject({ company_id: C, name: "Hawa Elmi", national_id: "SO-2001", phone: "+252615550301" });
+      expect(link).toMatchObject({ company_id: C, title_chain_id: CHAIN.listed, sequence: 2, owner_person_id: hawa.id, acquired_on: "2021-06-15T00:00:00", acquired_on_precision: "MONTH", relinquished_on: null, acquired_by: "INHERITANCE", note: "From her father", recorded_by_user_id: ADMIN.id });
+      expect(changes.core_unit_events.added[0]).toMatchObject({ unit_id: UNIT.listed, source_ref: link.id, authorised_by_person_id: PERSON.ahmed, summary: { facts: { kind: "LINK_RECORDED", sequence: 2, acquiredBy: "INHERITANCE" } } });
+      expect(answer.body?.data).toMatchObject({ id: link.id, titleChainId: CHAIN.listed, sequence: 2, ownerPersonId: hawa.id });
+    },
+    refuses: [
+      { why: "no owner", body: { ...NEW_LINK, owner: undefined }, status: 400, error: /^\{"owner":/ },
+      { why: "a Person and the Company at once", body: { ...NEW_LINK, owner: { personId: PERSON.buyer, companySelf: true } }, status: 400, error: /^\{"owner":/ },
+      { why: "a way to own that is none", body: { ...NEW_LINK, acquiredBy: "FOUND" }, status: 400, error: /^\{"acquiredBy":/ },
+      { why: "one who gave it up before he had it", body: { ...NEW_LINK, relinquishedOn: "2020-01-01" }, status: 400, error: "An owner cannot give up title before acquiring it" },
+      { why: "another Company's Person", body: { ...NEW_LINK, owner: { personId: PERSON.foreignSeller } }, status: 404, error: "Person not found in this Company" },
+      { why: "another Company's chain", params: { chainId: CHAIN.foreignTitled }, status: 404, error: "Title chain not found" },
+      { why: "a chain that is none", params: { chainId: NONE }, status: 404, error: "Title chain not found" },
+    ],
+  },
+  {
+    route: "POST /sales/title/chains/:chainId/evidence",
+    params: { chainId: CHAIN.listed },
+    body: new Upload({ kind: "SALE_DEED", titleLinkId: LINK.listed, issuedOn: "2015-03-01", reference: "D-98", issuer: "Notary Warsame", person: JSON.stringify({ personId: PERSON.stranger }) }, DEED),
+    status: 201,
+    audit: [],
+    writes: { sales_title_evidence: "+1", document: "+1", core_unit_events: "+1" },
+    strangers: NO_CHAIN,
+    saved({ changes, answer, app }) {
+      const [doc] = changes.document.added;
+      const [evidence] = changes.sales_title_evidence.added;
+      expect(doc).toMatchObject({ company_id: C, unit_id: UNIT.listed, name: "deed-1998.pdf", file_name: "deed-1998.pdf", type: "TITLE_SALE_DEED", visibility: "PRIVATE", file_type: "application/pdf", file_size: DEED.bytes.length, uploaded_by_id: ADMIN.id });
+      expect(evidence).toMatchObject({ company_id: C, title_chain_id: CHAIN.listed, title_link_id: LINK.listed, kind: "SALE_DEED", person_id: PERSON.stranger, document_id: doc.id, issued_on: "2015-03-01T00:00:00", reference: "D-98", issuer: "Notary Warsame", recorded_by_user_id: ADMIN.id });
+      expect(app.stored.map((s) => s.bytes.toString())).toEqual([DEED.bytes.toString()]);
+      expect(doc.url).toContain(app.stored[0].path);
+      expect(app.stored[0].path).not.toContain("deed-1998"); // the name of a private paper is not in its key
+      expect(changes.core_unit_events.added[0]).toMatchObject({ unit_id: UNIT.listed, source_ref: evidence.id, summary: { facts: { kind: "EVIDENCE_RECORDED", evidenceKind: "SALE_DEED", hasDocument: true } } });
+      expect(answer.body?.data).toMatchObject({ id: evidence.id, documentId: doc.id, kind: "SALE_DEED" });
+    },
+    refuses: [
+      { why: "no kind", body: new Upload({}, DEED), status: 400, error: /^\{"kind":/ },
+      { why: "a witness who is nobody", body: { kind: "WITNESS", titleLinkId: LINK.listed }, status: 400, error: "A witness must be a Person" },
+      { why: "a witness of no transfer", body: { kind: "WITNESS", person: { personId: PERSON.stranger } }, status: 400, error: "A witness witnesses a transfer: give the title link" },
+      { why: "a day to come", body: { kind: "TAX_RECEIPT", issuedOn: "2026-12-20" }, status: 400, error: "Evidence cannot be dated in the future" },
+      { why: "a transfer of another chain", body: { kind: "SALE_DEED", titleLinkId: LINK.offer }, status: 404, error: "Title link not found on this chain" },
+      { why: "a document anyone can read", body: { kind: "SALE_DEED", documentId: LOOSE.open }, status: 422, error: /^This document is stored public-read, so it cannot be used as title evidence\./ },
+      { why: "another Company's document", body: { kind: "SALE_DEED", documentId: LOOSE.foreign }, status: 404, error: "Document not found in this Company" },
+      { why: "another Company's Person", body: { kind: "ELDERS_APPROVAL", person: { personId: PERSON.foreignBuyer } }, status: 404, error: "Person not found in this Company" },
+      { why: "another Company's chain", params: { chainId: CHAIN.foreignTitled }, status: 404, error: "Title chain not found" },
+      { why: "a chain that is none", params: { chainId: NONE }, status: 404, error: "Title chain not found" },
+    ],
+  },
+  // ------------------------------------------------------------------ one Unit in sales inventory
+  {
+    route: "POST /sales/units/:unitId/inventory-item",
+    params: { unitId: UNIT.none },
+    body: { effectiveFrom: "2026-12-01" },
+    status: 201,
+    audit: { action: "CREATE", entity_type: "SALES_INVENTORY_ITEM", user_id: ADMIN.id, description: "Unit added to sales inventory" },
+    writes: { sales_inventory_items: "+1", core_unit_events: "+1" },
+    strangers: NO_UNIT,
+    saved({ changes, answer }) {
+      const [item] = changes.sales_inventory_items.added;
+      expect(item).toMatchObject({ company_id: C, unit_id: UNIT.none, effective_from: "2026-12-01T00:00:00", effective_to: null, attached_by_user_id: ADMIN.id, detached_by_user_id: null });
+      expect(changes.core_unit_events.added[0]).toMatchObject({ company_id: C, unit_id: UNIT.none });
+      expect(changes.audit_log.added[0].entity_id).toBe(item.id);
+      expect(answer.body?.data).toMatchObject({ id: item.id, unitId: UNIT.none, effectiveFrom: "2026-12-01T00:00:00.000Z", effectiveTo: null });
+    },
+    refuses: [
+      { why: "a day that is none", body: { effectiveFrom: "soon" }, status: 400, error: /^\{"effectiveFrom":/ },
+      { why: "a Unit in sales already", params: { unitId: UNIT.free }, status: 409, error: /^This unit already holds an active .+ role\. Detach it first\.$/ },
+      { why: "another Company's Unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
+      { why: "a Unit that is none", params: { unitId: NONE }, status: 404, error: "Unit not found" },
+    ],
+  },
+  {
+    route: "POST /sales/units/:unitId/inventory-item/detach",
+    params: { unitId: UNIT.free },
+    body: { effectiveTo: "2026-12-01" },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "SALES_INVENTORY_ITEM", entity_id: ITEM.free, user_id: ADMIN.id, description: "Unit taken out of sales inventory" },
+    writes: { sales_inventory_items: "~1", core_unit_events: "+1" },
+    strangers: NO_UNIT,
+    saved({ changes, answer }) {
+      expect(changes.sales_inventory_items.changed[0]).toMatchObject({ before: { effective_to: null }, after: { id: ITEM.free, unit_id: UNIT.free, effective_to: "2026-12-01T00:00:00", detached_by_user_id: ADMIN.id } });
+      expect(changes.core_unit_events.added[0]).toMatchObject({ company_id: C, unit_id: UNIT.free });
+      expect(answer.body?.data).toMatchObject({ id: ITEM.free, effectiveTo: "2026-12-01T00:00:00.000Z" });
+    },
+    refuses: [
+      { why: "a day that is none", body: { effectiveTo: "soon" }, status: 400, error: /^\{"effectiveTo":/ },
+      { why: "a day before it began", body: { effectiveTo: "2026-08-31" }, status: 409, error: /^The .+ role cannot end before it began\.$/ },
+      { why: "a Unit with a draft listing", params: { unitId: UNIT.draft }, status: 409, error: "This unit has an open listing. Withdraw it, or close the sale, before taking the unit out of sales inventory." },
+      { why: "a Unit under offer", params: { unitId: UNIT.reserved }, status: 409, error: "This unit has an open listing. Withdraw it, or close the sale, before taking the unit out of sales inventory." },
+      { why: "a Unit not in sales", params: { unitId: UNIT.none }, status: 409, error: /^This unit holds no .+ role\.$/ },
+      { why: "another Company's Unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
+    ],
+  },
 ];
 
 // ------------------------------------------------------------------ what takes more than one request
@@ -541,10 +827,10 @@ const also = [
     async run(app: SaveRouteApp) {
       const before = await app.rows();
       const paths = adminCases.map((c) => c.route).filter((route) => route.includes(":")).concat("POST /sales/deals/:dealId/close");
-      expect(paths).toHaveLength(14);
+      expect(paths).toHaveLength(23);
       for (const route of paths) {
         const [method, to] = [route.split(" ")[0], `/admin${route.split(" ")[1].replace(/:\w+/, "%E0%A4%A")}`];
-        const body = route.endsWith("/documents") ? new Upload({ kind: "OTHER" }, SIGNED) : {};
+        const body = /\/documents$|\/chains\/:chainId\/evidence$/.test(route) ? new Upload({ kind: "OTHER" }, SIGNED) : {};
         const asked = async (actor: Actor | null) => {
           const answer = await app.request(actor, method, to, body);
           return [answer.status, said(answer)];
@@ -559,6 +845,148 @@ const also = [
       expect([exe.status, said(exe)]).toEqual([500, "Something went wrong!"]);
       expect(changesOf(before, await app.rows())).toEqual({});
       expect(app.stored).toEqual([]);
+    },
+  },
+  {
+    title: "the Company itself as a holder of a title: its own Person is recorded once, and stays recorded when the request is then refused",
+    async run(app: SaveRouteApp) {
+      const start = await app.rows();
+      const itself = { owner: { companySelf: true } };
+      const refused = await app.request(ADMIN, "POST", `/admin/sales/buildings/${BAKARA}/title-chain`, { links: [itself, { owner: { personId: PERSON.foreignSeller } }] });
+      expect([refused.status, said(refused)]).toEqual([404, "Person not found in this Company"]);
+      const left = changesOf(start, await app.rows());
+      expect(Object.keys(left)).toEqual(["core_persons"]); // it is recorded before the transaction the refusal undoes
+      const [own] = left.core_persons.added;
+      expect(own).toMatchObject({ company_id: C, is_company_self: true, name: "Hamar Homes" });
+
+      const before = await app.rows();
+      const link = await app.request(ADMIN, "POST", `/admin/sales/title/chains/${CHAIN.offer}/links`, itself);
+      expect([link.status, link.body?.data.ownerPersonId], link.text).toEqual([201, own.id]);
+      const whole = await app.request(ADMIN, "POST", `/admin/sales/buildings/${BAKARA}/title-chain`, { links: [itself] });
+      expect(whole.status, whole.text).toBe(201);
+      const changes = changesOf(before, await app.rows());
+      expect(changes.core_persons).toBeUndefined();
+      expect(changes.sales_title_links.added.map((l) => l.owner_person_id)).toEqual([own.id, own.id, own.id]);
+    },
+  },
+  {
+    title: "the same title chain and the same evidence sent again to a whole Building: every Unit has it already, and nothing is written",
+    async run(app: SaveRouteApp) {
+      const post = async (to: string, body: unknown) => {
+        const answer = await app.request(ADMIN, "POST", `/admin/sales/buildings/${HODAN}/${to}`, body);
+        expect(answer.status, answer.text).toBe(201);
+        return answer.body?.data;
+      };
+      const evidence = { kind: "SALE_DEED", documentId: PAPER };
+      await post("title-chain", { plotNumber: "HT-0" });
+      const second = await post("title-chain/evidence", { ...evidence, linkSequence: 2 });
+      expect([second.attached, second.skipped.find((x: { unitId: string }) => x.unitId === UNIT.listed).reason]).toEqual([[], "Unit 103's chain has no owner number 2."]);
+      expect((await post("title-chain/evidence", evidence)).attached).toHaveLength(11);
+      const before = await app.rows();
+      expect(await post("title-chain", { plotNumber: "HT-9" })).toMatchObject({ created: [], skipped: { length: 11 } });
+      expect(await post("title-chain/evidence", evidence)).toMatchObject({ attached: [], skipped: { length: 11 } });
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "a title chain's place: a reading outside the Company's country is refused, and an edit that changes nothing writes nothing",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`UPDATE company SET country = 'Somalia' WHERE id = '${C}'`);
+      const before = await app.rows();
+      const swapped = { latitude: 45.3421, longitude: 2.0412 };
+      for (const [method, to] of [["POST", `title/units/${UNIT.free}/chain`], ["PATCH", `title/chains/${CHAIN.listed}`], ["POST", `buildings/${HODAN}/title-chain`]] as const) {
+        const refused = await app.request(ADMIN, method, `/admin/sales/${to}`, swapped);
+        expect([refused.status, said(refused)], to).toEqual([400, expect.stringMatching(/^Coordinates 45\.3421, 2\.0412 are outside Somalia\./)]);
+      }
+      const same = await app.request(ADMIN, "PATCH", `/admin/sales/title/chains/${CHAIN.listed}`, { plotNumber: "HT-103" });
+      expect([same.status, same.body?.data.chain.plotNumber], same.text).toEqual([200, "HT-103"]);
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "title evidence by a paper the Company has already: no file is stored; a file whose evidence is refused stays in the store with no row",
+    async run(app: SaveRouteApp) {
+      const post = (body: unknown) => app.request(ADMIN, "POST", `/admin/sales/title/chains/${CHAIN.listed}/evidence`, body);
+      const before = await app.rows();
+      const answer = await post({ kind: "MUNICIPAL_APPROVAL", documentId: PAPER, issuer: "Hodan district" });
+      expect(answer.status, answer.text).toBe(201);
+      const changes = changesOf(before, await app.rows());
+      expect(Object.keys(changes).sort()).toEqual(["core_unit_events", "sales_title_evidence"]);
+      expect(changes.sales_title_evidence.added[0]).toMatchObject({ title_chain_id: CHAIN.listed, title_link_id: null, kind: "MUNICIPAL_APPROVAL", document_id: PAPER, issuer: "Hodan district" });
+      expect(app.stored).toEqual([]);
+
+      const then = await app.rows();
+      const refused = await post(new Upload({ kind: "WITNESS" }, DEED));
+      expect([refused.status, said(refused)]).toEqual([400, "A witness must be a Person"]);
+      expect(changesOf(then, await app.rows())).toEqual({});
+      expect(app.stored).toHaveLength(1);
+      const exe = await post(new Upload({ kind: "OTHER" }, { ...DEED, name: "a.exe", type: "application/x-msdownload" }));
+      expect([exe.status, said(exe)]).toEqual([500, "Something went wrong!"]);
+      expect(app.stored).toHaveLength(1);
+      expect(changesOf(then, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "a Unit taken out of sales and put back: a new period, which cannot begin inside the old one",
+    async run(app: SaveRouteApp) {
+      const post = (step: string, body: unknown = {}) => app.request(ADMIN, "POST", `/admin/sales/units/${UNIT.free}/inventory-item${step}`, body);
+      expect((await post("/detach", { effectiveTo: "2026-12-05" })).status).toBe(200);
+      const before = await app.rows();
+      const again = await post("/detach", { effectiveTo: "2026-12-05" });
+      expect(again.status, again.text).toBe(409);
+      const inside = await post("", { effectiveFrom: "2026-12-04" });
+      expect([inside.status, inside.body?.code]).toEqual([409, "ATTACH_INSIDE_PAST_PERIOD"]);
+      expect(changesOf(before, await app.rows())).toEqual({});
+      const back = await post(""); // no day given: now
+      expect(back.status, back.text).toBe(201);
+      const changes = changesOf(before, await app.rows());
+      expect(changes.sales_inventory_items).toMatchObject({ added: [{ unit_id: UNIT.free, effective_from: "2026-12-10T09:00:00", effective_to: null }], changed: [] });
+    },
+  },
+  {
+    // As it is today: no index holds one open period for each Unit, so both are saved.
+    title: "a Unit put into sales twice at once: two open periods; taken out twice at once: one period ended, and its history told twice",
+    async run(app: SaveRouteApp) {
+      const twice = async (unitId: string, step: string, body: unknown) => {
+        const before = await app.rows();
+        const { waited, answers } = await app.atOnce("sales_inventory_items", [0, 1].map(() => () => app.request(ADMIN, "POST", `/admin/sales/units/${unitId}/inventory-item${step}`, body)));
+        return { waited, statuses: answers.map((a) => a.status).sort(), changes: changesOf(before, await app.rows()) };
+      };
+      const attached = await twice(UNIT.none, "", { effectiveFrom: "2026-12-01" });
+      expect([attached.waited, attached.statuses]).toEqual([2, [201, 201]]);
+      expect(attached.changes.sales_inventory_items.added.map((i) => [i.unit_id, i.effective_to])).toEqual([[UNIT.none, null], [UNIT.none, null]]);
+      const detached = await twice(UNIT.free, "/detach", { effectiveTo: "2026-12-01" });
+      expect([detached.waited, detached.statuses]).toEqual([2, [200, 200]]);
+      expect(detached.changes.sales_inventory_items.changed.map((c) => c.after.id)).toEqual([ITEM.free]);
+      expect([detached.changes.core_unit_events.added.length, detached.changes.audit_log.added.length]).toEqual([2, 2]);
+    },
+  },
+  {
+    // As it is today: the indexes keep the rows right, and the second is answered 500, not 409.
+    title: "a title chain, or its next owner, sent twice at once: one is saved, and the other fails",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      for (const [table, to, body, says] of [
+        ["sales_title_chains", `units/${UNIT.free}/chain`, { plotNumber: "HT-101" }, "Failed to create the title chain"],
+        ["sales_title_links", `chains/${CHAIN.listed}/links`, { owner: { personId: PERSON.buyer } }, "Failed to add the owner to the title chain"],
+      ] as const) {
+        const { waited, answers } = await app.atOnce(table, [0, 1].map(() => () => app.request(ADMIN, "POST", `/admin/sales/title/${to}`, body)));
+        expect([waited, answers.map((a) => a.status).sort()], to).toEqual([2, [201, 500]]);
+        expect(said(answers.find((a) => a.status === 500)!)).toBe(says);
+      }
+      const changes = changesOf(before, await app.rows());
+      expect([changes.sales_title_chains.added.length, changes.sales_title_links.added.length, changes.core_unit_events.added.length]).toEqual([1, 1, 2]);
+    },
+  },
+  {
+    title: "a Building taken out of sales twice at once: ended once",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const { waited, answers } = await app.atOnce("sales_building_attachments", [0, 1].map(() => () => app.request(ADMIN, "POST", `/admin/sales/buildings/${DAYAX}/attachment/end`, { effectiveTo: "2026-12-01" })));
+      expect([waited, answers.map((a) => a.status).sort()]).toEqual([2, [200, 409]]);
+      expect(said(answers.find((a) => a.status === 409)!)).toBe("This building's period in Real Estate has already ended.");
+      const changes = changesOf(before, await app.rows());
+      expect([changes.sales_inventory_items.changed.length, changes.core_unit_events.added.length, changes.audit_log.added.length]).toEqual([2, 2, 1]);
     },
   },
   {

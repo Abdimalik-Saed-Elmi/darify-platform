@@ -221,6 +221,7 @@ async function seed(app: SaveRouteApp) {
 // ------------------------------------------------------------------ the requests
 
 const REASON = { reason: "Typed twice by mistake" };
+const NOT_DELETED = (number: string) => `Invoices can't be deleted. Cancel ${number} instead (cancel its payments first): it stays listed as Cancelled.`;
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
@@ -675,6 +676,32 @@ const cases: SaveRouteCase[] = [
       { why: "a tenant of another Building", body: { tenantId: TENANT.bakara }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
       { why: "a Unit of another Building", body: { unitId: UNIT.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
       { why: "the lease of another Building", body: { leaseId: LEASE.bakara }, status: 400, error: "Lease not found" },
+    ],
+  },
+  {
+    // An Invoice is never deleted, whatever its state: the right caller is told to cancel it, and no table changes.
+    route: "DELETE /financial/invoices/:invoiceId",
+    params: { invoiceId: INVOICE.due },
+    status: 409,
+    audit: [],
+    writes: {},
+    strangers: foreignSays("Invoice not found"),
+    async saved({ answer, app }) {
+      expect(answer.body).toEqual({ success: false, code: "INVOICE_DELETE_NOT_ALLOWED", error: NOT_DELETED("T-7001") });
+      const rows = await app.rows();
+      expect(rows.invoice.find((i) => i.id === INVOICE.due)).toMatchObject({ status: "OVERDUE", total_amount: 400, paid_amount: 0, balance: 400, is_deleted: false });
+      expect(rows.journal_entry.filter((e) => e.source_type === "INVOICE" && e.source_id === INVOICE.due)).toHaveLength(1);
+    },
+    refuses: [
+      { why: "an Invoice partly paid", params: { invoiceId: INVOICE.part }, status: 409, error: NOT_DELETED("T-7002") },
+      { why: "an Invoice paid", params: { invoiceId: INVOICE.paid }, status: 409, error: NOT_DELETED("T-7003") },
+      { why: "an Invoice cancelled", params: { invoiceId: INVOICE.cancelled }, status: 409, error: NOT_DELETED("T-7004") },
+      { why: "an Invoice from before the books", params: { invoiceId: INVOICE.old }, status: 409, error: NOT_DELETED("T-7007") },
+      { why: "another Company's Invoice", params: { invoiceId: INVOICE.foreign }, status: 404, error: "Invoice not found" },
+      { why: "an Invoice that is none", params: { invoiceId: NOBODY }, status: 404, error: "Invoice not found" },
+      { why: "bad input: an id that is none", params: { invoiceId: "nonsense" }, status: 404, error: "Invoice not found" },
+      { why: "an Invoice of another Building", params: { invoiceId: INVOICE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "an Invoice of any Building of the Company", params: { invoiceId: INVOICE.bakara }, status: 409, error: NOT_DELETED("T-7005"), mounts: ["admin"] },
     ],
   },
   {
@@ -1261,6 +1288,22 @@ const also = [
       const changes = await changesOfRun(app, () => ok(app.request(ADMIN, "PUT", `/admin/financial/invoices/${INVOICE.paid}`, { notes: "Paid in cash" })));
       expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.paid, notes: "Paid in cash", paid_amount: 400, balance: 0, status: "PAID" });
       expect(changes.journal_entry).toBeUndefined();
+    },
+  },
+  {
+    title: "the delete of an Invoice marked deleted, or with no Building of its own: the first is not found, the second is refused to a manager; neither changes",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`UPDATE invoice SET is_deleted = true WHERE id = '${INVOICE.cancelled}'`);
+      await app.raw.$executeRawUnsafe(`UPDATE invoice SET building_id = NULL WHERE id = '${INVOICE.due}'`);
+      const before = await app.rows();
+      const drop = async (actor: Actor, id: string) => {
+        const answer = await app.request(actor, "DELETE", `/${actor.role.toLowerCase()}/financial/invoices/${id}`);
+        return [answer.status, said(answer)];
+      };
+      for (const actor of [ADMIN, MANAGER]) expect(await drop(actor, INVOICE.cancelled)).toEqual([404, "Invoice not found"]);
+      expect(await drop(ADMIN, INVOICE.due)).toEqual([409, NOT_DELETED("T-7001")]);
+      expect(await drop(MANAGER, INVOICE.due)).toEqual([403, "Building not in your assignments"]); // though its Unit is in his Building
+      expect(changesOf(before, await app.rows())).toEqual({});
     },
   },
   {

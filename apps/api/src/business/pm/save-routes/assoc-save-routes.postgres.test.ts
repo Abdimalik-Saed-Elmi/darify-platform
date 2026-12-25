@@ -46,6 +46,10 @@ const CASH = { hodan: hexId(0x8021), spare: hexId(0x8022), company: hexId(0x8023
 const METHOD = { own: hexId(0x8031), foreign: hexId(0x8032) };
 /** Reconciliations. The Bakara Owners': September's mismatch is resolved by the run after it, October's is not. */
 const RECON = { september: hexId(0x9621), after: hexId(0x9622), october: hexId(0x9623), later: hexId(0x9624), foreign: hexId(0x9625), foreignMatched: hexId(0x9626) };
+/** Shared parts and committee terms: the Lido Owners' (the roof has ended), and another Company's. */
+const PART = { lift: hexId(0x9631), roof: hexId(0x9632), foreign: hexId(0x9634) };
+const TERM = { chair: hexId(0x9633), foreign: hexId(0x9635) };
+const BYLAWS = { own: hexId(0x8411), foreign: hexId(0x8412) };
 const NO_SUCH = hexId(0xffff);
 
 const made = {
@@ -152,9 +156,15 @@ async function seed(app: SaveRouteApp) {
     await add("assoc_building_attachments", { id, company_id, association_id, building_id, owner_person_id, owner_origin: "RECORDED", effective_from: day("2026-01-01"), open_slot: "OPEN", attached_by_id: ADMIN.id, ...extra, ...at });
   }
   const part = { company_id: C, association_id: ASSOC.lido, attachment_id: PERIOD.lido, attached_by_id: ADMIN.id, ...at };
-  await add("assoc_shared_parts", { id: hexId(0x9631), ...part, building_id: BUILDING.lido, kind: "LIFT", name: "The lift", effective_from: day("2026-01-01") });
-  await add("assoc_shared_parts", { id: hexId(0x9632), ...part, building_id: BUILDING.lido, kind: "ROOF", name: "The roof", effective_from: day("2026-02-01"), effective_to: day("2026-06-01") });
-  await add("assoc_committee_members", { id: hexId(0x9633), ...part, person_id: PERSON.chair, office: "CHAIR", effective_from: day("2026-01-01") });
+  await add("assoc_shared_parts", { id: PART.lift, ...part, building_id: BUILDING.lido, kind: "LIFT", name: "The lift", effective_from: day("2026-01-01") });
+  await add("assoc_shared_parts", { id: PART.roof, ...part, building_id: BUILDING.lido, kind: "ROOF", name: "The roof", effective_from: day("2026-02-01"), effective_to: day("2026-06-01") });
+  await add("assoc_committee_members", { id: TERM.chair, ...part, person_id: PERSON.chair, office: "CHAIR", effective_from: day("2026-01-01") });
+  const foreignPart = { ...part, company_id: D, association_id: ASSOC.foreign, attachment_id: PERIOD.foreign };
+  await add("assoc_shared_parts", { id: PART.foreign, ...foreignPart, building_id: BUILDING.foreign, kind: "LIFT", name: "The lift", effective_from: day("2026-01-01") });
+  await add("assoc_committee_members", { id: TERM.foreign, ...foreignPart, person_id: PERSON.foreign, office: "CHAIR", effective_from: day("2026-01-01") });
+  for (const [id, company_id, building_id, uploaded_by_id] of [[BYLAWS.own, C, BUILDING.hodan, ADMIN.id], [BYLAWS.foreign, D, BUILDING.foreign, D_ADMIN.id]]) {
+    await add("document", { id, company_id, building_id, name: "Bylaws", file_name: "bylaws.pdf", type: "OTHER", url: `https://storage.example.invalid/${id}.pdf`, file_size: 1024, file_type: "application/pdf", uploaded_by_id, ...at });
+  }
 
   // What the Associations did since October, through the services: the runs and the payments post to the books.
   const prisma = (await import("@/lib/prisma")).default;
@@ -248,6 +258,9 @@ const TICK = {
   effectiveFrom: "2026-12-01", ownerPersonId: PERSON.ilhan, association: { name: "Wardhiigley Owners", periodApportionment: "PRO_RATA" }, foundedOn: "2026-11-01", votingRule: "BY_QUOTA", quorumBasisPoints: 5100,
   sharedParts: [{ kind: "STAIRS", name: "The stairs" }], committee: [{ personId: PERSON.chair, office: "CHAIR" }], ...BY_SIZE,
 };
+const NO_BUILDING = foreignSays(404, "Building not found");
+const NEW_PARTS = { add: [{ kind: "GENERATOR", name: "The generator", note: "On the roof", effectiveFrom: "2026-11-01" }, { kind: "GROUNDS", name: "The yard" }], end: [{ id: PART.lift, effectiveTo: "2026-10-31" }] };
+const NEW_COMMITTEE = { add: [{ personId: PERSON.abdi, office: "CHAIR", effectiveFrom: "2026-11-01" }, { personId: PERSON.chair, office: "MEMBER" }], end: [{ id: TERM.chair, effectiveTo: "2026-10-31" }] };
 const NEW_BUDGET = { periodStart: "2027-04-01", periodMonths: 3, totalMinor: 270_050, memo: "Second quarter" };
 const EXCLUSION = { periodStart: "2026-12-01", unitIds: [UNIT.b2], reason: "Not sold to anybody yet" };
 /** Abdi owes 200 of October's 300 and all of November's. */
@@ -395,6 +408,102 @@ const cases: SaveRouteCase[] = [
       { why: "a Building that has no Units", params: { buildingId: BUILDING.empty }, body: { ...TICK, quotaBasis: undefined }, status: 409, error: "This Building has no Units yet. Add its Units first." },
       { why: "a Building in an Association already", params: { buildingId: BUILDING.hodan }, status: 409, error: /already/ },
       { why: "another Company's Building", params: { buildingId: BUILDING.foreign }, status: 404, error: /Building not found/i },
+    ],
+  },
+  {
+    route: "PATCH /associations/buildings/:buildingId/attachment",
+    mounts: ["admin"],
+    params: { buildingId: BUILDING.hodan },
+    body: { foundedOn: null, bylawsDatedOn: "2026-02-10", bylawsDocumentId: BYLAWS.own, votingRule: "ONE_PER_UNIT", quorumBasisPoints: 6000 },
+    status: 200,
+    audit: { ...inMetadata, action: "UPDATE", entity_type: "ASSOC_BUILDING_ATTACHMENT", entity_id: PERIOD.hodan, user_id: ADMIN.id, description: "Amended the building's association attachment" },
+    writes: { assoc_building_attachments: "~1" },
+    strangers: NO_BUILDING,
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.assoc_building_attachments.changed;
+      expect(before).toMatchObject({ founded_on: "2025-12-01T00:00:00", bylaws_document_id: null, voting_rule: "BY_QUOTA", quorum_basis_points: 5000 });
+      expect(after).toMatchObject({ id: PERIOD.hodan, founded_on: null, bylaws_dated_on: "2026-02-10T00:00:00", bylaws_document_id: BYLAWS.own, voting_rule: "ONE_PER_UNIT", quorum_basis_points: 6000, association_id: ASSOC.hodan, owner_person_id: PERSON.yusuf, effective_to: null, open_slot: "OPEN" });
+      // The audit row keeps the row as it was: it is amended in place.
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { votingRule: "BY_QUOTA", quorumBasisPoints: 5000 }, new_data: { votingRule: "ONE_PER_UNIT", bylawsDocumentId: BYLAWS.own } });
+      expect(answer.body?.data).toEqual({
+        id: PERIOD.hodan, buildingId: BUILDING.hodan, associationId: ASSOC.hodan, associationName: "Hodan Owners", effectiveFrom: "2026-01-01T00:00:00.000Z", effectiveTo: null,
+        foundedOn: null, bylawsDatedOn: "2026-02-10T00:00:00.000Z", bylawsDocumentId: BYLAWS.own, votingRule: "ONE_PER_UNIT", quorumBasisPoints: 6000, unitCount: 3, sharedParts: [], committee: [],
+        ownerPersonId: PERSON.yusuf, ownerName: "Yusuf Ali", ownerIsCompanySelf: false, ownerOrigin: "RECORDED",
+      });
+    },
+    refuses: [
+      { why: "nothing to change", body: {}, status: 400, error: /At least one field is required/ },
+      { why: "a field that is none", body: { associationId: ASSOC.bakara }, status: 400, error: /Unrecognized key/ },
+      { why: "a day that is none", body: { foundedOn: "2026-02-30" }, status: 400, error: /"foundedOn":\["Not a valid date"\]/ },
+      { why: "a quorum above the whole", body: { quorumBasisPoints: 10_001 }, status: 400, error: /"quorumBasisPoints":/ },
+      { why: "a bylaws document that is none", body: { bylawsDocumentId: NO_SUCH }, status: 400, error: "The bylaws document was not found in your company." },
+      { why: "another Company's bylaws document", body: { bylawsDocumentId: BYLAWS.foreign }, status: 400, error: "The bylaws document was not found in your company." },
+      { why: "a Building in no Association", params: { buildingId: BUILDING.ward }, status: 409, error: "This building is not in Association Management." },
+      { why: "another Company's Building", params: { buildingId: BUILDING.foreign }, status: 404, error: "Building not found" },
+    ],
+  },
+  {
+    route: "POST /associations/buildings/:buildingId/attachment/shared-parts",
+    mounts: ["admin"],
+    params: { buildingId: BUILDING.lido },
+    body: NEW_PARTS,
+    status: 200,
+    audit: { ...inMetadata, action: "UPDATE", entity_type: "ASSOC_BUILDING_ATTACHMENT", entity_id: PERIOD.lido, user_id: ADMIN.id, description: "Changed the shared parts of the building's association attachment" },
+    writes: { assoc_shared_parts: "+2 ~1" },
+    strangers: NO_BUILDING,
+    saved({ changes, answer }) {
+      const added = Object.fromEntries(changes.assoc_shared_parts.added.map((p) => [String(p.kind), p]));
+      const own = { company_id: C, association_id: ASSOC.lido, attachment_id: PERIOD.lido, building_id: BUILDING.lido, attached_by_id: ADMIN.id, detached_by_id: null };
+      expect(added.GENERATOR).toMatchObject({ ...own, name: "The generator", note: "On the roof", effective_from: "2026-11-01T00:00:00", effective_to: null });
+      expect(added.GROUNDS).toMatchObject({ ...own, name: "The yard", note: null, effective_from: "2026-01-01T00:00:00" }); // no day given: the period's own
+      expect(changes.assoc_shared_parts.changed).toMatchObject([{ before: { effective_to: null }, after: { id: PART.lift, name: "The lift", effective_to: "2026-10-31T00:00:00", detached_by_id: ADMIN.id } }]);
+      expect(answer.body?.data).toMatchObject({ id: PERIOD.lido, buildingId: BUILDING.lido });
+      expect(answer.body?.data.sharedParts.map((p: { name: string; effectiveTo: string | null }) => `${p.name} ${p.effectiveTo?.slice(0, 10) ?? ""}`).sort()).toEqual(["The generator ", "The lift 2026-10-31", "The roof 2026-06-01", "The yard "]);
+    },
+    refuses: [
+      { why: "nothing to change", body: { add: [] }, status: 400, error: /Add or end at least one shared part/ },
+      { why: "a kind that is none", body: { add: [{ kind: "POOL", name: "The pool" }] }, status: 400, error: /"add":/ },
+      { why: "one that ends before it begins, after one that is right", body: { add: [NEW_PARTS.add[0], { kind: "OTHER", name: "The gate", effectiveFrom: "2026-05-01", effectiveTo: "2026-04-30" }] }, status: 400, error: "The shared part The gate cannot end before it begins." },
+      { why: "one ended before it began", body: { end: [{ id: PART.lift, effectiveTo: "2025-12-31" }] }, status: 400, error: "The shared part The lift cannot end before it begins." },
+      { why: "one ended already", body: { end: [{ id: PART.roof, effectiveTo: "2026-12-01" }] }, status: 409, error: "A shared part is already ended." },
+      { why: "one named twice", body: { end: [NEW_PARTS.end[0], NEW_PARTS.end[0]] }, status: 400, error: "A shared part is named twice." },
+      { why: "one that is none", body: { end: [{ id: NO_SUCH, effectiveTo: "2026-12-01" }] }, status: 404, error: "A shared part to end was not found on this Building's attachment." },
+      { why: "one of another Building", params: { buildingId: BUILDING.hodan }, status: 404, error: "A shared part to end was not found on this Building's attachment." },
+      { why: "another Company's", body: { ...NEW_PARTS, end: [{ id: PART.foreign, effectiveTo: "2026-12-01" }] }, status: 404, error: "A shared part to end was not found on this Building's attachment." },
+      { why: "a Building in no Association", params: { buildingId: BUILDING.ward }, status: 409, error: "This building is not in Association Management." },
+      { why: "another Company's Building", params: { buildingId: BUILDING.foreign }, status: 404, error: "Building not found" },
+    ],
+  },
+  {
+    route: "POST /associations/buildings/:buildingId/attachment/committee",
+    mounts: ["admin"],
+    params: { buildingId: BUILDING.lido },
+    body: NEW_COMMITTEE,
+    status: 200,
+    audit: { ...inMetadata, action: "UPDATE", entity_type: "ASSOC_BUILDING_ATTACHMENT", entity_id: PERIOD.lido, user_id: ADMIN.id, description: "Changed the committee of the building's association attachment" },
+    writes: { assoc_committee_members: "+2 ~1" },
+    strangers: NO_BUILDING,
+    saved({ changes, answer }) {
+      const added = Object.fromEntries(changes.assoc_committee_members.added.map((m) => [String(m.office), m]));
+      const own = { company_id: C, association_id: ASSOC.lido, attachment_id: PERIOD.lido, attached_by_id: ADMIN.id, detached_by_id: null, effective_to: null };
+      expect(added.CHAIR).toMatchObject({ ...own, person_id: PERSON.abdi, effective_from: "2026-11-01T00:00:00" });
+      expect(added.MEMBER).toMatchObject({ ...own, person_id: PERSON.chair, effective_from: "2026-01-01T00:00:00" }); // no day given: the period's own
+      expect(changes.assoc_committee_members.changed).toMatchObject([{ before: { effective_to: null }, after: { id: TERM.chair, person_id: PERSON.chair, office: "CHAIR", effective_to: "2026-10-31T00:00:00", detached_by_id: ADMIN.id } }]);
+      expect(answer.body?.data).toMatchObject({ id: PERIOD.lido, buildingId: BUILDING.lido });
+      expect(answer.body?.data.committee.map((m: { name: string; office: string; effectiveTo: string | null }) => `${m.office} ${m.name} ${m.effectiveTo?.slice(0, 10) ?? ""}`).sort()).toEqual(["CHAIR Abdi Warsame ", "CHAIR Khadra Jama 2026-10-31", "MEMBER Khadra Jama "]);
+    },
+    refuses: [
+      { why: "nothing to change", body: { end: [] }, status: 400, error: /Add or end at least one committee term/ },
+      { why: "an office that is none", body: { add: [{ personId: PERSON.abdi, office: "KING" }] }, status: 400, error: /"add":/ },
+      { why: "the Company itself on the committee", body: { add: [{ personId: PERSON.self, office: "MEMBER" }] }, status: 400, error: "The company itself cannot be a committee member." },
+      { why: "another Company's person", body: { ...NEW_COMMITTEE, add: [NEW_COMMITTEE.add[0], { personId: PERSON.foreign, office: "MEMBER" }] }, status: 400, error: "A committee member must be a Person of your company." },
+      { why: "a term that ends before it begins, after one that is right", body: { add: [NEW_COMMITTEE.add[0], { personId: PERSON.gedi, office: "MEMBER", effectiveFrom: "2026-05-01", effectiveTo: "2026-04-30" }] }, status: 400, error: "A term of office cannot end before it begins." },
+      { why: "a term ended before it began", body: { end: [{ id: TERM.chair, effectiveTo: "2025-12-31" }] }, status: 400, error: "A term of office cannot end before it begins." },
+      { why: "a term named twice", body: { end: [NEW_COMMITTEE.end[0], NEW_COMMITTEE.end[0]] }, status: 400, error: "A committee term is named twice." },
+      { why: "a term of another Building", params: { buildingId: BUILDING.hodan }, status: 404, error: "A committee term to end was not found on this Building's attachment." },
+      { why: "another Company's term", body: { ...NEW_COMMITTEE, end: [{ id: TERM.foreign, effectiveTo: "2026-12-01" }] }, status: 404, error: "A committee term to end was not found on this Building's attachment." },
+      { why: "a Building in no Association", params: { buildingId: BUILDING.ward }, status: 409, error: "This building is not in Association Management." },
+      { why: "another Company's Building", params: { buildingId: BUILDING.foreign }, status: 404, error: "Building not found" },
     ],
   },
   {
@@ -769,6 +878,22 @@ const also = [
         expect([race.waited, ...statuses(race.answers)]).toEqual([2, 201, 409]);
       });
       expect([changes.assoc_building_attachments.added.length, changes.assoc_associations.added.length, changes.assoc_units.added.length]).toEqual([1, 1, 3]);
+    },
+  },
+  {
+    title: "a shared part and a committee term ended twice: the second is refused, and both keep the day they ended",
+    async run(app: SaveRouteApp) {
+      for (const [what, id, table, says] of [
+        ["shared-parts", PART.lift, "assoc_shared_parts", "A shared part is already ended."],
+        ["committee", TERM.chair, "assoc_committee_members", "A committee term is already ended."],
+      ] as const) {
+        const end = (effectiveTo: string, status: number) => ok(app.request(ADMIN, "POST", `/admin/associations/buildings/${BUILDING.lido}/attachment/${what}`, { end: [{ id, effectiveTo }] }), status);
+        const changes = await changesOfRun(app, async () => {
+          await end("2026-11-01", 200);
+          expect(said(await end("2026-12-01", 409))).toBe(says);
+        });
+        expect(changes[table]).toMatchObject({ added: [], changed: [{ after: { id, effective_to: "2026-11-01T00:00:00" } }] });
+      }
     },
   },
   {
