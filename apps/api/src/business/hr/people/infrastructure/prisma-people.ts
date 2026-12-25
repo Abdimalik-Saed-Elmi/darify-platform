@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { nextSession } from "@/lib/token-blacklist";
 import { roleChangeEndsSessions } from "@/platform/authenticator-app/app-store";
+import { keepAnAdministrator } from "@/platform/access/last-administrator";
 import { hasDuplicateCompanyCode, hasDuplicateEmployeeCode, hasDuplicateEmployeeEmail, hasDuplicateEmployeeUserId } from "@/utils/validators";
 import { checkPlanLimit, needsStaffSeat, PlanLimitError } from "@/utils/plan-limits";
 import type { DesignationRow, DesignationsPort, EmployeeRow, StaffPort, StaffSeatRefusal, StaffView } from "../application/people";
@@ -141,22 +142,28 @@ export class PrismaStaff implements StaffPort {
     // Written out key by key, so that src/architecture/user-email-write-sites.ts can read that no email is among them.
     // Only while the role is still the one read above: one changed in between would need its sessions ended too, so
     // nothing is written and the edit fails.
-    await prisma.user.update({
-      where: { id: userId, ...(held ? { role: held.role } : {}) },
-      data: {
-        name: data.name,
-        role: data.role as UserRole,
-        isActive: data.isActive,
-        isDeleted: false,
-        ...(ended !== undefined ? { sessionVersion: ended } : {}),
-        // A new password also unlocks the login.
-        ...(hashed ? { password: hashed, failedSignIns: 0, signInLockedUntil: null } : {}),
-      },
+    await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { role: data.role, isActive: data.isActive });
+      await tx.user.update({
+        where: { id: userId, ...(held ? { role: held.role } : {}) },
+        data: {
+          name: data.name,
+          role: data.role as UserRole,
+          isActive: data.isActive,
+          isDeleted: false,
+          ...(ended !== undefined ? { sessionVersion: ended } : {}),
+          // A new password also unlocks the login.
+          ...(hashed ? { password: hashed, failedSignIns: 0, signInLockedUntil: null } : {}),
+        },
+      });
     });
   }
   async retireLogin(userId: string): Promise<void> {
-    // Retired, the login's sessions end with it.
-    await prisma.user.update({ where: { id: userId }, data: { isActive: false, isDeleted: true, sessionVersion: await nextSession(prisma, userId) } });
+    await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { isDeleted: true });
+      // Retired, the login's sessions end with it.
+      await tx.user.update({ where: { id: userId }, data: { isActive: false, isDeleted: true, sessionVersion: await nextSession(tx, userId) } });
+    });
   }
   async create(data: Record<string, unknown>): Promise<StaffView> {
     return prisma.employee.create({ data: data as never, select: EMPLOYEE_SELECT });

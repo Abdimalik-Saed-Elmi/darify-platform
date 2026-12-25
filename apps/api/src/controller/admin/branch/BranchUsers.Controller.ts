@@ -7,6 +7,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import { nextSession } from "@/lib/token-blacklist";
 import { roleChangeEndsSessions } from "@/platform/authenticator-app/app-store";
+import { answeredLastAdministrator, keepAnAdministrator } from "@/platform/access/last-administrator";
 import { passwordProblem } from "@/lib/password-rules";
 
 interface Request extends ExpressRequest {
@@ -337,28 +338,31 @@ export const updateBranchUser = async (req: Request, res: Response) => {
       }
     }
 
-    const updatedUser = await prisma.user.update({
-      // Only while the role is still the one read above, which decides below whether the sessions end.
-      where: { id: userId, role: user.role },
-      data: {
-        ...(name && { name }),
-        ...(phone !== undefined && { phone }),
-        ...(role && { role: role as UserRole }),
-        ...(isActive !== undefined && { isActive }),
-        // Switched off, or given or taken a role that must use the authenticator app, the login's sessions end:
-        // switching it on again does not bring them back.
-        ...((isActive === false || roleChangeEndsSessions(user.role, role ? String(role) : undefined)) && { sessionVersion: await nextSession(prisma, userId) }),
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        phone: true,
-        isActive: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+    const updatedUser = await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { role: role ? String(role) : undefined, isActive });
+      return tx.user.update({
+        // Only while the role is still the one read above, which decides below whether the sessions end.
+        where: { id: userId, role: user.role },
+        data: {
+          ...(name && { name }),
+          ...(phone !== undefined && { phone }),
+          ...(role && { role: role as UserRole }),
+          ...(isActive !== undefined && { isActive }),
+          // Switched off, or given or taken a role that must use the authenticator app, the login's sessions end:
+          // switching it on again does not bring them back.
+          ...((isActive === false || roleChangeEndsSessions(user.role, role ? String(role) : undefined)) && { sessionVersion: await nextSession(tx, userId) }),
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          phone: true,
+          isActive: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
     });
 
     await createAuditLog({
@@ -388,6 +392,7 @@ export const updateBranchUser = async (req: Request, res: Response) => {
       message: "User updated successfully",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error updating branch user:", error);
     return res.status(500).json({
       success: false,
@@ -446,6 +451,7 @@ export const deleteBranchUser = async (req: Request, res: Response) => {
 
     // The login and the Buildings it was given end together: a deleted login holds no live staff assignment.
     await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { isDeleted: true });
       await tx.user.update({
         where: { id: userId },
         data: { isDeleted: true },
@@ -482,6 +488,7 @@ export const deleteBranchUser = async (req: Request, res: Response) => {
       message: "User deleted successfully",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error deleting branch user:", error);
     return res.status(500).json({
       success: false,
