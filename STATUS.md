@@ -9,7 +9,7 @@ Move every route to NestJS and PostgreSQL and delete the old Express app: done. 
 ## Done (25 December, evening)
 
 - All 686 routes are served by NestJS on PostgreSQL; the Express app is deleted (#401). Every save route has a PostgreSQL case (#403 to #405).
-- Merged on 25 December, #407 to #423: the owner's decisions below, the manager's pages (#410) and the pages the page check found broken.
+- Merged on 25 December, #407 to #425: the owner's decisions below, the manager's pages (#410) and the pages the page check found broken.
 - Next: the `docker compose up` proof (needs the other session's #365) and the handover list; then `Float` to `Decimal`.
 
 ## Decided by the owner on 24 and 25 December
@@ -49,7 +49,7 @@ Move every route to NestJS and PostgreSQL and delete the old Express app: done. 
 
 ## Open questions for the owner
 
-- A fixed order for a Company's logins in the platform's answers (asked). Five platform pages ask routes never built: build or drop?
+- Five platform pages ask routes that were never built: build them or drop the pages? (A Company's logins now come oldest first, #425.)
 - Non-English sorting (closed #61, branch `fix/64-text-collation` kept). #296 to #304 wait for the move; #228, #225 for go-live.
 
 ## Known, not yet done
