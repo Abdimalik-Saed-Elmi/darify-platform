@@ -33,6 +33,9 @@ export const LEGACY_REQUEST_HANDLER = Symbol("LEGACY_REQUEST_HANDLER");
  * fallback appended here sits exactly between the two, and a route a later port registers wins over it
  * without anything here changing.
  *
+ * A handover that brings a last step (src/platform/last-step.ts) has every such request answered by it, and the handler
+ * underneath is asked nothing: src/index.ts's gateway is built so. Without one, the request goes to the handler as it did.
+ *
  * Constructor parameters are injected with explicit tokens, so nothing depends on
  * `emitDecoratorMetadata` (vitest's esbuild transform does not emit it).
  */
@@ -40,7 +43,7 @@ export const LEGACY_REQUEST_HANDLER = Symbol("LEGACY_REQUEST_HANDLER");
 export class GatewayModule implements OnModuleInit {
   static forLegacyApp(legacy: LegacyRequestHandler): DynamicModule {
     const handover = handoverOf(legacy);
-    const providers: Provider[] = [{ provide: LEGACY_REQUEST_HANDLER, useValue: legacy }];
+    const providers: Provider[] = [{ provide: LEGACY_REQUEST_HANDLER, useValue: handover?.lastStep ?? legacy }];
     if (handover) {
       providers.push({ provide: LEGACY_ERROR_HANDLER, useValue: handover.errorHandler }, { provide: APP_FILTER, useClass: LegacyErrorFilter });
     }

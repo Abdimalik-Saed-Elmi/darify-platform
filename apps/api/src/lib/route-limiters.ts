@@ -4,7 +4,7 @@ import RedisStore from 'rate-limit-redis';
 import { REFUSED_SIGN_INS_PER_ADDRESS, REQUEST_WINDOW_MS, visitorAddress } from './request-limit';
 
 /*
- * THE LIMITERS THAT BELONG TO SINGLE ROUTES: sign-in's, the profile's and the reservation link's. The API's general limit,
+ * THE LIMITERS THAT BELONG TO SINGLE ROUTES: sign-in's, the profile's, a login's own password's and the reservation link's. The API's general limit,
  * which counts every request, is src/lib/request-limit.ts's.
  *
  * ADR-060: each limiter here is the only one of its kind. The routes that share it stand behind this same instance
@@ -84,6 +84,19 @@ export const profileLimiter = rateLimit({
     error: 'Too many requests. Please try again later.',
     code: 'RATE_LIMIT_EXCEEDED'
   }
+});
+
+/** One count for the three routes of a login's own password (src/routes/nest/binders/sign-in.ts). */
+export const passwordOtpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many password requests. Please try again later.",
+    code: "RATE_LIMIT_EXCEEDED",
+  },
 });
 
 /*

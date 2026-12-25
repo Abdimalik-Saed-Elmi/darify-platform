@@ -20,8 +20,7 @@ import {
   RESET_PASSWORD_ROUTE,
   VERIFY_OTP_ROUTE,
 } from "@/platform/sign-in/presentation/sign-in.routes";
-import { authLimiter, profileLimiter } from "@/lib/route-limiters";
-import { passwordOtpLimiter } from "@/routes/settings/settings.Routes";
+import { authLimiter, passwordOtpLimiter, profileLimiter } from "@/lib/route-limiters";
 import type { AreaBinder } from "./index";
 
 const { GET, POST } = RequestMethod;
@@ -44,7 +43,7 @@ const { GET, POST } = RequestMethod;
  *   POST /settings/password/request-otp      authenticate, passwordOtpLimiter
  *   POST /settings/password/confirm          authenticate, passwordOtpLimiter
  *
- * EACH LIMITER IS THE ONE INSTANCE THERE IS (src/lib/route-limiters.ts, settings.Routes.ts), not one like it: it keeps the count, and routes share it. authLimiter counts
+ * EACH LIMITER IS THE ONE INSTANCE THERE IS (src/lib/route-limiters.ts), not one like it: it keeps the count, and routes share it. authLimiter counts
  * refused sign-ins, codes and invitations together; passwordOtpLimiter counts the three password routes together.
  *
  * An undecodable :token failed at the route itself, before its limiter: the app's own front and no more.

@@ -109,6 +109,7 @@ vi.mock("child_process", async (importActual) => {
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { handoverOf, registerHandover } from "./handover";
 import { movedAsStackRoutes } from "./moved-routes";
 
 const C = "665f0000000000000000c001";
@@ -163,8 +164,12 @@ async function adminGuards(): Promise<express.RequestHandler[]> {
   return [authenticate, requireWritableCompany, authorize("ADMIN")] as express.RequestHandler[];
 }
 
-/** The legacy app as it ships, with this file's guards and routes behind its whole middleware and just before its 404 handler. */
+/**
+ * The legacy app as it ships, with this file's guards and routes behind its whole middleware and just before its 404 handler,
+ * and handed over without the last step that ships in front of it (src/platform/last-step.ts; last-step.test.ts holds that one).
+ */
 function withHarnessRoutes(app: express.Express, harness: express.Router): express.Express {
+  registerHandover(app, { ...handoverOf(app)!, lastStep: undefined });
   app.use(harness);
   const { stack } = (app as unknown as { _router: { stack: Array<{ regexp: { fast_star?: boolean } }> } })._router;
   const [mounted] = stack.splice(-1);

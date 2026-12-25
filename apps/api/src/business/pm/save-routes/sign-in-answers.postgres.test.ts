@@ -8,7 +8,9 @@
  *
  *   RECORD_READ_ROUTES=1 LEDGER_TOTALS_PG_URL=... vitest run <this file>
  *
- * and must be the same on NestJS. Never record it after a move. After each request the tables hold what they held, but for
+ * and must be the same on NestJS. Never record it after a move. Four answers are not Express's: an address under /settings that no
+ * route serves, or a route's address asked with GET, is 404 for a caller who is not signed in too, as under every other mount
+ * (src/platform/last-step.ts); the /settings router refused that caller first, with 401. After each request the tables hold what they held, but for
  * the rows named in `writes`. Every value is made up, and what is a secret in an answer (a token, the key of an app, a
  * recovery code) is recorded as `<token 1>`.
  *
