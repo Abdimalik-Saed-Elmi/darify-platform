@@ -49,3 +49,10 @@ rm deploy/docker/web.env;                                                       
 refused "a setting also set in this shell" "also set in this shell" env POSTGRES_PASSWORD=other deploy/docker/deploy.sh
 out="$(deploy/docker/deploy.sh --rollback 2>&1 || true)"; grep -qF "say which version" <<<"$out" || { echo "FAIL  --rollback without a version: $out"; exit 1; }
 echo "ok    --rollback asks which version"
+out="$(deploy/docker/deploy.sh --restore nightly.dump 2>&1 || true)"; grep -qF "say which backup" <<<"$out" || { echo "FAIL  --restore without a path in the backups volume: $out"; exit 1; }
+echo "ok    --restore asks for a backup in the backups volume"
+echo 'DATABASE_URL_POSTGRES=postgresql://darify:x@db.example.com/darify' >>.env
+if out="$(deploy/docker/deploy.sh --restore /backups/nightly/x.dump 2>&1)"; then echo "FAIL  --restore went on with a database on another machine"; exit 1; fi
+grep -qF "swaps this machine's only" <<<"$out" || { echo "FAIL  --restore with a database on another machine: $out"; exit 1; }
+echo "ok    --restore refuses a database on another machine"
+good

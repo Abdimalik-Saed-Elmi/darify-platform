@@ -128,4 +128,18 @@ docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').
 [ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
   fail "the administrator is gone after the deploy and going back"
 
-say "done: built, started, migrated, signed in, backed up, restarted, deployed and gone back"
+say "the nightly backup, then a restore that takes the database's place and keeps the one before"
+deploy/docker/deploy.sh --backup || fail "deploy/docker/deploy.sh --backup failed"
+nightly="$(tools sh -c 'ls -1t /backups/nightly/*.dump | head -1')"
+[ -n "$nightly" ] || fail "the nightly backup wrote no dump"
+deploy/docker/deploy.sh --restore "$nightly" || fail "deploy/docker/deploy.sh --restore failed"
+sql() { docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d postgres -tAc "$0"' "$1"; }
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")" = 1 ] || fail "the database from before the restore was not kept"
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_restored_%'")" = 0 ] || fail "the restored database did not take the name darify"
+tools sh -c 'cat /backups/restores.log' | has "restored $nightly" || fail "the restore was not written to /backups/restores.log"
+docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the API is not ready after the restore"
+[ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
+  fail "the administrator is not in the restored database"
+
+say "done: built, started, migrated, signed in, backed up, restarted, deployed, gone back and restored"

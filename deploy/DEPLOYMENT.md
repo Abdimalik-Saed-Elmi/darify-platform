@@ -97,26 +97,39 @@ fails, the running version is started again and nothing changes.
 
 ## Back up
 
-    docker compose run --rm tools node scripts/install/backup.js --nightly /backups/nightly
+    deploy/docker/deploy.sh --backup
 
-Run it every night from the server's own scheduler (cron or a systemd timer). It writes a dump and its totals to the
-volume `backups`, removes old ones (30 days, never the newest 7), copies the new one to `BACKUP_COPY_TO` and calls
-`BACKUP_PING_URL`. The volume is on the same server, so set both: `deploy/README.md`, "Backups", says how, and
-`--key-line` prints the line for the other machine. Uploaded files are in your file storage, not in the backup.
+Run it every night from the server's own scheduler, for example with `crontab -e` as the user that deploys:
+
+    15 2 * * * cd /srv/darify && deploy/docker/deploy.sh --backup >>/var/log/darify-backup.log 2>&1
+
+It writes a dump and its totals to `/backups/nightly` in the volume `backups`, removes old ones (30 days, never the
+newest 7), copies the new one to `BACKUP_COPY_TO` and calls `BACKUP_PING_URL`. The volume is on the same server, so set
+both: `deploy/README.md`, "Backups", says how, and `--key-line` prints the line for the other machine. That machine's key
+may only add backups: someone who takes over this server cannot delete or change the copies there. `BACKUP_PING_URL`
+is a watching service outside (such as healthchecks.io) that warns you by e-mail or Telegram when a night's call does
+not come, whatever the cause. Uploaded files are in your file storage, not in the backup.
 
 ## Restore
 
-A restore never writes over a database. It makes a new one, compares every row count and total with the backup, and
-only then is the system pointed at it.
+    docker compose run --rm tools ls /backups/nightly
+    deploy/docker/deploy.sh --restore /backups/nightly/FILE.dump
 
-    docker compose run --rm tools node scripts/install/backup.js --test /backups/nightly/FILE.dump
+A restore never writes over a database. The backup is loaded into a new database while everything runs, and every row
+count and total is compared with the backup. Only then do the website and the API stop for a few seconds: the database
+in use is renamed `darify_before_<time>` and kept, the restored one takes its name, and everything starts again. Each
+restore is written to `/backups/restores.log`.
+
+To go back to the database from before, stop the website and the API and swap the names again:
+
     docker compose stop web api
-    docker compose run --rm tools node scripts/install/backup.js --restore /backups/nightly/FILE.dump --into darify_restored
-
-Then put the new name in `.env` and start:
-
-    DATABASE_URL_POSTGRES=postgresql://darify:POSTGRES-PASSWORD@localhost/darify_restored?host=/var/run/postgresql
+    docker compose exec db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d postgres'
+      ALTER DATABASE darify RENAME TO darify_unwanted;
+      ALTER DATABASE darify_before_TIME RENAME TO darify;
     docker compose up -d
+
+A database kept from before takes disk space: drop it with `DROP DATABASE darify_before_TIME;` once you are sure.
+Practise a restore every three months, and note it in `deploy/restore-log.md`.
 
 ## Roll back
 

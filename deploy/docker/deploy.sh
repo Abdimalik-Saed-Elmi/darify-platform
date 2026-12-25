@@ -5,6 +5,8 @@
 #   deploy/docker/deploy.sh --check            the settings check alone; changes nothing
 #   deploy/docker/deploy.sh --rollback TAG     start an earlier version's images again; nothing is built
 #   deploy/docker/deploy.sh --releases         the versions kept for going back, newest first
+#   deploy/docker/deploy.sh --backup           the nightly backup: made, copied to the other machine, reported
+#   deploy/docker/deploy.sh --restore FILE     put a backup in place of the database in use, which is kept
 #
 # VERSION is a tag, a commit or a branch: the checkout moves to it first. Without it, what is checked out is deployed.
 # Each build is named after its time and commit, such as 20261228-0930-1a2b3c4d: that name is what --rollback takes.
@@ -15,6 +17,11 @@
 # version brings a database change, the website and the API are stopped first and a backup is made, so the backup holds
 # everything up to the change; otherwise the backup is made while they run and nothing stops. The database step runs
 # before the API starts, and the command waits until everything is healthy. The newest five versions' images are kept.
+#
+# --restore loads the backup into a new database while everything runs, and checks every row count and total against
+# the backup. Only then do the website and the API stop for a moment: the database in use is renamed darify_before_<time>
+# (kept, never dropped), the restored one takes its name, and everything starts again. FILE is a path in the backups
+# volume, such as /backups/nightly/darify-2026-12-27T02-15-00Z.dump. Each restore is written to /backups/restores.log.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/../.."
 
@@ -28,7 +35,11 @@ case "${1:-}" in
   --check) mode=check ;;
   --releases) mode=releases ;;
   --rollback) mode=rollback; target="${2:-}"; [ -n "$target" ] || stop "say which version: --rollback TAG (--releases lists them)" ;;
-  -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+  --backup) mode=backup ;;
+  --restore) mode=restore; target="${2:-}"
+    [[ "$target" == /backups/*.dump ]] || stop "say which backup, by its path in the backups volume: --restore /backups/nightly/FILE.dump
+(docker compose run --rm tools ls /backups/nightly lists them)" ;;
+  -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
   -*) stop "unknown option $1" ;;
   "") ;;
   *) target="$1" ;;
@@ -37,6 +48,11 @@ esac
 # The versions kept: the tags of darify-api other than "local", newest first.
 releases() { docker image ls darify-api --format '{{.CreatedAt}}\t{{.Tag}}' | sort -r | cut -f2 | grep -vx -e local -e '<none>' || true; }
 if [ "$mode" = releases ]; then releases; exit 0; fi
+
+# The nightly backup runs from the server's scheduler and needs no settings check: a backup is never held back.
+if [ "$mode" = backup ]; then
+  exec docker compose run --rm --no-deps -T tools node scripts/install/backup.js --nightly /backups/nightly
+fi
 
 # ---- The settings check ------------------------------------------------------------------------------------------------
 problems=()
@@ -94,6 +110,13 @@ case "$(get a:AUTOMATION_ENABLED)" in
   true) ;;
   *) say "note: AUTOMATION_ENABLED is not true in api.env, so automatic Invoices and reminders do not run" ;;
 esac
+for name in BACKUP_COPY_TO BACKUP_PING_URL; do
+  [ -n "$(get "a:$name")" ] || say "note: $name is empty in api.env, so $( [ $name = BACKUP_COPY_TO ] && echo "the backups stay on this server only" || echo "nobody is told when a nightly backup is missing")"
+done
+if [ "$mode" = restore ]; then
+  [ -z "$(get c:DATABASE_URL_POSTGRES)" ] ||
+    refuse "DATABASE_URL_POSTGRES is set in .env: the database is on another machine, and --restore swaps this machine's only"
+fi
 docker compose config --quiet 2>/dev/null || refuse "docker compose config fails: run it to see why"
 
 if [ ${#problems[@]} -gt 0 ]; then
@@ -138,6 +161,46 @@ deploy/DEPLOYMENT.md, \"Roll back\", has the steps."
   start
   point_local "$target"
   say "$target is running and healthy"
+  exit 0
+fi
+
+# ---- Restoring a backup --------------------------------------------------------------------------------------------------
+if [ "$mode" = restore ]; then
+  db_running || stop "the database is not running (docker compose up --detach --wait db)"
+  docker compose run --rm --no-deps -T tools test -f "$target" ||
+    stop "there is no $target in the backups volume (docker compose run --rm tools ls /backups/nightly lists them)"
+  stamp="$(date -u +%Y%m%d%H%M%S)"
+  restored="darify_restored_$stamp" before="darify_before_$stamp"
+  say "restoring $target into a new database, $restored; what runs is not touched"
+  docker compose run --rm --no-deps -T tools node scripts/install/backup.js --restore "$target" --into "$restored" ||
+    stop "the restore failed; what runs was not touched"
+  # The restored database through the running version's eyes: older is fine (the database step brings it up to date).
+  code=0
+  docker compose run --rm --no-deps -T tools sh -c \
+    'DATABASE_URL_POSTGRES="$(printf %s "$DATABASE_URL_POSTGRES" | sed "s|/darify?|/$0?|")" exec node scripts/install/migrate.js --status' \
+    "$restored" >&2 || code=$?
+  case "$code" in
+    0|10) ;;
+    3) stop "the backup is newer than the version running here; deploy that version first. $restored is kept, nothing else changed" ;;
+    *) stop "the database step could not read the restored database (it answered $code). $restored is kept, nothing else changed" ;;
+  esac
+  say "the website and the API stop; $restored becomes darify, and the database in use is kept as $before"
+  docker compose stop web api
+  if ! docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" exec psql -X -q -v ON_ERROR_STOP=1 --single-transaction -U darify -d postgres' <<SQL >/dev/null
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'darify' AND pid <> pg_backend_pid();
+ALTER DATABASE darify RENAME TO $before;
+ALTER DATABASE $restored RENAME TO darify;
+SQL
+  then
+    docker compose start api web || true
+    stop "the databases could not be renamed; the database in use was started again, unchanged. $restored is kept"
+  fi
+  docker compose up --detach --no-build --wait --wait-timeout 300 ||
+    stop "the restored database is in place but the stack did not come up healthy (docker compose logs migrate api).
+The database from before is kept as $before: deploy/DEPLOYMENT.md, \"Restore\", says how to put it back"
+  docker compose run --rm --no-deps -T tools sh -c 'echo "$0" >>/backups/restores.log' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ) restored $target; the database before is kept as $before" || true
+  say "$target is in use and everything is healthy; the database from before is kept as $before"
   exit 0
 fi
 
