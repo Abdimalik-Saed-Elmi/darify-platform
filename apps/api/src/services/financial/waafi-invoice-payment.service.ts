@@ -1870,7 +1870,7 @@ export async function initiateInvoiceWaafiPayment(input: {
     throw new WaafiPayInvoiceError("Invoice not found", "INVOICE_NOT_FOUND", 404);
   }
 
-  // Staff and tenant alike (the owner, 25 December 2026): before WaafiPay is asked and before anything is written.
+  // An Invoice marked not payable online is refused for staff and tenant alike, before WaafiPay is asked or anything is written.
   if (!invoice.allowWaafiPay) {
     throw new WaafiPayInvoiceError(
       "Online payment is not enabled for this invoice",

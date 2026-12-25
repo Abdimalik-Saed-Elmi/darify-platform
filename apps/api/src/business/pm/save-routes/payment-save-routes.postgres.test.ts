@@ -1076,6 +1076,13 @@ const also = [
         const answer = await ok(app.request(who, "POST", `${invoice}/pay-waafi`, body), 400);
         expect(answer.body, `${who.name} ${invoice}`).toEqual(REFUSED);
       }
+      // Another tenant is told the same of it, marked or not: that it is not there.
+      const toAnother = async () => (await ok(app.request(CALI, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE), 404)).body;
+      const marked = await toAnother();
+      expect(marked).toMatchObject({ success: false, error: "Invoice not found" });
+      await mark(true);
+      expect(await toAnother()).toEqual(marked);
+      await mark(false);
       expect(app.waafi.asked).toEqual([]);
       expect(changesOf(before, await app.rows())).toEqual({});
       // The portal reads the mark in the answers it already gets.
