@@ -20,6 +20,7 @@ import { adminToast } from "@/lib/admin-toast";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useCompanyBranding } from "@/hooks/useCompanyBranding";
+import { PrintedAt } from "@/components/print/PrintedAt";
 import { Button } from "@/components/ui/button";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { Label } from "@/components/ui/label";
@@ -330,7 +331,7 @@ export default function MeterReadingsReportPage() {
             <div className="text-right">
               <p className="text-[13pt] font-bold">{report.monthLabel}</p>
               <p className="text-[7.5pt] text-slate-500">
-                Printed {new Date().toLocaleDateString()}
+                <PrintedAt dateOnly />
               </p>
             </div>
           </div>

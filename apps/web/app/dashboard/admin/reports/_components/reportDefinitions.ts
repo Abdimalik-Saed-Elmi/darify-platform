@@ -25,6 +25,8 @@ export type ReportCardDef = {
   iconColor: string;
   /** Only for Companies with an in-house Utility Provider. */
   requiresInHouseUtility?: boolean;
+  /** Opens a page of the books, which only administrators have. */
+  adminOnly?: boolean;
 };
 
 export const REPORT_CARDS: ReportCardDef[] = [
@@ -98,6 +100,7 @@ export const REPORT_CARDS: ReportCardDef[] = [
   },
   {
     href: "/dashboard/admin/accounting/profit-and-loss",
+    adminOnly: true,
     title: "Profit & Loss",
     description:
       "Read from the books for a period: revenue, cost of Shop sales, gross profit, expenses and net profit. Deposits and Owner rent are never income.",
@@ -107,6 +110,7 @@ export const REPORT_CARDS: ReportCardDef[] = [
   },
   {
     href: "/dashboard/admin/accounting/balance-sheet",
+    adminOnly: true,
     title: "Balance Sheet",
     description: "Assets, liabilities and equity as of a date, with profit to date in equity. It always balances.",
     icon: Scale,
@@ -115,6 +119,7 @@ export const REPORT_CARDS: ReportCardDef[] = [
   },
   {
     href: "/dashboard/admin/accounting/expenses",
+    adminOnly: true,
     title: "Expenses by Category",
     description: "Expenses for a period from the books, by Expense Category and by Building. Cancelled ones are left out.",
     icon: PieChart,
@@ -123,6 +128,7 @@ export const REPORT_CARDS: ReportCardDef[] = [
   },
   {
     href: "/dashboard/admin/accounting/account-balances",
+    adminOnly: true,
     title: "Account balances",
     description: "Every Ledger Account with its balance (Trial Balance), and a health check of the books against their records.",
     icon: ListChecks,

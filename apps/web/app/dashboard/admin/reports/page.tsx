@@ -8,9 +8,10 @@ import { REPORT_CARDS } from "./_components/reportDefinitions";
 import { useBulkBillContext } from "@/app/dashboard/admin/utilities/bulk-bills/_components/bulk-bill-api";
 
 export default function ReportsHubPage() {
+  const isAdmin = usePortal().kind === "admin";
   // Administrators only, as the Service Profit page its card opens.
-  const inHouse = useBulkBillContext(usePortal().kind === "admin");
-  const cards = REPORT_CARDS.filter((c) => !c.requiresInHouseUtility || inHouse.data?.enabled);
+  const inHouse = useBulkBillContext(isAdmin);
+  const cards = REPORT_CARDS.filter((c) => (isAdmin || !c.adminOnly) && (!c.requiresInHouseUtility || inHouse.data?.enabled));
   return (
     <ReportLayout>
       <div className="space-y-2">

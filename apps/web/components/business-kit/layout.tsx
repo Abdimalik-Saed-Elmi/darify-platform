@@ -3,6 +3,7 @@
 import Link from '@/lib/portal-link'
 import { Fragment, type ReactNode } from 'react'
 import { ChevronRight, Download, Printer } from 'lucide-react'
+import { PrintedAt } from '@/components/print/PrintedAt'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { sansHeadings, sectionTitleCls, surface, titleCls } from './tokens'
@@ -190,7 +191,7 @@ export function ReportHeaderBar({
       <div className="hidden print:mb-6 print:block">
         <h1 className="font-sans text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
         <p className="mt-1 text-sm text-slate-600">{description}</p>
-        <p className="mt-2 text-xs text-slate-400">Printed {new Date().toLocaleString()}</p>
+        <p className="mt-2 text-xs text-slate-400"><PrintedAt /></p>
       </div>
     </>
   )
