@@ -530,7 +530,7 @@ describe("the public route's own rate limit, over HTTP through the gateway that 
     const boundBy = (binder: { bind(ctx: never): void }) => {
       const bound: Array<{ path: string; method: number; guards: unknown }> = [];
       const consumer = { apply: (guards: unknown) => ({ forRoutes: (...routes: Array<{ path: string; method: number }>) => routes.forEach((r) => bound.push({ ...r, guards })) }) };
-      binder.bind({ adminChain: [], chains: {}, legacyChain: (guards: unknown) => guards, gateway: { use: () => undefined }, consumer } as never);
+      binder.bind({ adminChain: [], managerChain: [], chains: {}, legacyChain: (guards: unknown) => guards, gateway: { use: () => undefined }, consumer } as never);
       return bound;
     };
     const mine = boundBy(reservationsBinder).filter((r) => r.path.includes("/reservation-link"));
