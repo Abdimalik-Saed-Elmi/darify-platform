@@ -13,7 +13,7 @@ Every command is typed in the repository's root, on a machine with Docker Engine
 | --- | --- |
 | A server: 4 GB of memory or more, 40 GB of disk | Runs the three containers. Building the website needs the memory |
 | A domain with two addresses, such as `app.YOURDOMAIN` and `api.YOURDOMAIN` | The website and the API |
-| A reverse proxy with HTTPS in front of ports 3000 and 4000 (`deploy/Caddyfile.example` is one) | Both ports are published to the machine itself only |
+| Both addresses pointing at the server in the DNS, and ports 80 and 443 open | The service `proxy` gets the HTTPS certificates by itself. Ports 3000 and 4000 are published to the machine itself only |
 | S3-type file storage | Uploaded files and logos. Without it uploads fail |
 | An e-mail account at Resend | Invitations, invoices, codes at sign-in. It is entered in the app |
 | A second machine reached by SSH, and a watcher such as healthchecks.io | The copy of the backups, and an e-mail when a night has none |
@@ -43,6 +43,19 @@ that is missing or wrong, never its value.
 The website's build takes 10 to 20 minutes. `NEXT_PUBLIC_API_URL` is built into the pages: after changing it, build
 again. To build elsewhere and only run here, push both images to a registry and name them in `API_IMAGE` and
 `WEB_IMAGE`.
+
+## HTTPS
+
+On a server, put these in `.env` with your own addresses, then `docker compose up -d`:
+
+    COMPOSE_PROFILES=https
+    WEB_ADDRESS=app.YOURDOMAIN
+    API_ADDRESS=api.YOURDOMAIN
+
+**See** `https://api.YOURDOMAIN/health` answer `"status":"OK"`. **If not:** `docker compose logs proxy` names the address
+whose certificate could not be fetched; usually its DNS does not point here yet, or port 80 is closed. Open only 22, 80
+and 443 in the firewall. Docker opens the ports it publishes past `ufw`, so publish nothing else. With a reverse proxy
+of your own, leave the three lines out and point it at ports 3000 and 4000.
 
 ## Migrate
 
@@ -113,7 +126,9 @@ the backup made before the update**: restore that backup as above, from `/backup
 
 - The database has no network address: the API reaches it on its socket, through the volume `db-socket`. A database
   on another machine goes in `DATABASE_URL_POSTGRES` with its certificate checked (`deploy/docker/compose.env.example`).
-- The volumes `db-data`, `backups`, `backup-key` and `whatsapp-sessions` hold everything that must survive.
+- The volumes `db-data`, `backups`, `backup-key`, `whatsapp-sessions` and `proxy-data` (the certificates) must survive.
   `docker compose down --volumes` deletes them, and with them all the data.
+- Each container keeps at most 200 MB of log. The base images are fixed by digest; Dependabot proposes the new ones each
+  week, and an update needs a new build.
 - Both programs run as the user `node`, not root, and cannot change their own files.
 - Both images carry Chromium, for WhatsApp Web messages and two PDF pages. `WITH_CHROMIUM=0` leaves it out.

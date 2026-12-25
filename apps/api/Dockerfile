@@ -4,7 +4,8 @@
 #   docker build -f apps/api/Dockerfile -t darify-api .
 #
 # deploy/DEPLOYMENT.md says how it is run. The steps are those of deploy/release.sh.
-ARG NODE_IMAGE=node:22-bookworm-slim
+# Pinned by digest: the same image on every machine. Dependabot proposes the new one each week (.github/dependabot.yml).
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 
 FROM ${NODE_IMAGE} AS base
 # Chrome is not downloaded during the install: the runtime stage brings the system's own.

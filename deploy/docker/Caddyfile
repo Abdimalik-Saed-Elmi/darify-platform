@@ -1,0 +1,33 @@
+# HTTPS in front of the website and the API, for the service "proxy" of docker-compose.yml. The two addresses come from
+# the .env file. The certificates are fetched and renewed by Caddy, which needs ports 80 and 443 open and both addresses
+# pointing at this server. WebSockets pass without being told. A server without Docker uses deploy/Caddyfile.example.
+#
+# No access log on purpose: some links hold a one-time secret, and the API already logs each request without it.
+{
+	servers {
+		timeouts {
+			# A visitor who sends slowly, or nothing, does not hold a connection open.
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+(common) {
+	header {
+		# Browsers use https only, for a year. Kept as the program sent it where it sends its own. Not for the other
+		# addresses of the domain, which may be another system's.
+		?Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+{$WEB_ADDRESS} {
+	import common
+	reverse_proxy api:3000 # the website shares the API's network (docker-compose.yml, web)
+}
+
+{$API_ADDRESS} {
+	import common
+	reverse_proxy api:4000
+}

@@ -32,6 +32,14 @@ fill() { # <example> <target> NAME=value...
 admin_email="first.admin@example.test"; admin_password="Aa1!$(random 12)"
 fill deploy/docker/compose.env.example .env "POSTGRES_PASSWORD=$(random 24)" \
   NEXT_PUBLIC_API_URL=http://localhost:4000 NEXT_PUBLIC_APP_URL=http://localhost:3000
+# The proxy too. For a .localhost address it signs its own certificate; other ports, because 443 can be taken here.
+cat >>.env <<'EOF'
+COMPOSE_PROFILES=https
+WEB_ADDRESS=app.localhost
+API_ADDRESS=api.localhost
+HTTP_PORT=8080
+HTTPS_PORT=8443
+EOF
 fill deploy/docker/api.env.example deploy/docker/api.env "JWT_SECRET_KEY=$(random 32)" "SMS_CREDENTIALS_KEY=$(random 32)" \
   FRONTEND_URL=http://localhost:3000
 fill deploy/docker/web.env.example deploy/docker/web.env "AUTH_SECRET=$(random 32)"
@@ -47,6 +55,16 @@ docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the sta
 docker compose logs migrate | grep -q "Up to date" || fail "the database step did not say the database is up to date"
 get http://127.0.0.1:4000/health | grep -q '"status":"OK"' || fail "the API's /health does not answer OK"
 get --output /dev/null http://127.0.0.1:3000/auth/sign-in || fail "the website's sign-in page does not answer"
+
+say "HTTPS: both addresses answer through the proxy, with its own certificate checked"
+authority="$(mktemp)"
+docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt >"$authority" || fail "the proxy has no certificate"
+through() { get --cacert "$authority" --resolve "$1:8443:127.0.0.1" "https://$1:8443$2" "${@:3}"; }
+through api.localhost /health | grep -q '"status":"OK"' || fail "the API does not answer over HTTPS"
+through app.localhost /auth/sign-in --output /dev/null || fail "the website does not answer over HTTPS"
+through app.localhost /auth/sign-in --head | grep -qi '^strict-transport-security:' || fail "the website is sent without HSTS"
+[ "$(curl --silent --noproxy '*' --output /dev/null --write-out '%{http_code}' -H 'Host: app.localhost' http://127.0.0.1:8080/)" = 308 ] ||
+  fail "plain http is not sent on to https"
 
 say "nothing runs as root, and the database has no network address"
 for service in api web; do

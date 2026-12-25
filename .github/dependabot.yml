@@ -1,0 +1,20 @@
+# The base images are pinned by digest, so they stay as they are until someone changes them. This proposes the new ones,
+# security fixes included, as one pull request a week.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories: [/apps/api, /apps/web]
+    schedule: { interval: weekly, day: monday, timezone: Africa/Mogadishu }
+    groups:
+      images: { patterns: ["*"] }
+    ignore:
+      # Another Node version is a decision, not an update.
+      - { dependency-name: node, update-types: ["version-update:semver-major"] }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly, day: monday, timezone: Africa/Mogadishu }
+    groups:
+      images: { patterns: ["*"] }
+    ignore:
+      # Another PostgreSQL version needs the data moved, not only the image.
+      - { dependency-name: postgres, update-types: ["version-update:semver-major"] }
