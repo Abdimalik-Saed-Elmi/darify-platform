@@ -58,6 +58,20 @@ interface ExpenseFormProps {
   defaultMaintenanceRequestId?: string;
 }
 
+/** A whole list, read in pages of 100 (the API's largest page), as fetchAllUnits reads the Units. */
+async function fetchEveryPage<T>(path: string, params: Record<string, string> = {}): Promise<T[]> {
+  const all: T[] = [];
+  const limit = 100;
+  for (let page = 1; ; page += 1) {
+    const query = new URLSearchParams({ ...params, page: String(page), limit: String(limit) });
+    const res = await apiFetch<T[]>(`${path}?${query}`);
+    if (!res.success) throw new Error(formatApiError(res.error));
+    const batch = res.data ?? [];
+    all.push(...batch);
+    if (batch.length < limit) return all;
+  }
+}
+
 export function ExpenseForm({
   initialData,
   expenseId,
@@ -113,16 +127,8 @@ export function ExpenseForm({
   const { data: units = [] } = useQuery({
     queryKey: ["units", "expense-form", selectedBuildingId],
     queryFn: async () => {
-      const p = new URLSearchParams({
-        page: "1",
-        limit: "500",
-        buildingId: selectedBuildingId,
-      });
-      const res = await apiFetch<Array<{ id: string; unitNumber: string }>>(
-        `/api/v1/admin/units?${p.toString()}`,
-      );
-      if (!res.success) throw new Error(formatApiError(res.error));
-      return (res.data || []).sort((a, b) => compareUnitNumbers(a.unitNumber, b.unitNumber));
+      const all = await fetchEveryPage<{ id: string; unitNumber: string }>("/api/v1/admin/units", { buildingId: selectedBuildingId });
+      return all.sort((a, b) => compareUnitNumbers(a.unitNumber, b.unitNumber));
     },
     enabled: !!selectedBuildingId,
     staleTime: 60_000,
@@ -130,13 +136,7 @@ export function ExpenseForm({
 
   const { data: maintenanceRequests = [] } = useQuery({
     queryKey: ["maintenance-requests", "expense-form"],
-    queryFn: async () => {
-      const res = await apiFetch<MaintenanceOption[]>(
-        "/api/v1/admin/maintenance-requests?page=1&limit=200",
-      );
-      if (!res.success) throw new Error(formatApiError(res.error));
-      return res.data || [];
-    },
+    queryFn: () => fetchEveryPage<MaintenanceOption>("/api/v1/admin/maintenance-requests"),
     staleTime: 60_000,
   });
 
