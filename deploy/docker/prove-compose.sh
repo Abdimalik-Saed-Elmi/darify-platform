@@ -14,6 +14,10 @@ say() { echo; echo "##### $* (at ${SECONDS}s)"; }
 fail() { echo "::error::$*"; docker compose ps --all || true; docker compose logs --tail 60 || true; exit 1; }
 random() { openssl rand -hex "$1"; }
 get() { curl --silent --fail --max-time 10 --noproxy '*' "$@"; }
+# Whether the text read holds the words. It reads to the end: "grep -q" (and grep into /dev/null) stops at the first match,
+# and the command writing into it then fails on a closed pipe, which pipefail turns into a failed check (a docker compose
+# run did, in CI). Counting needs every line.
+has() { grep -c "$@" >/dev/null; }
 
 for file in .env deploy/docker/api.env deploy/docker/web.env; do
   [ ! -e "$file" ] || { echo "$file exists: this proof only runs where nothing is installed" >&2; exit 1; }
@@ -52,18 +56,18 @@ fi
 
 say "docker compose up: the database, the database step, the API, the website"
 docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the stack did not come up healthy"
-docker compose logs migrate | grep -q "Up to date" || fail "the database step did not say the database is up to date"
-get http://127.0.0.1:4000/health | grep -q '"status":"OK"' || fail "the API's /health does not answer OK"
-get http://127.0.0.1:4000/health/ready | grep -q '"database":"up"' || fail "the API's /health/ready does not see its database"
+docker compose logs migrate | has "Up to date" || fail "the database step did not say the database is up to date"
+get http://127.0.0.1:4000/health | has '"status":"OK"' || fail "the API's /health does not answer OK"
+get http://127.0.0.1:4000/health/ready | has '"database":"up"' || fail "the API's /health/ready does not see its database"
 get --output /dev/null http://127.0.0.1:3000/auth/sign-in || fail "the website's sign-in page does not answer"
 
 say "HTTPS: both addresses answer through the proxy, with its own certificate checked"
 authority="$(mktemp)"
 docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt >"$authority" || fail "the proxy has no certificate"
 through() { get --cacert "$authority" --resolve "$1:8443:127.0.0.1" "https://$1:8443$2" "${@:3}"; }
-through api.localhost /health | grep -q '"status":"OK"' || fail "the API does not answer over HTTPS"
+through api.localhost /health | has '"status":"OK"' || fail "the API does not answer over HTTPS"
 through app.localhost /auth/sign-in --output /dev/null || fail "the website does not answer over HTTPS"
-through app.localhost /auth/sign-in --head | grep -qi '^strict-transport-security:' || fail "the website is sent without HSTS"
+through app.localhost /auth/sign-in --head | has -i '^strict-transport-security:' || fail "the website is sent without HSTS"
 [ "$(curl --silent --noproxy '*' --output /dev/null --write-out '%{http_code}' -H 'Host: app.localhost' http://127.0.0.1:8080/)" = 308 ] ||
   fail "plain http is not sent on to https"
 
@@ -80,7 +84,7 @@ docker compose exec -T web node -e "fetch('http://localhost:4000/health').then((
 say "the plans and the first administrator"
 docker compose exec -T api node dist/prisma/starting-data.js >/dev/null || fail "the starting data was not written"
 docker compose exec -T -e PLATFORM_ADMIN_EMAIL="$admin_email" -e PLATFORM_ADMIN_PASSWORD="$admin_password" api \
-  node dist/prisma/create-platform-admin.js | grep -q "Created the platform administrator" || fail "the first administrator was not created"
+  node dist/prisma/create-platform-admin.js | has "Created the platform administrator" || fail "the first administrator was not created"
 
 say "signing in: password, then the code of an authenticator app"
 secret="$(APP_PASSWORD="$admin_password" node deploy/prove-app-code.mjs enrol http://127.0.0.1:4000 "$admin_email")" ||
@@ -95,18 +99,18 @@ say "a backup, restored to a scratch database and compared"
 tools() { docker compose run --rm -T tools "$@"; }
 tools node scripts/install/backup.js --to /backups >/dev/null || fail "the backup failed"
 dump="$(tools sh -c 'ls /backups/*.dump | tail -1')"
-tools node scripts/install/backup.js --test "$dump" | grep -q "Restore checked" || fail "the backup did not restore the same"
+tools node scripts/install/backup.js --test "$dump" | has "Restore checked" || fail "the backup did not restore the same"
 
 say "a stop is clean: the API finishes and ends by itself, it is not killed"
 api_container="$(docker compose ps -q api)"
 docker compose stop web api
 [ "$(docker inspect --format '{{.State.ExitCode}}' "$api_container")" = 0 ] || fail "the API did not end cleanly when stopped"
-docker compose logs api | grep -q "Database disconnected" || fail "the API did not disconnect its database when stopped"
+docker compose logs api | has "Database disconnected" || fail "the API did not disconnect its database when stopped"
 
 say "a restart keeps the data, and the database step applies nothing twice"
 docker compose down
 docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the stack did not come back"
-docker compose logs migrate | grep -q "nothing to apply" || fail "the database step applied something on a database that was up to date"
+docker compose logs migrate | has "nothing to apply" || fail "the database step applied something on a database that was up to date"
 get http://127.0.0.1:4000/health >/dev/null || fail "the API did not come back"
 
 say "the deploy command: its check, an update with a backup first, and going back, the data kept"
