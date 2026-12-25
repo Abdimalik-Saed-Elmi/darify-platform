@@ -414,13 +414,14 @@ describe("the enumeration: every route, report and export that touches an assoc 
    * gate added to the real one; and pm's write gate lets every GET pass, so no request can show it either. This runs
    * the real binder and reads the guards it puts in front of each route it binds, in both directions.
    */
-  it("the routes #319 moved: the real binder gates pm's on the admin mount, and never history, buildings, ownerships or the owner login", async () => {
+  it("the routes #319 moved: the real binder gates pm's on both mounts, and never history, buildings, ownerships or the owner login", async () => {
     const { propertyBinder } = await import("@/routes/nest/binders/property");
     type Guards = readonly { moduleGate?: unknown; pmWriteGate?: string }[];
     const mountGuards: Guards = [];
     const bound: Record<string, string[]> = {};
     propertyBinder.bind({
       adminChain: mountGuards,
+      managerChain: mountGuards,
       chains: { admin: mountGuards, manager: mountGuards },
       legacyChain: (guards: Guards) => guards,
       gateway: { use: () => undefined },
@@ -448,12 +449,21 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "GET /admin/units/:unitId/ownerships",
       "POST /admin/persons/:personId/owner-login",
     ]);
-    // Each gated route carries one gate, made for the mount it is under. The manager mount has none, as on Express.
+    expect(ungated.filter((r) => r.includes(" /manager/")).sort()).toEqual([
+      "GET /manager/buildings",
+      "GET /manager/buildings/:buildingId",
+      "GET /manager/buildings/:buildingId/businesses",
+      "GET /manager/buildings/:buildingId/location",
+      "GET /manager/buildings/:buildingId/report",
+      "GET /manager/units/:unitId/ownerships",
+    ]);
+    // Each gated route carries one gate, made for the mount it is under, on the admin mount and the manager's.
     for (const [route, gates] of Object.entries(bound).filter(([, g]) => g.length > 0)) {
       expect(gates, route).toHaveLength(1);
-      expect(route.split(" ")[1].startsWith(`/admin${gates[0]}`), `${route} behind ${gates[0]}`).toBe(true);
+      expect(["/admin", "/manager"].some((mount) => route.split(" ")[1].startsWith(`${mount}${gates[0]}`)), `${route} behind ${gates[0]}`).toBe(true);
     }
-    expect(Object.keys(bound).filter((r) => r.includes(" /manager/") && bound[r].length > 0)).toEqual([]);
+    // A manager's route has the gate of the administrator's.
+    for (const route of Object.keys(bound).filter((r) => r.includes(" /manager/"))) expect(bound[route], route).toEqual(bound[route.replace(" /manager/", " /admin/")]);
     // 39 since 25 December 2026: GET /manager/buildings/:buildingId/businesses joined the 38 of #319.
     expect(Object.keys(bound)).toHaveLength(39);
   });

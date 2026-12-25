@@ -11,8 +11,8 @@ import { MaintenanceController } from "./presentation/maintenance.controller";
  * the infrastructure that implements it. The check order lives in the controller; #174 moves the company scope into
  * the repository's types.
  *
- * The module registers the routes and nothing in front of them: the guard chains (each mount's, and the pm write gate
- * on the admin mounts) are the composition root's, exactly as the Express router files - not the controllers - owned them.
+ * The module registers the routes and nothing in front of them: the guard chains (each mount's, then the pm write
+ * gate) are the composition root's, exactly as the Express router files - not the controllers - owned them.
  */
 @Module({})
 export class MaintenanceModule {

@@ -48,6 +48,7 @@ import {
   maintenanceBuildingRoutesOf,
   maintenanceCompanyParamTemplatesOf,
   maintenanceCompanyRoutesOf,
+  maintenanceManagerChains,
   maintenanceModule,
 } from "./binders/maintenance";
 import {
@@ -169,19 +170,21 @@ export class PortedRoutesModule implements NestModule {
     // failed Title.Routes.ts's route layer after both switches and before the evidence's multer.
     gateway.use(undecodableParamOf(salesDoor, salesInventoryParamTemplates()));
     gateway.use(undecodableParamOf(salesTitle, salesTitleParamTemplates()));
-    // #163: the maintenance requests. The company router's "/:maintenanceId" layers decoded after the mount's pm gate
-    // (admin) or the manager guards; a Building's requests as byUndecodableSegment says (segment 5 is :buildingId /
+    // #163: the maintenance requests. The company router's "/:maintenanceId" layers decoded after the mount's pm gate,
+    // the admin's and the manager's; a Building's requests as byUndecodableSegment says (segment 5 is :buildingId /
     // :branchId in /api/v1/admin/<buildings|branches>/<id>/maintenance-requests/...).
     const { maintenanceAdmin, maintenanceBuildings, maintenanceBranches } = maintenanceAdminChains(input.front, adminChain);
+    const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope] as express.RequestHandler[];
+    const { managerMaintenance, managerMaintenanceBuildings } = maintenanceManagerChains(input.front, managerChain);
     gateway.use(undecodableParamOf(maintenanceAdmin, maintenanceCompanyParamTemplatesOf("admin")));
     gateway.use(undecodableParamOf(admin, [maintenanceBuildingListTemplateOf("admin"), maintenanceBuildingListTemplateOf("branches")]));
     gateway.use(undecodableParamOf(byUndecodableSegment(5, admin, maintenanceBuildings), [maintenanceBuildingByIdTemplateOf("admin")]));
     gateway.use(undecodableParamOf(byUndecodableSegment(5, admin, maintenanceBranches), [maintenanceBuildingByIdTemplateOf("branches")]));
+    gateway.use(undecodableParamOf(managerMaintenance, maintenanceCompanyParamTemplatesOf("manager")));
+    gateway.use(undecodableParamOf(byUndecodableSegment(5, manager, managerMaintenanceBuildings), [maintenanceBuildingByIdTemplateOf("manager")]));
     gateway.use(
       undecodableParamOf(manager, [
-        ...maintenanceCompanyParamTemplatesOf("manager"),
         maintenanceBuildingListTemplateOf("manager"),
-        maintenanceBuildingByIdTemplateOf("manager"),
         facilityParamTemplateOf("manager"),
         ...buildingParamTemplatesOf("manager"),
         unitTypeParamTemplateOf("manager"),
@@ -217,17 +220,17 @@ export class PortedRoutesModule implements NestModule {
     consumer.apply(salesDoor).forRoutes(...SALES_INVENTORY_ROUTES);
     consumer.apply(salesTitle).forRoutes(...SALES_TITLE_ROUTES);
     consumer.apply(salesTitleEvidence).forRoutes(SALES_TITLE_EVIDENCE);
-    // #163: the maintenance requests - each admin registration behind its own pm write gate, the manager's behind none.
+    // #163: the maintenance requests - each registration behind its own pm write gate, on both mounts.
     consumer.apply(maintenanceAdmin).forRoutes(...maintenanceCompanyRoutesOf("admin"));
     consumer.apply(maintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("admin"));
     consumer.apply(maintenanceBranches).forRoutes(...maintenanceBuildingRoutesOf("branches"));
-    consumer.apply(manager).forRoutes(...maintenanceCompanyRoutesOf("manager"), ...maintenanceBuildingRoutesOf("manager"));
+    consumer.apply(managerMaintenance).forRoutes(...maintenanceCompanyRoutesOf("manager"));
+    consumer.apply(managerMaintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("manager"));
     // #189: the reference lists. A raw :unitId failed the route's decode BEFORE its authorize(ADMIN) ran, so the
     // undecodable step runs the mount's chain alone (recorded in reference-lists-handover.test.ts).
     gateway.use(undecodableParamOf(admin, referenceListParamTemplatesOf("admin")));
     gateway.use(undecodableParamOf(manager, referenceListParamTemplatesOf("manager")));
     const adminOnlyAfter = (guards: express.RequestHandler[]) => legacyChain(input.front, [...guards, authorize(UserRole.ADMIN)]);
-    const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope] as express.RequestHandler[];
     consumer.apply(admin).forRoutes(...referenceListRoutesOf("admin"));
     consumer.apply(manager).forRoutes(...referenceListRoutesOf("manager"));
     consumer.apply(adminOnlyAfter(adminChain)).forRoutes(...referenceListAdminOnlyRoutesOf("admin"));

@@ -33,8 +33,8 @@ export const expenseHandlers: ExpenseHandlers = {
 } as unknown as ExpenseHandlers;
 
 /**
- * PM'S EXPENSES MODULE (ADR-060). It registers the routes and nothing in front of them: the guard chains (each mount's, and
- * the admin mount's pm write gate) are the composition root's, exactly as the Express mounts owned them.
+ * PM'S EXPENSES MODULE (ADR-060). It registers the routes and nothing in front of them: the guard chains (each mount's, then
+ * the pm write gate) are the composition root's, exactly as the Express mounts owned them.
  */
 @Module({})
 export class ExpensesModule {

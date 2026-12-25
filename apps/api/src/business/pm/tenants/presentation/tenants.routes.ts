@@ -6,7 +6,7 @@
  *   /admin/tenants...                      the admin mount's guards, then requirePmForWrites("/tenants")
  *   /admin/tenants/:tenantId/documents     the admin mount's guards, then requirePmForWrites("/tenants/:tenantId/documents");
  *                                          on the POST, the router's companyDocumentsUpload and validateUploadedFileContent
- *   /manager/tenants...                    the manager mount's guards (no pm gate); the documents POST, the same multer and check
+ *   /manager/tenants...                    the manager mount's guards, then the same gates; the documents POST, the same multer and check
  *
  * (src/routes/admin/tenant/Tenant.Routes.ts and TenantDocuments.Routes.ts, src/routes/admin/index.ts:156,165 and
  * src/routes/manager/Manager.Routes.ts:70,77 before #203.) Their neighbour stays on Express: /tenants/:tenantId/leases

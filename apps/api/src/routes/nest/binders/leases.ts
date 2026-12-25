@@ -62,7 +62,7 @@ const templatesOf = (routes: BoundRoute[]): string[] => [...new Set(routes.map((
  *
  *   /leases/:leaseId/lease-tenants, /schedules, /documents   admin: the mount's guards, then requirePmForWrites(<the mount>)
  *   /rent-schedules, /leases                                 the same
- *   manager                                                  the manager mount's guards, no gate
+ *   manager                                                  the manager mount's guards, then the same gates
  *
  * and LeaseDocuments.Routes.ts ran `companyDocumentsUpload, validateUploadedFileContent` before its POST handler. The gate
  * lets every read pass; it is kept in front of them as it stood.
@@ -77,15 +77,16 @@ export const leasesBinder: AreaBinder = {
   modules: () => [],
   bind(ctx) {
     for (const [mount, routesOf] of Object.entries(BY_ADMIN_MOUNT)) {
-      const gated = ctx.legacyChain([...ctx.adminChain, requirePmForWrites(mount) as express.RequestHandler]);
-      ctx.gateway.use(undecodableParamOf(mount.includes(":") ? ctx.chains.admin : gated, templatesOf(routesOf("admin"))));
-      ctx.gateway.use(undecodableParamOf(ctx.chains.manager, templatesOf(routesOf("manager"))));
-      ctx.consumer.apply(gated).forRoutes(...routesOf("admin"));
-      ctx.consumer.apply(ctx.chains.manager).forRoutes(...routesOf("manager"));
+      const pm = requirePmForWrites(mount) as express.RequestHandler;
+      const gated = { admin: ctx.legacyChain([...ctx.adminChain, pm]), manager: ctx.legacyChain([...ctx.managerChain, pm]) };
+      for (const m of ["admin", "manager"] as const) {
+        ctx.gateway.use(undecodableParamOf(mount.includes(":") ? ctx.chains[m] : gated[m], templatesOf(routesOf(m))));
+        ctx.consumer.apply(gated[m]).forRoutes(...routesOf(m));
+      }
     }
     const upload = [companyDocumentsUpload, validateUploadedFileContent] as express.RequestHandler[];
     const pmDocuments = requirePmForWrites("/leases/:leaseId/documents") as express.RequestHandler;
     ctx.consumer.apply(ctx.legacyChain([...ctx.adminChain, pmDocuments, ...upload])).forRoutes(documentUploadOf("admin"));
-    ctx.consumer.apply(ctx.legacyChain([...ctx.managerChain, ...upload])).forRoutes(documentUploadOf("manager"));
+    ctx.consumer.apply(ctx.legacyChain([...ctx.managerChain, pmDocuments, ...upload])).forRoutes(documentUploadOf("manager"));
   },
 };
