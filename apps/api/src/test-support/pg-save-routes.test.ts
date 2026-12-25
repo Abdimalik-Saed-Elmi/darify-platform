@@ -4,25 +4,28 @@ import { askProblems } from "./pg-read-routes";
 import { changesOf, coverageProblems, figures, ledgerFaults, said, type Snapshot } from "./pg-save-routes";
 
 describe("coverageProblems", () => {
-  const inv = { writesExcluded: ["PUT /api/v1/admin/things/:id", "DELETE /api/v1/admin/things/:id", "PUT /api/v1/admin/others/:id"], nestServed: [{ route: "POST /api/v1/admin/things" }] };
+  const [PUT, DELETE, POST] = ["PUT /api/v1/admin/things/:id", "DELETE /api/v1/admin/things/:id", "POST /api/v1/admin/things"];
+  const served = (...routes: string[]) => ({ nestServed: routes.map((route) => ({ route })) });
+  const inv = served(PUT, DELETE, "PUT /api/v1/admin/others/:id", "GET /api/v1/admin/things");
   const THINGS = /\/things(\/|$)/;
   const WHY = "It sends to a provider that has no stand-in yet.";
   const problems = (tested: string[], named: Record<string, string> = {}, group = THINGS) => coverageProblems(group, tested, named, inv);
 
-  it("is empty when every route of the group is tested or named, and one that moved to NestJS may stay tested", () => {
-    expect(problems([inv.writesExcluded[0], "POST /api/v1/admin/things"], { [inv.writesExcluded[1]]: WHY })).toEqual([]);
+  it("is empty when every route of the group is tested or named; its reads are not asked for", () => {
+    expect(problems([PUT], { [DELETE]: WHY })).toEqual([]);
   });
   it("names a route that is neither, one that is both, one that is gone, and a reason left empty", () => {
-    expect(problems([inv.writesExcluded[0]])).toEqual(["DELETE /api/v1/admin/things/:id is neither tested nor named"]);
-    expect(problems(inv.writesExcluded.slice(0, 2), { [inv.writesExcluded[1]]: WHY })).toEqual(["DELETE /api/v1/admin/things/:id is both tested and named"]);
-    expect(problems([...inv.writesExcluded.slice(0, 2), "PUT /api/v1/admin/things/old"])).toEqual(["PUT /api/v1/admin/things/old is tested but is not in the inventory"]);
-    expect(problems([inv.writesExcluded[0]], { [inv.writesExcluded[1]]: " " })).toEqual(["DELETE /api/v1/admin/things/:id is named without a reason"]);
+    expect(problems([PUT])).toEqual(["DELETE /api/v1/admin/things/:id is neither tested nor named"]);
+    expect(problems([PUT, DELETE], { [DELETE]: WHY })).toEqual(["DELETE /api/v1/admin/things/:id is both tested and named"]);
+    expect(problems([PUT, DELETE, "PUT /api/v1/admin/things/old"])).toEqual(["PUT /api/v1/admin/things/old is tested but is not in the inventory"]);
+    expect(problems([PUT], { [DELETE]: " " })).toEqual(["DELETE /api/v1/admin/things/:id is named without a reason"]);
   });
-  it("a group wholly on NestJS has no problem; a pattern that matches a read alone, or nothing at all, still has one", () => {
-    const moved = { writesExcluded: ["PUT /api/v1/admin/others/:id"], nestServed: [{ route: "POST /api/v1/admin/things" }, { route: "GET /api/v1/admin/lists" }] };
-    expect(coverageProblems(THINGS, ["POST /api/v1/admin/things"], {}, moved)).toEqual([]);
-    expect(coverageProblems(/\/lists$/, [], {}, moved)).toEqual(["no save route of the inventory matches /\\/lists$/"]);
-    expect(coverageProblems(/nothing/, [], {}, moved)).toEqual(["no save route of the inventory matches /nothing/"]);
+  it("a save route added on NestJS is a problem until it is tested; a pattern that matches a read alone, or nothing at all, has one", () => {
+    const more = served(PUT, POST, "GET /api/v1/admin/lists");
+    expect(coverageProblems(THINGS, [PUT, POST], {}, more)).toEqual([]);
+    expect(coverageProblems(THINGS, [PUT], {}, more)).toEqual([`${POST} is neither tested nor named`]);
+    expect(coverageProblems(/\/lists$/, [], {}, more)).toEqual(["no save route of the inventory matches /\\/lists$/"]);
+    expect(coverageProblems(/nothing/, [], {}, more)).toEqual(["no save route of the inventory matches /nothing/"]);
   });
   it("fails when the group's pattern matches nothing", () => {
     expect(problems([], {}, /nothing/)).toHaveLength(1);
