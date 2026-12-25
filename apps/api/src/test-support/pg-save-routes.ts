@@ -687,7 +687,7 @@ function readTests(group: RegExp, senders: Senders, reads: ReadRoutes, app: () =
   });
 }
 
-export type ReadRouteGroup = Pick<SaveRouteGroup, "name" | "group" | "seed" | "reset"> & { mounts: Senders; reads: ReadRoutes };
+export type ReadRouteGroup = Pick<SaveRouteGroup, "name" | "group" | "seed" | "reset" | "also"> & { mounts: Senders; reads: ReadRoutes };
 
 /** A group that has reads only (reports, dashboards): the same app and schema as proveSaveRoutes, and the read tests alone. */
 export function proveReadRoutes(g: ReadRouteGroup): void {
@@ -703,6 +703,12 @@ export function proveReadRoutes(g: ReadRouteGroup): void {
       await reset?.();
     }, 180_000);
     afterAll(() => app?.close());
+    for (const { title, run } of g.also ?? []) {
+      it(title, async () => {
+        await app.restore();
+        await run(app);
+      });
+    }
     readTests(g.group, g.mounts, g.reads, () => app);
   });
 }

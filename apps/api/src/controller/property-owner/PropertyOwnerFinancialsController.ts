@@ -14,6 +14,7 @@ export const getPropertyOwnerFinancialsOverview = async (
 
     const data = await getPropertyOwnerFinancials({
       companyId: scope.companyId,
+      ownerId: scope.userId,
       unitIds: scope.unitIds,
     });
     return res.status(200).json({ success: true, data });

@@ -58,6 +58,8 @@ type OwnerFinancialsData = {
     rentCollectedYTD: number;
     outstanding: number;
     lastPaymentAt: string | null;
+    /** Set on a unit the owner no longer owns, listed for its rent of this year. */
+    formerUnit?: true;
   }>;
   totals: {
     rentYTD: number;
@@ -256,7 +258,7 @@ export default function PropertyOwnerDashboardPage() {
         </Card>
       </div>
 
-      {ownerFin && data.hasAssignedUnits ? (
+      {ownerFin && (data.hasAssignedUnits || ownerFin.perUnit.length > 0) ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Rent receivables</CardTitle>
@@ -308,7 +310,12 @@ export default function PropertyOwnerDashboardPage() {
                   ) : (
                     ownerFin.perUnit.map((u) => (
                       <TableRow key={u.unitId}>
-                        <TableCell className="font-medium">{u.unitNumber}</TableCell>
+                        <TableCell className="font-medium">
+                          {u.unitNumber}
+                          {u.formerUnit ? (
+                            <span className="ml-2 text-xs font-normal text-slate-500">Former unit</span>
+                          ) : null}
+                        </TableCell>
                         <TableCell className="text-sm text-slate-600">{u.buildingName}</TableCell>
                         <TableCell className="text-right text-sm tabular-nums">
                           {formatMoney(u.rentCollectedYTD)}
@@ -322,12 +329,14 @@ export default function PropertyOwnerDashboardPage() {
                             : "—"}
                         </TableCell>
                         <TableCell>
-                          <Link
-                            href={`/dashboard/property_owner/my-unit/${u.unitId}`}
-                            className="text-primary text-sm font-medium hover:underline"
-                          >
-                            Open
-                          </Link>
+                          {u.formerUnit ? null : (
+                            <Link
+                              href={`/dashboard/property_owner/my-unit/${u.unitId}`}
+                              className="text-primary text-sm font-medium hover:underline"
+                            >
+                              Open
+                            </Link>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))
