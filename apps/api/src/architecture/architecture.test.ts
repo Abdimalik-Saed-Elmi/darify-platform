@@ -177,7 +177,7 @@ describe("code dependencies between areas", () => {
     // NestJS serves. It binds what no area may bind for itself: the legacy front chain and each mount's guards
     // (platform middleware) in front of core's FacilityModule, and platform's company-writability port into
     // it. A routes file is a root for the reason src/routes/admin/index.ts is one; the gateway it feeds stays
-    // kernel and mapped (handover.ts), and the module's own layers are checked by layer-rule.test.ts.
+    // kernel and mapped (src/gateway/**), and the module's own layers are checked by layer-rule.test.ts.
     // ADR-060 (25 Dec 2026): 109 -> 14. The routes files left with the routes NestJS took over; 14 is the count measured today.
     // ADR-060 (25 Dec 2026): 14 -> 13. src/legacy-express-app.ts and the settings routes file are gone, and
     // src/routes/gateway-input.ts is what the gateway is built from.

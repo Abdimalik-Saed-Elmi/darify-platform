@@ -64,15 +64,16 @@ function aggregateOf(mount: string, routePath: string): string {
   return first ? `${area}/${first}` : `${area}/_root`;
 }
 
-type Layer = { name: string; handle: { stack?: unknown[] }; regexp: RegExp & { fast_slash?: boolean; fast_star?: boolean }; route?: { path: string } };
+type Layer = { name: string; handle: { stack?: unknown[] }; regexp: RegExp & { fast_slash?: boolean; fast_star?: boolean }; route?: { path: string; methods: Record<string, boolean> } };
 
-/** What the last step serves besides /health: a route, a router, or anything mounted at a path of its own. */
+/** What the last step serves besides GET /health (HEAD comes with it in Express): a route, a router, or anything mounted at a path of its own. */
 function besideHealth(lastStep: { _router?: { stack: Layer[] } }): string[] {
   const stack = lastStep._router?.stack ?? [];
-  if (!stack.some((layer) => layer.route?.path === "/health")) die("the gateway's last step has no /health to be seen, so nothing is known of what it serves");
+  const isHealth = ({ route }: Layer) => route?.path === "/health" && Object.keys(route.methods).join() === "get";
+  if (!stack.some(isHealth)) die("the gateway's last step has no /health to be seen, so nothing is known of what it serves");
   return stack
-    .filter((layer) => (layer.route ? layer.route.path !== "/health" : layer.handle.stack || layer.name === "mounted_app" || !(layer.regexp.fast_slash || layer.regexp.fast_star)))
-    .map((layer) => (layer.route ? layer.route.path : `${layer.name} at ${layer.regexp.source}`));
+    .filter((layer) => (layer.route ? !isHealth(layer) : layer.handle.stack || layer.name === "mounted_app" || !(layer.regexp.fast_slash || layer.regexp.fast_star)))
+    .map((layer) => (layer.route ? `${Object.keys(layer.route.methods).join(",").toUpperCase()} ${layer.route.path}` : `${layer.name} at ${layer.regexp.source}`));
 }
 
 /** What the gateway serves, read from its own router after booting it as src/index.ts does. */

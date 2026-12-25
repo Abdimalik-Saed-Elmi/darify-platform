@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import crypto from "crypto";
 import fs from "fs";
 import net from "net";
 import path from "path";
@@ -477,7 +478,7 @@ describe("#109: POST /buildings through the gateway answers its Express recordin
 
 describe("#109: POST /branches is retired - the ownerless registration door answers the legacy 404 and writes nothing", () => {
   it("at the pin it registered a Branch; now the gateway answers what it answers an unknown route", () => {
-    const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { retired: Recorded[] };
+    const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; retired: Recorded[] };
     expect(recording.retired.map((r) => r.name)).toEqual(RETIRED.map((s) => s.name));
     const recorded = (i: number) => JSON.parse(Buffer.from(recording.retired[i].answer.body, "base64").toString("utf8") || "null");
     expect(recording.retired[0].answer.status).toBe(201);
@@ -490,10 +491,24 @@ describe("#109: POST /branches is retired - the ownerless registration door answ
       expect(r.properties, name).toHaveLength(0);
       expect(r.auditLogs, name).toHaveLength(0);
     }
-    const now = (i: number) => ({ status: retiredGateway[i].answer.status, body: JSON.parse(retiredGateway[i].answer.body.toString("utf8") || "null") });
+    // The whole answer, headers in order: the recorded 404 of an address nobody serves, with what follows from this request -
+    // its place in the limiter's count and the Origin allowed (both as recorded for it), its body's length and ETag.
+    const unknown = recording.scenarios.find((r) => r.name === "neighbour: POST under an id answers the legacy 404")!.answer;
+    const notFound = (i: number) => {
+      const text = JSON.stringify({ error: "Route not found", path: RETIRED[i].path });
+      const pinned = recording.retired[i].answer.headers;
+      const own: Record<string, string> = {
+        "RateLimit-Remaining": pinned.find(([k]) => k === "RateLimit-Remaining")![1],
+        "Content-Length": String(Buffer.byteLength(text)),
+        ETag: `W/"${Buffer.byteLength(text).toString(16)}-${crypto.createHash("sha1").update(text).digest("base64").slice(0, 27)}"`,
+      };
+      const allowed = pinned.filter(([k]) => k === "Access-Control-Allow-Origin");
+      const headers = unknown.headers.flatMap(([k, v]) => [...(k === "Vary" ? allowed : []), [k, own[k] ?? v]]);
+      return { status: 404, statusMessage: unknown.statusMessage, headers, body: Buffer.from(text).toString("base64") };
+    };
     // Everybody meets the legacy 404, signed in or not; at the pin the admin mount's guards refused the fourth and the fifth.
     expect([3, 4].map((i) => recording.retired[i].answer.status)).toEqual([401, 403]);
-    for (let i = 0; i < RETIRED.length; i++) expect(now(i), RETIRED[i].name).toEqual({ status: 404, body: { error: "Route not found", path: RETIRED[i].path } });
+    for (let i = 0; i < RETIRED.length; i++) expect(comparable(retiredGateway[i].answer), RETIRED[i].name).toEqual(notFound(i));
   });
 });
 

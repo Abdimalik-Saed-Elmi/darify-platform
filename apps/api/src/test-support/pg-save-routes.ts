@@ -61,6 +61,8 @@ export const said = (a: Answer): string => (a.body === null ? a.text : typeof a.
 type Inventory = { writesExcluded: string[]; nestServed: Array<{ route: string }> };
 const inventory = (): Inventory => JSON.parse(fs.readFileSync(path.join(API, "scripts/m2/route-inventory.json"), "utf8"));
 
+const isSaveRoute = (route: string) => !route.startsWith("GET ");
+
 /**
  * Why the group is not covered; empty when it is. `group` picks the group's routes out of the inventory's save routes
  * on Express (`writesExcluded`: none since ADR-060), so a route added there is a problem until it is tested or named. The
@@ -246,7 +248,7 @@ export class Upload {
   }
 }
 
-type Started = SaveRouteApp & { restore(): Promise<void>; expressWrites(): string[]; close(): Promise<void> };
+type Started = SaveRouteApp & { restore(): Promise<void>; lastStepWrites(): string[]; gatewayWrites(): string[]; close(): Promise<void> };
 
 async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): Promise<Started> {
   const schema = `save_${name}_${process.pid}`;
@@ -420,7 +422,11 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
     return {
       ...app,
       close,
-      expressWrites: () => listRoutes((input.lastStep as unknown as { _router: never })._router).filter((r) => r.method.toUpperCase() !== "GET").map((r) => `${r.method.toUpperCase()} ${r.path}`),
+      gatewayWrites: () => {
+        const { stack } = (gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router;
+        return [...new Set(stack.flatMap(({ route }) => (route ? Object.keys(route.methods).map((m) => `${m.toUpperCase()} ${route.path}`) : [])))].filter(isSaveRoute);
+      },
+      lastStepWrites: () => listRoutes((input.lastStep as unknown as { _router: never })._router).filter((r) => r.method.toUpperCase() !== "GET").map((r) => `${r.method.toUpperCase()} ${r.path}`),
       async restore() {
         stored.length = 0;
         fake.reset();
@@ -556,9 +562,12 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
     }, 180_000);
     afterAll(() => app?.close());
 
-    it("the gateway's last step serves exactly the save routes of the group that the inventory puts on Express: none", () => {
-      const ofGroup = (routes: string[]) => [...new Set(routes.filter((r) => g.group.test(r)))].sort();
-      expect(ofGroup(inventory().writesExcluded)).toEqual(ofGroup(app.expressWrites()));
+    it("the gateway serves exactly the save routes of the group that the inventory lists, and its last step serves none", () => {
+      const ofGroup = (routes: string[]) => routes.filter((r) => isSaveRoute(r) && g.group.test(r)).sort();
+      const listed = ofGroup(inventory().nestServed.map((r) => r.route));
+      expect(listed).not.toEqual([]);
+      expect(ofGroup(app.gatewayWrites())).toEqual(listed);
+      expect(app.lastStepWrites()).toEqual([]);
     });
 
     it("the rows the routes start from break no money rule", async () => expect(ledgerFaults(await app.rows())).toEqual([]));
