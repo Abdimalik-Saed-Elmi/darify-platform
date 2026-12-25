@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useInBrowser } from "@/hooks/use-in-browser";
 
 type ChatMessage = {
   id: string;
@@ -29,6 +30,7 @@ const formatTime = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export default function AdminAIChatPage() {
+  const inBrowser = useInBrowser();
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -157,7 +159,7 @@ export default function AdminAIChatPage() {
                         </div>
                         <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                          <span>{formatTime(msg.createdAt)}</span>
+                          <span>{inBrowser ? formatTime(msg.createdAt) : "\u00a0"}</span>
                           {msg.intent ? <span className="rounded-full bg-slate-100 px-2 py-0.5">intent: {msg.intent}</span> : null}
                           {typeof msg.tookMs === "number" ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5">
