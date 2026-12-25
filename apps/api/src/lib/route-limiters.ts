@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import rateLimit from 'express-rate-limit';
 import { getRedisClient, isRedisConnected } from './redis';
 import RedisStore from 'rate-limit-redis';
@@ -68,8 +69,14 @@ function formatRetryAfter(seconds: number): string {
   }
 }
 
-// GET /auth/profile, counted per login: the web app asks from its own server, so one address is every user of every Company.
-// `authenticate` stands before it and refuses a request with no login, so the address is only what is left if that ever changes.
+// Whose count a limiter that stands after `authenticate` uses: the login's. The web app asks from its own server, so one address
+// is every user of every Company. A request with no login is refused before it, so the address is only what is left if that ever changes.
+const loginOrAddress = (req: Request): string => {
+  const login = (req as { user?: { id?: string } }).user?.id;
+  return login ? `user:${login}` : req.ip ?? '';
+};
+
+// GET /auth/profile, counted per login.
 export const profileLimiter = rateLimit({
   store: redisClient && isRedisConnected()
     ? new RedisStore({
@@ -80,10 +87,7 @@ export const profileLimiter = rateLimit({
     : undefined, // Falls back to memory store
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 300, // 300 requests per login per 15 minutes
-  keyGenerator: (req) => {
-    const login = (req as { user?: { id?: string } }).user?.id;
-    return login ? `user:${login}` : req.ip ?? '';
-  },
+  keyGenerator: loginOrAddress,
   message: {
     success: false,
     error: 'Too many requests. Please try again later.',
@@ -91,10 +95,11 @@ export const profileLimiter = rateLimit({
   }
 });
 
-/** One count for the three routes of a login's own password (src/routes/nest/binders/sign-in.ts). */
+/** One count for the three routes of a login's own password (src/routes/nest/binders/sign-in.ts), for each login. */
 export const passwordOtpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 20, // 20 requests per login per 15 minutes
+  keyGenerator: loginOrAddress,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

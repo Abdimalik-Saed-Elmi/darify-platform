@@ -11,7 +11,9 @@
  * and must be the same on NestJS. Never record it after a move. Four answers are not Express's: an address under /settings that no
  * route serves, or a route's address asked with GET, is 404 for a caller who is not signed in too, as under every other mount
  * (src/platform/last-step.ts); the /settings router refused that caller first, with 401. And ten answers of GET /auth/profile name the limit the
- * profile has had since the move, 300 for each login (X-RateLimit-Limit and -Remaining; src/lib/route-limiters.ts). After each request the tables hold what they held, but for
+ * profile has had since the move, 300 for each login (X-RateLimit-Limit and -Remaining; src/lib/route-limiters.ts).
+ * Four answers of POST /settings/password/confirm count the requests the same login made before in their case, from whatever address
+ * (RateLimit-Remaining). After each request the tables hold what they held, but for
  * the rows named in `writes`. Every value is made up, and what is a secret in an answer (a token, the key of an app, a
  * recovery code) is recorded as `<token 1>`.
  *
@@ -107,8 +109,10 @@ async function seed(app: SaveRouteApp) {
   }
 }
 
-/** The clock, the tokens signed out and the codes waiting: none of them is in a table. */
+/** The clock, the tokens signed out, the codes waiting and each login's count of password requests: none of them is in a table. */
 async function reset() {
+  const { passwordOtpLimiter } = await import("@/lib/route-limiters");
+  for (const u of LOGINS) passwordOtpLimiter.resetKey(`user:${u.id}`);
   const { tokenBlacklist } = await import("@/lib/token-blacklist");
   const { cleanupExpiredOTPs } = await import("@/services/otpService");
   await tokenBlacklist.clear();
@@ -671,21 +675,23 @@ const several = [
     },
   },
   {
-    title: "the three password routes share twenty requests for one address, refused or not; nobody signed in is refused before the count",
+    title: "the three password routes share twenty requests for one login, refused or not and whatever address it asks from; another login at the same address is still served; nobody signed in is refused before the count; a locked login is counted, then answered 423",
     async run() {
       const A = "203.0.113.17";
       const signedIn = { ...from(A), ...cookie(sign(MANAGER)) };
+      const elsewhere = { ...from("203.0.113.18"), ...cookie(sign(MANAGER)) };
+      const left = (a: RawAnswer) => headerOf(a, "ratelimit-remaining").at(-1);
       const routes = ["/settings/reset-password", "/settings/password/request-otp", "/settings/password/confirm"];
       const post = (to: string, headers: Record<string, string> = signedIn) => ask({ method: "POST", path: to, headers, body: {} });
       for (const to of routes) expect((await post(to, from(A))).status).toBe(401);
       for (let i = 0; i < 20; i++) {
-        const a = await post(routes[i % 3]);
+        const a = await post(routes[i % 3], i % 4 === 3 ? elsewhere : signedIn);
         // A fourth code is refused with 429 too, by the code's own rule: what tells the two apart is what the answer says.
         expect(String(bodyOf(a).error), `request ${i + 1}`).not.toContain("Too many password requests");
-        expect(headerOf(a, "ratelimit-remaining").at(-1), `request ${i + 1}`).toBe(String(19 - i));
+        expect(left(a), `request ${i + 1}`).toBe(String(19 - i));
       }
-      for (const to of routes) {
-        const a = await post(to);
+      for (const [to, at] of routes.flatMap((r) => [[r, signedIn], [r, elsewhere]] as const)) {
+        const a = await post(to, at);
         expect([a.status, bodyOf(a), rateHeaders(a)], to).toEqual([
           429,
           { success: false, error: "Too many password requests. Please try again later.", code: "RATE_LIMIT_EXCEEDED" },
@@ -693,7 +699,12 @@ const several = [
         ]);
         expect((await post(to, from(A))).status, "nobody signed in").toBe(401);
       }
-      expect((await post(routes[0], { ...from("203.0.113.18"), ...cookie(sign(MANAGER)) })).status).toBe(400);
+      const other = await post(routes[0], { ...from(A), ...cookie(sign(OWNER)) });
+      expect([other.status, left(other)]).toEqual([400, "19"]);
+      for (const n of [19, 18]) {
+        const a = await ask({ method: "POST", path: routes[0], headers: { ...from(A), ...cookie(sign(LOCKED)) }, body: reuse(PASSWORD) });
+        expect([a.status, bodyOf(a).code, left(a)]).toEqual([423, "LOGIN_LOCKED", String(n)]);
+      }
     },
   },
   {
