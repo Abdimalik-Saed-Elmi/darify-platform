@@ -106,7 +106,10 @@ const STORED: string[] = [];
 /** The code SELF has waiting at the start of each test, kept in the process, not in a table; and how many codes were issued by then. */
 const otp = { code: "", issuedAtReset: 0 };
 
+let raw: SaveRouteApp["raw"];
+
 async function seed(app: SaveRouteApp) {
+  raw = app.raw;
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
   const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
@@ -166,8 +169,12 @@ async function seed(app: SaveRouteApp) {
 /**
  * What the app keeps in its own process, put back after every restore: no token is revoked, and SELF has one code for a
  * new password waiting, none of its tries spent and none of its twenty password requests counted. The codes are dropped by reading the store a day on, when each has expired.
+ *
+ * A Company's list of logins is read with no ORDER BY, so its order is the order on disk, which the harness's DELETE and
+ * INSERT change once PostgreSQL has vacuumed the table in between. The logins are laid out by id, so that order is always one.
  */
 async function reset() {
+  await raw.$executeRawUnsafe(`CLUSTER "user" USING "user_pkey"`);
   (await import("@/lib/route-limiters")).passwordOtpLimiter.resetKey(`user:${SELF.id}`);
   const { tokenBlacklist } = await import("@/lib/token-blacklist");
   const { cleanupExpiredOTPs, createOTP } = await import("@/services/otpService");
