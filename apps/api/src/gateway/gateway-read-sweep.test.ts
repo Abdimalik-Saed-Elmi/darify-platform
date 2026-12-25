@@ -332,15 +332,7 @@ describe("every read route is the gateway's own", () => {
       fs.writeFileSync(process.env.P2_03_SWEEP_OUT, `${JSON.stringify({ routes: gets.length, statuses, differing: differ.length, answered }, null, 1)}\n`);
     }
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
-    // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
-    // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
-    // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
-    // #189: and the ten reference-list reads; #194: and the five sales title-chain and inventory-item reads; #203: and the
-    // six tenant reads; #204: and the six platform-catalogue reads; #205: and the eight Cash & Bank reads; #214: and the
-    // four HRM people reads; #221: and the five company-settings reads; #222: and the ten invoice reads;
-    // #233: and eleven more settings reads, seven of them the utility portal's.
-    // ADR-060: and every read the six lanes have moved since (./moved-routes).
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5 - 10 - 11 - movedReadPaths().length);
+    expect(gets).toEqual(["/health"]);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });
