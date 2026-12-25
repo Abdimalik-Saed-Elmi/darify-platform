@@ -1068,11 +1068,15 @@ export async function recordOwnerInvoicePayment(input: {
 
   const paidAt = input.paidAt ?? new Date();
   const amount = roundMoney(input.amount);
+  // Decided once, before anything is written: for the refusal and for the answer.
+  const balanceGiven =
+    input.source !== "OWNER_BALANCE" ||
+    (await ownersWithBalanceGiven(input.companyId, [invoice.ownerId], input.scope)).has(invoice.ownerId);
 
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      // The payment, its invoice balance and the Cash & Bank credit commit together.
-      const paymentId = await withCashAndBankTransaction(async (tx) => {
+      // The payment, its invoice balance and the Cash & Bank credit commit together; the answer is read before they do.
+      const payment = await withCashAndBankTransaction(async (tx) => {
         const fresh = await tx.ownerInvoice.findUniqueOrThrow({
           where: { id: invoice.id },
           select: { balance: true, status: true },
@@ -1090,9 +1094,7 @@ export async function recordOwnerInvoicePayment(input: {
           invoiceBalance: fresh.balance,
           source: input.source,
           ownerBalance,
-          ownerBalanceWithheld:
-            input.source === "OWNER_BALANCE" &&
-            !(await ownersWithBalanceGiven(input.companyId, [invoice.ownerId], input.scope, tx)).has(invoice.ownerId),
+          ownerBalanceWithheld: !balanceGiven,
           formatMoney: fmt,
         });
         if (!check.ok) throw new OwnerInvoiceError(check.error);
@@ -1178,9 +1180,9 @@ export async function recordOwnerInvoicePayment(input: {
         });
 
         await recomputeOwnerInvoice(tx, invoice.id);
-        return payment.id;
+        return getOwnerInvoicePayment(input.companyId, payment.id, {}, tx);
       });
-      return getOwnerInvoicePayment(input.companyId, paymentId);
+      return balanceGiven ? payment : { ...payment, ownerBalanceAfter: null };
     } catch (err) {
       if (isUniqueViolation(err, "receiptNumber")) continue;
       throw err;
@@ -1193,8 +1195,9 @@ export async function getOwnerInvoicePayment(
   companyId: string,
   paymentId: string,
   where: Prisma.OwnerInvoicePaymentWhereInput = {},
+  db: Prisma.TransactionClient = prisma,
 ) {
-  const payment = await prisma.ownerInvoicePayment.findFirst({
+  const payment = await db.ownerInvoicePayment.findFirst({
     where: { id: paymentId, companyId, ...where },
     select: ownerInvoicePaymentSelect,
   });
@@ -1232,8 +1235,12 @@ export async function cancelOwnerInvoicePayment(input: {
   if (!payment) throw new OwnerInvoiceError("Owner invoice payment not found", 404);
   assertInScope(input.scope, payment.ownerInvoice.lines.map((l) => l.buildingId));
   if (payment.isCancelled) throw new OwnerInvoiceError("Payment is already cancelled", 409);
+  // Decided before anything is written, as when a payment is recorded; so is the answer read before the commit.
+  const balanceGiven =
+    payment.source !== OwnerInvoicePaymentSource.OWNER_BALANCE ||
+    (await ownersWithBalanceGiven(input.companyId, [payment.ownerId], input.scope)).has(payment.ownerId);
 
-  await withCashAndBankTransaction(async (tx) => {
+  const cancelled = await withCashAndBankTransaction(async (tx) => {
     await assertBooksOpenFor(tx, input.companyId, payment.paidAt, "This payment");
     const updated = await tx.ownerInvoicePayment.updateMany({
       where: { id: payment.id, isCancelled: false },
@@ -1280,9 +1287,9 @@ export async function cancelOwnerInvoicePayment(input: {
     });
 
     await recomputeOwnerInvoice(tx, payment.ownerInvoiceId);
+    return getOwnerInvoicePayment(input.companyId, payment.id, {}, tx);
   });
-
-  return getOwnerInvoicePayment(input.companyId, payment.id);
+  return balanceGiven ? cancelled : { ...cancelled, ownerBalanceAfter: null };
 }
 
 // ------------------------------------------------------------------ owner profile totals

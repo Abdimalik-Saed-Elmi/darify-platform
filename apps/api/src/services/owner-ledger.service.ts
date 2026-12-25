@@ -65,26 +65,29 @@ export async function getOwnerBalance(
 /**
  * Of these Owners, the ones whose ledger balance is given to the asker (the owner's rule, 25 December 2026). An
  * administrator (`buildingIds` null) is given every one. A manager is given an Owner's balance only when every Unit the
- * Owner holds or held is in his Buildings, and so is the Unit of every entry of the Owner's ledger: the ledger is one for
- * all the Owner's Units. A Unit with no Building is outside them; an entry with no Unit (a payout, a top-up, an Owner
- * Invoice paid from the balance) does not count. A new Owner, with no Unit and no entry, has nothing outside them: his
+ * Owner holds or held is in his Buildings, and so is the Unit of every entry of the Owner's ledger and every line of the
+ * Owner's Owner Invoices: the ledger is one for all the Owner's Units. A Unit with no Building is outside them; an entry
+ * with no Unit (a payout, a top-up, an Owner Invoice paid from the balance) does not count. An Ownership taken off the
+ * record is not read: what was billed for its Unit is, by the invoice's line. A new Owner, with no Unit and no entry, has nothing outside them: his
  * balance is given, and is 0. A manager with no Building is given none.
  */
 export async function ownersWithBalanceGiven(
   companyId: string,
   ownerIds: string[],
   buildingIds: string[] | null,
-  db: Prisma.TransactionClient = prisma,
 ): Promise<Set<string>> {
   if (!buildingIds) return new Set(ownerIds);
   if (!buildingIds.length || !ownerIds.length) return new Set();
-  const outside: Prisma.UnitWhereInput = { OR: [{ buildingId: null }, { buildingId: { notIn: buildingIds } }] };
-  const where = { companyId, ownerId: { in: ownerIds }, isDeleted: false };
-  const [ownerships, entries] = await Promise.all([
-    db.ownership.findMany({ where: { ...where, unit: outside }, select: { ownerId: true }, distinct: ["ownerId"] }),
-    db.ownerLedgerTransaction.findMany({ where: { ...where, unitId: { not: null }, unit: outside }, select: { ownerId: true }, distinct: ["ownerId"] }),
+  // Of a Unit, or of an Owner Invoice's line.
+  const outside = { OR: [{ buildingId: null }, { buildingId: { notIn: buildingIds } }] };
+  const where = { companyId, ownerId: { in: ownerIds } };
+  // Grouped by the database: one row an Owner, however many Units, entries and invoices there are.
+  const [ownerships, entries, invoices] = await Promise.all([
+    prisma.ownership.groupBy({ by: ["ownerId"], where: { ...where, isDeleted: false, unit: outside } }),
+    prisma.ownerLedgerTransaction.groupBy({ by: ["ownerId"], where: { ...where, isDeleted: false, unitId: { not: null }, unit: outside } }),
+    prisma.ownerInvoice.groupBy({ by: ["ownerId"], where: { ...where, lines: { some: outside } } }),
   ]);
-  const withheld = new Set([...ownerships, ...entries].map((r) => r.ownerId));
+  const withheld = new Set([...ownerships, ...entries, ...invoices].map((r) => r.ownerId));
   return new Set(ownerIds.filter((id) => !withheld.has(id)));
 }
 

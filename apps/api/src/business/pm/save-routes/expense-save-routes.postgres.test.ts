@@ -1180,6 +1180,30 @@ const also = [
     },
   },
   {
+    title: "an Owner's ledger balance after an Ownership is taken off the record: withheld from a manager while an Owner Invoice has a line outside his Buildings; and a list decides each Owner on its own",
+    async run(app: SaveRouteApp) {
+      const { getOwnerBalance } = await import("@/services/owner-ledger.service");
+      // A Unit in BAKARA, billed on an Owner Invoice of its own that is paid from the balance: an entry with no Unit.
+      const { id: september } = await nimcoOwnsInBakara(app);
+      await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${september}/payments`, { amount: 5, source: "OWNER_BALANCE" }), 201);
+      await ok(app.request(ADMIN, "POST", `/admin/owners/${FARTUN.id}/top-up`, { amount: 30, accountId: CASH.bank }), 201);
+      await ok(app.request(ADMIN, "DELETE", `/admin/ownerships/${hexId(0x1a01)}`));
+      const [nimco, fartun] = [await getOwnerBalance(NIMCO.id, C), await getOwnerBalance(FARTUN.id, C)];
+      const line = (building: string) => app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = ${building} WHERE owner_invoice_id = '${september}'`);
+      /** NIMCO and FARTUN in one list. */
+      const list = async (who: Actor) => {
+        const owners = (await ok(app.request(who, "GET", `/${mountOf(who)}/financial/owner-payments`))).body!.data as unknown as { id: string; balance: number | null }[];
+        return [NIMCO.id, FARTUN.id].map((id) => owners.find((o) => o.id === id)!.balance);
+      };
+      const seen: Record<string, unknown> = { outside: await list(MANAGER), admin: await list(ADMIN) };
+      await line("NULL");
+      seen["no Building"] = await list(MANAGER);
+      await line(`'${HODAN}'`);
+      seen.his = await list(MANAGER);
+      expect(seen).toEqual({ outside: [null, fartun], admin: [nimco, fartun], "no Building": [null, fartun], his: [nimco, fartun] });
+    },
+  },
+  {
     title: "an Owner Invoice paid from the Owner's balance by a manager: he may pay as much as before, and is told the balance only when every Unit of the Owner is in his Buildings",
     async run(app: SaveRouteApp) {
       const { getOwnerBalance } = await import("@/services/owner-ledger.service");

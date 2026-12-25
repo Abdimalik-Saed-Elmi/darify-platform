@@ -358,8 +358,7 @@ export const recordOwnerInvoicePaymentHandler = async (req: Request, res: Respon
       { receiptNumber: payment.receiptNumber, amount: payment.amount, source: payment.source },
       `Owner invoice payment ${payment.receiptNumber} on ${payment.ownerInvoice.invoiceNumber}`,
     );
-    const [data] = await ownerInvoicePaymentsForScope(companyId, scopeOf(req), [payment]);
-    return res.status(201).json({ success: true, data, message: "Payment recorded" });
+    return res.status(201).json({ success: true, data: payment, message: "Payment recorded" });
   } catch (error) {
     return fail(res, error, "Failed to record owner invoice payment");
   }
@@ -451,8 +450,7 @@ export const cancelOwnerInvoicePaymentHandler = async (req: Request, res: Respon
       { isCancelled: true, cancelReason: body.reason },
       `Cancelled owner invoice payment ${payment.receiptNumber}: ${body.reason}`,
     );
-    const [data] = await ownerInvoicePaymentsForScope(companyId, scopeOf(req), [payment]);
-    return res.status(200).json({ success: true, data, message: "Payment cancelled" });
+    return res.status(200).json({ success: true, data: payment, message: "Payment cancelled" });
   } catch (error) {
     return fail(res, error, "Failed to cancel owner invoice payment");
   }
