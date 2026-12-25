@@ -58,7 +58,7 @@ type OwnerFinancialsData = {
     rentCollectedYTD: number;
     outstanding: number;
     lastPaymentAt: string | null;
-    /** Set on a unit the owner no longer owns, listed for its rent of this year. */
+    /** Set on a unit the owner no longer owns, or that was deleted, listed for its rent of this year. */
     formerUnit?: true;
   }>;
   totals: {
@@ -263,8 +263,8 @@ export default function PropertyOwnerDashboardPage() {
           <CardHeader>
             <CardTitle className="text-lg">Rent receivables</CardTitle>
             <CardDescription>
-              YTD collected rent on your units, outstanding lease balances, and overdue schedules
-              company-wide in your ownership scope.
+              Rent credited to you this year, before fees, and what is outstanding and overdue on the
+              units you own now.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

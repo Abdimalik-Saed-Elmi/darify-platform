@@ -13,7 +13,7 @@ import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import { day, proveReadRoutes, type Actor, type SaveRouteApp } from "@/test-support/pg-save-routes";
 import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
-import { ADMIN, C, CASH, D_OWNER, HODAN, LEASE, LUUL, NIMCO, PAYMENT, REQUEST, TENANT, UNIT, made, seed } from "@/test-support/reports-and-portals-seed";
+import { ADMIN, BAKARA, C, CASH, D_OWNER, HODAN, LEASE, LUUL, NIMCO, PAYMENT, REQUEST, TENANT, UNIT, made, seed } from "@/test-support/reports-and-portals-seed";
 
 /** An Owner's login of the Company that owns no Unit. */
 const HODO: Actor = { id: hexId(0xa202), name: "Hodo", role: "PROPERTY_OWNER", companyId: C, email: "hodo@example.test" };
@@ -187,6 +187,53 @@ const rentOfTheYear = [
       const payment = await prisma.financialPayment.findUniqueOrThrow({ where: { id: PAYMENT.h1Oct } });
       await prisma.$transaction((tx) => refundPaymentInBooks(tx, { companyId: C, payment, refundAmount: 100, notes: "A quarter given back", cashDescription: "Refund" }));
       expect(await rentOf(app, NIMCO)).toEqual({ total: 450.5, h1: 450.5, ledger: [450.5, 450.5] });
+    },
+  },
+  {
+    title: "rent this year (g): a cancelled Payment, and one refunded whole, are not in it",
+    async run(app: SaveRouteApp) {
+      const prisma = (await import("@/lib/prisma")).default;
+      const { cancelPaymentInBooks, refundPaymentInBooks } = await import("@/services/financial/rent-postings.service");
+      const paid = (id: string) => prisma.financialPayment.findUniqueOrThrow({ where: { id } });
+      const [october, november] = [await paid(PAYMENT.h1Oct), await paid(PAYMENT.h1Nov)];
+      await prisma.$transaction((tx) => refundPaymentInBooks(tx, { companyId: C, payment: october, refundAmount: 400, notes: "All given back", cashDescription: "Refund" }));
+      expect(await rentOf(app, NIMCO)).toEqual({ total: 150.5, h1: 150.5, ledger: [150.5, 150.5] });
+      await prisma.$transaction((tx) => cancelPaymentInBooks(tx, { companyId: C, payment: november, reason: "Typed twice" }));
+      expect(await rentOf(app, NIMCO)).toEqual({ total: 0, h1: 0, ledger: [0, 0] });
+    },
+  },
+  {
+    title: "rent this year (h): a Unit taken off the record while the Owner holds it is a former Unit, with its rent of this year only",
+    async run(app: SaveRouteApp) {
+      const { overdueCount } = (await cardOf(app, NIMCO)).totals;
+      await app.raw.$executeRawUnsafe(`UPDATE unit SET is_deleted = true WHERE id = '${UNIT.h1}'`);
+      const { perUnit, totals } = await cardOf(app, NIMCO);
+      expect(perUnit).toEqual([expect.objectContaining({ unitId: UNIT.h1, formerUnit: true, activeLeaseId: null, rentCollectedYTD: 550.5, outstanding: 0 })]);
+      expect(totals).toEqual({ rentYTD: 550.5, outstanding: 0, overdueCount });
+      await app.raw.$executeRawUnsafe(`UPDATE financial_payment SET paid_at = '2025-12-31' WHERE unit_id = '${UNIT.h1}'`);
+      expect((await cardOf(app, NIMCO)).perUnit).toEqual([]);
+    },
+  },
+  {
+    title: "rent this year (i): the day a Payment was paid decides, not the day it was recorded; and only the entries of a rent Payment count",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`UPDATE owner_ledger_transaction SET created_at = '2025-12-30' WHERE reference_id = '${PAYMENT.h1Oct}'`);
+      expect(await rentOf(app, NIMCO)).toEqual({ total: 550.5, h1: 550.5, ledger: [550.5, 550.5] });
+      await app.raw.$executeRawUnsafe(`UPDATE owner_ledger_transaction SET reference_type = 'SOMETHING_ELSE' WHERE reference_id = '${PAYMENT.h1Oct}'`);
+      expect((await cardOf(app, NIMCO)).totals.rentYTD).toBe(150.5);
+    },
+  },
+  {
+    title: "the Units of the card: those owned now, then the former ones, each by Building and Unit number",
+    async run(app: SaveRouteApp) {
+      const at = { company_id: C, updated_at: day("2026-11-20") };
+      for (const [n, building, number] of [[1, HODAN, "H10"], [2, HODAN, "H9"], [3, BAKARA, "Z1"]] as const) {
+        const id = hexId(0x1c00 + n);
+        await app.insert("unit", { id, building_id: building, unit_number: number, floor_number: 1, status: "AVAILABLE", ...at });
+        await app.insert("ownership", { id, unit_id: id, owner_id: LUUL.id, person_id: LUUL.id, start_date: day("2026-01-01"), is_active: true, occupancy_type: "VACANT", ...at });
+      }
+      await changedHandsInJune(app);
+      expect((await cardOf(app, LUUL)).perUnit.map((u) => (u as unknown as { unitNumber: string }).unitNumber)).toEqual(["B1", "Z1", "H9", "H10", "H1"]);
     },
   },
 ];

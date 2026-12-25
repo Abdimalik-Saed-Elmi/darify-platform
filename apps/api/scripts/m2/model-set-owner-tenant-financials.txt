@@ -7,7 +7,8 @@
 #   PropertyOwnerInvoiceController (OwnerInvoice -> OwnerInvoiceLine -> Unit; OwnerInvoicePayment ->
 #     Account, PaymentMethod, User; getOwnerBalance: OwnerLedgerTransaction; PmBuildingAttachment),
 #   getOwnerPortalPdfContext (Company, CompanyPdfSettings, UtilityCompany),
-#   property-owner-financials.service (Ownership -> Unit; Lease; FinancialPayment; Invoice; RentSchedule),
+#   property-owner-financials.service (Ownership -> Unit; Lease; OwnerLedgerTransaction -> FinancialPayment;
+#     Invoice; RentSchedule),
 #   manager-financials -> dashboard-financials.service (StaffAssignment scope; Invoice, RentSchedule,
 #     Expense, FinancialPayment, UtilityCompany, UtilityBill, UtilityCharge).
 # UtilityCustomer and UtilityBill hold 0 rows in the source (lane 47's measurement); they are here so
