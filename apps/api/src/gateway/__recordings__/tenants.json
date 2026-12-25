@@ -1,5 +1,5 @@
 {
-  "$comment": "Written by tenants-handover.test.ts with P2_RECORD_TENANTS=1 at the pinned ref (the last commit with the twelve tenant writes and their six reads on Express). Raw answers of the legacy app served directly, the rows each scenario left, and what the fake object store was asked to keep; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key in a recorded body is the FAKE client returning whole rows for a `select` - not the app's answer; the real omission (no password, no hash, in the login's 201) is proven on PostgreSQL by src/business/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts.",
+  "$comment": "Written by tenants-handover.test.ts with P2_RECORD_TENANTS=1 at the pinned ref (the last commit with the twelve tenant writes and their six reads on Express). Raw answers of the legacy app served directly, the rows each scenario left, and what the fake object store was asked to keep; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key in a recorded body is the FAKE client returning whole rows for a `select` - not the app's answer; the real omission (no password, no hash, in the login's 201) is proven on PostgreSQL by src/business/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts. The manager's answer with pm suspended (403 MODULE_DISABLED) is not Express's: the manager mount has the admin mount's gate since the routes moved.",
   "scenarios": [
     {
       "name": "admin list 200, allowed Origin",
@@ -11967,14 +11967,14 @@
       "stored": []
     },
     {
-      "name": "manager create 201, pm suspended (no gate on the manager mount)",
+      "name": "manager create 403 MODULE_DISABLED, pm suspended",
       "request": {
         "method": "POST",
         "path": "/api/v1/manager/tenants"
       },
       "answer": {
-        "status": 201,
-        "statusMessage": "Created",
+        "status": 403,
+        "statusMessage": "Forbidden",
         "headers": [
           [
             "Content-Security-Policy",
@@ -12058,11 +12058,11 @@
           ],
           [
             "Content-Length",
-            "273"
+            "119"
           ],
           [
             "ETag",
-            "W/\"111-XnSIX8TCsfd/iWczKI6hZD0Q5Xk\""
+            "W/\"77-gugi2YaJzRs0gHCjGhmQUSx/v1I\""
           ],
           [
             "Date",
@@ -12073,7 +12073,7 @@
             "close"
           ]
         ],
-        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjAwLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjAwLjAwMFoiLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJkaXNwbGF5TmFtZSI6Ik1hbmFnZXIgUE0gT2ZmIiwiaWQiOiJpZDAwMzAiLCJ1c2VyIjpudWxsfSwibWVzc2FnZSI6IlRlbmFudCBjcmVhdGVkIHN1Y2Nlc3NmdWxseSJ9"
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJUaGlzIG5lZWRzIHRoZSBQcm9wZXJ0eSBNYW5hZ2VtZW50IG1vZHVsZS4iLCJjb2RlIjoiTU9EVUxFX0RJU0FCTEVEIiwibGF5ZXIiOjEsIm1vZHVsZSI6InBtIn0="
       },
       "rows": {
         "tenant": [
@@ -12160,32 +12160,9 @@
             "contactEmail": null,
             "nationalId": null,
             "updatedAt": "2026-11-02T00:00:00.000Z"
-          },
-          {
-            "isActive": true,
-            "isDeleted": false,
-            "createdAt": "2026-10-01T00:01:00.000Z",
-            "updatedAt": "2026-10-01T00:01:00.000Z",
-            "companyId": "665f0000000000000000c001",
-            "displayName": "Manager PM Off",
-            "id": "id0030",
-            "personId": "id0031"
           }
         ],
-        "person": [
-          {
-            "kind": "INDIVIDUAL",
-            "isCompanySelf": false,
-            "emailNeedsReview": false,
-            "isDeleted": false,
-            "createdAt": "2026-10-01T00:01:02.000Z",
-            "updatedAt": "2026-10-01T00:01:02.000Z",
-            "companyId": "665f0000000000000000c001",
-            "origin": "RECORDED",
-            "name": "Manager PM Off",
-            "id": "id0031"
-          }
-        ],
+        "person": [],
         "user": [
           {
             "isActive": true,
@@ -12306,38 +12283,7 @@
             "updatedAt": "2026-11-02T00:00:00.000Z"
           }
         ],
-        "auditLog": [
-          {
-            "timestamp": "2026-10-01T00:01:05.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-10-01T00:01:04.000Z",
-            "updatedAt": "2026-10-01T00:01:04.000Z",
-            "action": "CREATE",
-            "entityType": "TENANT",
-            "entityId": "id0030",
-            "newData": {
-              "isActive": true,
-              "isDeleted": false,
-              "createdAt": "2026-10-01T00:01:00.000Z",
-              "updatedAt": "2026-10-01T00:01:00.000Z",
-              "companyId": "665f0000000000000000c001",
-              "displayName": "Manager PM Off",
-              "id": "id0030",
-              "user": null
-            },
-            "description": "Created operational tenant record id0030",
-            "ipAddress": "127.0.0.1",
-            "userId": "665f0000000000000000a004",
-            "userName": "Hassan",
-            "userEmail": "manager@x.test",
-            "userRole": "MANAGER",
-            "companyId": "665f0000000000000000c001",
-            "metadata": {
-              "module": "admin-tenants"
-            },
-            "id": "id0032"
-          }
-        ],
+        "auditLog": [],
         "lease": [
           {
             "paymentFrequency": "MONTHLY",

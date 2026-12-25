@@ -166,8 +166,8 @@ export const requirePmForWrites = (mount: string): PmWriteGate =>
  *   the invoice's business. `GET /waafipay/availability` is a read and is untouched.
  *
  * WHERE THE GATE IS PUT ON (ADR-060): the binders of the routes, src/routes/nest/binders/; each names its
- * mount here. The gates of /financial are on BOTH mounts, the admin's and the manager's, as one router of
- * theirs was mounted on both; every other gate is on the admin mount only.
+ * mount here. Each stands on BOTH mounts, the admin's and the manager's, wherever the manager has the route:
+ * a manager meets the same gate as the administrator.
  * ============================================================================================ */
 
 /** Property Management's mounts: every write below them needs the Company to hold pm. */

@@ -1,5 +1,5 @@
 {
-  "$comment": "Written by maintenance-handover.test.ts with P2_RECORD_MAINTENANCE=1 at the pinned ref (the last commit with the five maintenance-request registrations on Express). Raw answers of the legacy app served directly; Date masked; bodies base64.",
+  "$comment": "Written by maintenance-handover.test.ts with P2_RECORD_MAINTENANCE=1 at the pinned ref (the last commit with the five maintenance-request registrations on Express). Raw answers of the legacy app served directly; Date masked; bodies base64. The manager's two answers with pm suspended (403 MODULE_DISABLED) are not Express's: the manager mount has the admin mount's gate since the routes moved.",
   "scenarios": [
     {
       "name": "admin GET company list 200, allowed Origin",
@@ -18676,14 +18676,14 @@
       }
     },
     {
-      "name": "manager POST company 201 with pm suspended: no gate on the manager mount",
+      "name": "manager POST company 403 pm suspended",
       "request": {
         "method": "POST",
         "path": "/api/v1/manager/maintenance-requests"
       },
       "answer": {
-        "status": 201,
-        "statusMessage": "Created",
+        "status": 403,
+        "statusMessage": "Forbidden",
         "headers": [
           [
             "Content-Security-Policy",
@@ -18767,11 +18767,11 @@
           ],
           [
             "Content-Length",
-            "960"
+            "119"
           ],
           [
             "ETag",
-            "W/\"3c0-cczLN0EjltJ/bOT8efdkMrZfPOA\""
+            "W/\"77-gugi2YaJzRs0gHCjGhmQUSx/v1I\""
           ],
           [
             "Date",
@@ -18782,7 +18782,7 @@
             "close"
           ]
         ],
-        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7InN0YXR1cyI6Ik9QRU4iLCJyZXBvcnRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNy4wMDBaIiwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNi4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNi4wMDBaIiwidGl0bGUiOiJTdGlsbCBhbGxvd2VkIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImJ1aWxkaW5nSWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGIwMDEiLCJyZXBvcnRlZEJ5SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGEwMDQiLCJpZCI6ImlkMDAzNCIsImJ1aWxkaW5nIjp7ImJ1aWxkaW5nS2luZCI6Ik1JWEVEX1VTRSIsImFtZW5pdGllcyI6W10sImlzSGVhZE9mZmljZSI6ZmFsc2UsImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjI4LjAwMFoiLCJpZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYjAwMSIsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsIm5hbWUiOiJIb2RhbiBUb3dlcnMifSwicmVwb3J0ZWRCeSI6eyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwidHdvRmFjdG9yRW5hYmxlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6MTYuMDAwWiIsInV0aWxpdHlDb21wYW55SWRzIjpbXSwiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGEwMDQiLCJlbWFpbCI6Im1hbmFnZXJAeC50ZXN0IiwibmFtZSI6Ikhhc3NhbiIsInJvbGUiOiJNQU5BR0VSIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwicGFzc3dvcmQiOiJ4In0sImFzc2lnbmVkVG8iOm51bGwsInVuaXQiOm51bGx9LCJtZXNzYWdlIjoiTWFpbnRlbmFuY2UgcmVxdWVzdCBjcmVhdGVkIHN1Y2Nlc3NmdWxseSJ9"
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJUaGlzIG5lZWRzIHRoZSBQcm9wZXJ0eSBNYW5hZ2VtZW50IG1vZHVsZS4iLCJjb2RlIjoiTU9EVUxFX0RJU0FCTEVEIiwibGF5ZXIiOjEsIm1vZHVsZSI6InBtIn0="
       },
       "rows": {
         "maintenanceRequests": [
@@ -18875,82 +18875,9 @@
             "reportedById": "665f0000000000000000a001",
             "title": "Door lock",
             "updatedAt": "2026-11-05T10:00:00.000Z"
-          },
-          {
-            "status": "OPEN",
-            "reportedAt": "2026-10-01T00:01:17.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-10-01T00:01:16.000Z",
-            "updatedAt": "2026-10-01T00:01:16.000Z",
-            "title": "Still allowed",
-            "description": null,
-            "companyId": "665f0000000000000000c001",
-            "buildingId": "665f0000000000000000b001",
-            "reportedById": "665f0000000000000000a004",
-            "id": "id0034"
           }
         ],
-        "auditLogs": [
-          {
-            "timestamp": "2026-10-01T00:01:20.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-10-01T00:01:19.000Z",
-            "updatedAt": "2026-10-01T00:01:19.000Z",
-            "action": "CREATE",
-            "entityType": "MAINTENANCE_REQUEST",
-            "entityId": "id0034",
-            "newData": {
-              "status": "OPEN",
-              "reportedAt": "2026-10-01T00:01:17.000Z",
-              "isDeleted": false,
-              "createdAt": "2026-10-01T00:01:16.000Z",
-              "updatedAt": "2026-10-01T00:01:16.000Z",
-              "title": "Still allowed",
-              "description": null,
-              "companyId": "665f0000000000000000c001",
-              "buildingId": "665f0000000000000000b001",
-              "reportedById": "665f0000000000000000a004",
-              "id": "id0034",
-              "building": {
-                "buildingKind": "MIXED_USE",
-                "amenities": [],
-                "isHeadOffice": false,
-                "isActive": true,
-                "isDeleted": false,
-                "createdAt": "2026-10-01T00:00:28.000Z",
-                "id": "665f0000000000000000b001",
-                "companyId": "665f0000000000000000c001",
-                "name": "Hodan Towers"
-              },
-              "reportedBy": {
-                "isActive": true,
-                "isDeleted": false,
-                "twoFactorEnabled": false,
-                "createdAt": "2026-10-01T00:00:16.000Z",
-                "utilityCompanyIds": [],
-                "id": "665f0000000000000000a004",
-                "email": "manager@x.test",
-                "name": "Hassan",
-                "role": "MANAGER",
-                "companyId": "665f0000000000000000c001",
-                "password": "x"
-              },
-              "assignedTo": null,
-              "unit": null
-            },
-            "description": "Created maintenance request: Still allowed",
-            "ipAddress": "127.0.0.1",
-            "userId": "665f0000000000000000a004",
-            "userName": "Hassan",
-            "userEmail": "manager@x.test",
-            "userRole": "MANAGER",
-            "companyId": "665f0000000000000000c001",
-            "metadata": {
-              "buildingId": "665f0000000000000000b001"
-            },
-            "id": "id0035"
-          }
-        ],
+        "auditLogs": [],
         "companySettings": [
           {
             "maintenanceAlertsEnabled": true,
@@ -21619,14 +21546,14 @@
       }
     },
     {
-      "name": "manager POST building 201 with pm suspended",
+      "name": "manager POST building 403 pm suspended",
       "request": {
         "method": "POST",
         "path": "/api/v1/manager/buildings/665f0000000000000000b001/maintenance-requests"
       },
       "answer": {
-        "status": 201,
-        "statusMessage": "Created",
+        "status": 403,
+        "statusMessage": "Forbidden",
         "headers": [
           [
             "Content-Security-Policy",
@@ -21710,11 +21637,11 @@
           ],
           [
             "Content-Length",
-            "699"
+            "119"
           ],
           [
             "ETag",
-            "W/\"2bb-b95AIy7xx/4inEAjpRgKT96qum4\""
+            "W/\"77-gugi2YaJzRs0gHCjGhmQUSx/v1I\""
           ],
           [
             "Date",
@@ -21725,7 +21652,7 @@
             "close"
           ]
         ],
-        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7InN0YXR1cyI6Ik9QRU4iLCJyZXBvcnRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNy4wMDBaIiwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNi4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNi4wMDBaIiwidGl0bGUiOiJTdGFpcnMgYWdhaW4iLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiYnVpbGRpbmdJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYjAwMSIsInJlcG9ydGVkQnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYTAwNCIsImlkIjoiaWQwMDM0IiwicmVwb3J0ZWRCeSI6eyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwidHdvRmFjdG9yRW5hYmxlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6MTYuMDAwWiIsInV0aWxpdHlDb21wYW55SWRzIjpbXSwiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGEwMDQiLCJlbWFpbCI6Im1hbmFnZXJAeC50ZXN0IiwibmFtZSI6Ikhhc3NhbiIsInJvbGUiOiJNQU5BR0VSIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwicGFzc3dvcmQiOiJ4In0sInVuaXQiOm51bGx9LCJtZXNzYWdlIjoiTWFpbnRlbmFuY2UgcmVxdWVzdCBjcmVhdGVkIHN1Y2Nlc3NmdWxseSJ9"
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJUaGlzIG5lZWRzIHRoZSBQcm9wZXJ0eSBNYW5hZ2VtZW50IG1vZHVsZS4iLCJjb2RlIjoiTU9EVUxFX0RJU0FCTEVEIiwibGF5ZXIiOjEsIm1vZHVsZSI6InBtIn0="
       },
       "rows": {
         "maintenanceRequests": [
@@ -21818,70 +21745,9 @@
             "reportedById": "665f0000000000000000a001",
             "title": "Door lock",
             "updatedAt": "2026-11-05T10:00:00.000Z"
-          },
-          {
-            "status": "OPEN",
-            "reportedAt": "2026-10-01T00:01:17.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-10-01T00:01:16.000Z",
-            "updatedAt": "2026-10-01T00:01:16.000Z",
-            "title": "Stairs again",
-            "description": null,
-            "companyId": "665f0000000000000000c001",
-            "buildingId": "665f0000000000000000b001",
-            "reportedById": "665f0000000000000000a004",
-            "id": "id0034"
           }
         ],
-        "auditLogs": [
-          {
-            "timestamp": "2026-10-01T00:01:20.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-10-01T00:01:19.000Z",
-            "updatedAt": "2026-10-01T00:01:19.000Z",
-            "action": "CREATE",
-            "entityType": "MAINTENANCE_REQUEST",
-            "entityId": "id0034",
-            "newData": {
-              "status": "OPEN",
-              "reportedAt": "2026-10-01T00:01:17.000Z",
-              "isDeleted": false,
-              "createdAt": "2026-10-01T00:01:16.000Z",
-              "updatedAt": "2026-10-01T00:01:16.000Z",
-              "title": "Stairs again",
-              "description": null,
-              "companyId": "665f0000000000000000c001",
-              "buildingId": "665f0000000000000000b001",
-              "reportedById": "665f0000000000000000a004",
-              "id": "id0034",
-              "reportedBy": {
-                "isActive": true,
-                "isDeleted": false,
-                "twoFactorEnabled": false,
-                "createdAt": "2026-10-01T00:00:16.000Z",
-                "utilityCompanyIds": [],
-                "id": "665f0000000000000000a004",
-                "email": "manager@x.test",
-                "name": "Hassan",
-                "role": "MANAGER",
-                "companyId": "665f0000000000000000c001",
-                "password": "x"
-              },
-              "unit": null
-            },
-            "description": "Created maintenance request: Stairs again",
-            "ipAddress": "127.0.0.1",
-            "userId": "665f0000000000000000a004",
-            "userName": "Hassan",
-            "userEmail": "manager@x.test",
-            "userRole": "MANAGER",
-            "companyId": "665f0000000000000000c001",
-            "metadata": {
-              "buildingId": "665f0000000000000000b001"
-            },
-            "id": "id0035"
-          }
-        ],
+        "auditLogs": [],
         "companySettings": [
           {
             "maintenanceAlertsEnabled": true,

@@ -20,7 +20,7 @@ export const unitOwnerWriteHandlers: UnitOwnerWriteHandlers = {
  * PM'S UNIT OWNER WRITES MODULE (issue #207, P3 M05): PUT /units/:unitId/assignment and /units/:unitId/fee-settings,
  * POST /units/:unitId/owners/bootstrap and /owners/:ownerId/ownerships/bulk, and (ADR-060) the reads GET
  * /units/:unitId/assignment, /units/:unitId/fee-settings and /unit-assignments, on both mounts. The module registers the
- * routes and nothing in front of them: the guard chains (each mount's, and the admin mount's two pm write gates) are
+ * routes and nothing in front of them: the guard chains (each mount's, then the two pm write gates) are
  * the composition root's, exactly as the Express router files - not the controllers - owned them.
  */
 @Module({})

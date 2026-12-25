@@ -234,7 +234,7 @@ const SCENARIOS: Scenario[] = [
   { name: "admin POST company 500, the audit write fails after the row", actor: "admin", method: "POST", path: AC, json: { buildingId: B1, title: "Half written" }, faultOn: "auditLog" },
   { name: "manager POST company 201, his building", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Hall light" } },
   { name: "manager POST company 403, not his building (after the building is read)", actor: "manager", method: "POST", path: MC, json: { buildingId: B2, title: "Refused" } },
-  { name: "manager POST company 201 with pm suspended: no gate on the manager mount", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Still allowed" }, pm: "suspended" },
+  { name: "manager POST company 403 pm suspended", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Refused" }, pm: "suspended" },
   // ---- POST a Building's request
   { name: "admin POST building 201", actor: "admin", method: "POST", path: AB(B1), json: { title: "Roof", description: "   ", priority: "URGENT" } },
   { name: "admin POST branch 201", actor: "admin", method: "POST", path: ABR(B2), json: { title: "Gate", unitId: U2 } },
@@ -244,7 +244,7 @@ const SCENARIOS: Scenario[] = [
   { name: "admin POST branch 403 pm suspended", actor: "admin", method: "POST", path: ABR(B1), json: { title: "Refused" }, pm: "suspended" },
   { name: "manager POST building 201", actor: "manager", method: "POST", path: MB(B1), json: { title: "Stairs" } },
   { name: "manager POST building 403 before the building is read", actor: "manager", method: "POST", path: MB(B2), json: { title: 5 } },
-  { name: "manager POST building 201 with pm suspended", actor: "manager", method: "POST", path: MB(B1), json: { title: "Stairs again" }, pm: "suspended" },
+  { name: "manager POST building 403 pm suspended", actor: "manager", method: "POST", path: MB(B1), json: { title: "Refused" }, pm: "suspended" },
   // ---- PUT
   { name: "admin PUT company 200, assign a staff member and start", actor: "admin", method: "PUT", path: `${AC}/${R1}`, json: { status: "IN_PROGRESS", assignedToId: users.staff.id } },
   { name: "admin PUT company 200, clear unit and assignee", actor: "admin", method: "PUT", path: `${AC}/${R5}`, json: { unitId: null, assignedToId: null, description: "Fixed" } },
@@ -444,13 +444,13 @@ describe("#163: every maintenance-request route through the gateway answers its 
     expect(body("admin POST company 500, the audit write fails after the row")).toEqual({ success: false, error: "Failed to create maintenance request" });
     expect(requestsAfter("admin POST company 500, the audit write fails after the row").map((r) => r.title)).toContain("Half written");
     expect(body("manager POST company 403, not his building (after the building is read)").code).toBe("BUILDING_ACCESS_DENIED");
-    expect(status("manager POST company 201 with pm suspended: no gate on the manager mount")).toBe(201);
+    expect(body("manager POST company 403 pm suspended")).toEqual(body("admin POST company 403 pm suspended"));
     expect(body("admin POST building 201").data).toMatchObject({ title: "Roof", description: null, priority: "URGENT", buildingId: B1 });
     expect(status("admin POST branch 201")).toBe(201);
     expect(body("admin POST building 404 before the body is read")).toEqual({ success: false, error: "Building not found" });
     expect(body("admin POST branch 403 pm suspended").code).toBe("MODULE_DISABLED");
     expect(body("manager POST building 403 before the building is read").code).toBe("BUILDING_ACCESS_DENIED");
-    expect(status("manager POST building 201 with pm suspended")).toBe(201);
+    expect(body("manager POST building 403 pm suspended")).toEqual(body("admin POST building 403 pm suspended"));
     expect(requestsAfter("admin PUT company 200, assign a staff member and start").find((r) => r.id === R1)).toMatchObject({ status: "IN_PROGRESS", assignedToId: users.staff.id });
     expect(requestsAfter("admin PUT company 200, clear unit and assignee").find((r) => r.id === R5)).toMatchObject({ unitId: null, assignedToId: null, description: "Fixed" });
     expect(body("admin PUT company 400, an assignee of another company")).toEqual({ success: false, error: "Assignee must be a user in your company." });

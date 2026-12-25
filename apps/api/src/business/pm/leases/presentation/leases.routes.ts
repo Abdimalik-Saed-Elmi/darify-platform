@@ -4,13 +4,13 @@
  *
  *   /admin/units/:unitId/leases      the admin mount's guards, then requirePmForWrites("/units/:unitId/leases")
  *   /admin/tenants/:tenantId/leases  the admin mount's guards, then requirePmForWrites("/tenants/:tenantId/leases")
- *   /manager/... (both)              the manager mount's guards (requireManagerScope included), no gate
+ *   /manager/... (both)              the manager mount's guards (requireManagerScope included), then the same gates
  *
- * and (src/routes/nest/binders/reservations.ts) the same guards in front of /lease-tenants/:leaseTenantId, whose admin gate is
+ * and (src/routes/nest/binders/reservations.ts) the same guards in front of /lease-tenants/:leaseTenantId, whose gate is
  * requirePmForWrites("/lease-tenants").
  *
  * and (src/routes/nest/binders/leases.ts) the same guards in front of /leases and /rent-schedules/:scheduleId, each behind the
- * gate of the admin mount it came through.
+ * gate of the mount it came through.
  *
  * (LeaseUnderUnit.Routes.ts, LeaseUnderTenant.Routes.ts, LeaseTenant.Routes.ts, Lease.Routes.ts, LeaseDocuments.Routes.ts and
  * RentSchedule.Routes.ts.)

@@ -4,10 +4,10 @@
  * chain in front of exactly these paths, so a path cannot be served without its guards by being spelt twice:
  *
  *   /admin/maintenance-requests                         the admin mount's guards, then requirePmForWrites
- *   /manager/maintenance-requests                       the manager mount's guards (no pm gate)
+ *   /manager/maintenance-requests                       the manager mount's guards, then requirePmForWrites
  *   /admin/buildings/:buildingId/maintenance-requests   the admin mount's guards, then requirePmForWrites
  *   /admin/branches/:branchId/maintenance-requests      the same (the legacy alias)
- *   /manager/buildings/:buildingId/maintenance-requests the manager mount's guards (no pm gate)
+ *   /manager/buildings/:buildingId/maintenance-requests the manager mount's guards, then requirePmForWrites
  *
  * (src/routes/admin/index.ts and src/routes/manager/Manager.Routes.ts, before #163.)
  */

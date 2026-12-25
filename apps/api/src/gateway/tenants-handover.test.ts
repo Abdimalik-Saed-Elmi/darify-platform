@@ -231,7 +231,7 @@ const SCENARIOS: Scenario[] = [
   { name: "create 400, nothing to identify", actor: "admin", method: "POST", path: A, json: { occupation: "Teacher" } },
   { name: "create 403 MODULE_DISABLED, pm suspended", actor: "admin", method: "POST", path: A, json: { displayName: "Never" }, pmSuspended: true },
   { name: "manager create 201", actor: "manager", method: "POST", path: M, json: { displayName: "Manager Created" } },
-  { name: "manager create 201, pm suspended (no gate on the manager mount)", actor: "manager", method: "POST", path: M, json: { displayName: "Manager PM Off" }, pmSuspended: true },
+  { name: "manager create 403 MODULE_DISABLED, pm suspended", actor: "manager", method: "POST", path: M, json: { displayName: "Never" }, pmSuspended: true },
   // ---- POST /tenants/import
   { name: "import 200, one row linking a login, one refused", actor: "admin", method: "POST", path: `${A}/import`, json: { tenants: [{ displayName: "Imported One", userId: users.free.id }, { displayName: "Imported Two" }, { displayName: "Imported Refused", userId: users.owner.id }] } },
   { name: "manager import 200", actor: "manager", method: "POST", path: `${M}/import`, json: { tenants: [{ displayName: "Manager Imported" }] } },
@@ -418,7 +418,7 @@ describe("#203: every tenant route through the gateway answers its Express recor
     expect(status("create 400, nothing to identify")).toBe(400);
     expect(body("create 403 MODULE_DISABLED, pm suspended").code).toBe("MODULE_DISABLED");
     expect(status("manager create 201")).toBe(201);
-    expect(status("manager create 201, pm suspended (no gate on the manager mount)")).toBe(201);
+    expect(body("manager create 403 MODULE_DISABLED, pm suspended")).toEqual(body("create 403 MODULE_DISABLED, pm suspended"));
     // import
     expect(body("import 200, one row linking a login, one refused").data).toMatchObject({ created: 2, failed: 1 });
     expect(rowsAfter("import 200, one row linking a login, one refused").tenant.find((t) => t.displayName === "Imported One")?.userId).toBe(users.free.id);
