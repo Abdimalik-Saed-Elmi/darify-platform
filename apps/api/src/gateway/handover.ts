@@ -11,6 +11,8 @@ export type LegacyErrorHandler = (err: unknown, req: IncomingMessage, res: Serve
 export interface Handover {
   modules: Array<Type<unknown> | DynamicModule>;
   errorHandler: LegacyErrorHandler;
+  /** What answers every request no route took (src/platform/last-step.ts). With it the handler underneath is asked nothing. */
+  lastStep?: (req: IncomingMessage, res: ServerResponse) => void;
 }
 
 /**

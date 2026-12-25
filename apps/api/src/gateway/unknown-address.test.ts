@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
  * second half holds: one served address of each mount still refuses a caller who is not signed in.
  *
  * Nothing here signs in. A guard in front of an unknown address would answer 401, so a 404 says that none is left.
- * /settings is not listed: its Express router serves no route, and still refuses in front of its unknown addresses.
  */
 vi.hoisted(() => {
   process.env.JWT_SECRET_KEY ||= "unknown-address-test-secret-at-least-32-chars";
@@ -36,7 +35,7 @@ const header = (a: RawAnswer, name: string) => a.headers.find(([k]) => k.toLower
 /** Every header but the two that follow from the body, which holds the address asked for. */
 const besideTheBody = (a: RawAnswer) => a.headers.filter(([k]) => !["content-length", "etag"].includes(k.toLowerCase()));
 
-const MOUNTS = ["auth", "global", "admin", "admin/sales", "admin/financial/payments/one/two", "manager", "manager/financial/payments/one/two", "tenant", "property-owner", "utility"];
+const MOUNTS = ["auth", "settings", "settings/password", "global", "admin", "admin/sales", "admin/financial/payments/one/two", "manager", "manager/financial/payments/one/two", "tenant", "property-owner", "utility"];
 
 describe("an address no route serves", () => {
   it.each(MOUNTS)("/api/v1/%s: the app's own 404, its body and its headers, whoever asks", async (mount) => {
@@ -55,7 +54,7 @@ describe("an address no route serves", () => {
     }
   });
 
-  it.each(["global/plans", "admin/buildings", "admin/sales/listings", "admin/financial/payments", "manager/buildings", "tenant/invoices", "property-owner/units", "utility/bills"])(
+  it.each(["admin/settings/email", "global/plans", "admin/buildings", "admin/sales/listings", "admin/financial/payments", "manager/buildings", "tenant/invoices", "property-owner/units", "utility/bills"])(
     "/api/v1/%s, which is served, still refuses a caller who is not signed in",
     async (route) => {
       const a = await ask(arms.after, "GET", `/api/v1/${route}`, { origin: ORIGIN });

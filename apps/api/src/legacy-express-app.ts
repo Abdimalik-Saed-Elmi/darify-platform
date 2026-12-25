@@ -1,11 +1,11 @@
 import "./utils/process-zone"; // first: the process zone never decides a day (Brief 15 A, R10-G1)
 import express from "express";
-import settingsRoutes from "./routes/settings/settings.Routes";
 import fileUploadErrorHandler from "./middlewares/fileUploadErrorHandler";
-import { registerHandover, type LegacyErrorHandler } from "./gateway/handover";
+import { registerHandover, type Handover, type LegacyErrorHandler } from "./gateway/handover";
 import { PortedRoutesModule } from "./routes/nest/ported-routes";
 import { createGlobalErrorHandler } from "./gateway/error-handler";
 import { createRequestFront } from "./platform/request-front";
+import { createLastStep } from "./platform/last-step";
 
 /*
  * THE LEGACY EXPRESS APP, BUILT WITHOUT LISTENING (P2-03, the gateway shell).
@@ -13,11 +13,10 @@ import { createRequestFront } from "./platform/request-front";
  * A test or a harness can build the very app production serves with it, without starting a server,
  * installing the process-wide catch or connecting Redis: src/index.ts does those. The middleware in
  * front of everything is built by src/platform/request-front.ts, the error handler by
- * src/gateway/error-handler.ts; what is left here is /health, the settings mount and the 404.
+ * src/gateway/error-handler.ts; what is left here is /health and the 404.
  *
- * The app is served through the NestJS gateway (src/gateway/create-gateway.ts), which mounts it as
- * its fallback: every request Nest does not route itself - today, every request - reaches this app
- * exactly as it reached it when it was the http.Server's own handler.
+ * NOTHING REACHES IT ANY MORE. The NestJS gateway (src/gateway/create-gateway.ts) still has it underneath as its fallback, but
+ * the last step handed over below (src/platform/last-step.ts) answers /health and every address no route serves before it.
  *
  * `whitelist` is returned as well because src/index.ts hands it to socket.io.
  */
@@ -47,9 +46,8 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
   // Public webhooks (no auth)
   // ADR-060: Hormuud's and both WaafiPay webhooks are served by NestJS (src/routes/nest/binders/hormuud-webhook.ts, waafipay-webhooks.ts), behind the middleware above.
 
-  // ADR-060: every other mount (/auth, /global, /admin, /manager, /tenant, /property-owner, /utility) is served by NestJS, each route
-  // behind its mount's guards (src/routes/nest). An address under them that no route serves falls to the 404 below.
-  app.use("/api/v1/settings", settingsRoutes);
+  // ADR-060: every mount (/auth, /settings, /global, /admin, /manager, /tenant, /property-owner, /utility) is served by NestJS, each
+  // route behind its mount's guards (src/routes/nest). An address under them that no route serves is answered 404.
 
   // 404 handler - ensure CORS headers are set
   app.use("*", (req, res) => {
@@ -69,12 +67,12 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
   const globalErrorHandler = createGlobalErrorHandler(whitelist);
   app.use(globalErrorHandler);
 
-  // #103: hand the routes NestJS now serves, and this error handler, to the gateway (src/gateway/handover.ts).
+  // #103: hand the routes NestJS now serves, this error handler and the last step to the gateway (src/gateway/handover.ts).
   registerHandover(app, {
     modules: [PortedRoutesModule.register({ front })],
     errorHandler: globalErrorHandler as unknown as LegacyErrorHandler,
+    lastStep: createLastStep({ front, whitelist, errorHandler: globalErrorHandler }) as unknown as Handover["lastStep"],
   });
-
 
   return { app, whitelist: whitelist as string[] };
 }

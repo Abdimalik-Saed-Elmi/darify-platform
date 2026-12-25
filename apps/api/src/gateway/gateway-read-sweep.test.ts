@@ -46,7 +46,7 @@ vi.mock("@/middlewares/auth", async (importActual) => {
 });
 vi.mock("express-rate-limit", async (importActual) => {
   const actual = await importActual<typeof import("express-rate-limit")>();
-  // The route-level limiters (src/lib/route-limiters.ts, settings.Routes.ts) are module singletons that BOTH arms share, so a count kept
+  // The route-level limiters (src/lib/route-limiters.ts) are module singletons that BOTH arms share, so a count kept
   // per IP would give the second arm one request fewer `RateLimit-Remaining`. Keyed by the arm's own
   // listening port as well, each arm counts only its own requests - the request itself is unchanged.
   const raised = ((opts: Record<string, unknown>) =>

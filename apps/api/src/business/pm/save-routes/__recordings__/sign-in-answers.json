@@ -7102,7 +7102,7 @@
       }
     },
     "POST /settings/reset-password | asked with GET, nobody signed in": {
-      "status": "401 Unauthorized",
+      "status": "404 Not Found",
       "headers": [
         "...",
         "Vary: Origin",
@@ -7113,15 +7113,14 @@
         "RateLimit-Remaining: 99",
         "RateLimit-Reset: 900",
         "Content-Type: application/json; charset=utf-8",
-        "Content-Length: 79",
-        "ETag: W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\"",
+        "Content-Length: 68",
+        "ETag: W/\"44-7WGsMU33lMXNJxmBYUmh6a6L+8Q\"",
         "Date: <masked>",
         "Connection: close"
       ],
       "body": {
-        "success": false,
-        "error": "Access denied. No token provided.",
-        "code": "NO_TOKEN"
+        "error": "Route not found",
+        "path": "/api/v1/settings/reset-password"
       }
     },
     "POST /settings/reset-password | a trailing slash, nobody signed in": {
@@ -8392,7 +8391,7 @@
       }
     },
     "POST /settings/password/confirm | asked with GET, nobody signed in": {
-      "status": "401 Unauthorized",
+      "status": "404 Not Found",
       "headers": [
         "...",
         "Vary: Origin",
@@ -8403,15 +8402,14 @@
         "RateLimit-Remaining: 99",
         "RateLimit-Reset: 900",
         "Content-Type: application/json; charset=utf-8",
-        "Content-Length: 79",
-        "ETag: W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\"",
+        "Content-Length: 70",
+        "ETag: W/\"46-odl/8YXNlQy6zHktau8ejjS1ixc\"",
         "Date: <masked>",
         "Connection: close"
       ],
       "body": {
-        "success": false,
-        "error": "Access denied. No token provided.",
-        "code": "NO_TOKEN"
+        "error": "Route not found",
+        "path": "/api/v1/settings/password/confirm"
       }
     },
     "POST /settings/password/confirm | a trailing slash": {
@@ -8520,7 +8518,7 @@
       }
     },
     "GET /settings/no-such-page | nobody signed in": {
-      "status": "401 Unauthorized",
+      "status": "404 Not Found",
       "headers": [
         "...",
         "Vary: Origin",
@@ -8531,15 +8529,14 @@
         "RateLimit-Remaining: 99",
         "RateLimit-Reset: 900",
         "Content-Type: application/json; charset=utf-8",
-        "Content-Length: 79",
-        "ETag: W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\"",
+        "Content-Length: 66",
+        "ETag: W/\"42-QqSGxbbXNg9h2nuc/ohANcyfXTM\"",
         "Date: <masked>",
         "Connection: close"
       ],
       "body": {
-        "success": false,
-        "error": "Access denied. No token provided.",
-        "code": "NO_TOKEN"
+        "error": "Route not found",
+        "path": "/api/v1/settings/no-such-page"
       }
     },
     "GET /settings/no-such-page | signed in": {
@@ -8565,7 +8562,7 @@
       }
     },
     "GET /settings/no-such-page | the mount itself, nobody signed in": {
-      "status": "401 Unauthorized",
+      "status": "404 Not Found",
       "headers": [
         "...",
         "Vary: Origin",
@@ -8576,15 +8573,14 @@
         "RateLimit-Remaining: 99",
         "RateLimit-Reset: 900",
         "Content-Type: application/json; charset=utf-8",
-        "Content-Length: 79",
-        "ETag: W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\"",
+        "Content-Length: 53",
+        "ETag: W/\"35-OEnRq4qTa/DG3H0ZR56z1S78cdA\"",
         "Date: <masked>",
         "Connection: close"
       ],
       "body": {
-        "success": false,
-        "error": "Access denied. No token provided.",
-        "code": "NO_TOKEN"
+        "error": "Route not found",
+        "path": "/api/v1/settings"
       }
     },
     "GET /auth/no-such-page | nobody signed in": {
