@@ -7,16 +7,14 @@ One page, at most 60 lines. Replace old text; do not add history. The plan is AD
 Move every route to NestJS and PostgreSQL and delete the old Express app. Four working days, 24 to 27 December 2026, and one
 spare day. Go-live comes after and has no date yet. Docker and deployment files are prepared in another session, not here.
 
-## Done (25 December, 03:30)
+## Done (25 December, 07:15)
 
-- 685 of the 686 routes are moved and merged (`apps/api/scripts/m2/route-inventory.json`): every lane is done. One route
-  is left on Express, `POST /settings/password/confirm`; it moves last, by the orchestrator's word.
-- The Express routers that serve no route are removed (#394); an address that nothing serves answers the app's 404 at once.
+- All 686 routes are served by NestJS on PostgreSQL and merged; the route inventory shows none on Express.
+- Express routers removed (#394); request front in `src/platform/request-front.ts` (#396); unknown addresses answer 404 at once.
 
 ## Next
 
-- Move the last route; then delete the Express app (its front goes to a file of its own first) and keep the scanner socket.
-- The page check, the `docker compose up` proof (with the other session's files) and the handover list.
+- Take the Express app itself out (in work, branch `express-out/app`); then the `docker compose up` proof and the handover list.
 
 ## Decided by the owner on 24 December
 
@@ -58,3 +56,5 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 - Old one-off scripts name deleted routers; PDF pictures come only from DigitalOcean storage. Five end-date columns of
   Associations and title links were not measured on MongoDB. One-time codes live in the server process's memory.
 - The scheduled jobs are not started: `src/index.ts` leaves `startAutomationScheduler()` commented out. Owner's decision.
+- Page check on a copy of the harness (the merged one stops the website's own reads): 316 of 352 pages pass. Manager pages
+  ask `/manager/...` addresses that never existed; `/auth/profile` is limited per address, and the website is one address.
