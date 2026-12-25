@@ -83,8 +83,8 @@ async function startServer() {
       logger.info(
         `Health check: ${chalk.underline.cyan(`http://localhost:${PORT}/health`)}`,
       );
-      // console.log("");
-      // startAutomationScheduler();
+      // Starts the scheduled jobs only when AUTOMATION_ENABLED is true (the settings: src/services/jobs/scheduler.ts).
+      startAutomationScheduler();
     });
   } catch (error) {
     logger.error("Failed to start server:", error);
