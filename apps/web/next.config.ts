@@ -40,15 +40,6 @@ function findWorkspaceRoot(start: string): string {
 const turbopackRoot = findWorkspaceRoot(path.resolve(process.cwd()));
 
 const nextConfig: NextConfig = {
-  // #region agent log
-  ...(process.env.NODE_ENV === 'development'
-    ? (() => {
-        fetch('http://127.0.0.1:7918/ingest/93c5907d-7703-4ed9-a754-d7cb0f77bfb9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'9faade'},body:JSON.stringify({sessionId:'9faade',runId:'pre-fix',hypothesisId:'H1',location:'frontend/next.config.ts:6',message:'Next config loaded (dev)',data:{nodeEnv:process.env.NODE_ENV,allowedDevOrigins:['172.20.10.2']},timestamp:Date.now()})}).catch(()=>{});
-        return {};
-      })()
-    : {}),
-  // #endregion agent log
-
   /* config options here */
   // Opt-in only, and off unless SKIP_TS_BUILD_CHECK=1 is set for that one command: the in-build
   // TypeScript pass is 9.7 of this build's ~18 minutes, which puts the build out of reach of a

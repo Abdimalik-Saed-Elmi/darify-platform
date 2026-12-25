@@ -1674,16 +1674,15 @@ const OWNER_INVOICE_READS: ReadRouteCase[] = [
 
 /**
  * The module gate, on every save: the Company with its Property Management suspended is refused by the gate itself on
- * every route of a PM mount. Where the Express mount has no such gate (/accounting, and /expenses on the manager's mount)
- * that Company is answered as another Company is.
+ * every route of a PM mount, its manager as its admin. /accounting has no such gate, so there that Company is answered as
+ * another Company is.
  */
-const PM_GATED = { admin: /^\S+ \/(expenses|financial\/(invoices|owner-invoices))(\/|$)/, manager: /^\S+ \/financial\/(invoices|owner-invoices)(\/|$)/ };
+const PM_GATED = /^\S+ \/(expenses|financial\/(invoices|owner-invoices))(\/|$)/;
 const ungated = (c: SaveRouteCase, foreign: string) => (c.strangers && foreign in c.strangers ? c.strangers[foreign] : ([404, "Expense not found"] as [number, string]));
 const asked = cases.map((c) => ({
   ...c,
   strangers: {
-    ...(PM_GATED.admin.test(c.route) ? {} : { [NO_PM_ADMIN]: ungated(c, FOREIGN_ADMIN) }),
-    ...(PM_GATED.manager.test(c.route) ? {} : { [NO_PM_MANAGER]: ungated(c, FOREIGN_MANAGER) }),
+    ...(PM_GATED.test(c.route) ? {} : { [NO_PM_ADMIN]: ungated(c, FOREIGN_ADMIN), [NO_PM_MANAGER]: ungated(c, FOREIGN_MANAGER) }),
     ...c.strangers,
   },
 }));

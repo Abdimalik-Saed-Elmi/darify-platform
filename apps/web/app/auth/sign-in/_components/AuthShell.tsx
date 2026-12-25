@@ -13,7 +13,13 @@ import {
   Wrench,
 } from "lucide-react";
 import { MotionConfig, motion } from "framer-motion";
+import { useInBrowser } from "@/hooks/use-in-browser";
 import { cn } from "@/lib/utils";
+
+/** The year on the reader's clock (useInBrowser says why not the server's). */
+function ThisYear() {
+  return useInBrowser() ? <>{new Date().getFullYear()}</> : null;
+}
 
 const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
   {
@@ -237,7 +243,7 @@ function BrandPanel() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-3.5 text-[color:var(--brand-mint)]" />
           <p className="text-[11px] text-[color:var(--ink-on-rail)]">
-            © {new Date().getFullYear()} Darify
+            © <ThisYear /> Darify
           </p>
         </div>
       </motion.div>
@@ -329,7 +335,7 @@ export function AuthShell({ children, className, client }: AuthShellProps) {
               {children}
               {ours ? (
                 <p className="text-center text-[10px] text-[color:var(--ink-on-rail)] lg:hidden">
-                  © {new Date().getFullYear()} Darify · Secure property platform
+                  © <ThisYear /> Darify · Secure property platform
                 </p>
               ) : null}
             </div>

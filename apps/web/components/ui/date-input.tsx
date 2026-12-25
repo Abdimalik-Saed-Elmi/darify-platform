@@ -5,6 +5,7 @@ import { format, isValid, parse } from "date-fns";
 import { CalendarDays, X } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useInBrowser } from "@/hooks/use-in-browser";
 import { cn } from "@/lib/utils";
 
 /** The change a native date input would report: `e.target.value` is "YYYY-MM-DD" ("" when cleared). */
@@ -60,6 +61,8 @@ export const DateInput = React.forwardRef<HTMLButtonElement, DateInputProps>(fun
   ref,
 ) {
   const [open, setOpen] = React.useState(false);
+  // A field that starts at "today" may start at another day on the server.
+  const inBrowser = useInBrowser();
   const [inner, setInner] = React.useState<string>(defaultValue ?? "");
   const controlled = value !== undefined;
   const selected = toDay(controlled ? value : inner);
@@ -102,7 +105,7 @@ export const DateInput = React.forwardRef<HTMLButtonElement, DateInputProps>(fun
             )}
           >
             <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className={cn("truncate tabular-nums", !selected && "text-slate-400")}>{selected ? format(selected, "d MMM yyyy") : placeholder}</span>
+            <span className={cn("truncate tabular-nums", !selected && "text-slate-400")}>{selected ? (inBrowser ? format(selected, "d MMM yyyy") : "\u00a0") : placeholder}</span>
           </button>
         </PopoverTrigger>
         {canClear ? (

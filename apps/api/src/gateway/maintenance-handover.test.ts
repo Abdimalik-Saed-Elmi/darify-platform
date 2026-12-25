@@ -9,23 +9,24 @@ import jwt from "jsonwebtoken";
  * EXPRESS ANSWERED, RAW BYTES.
  *
  *   /admin/maintenance-requests                       requirePmForWrites, MaintenanceCompany.Routes.ts
- *   /manager/maintenance-requests                     (no pm gate), the same router
+ *   /manager/maintenance-requests                     requirePmForWrites, the same router
  *   /admin/buildings/:buildingId/maintenance-requests requirePmForWrites, BuildingMaintenance.Routes.ts
  *   /admin/branches/:branchId/maintenance-requests    requirePmForWrites, the same router (the legacy alias)
- *   /manager/buildings/:buildingId/maintenance-requests (no pm gate), the same router
+ *   /manager/buildings/:buildingId/maintenance-requests requirePmForWrites, the same router
  *
  * The shape of facilities-rest-handover.test.ts (#104). The reference is a RECORDING (ADR-057):
  * `__recordings__/maintenance.json` was written by THIS file at the pinned ref - the last commit with these
  * registrations on Express - from the legacy app served directly, after checking that the gateway's
  * fall-through answered the same bytes. The Express
- * app is gone, so it is never taken again.
+ * app is gone, so it is never taken again. Two answers in it are not Express's: a manager's POST while pm is suspended,
+ * to the company and to a Building, is refused as the admin's is.
  *
  * The gateway's answer to every scenario must equal its recording: status, status message,
  * every raw header IN WIRE ORDER (only `Date` masked) and the body byte for byte - and leave the same rows, audit
  * rows included. It holds what the write comparator cannot: every READ (the lists, the single reads, and the
  * costs read with its PR #16 ruling - a cancelled Expense is not a cost), the ids in a body (a Unit of another
- * Building, an assignee of another Company, a real assignee), the pm write gate on each admin mount and its
- * absence on the manager mount, the manager scope, the undecodable :param on each mount, HEAD, a preflight and
+ * Building, an assignee of another Company, a real assignee), the pm write gate on each admin mount and on the
+ * manager mount, the manager scope, the undecodable :param on each mount, HEAD, a preflight and
  * the shared rate limiter's 429. Date is frozen; a real JWT is minted per actor, so the REAL authenticate runs.
  */
 const h = vi.hoisted(() => {
@@ -234,7 +235,7 @@ const SCENARIOS: Scenario[] = [
   { name: "admin POST company 500, the audit write fails after the row", actor: "admin", method: "POST", path: AC, json: { buildingId: B1, title: "Half written" }, faultOn: "auditLog" },
   { name: "manager POST company 201, his building", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Hall light" } },
   { name: "manager POST company 403, not his building (after the building is read)", actor: "manager", method: "POST", path: MC, json: { buildingId: B2, title: "Refused" } },
-  { name: "manager POST company 201 with pm suspended: no gate on the manager mount", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Still allowed" }, pm: "suspended" },
+  { name: "manager POST company 403 pm suspended", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Refused" }, pm: "suspended" },
   // ---- POST a Building's request
   { name: "admin POST building 201", actor: "admin", method: "POST", path: AB(B1), json: { title: "Roof", description: "   ", priority: "URGENT" } },
   { name: "admin POST branch 201", actor: "admin", method: "POST", path: ABR(B2), json: { title: "Gate", unitId: U2 } },
@@ -244,7 +245,7 @@ const SCENARIOS: Scenario[] = [
   { name: "admin POST branch 403 pm suspended", actor: "admin", method: "POST", path: ABR(B1), json: { title: "Refused" }, pm: "suspended" },
   { name: "manager POST building 201", actor: "manager", method: "POST", path: MB(B1), json: { title: "Stairs" } },
   { name: "manager POST building 403 before the building is read", actor: "manager", method: "POST", path: MB(B2), json: { title: 5 } },
-  { name: "manager POST building 201 with pm suspended", actor: "manager", method: "POST", path: MB(B1), json: { title: "Stairs again" }, pm: "suspended" },
+  { name: "manager POST building 403 pm suspended", actor: "manager", method: "POST", path: MB(B1), json: { title: "Refused" }, pm: "suspended" },
   // ---- PUT
   { name: "admin PUT company 200, assign a staff member and start", actor: "admin", method: "PUT", path: `${AC}/${R1}`, json: { status: "IN_PROGRESS", assignedToId: users.staff.id } },
   { name: "admin PUT company 200, clear unit and assignee", actor: "admin", method: "PUT", path: `${AC}/${R5}`, json: { unitId: null, assignedToId: null, description: "Fixed" } },
@@ -444,13 +445,13 @@ describe("#163: every maintenance-request route through the gateway answers its 
     expect(body("admin POST company 500, the audit write fails after the row")).toEqual({ success: false, error: "Failed to create maintenance request" });
     expect(requestsAfter("admin POST company 500, the audit write fails after the row").map((r) => r.title)).toContain("Half written");
     expect(body("manager POST company 403, not his building (after the building is read)").code).toBe("BUILDING_ACCESS_DENIED");
-    expect(status("manager POST company 201 with pm suspended: no gate on the manager mount")).toBe(201);
+    expect(body("manager POST company 403 pm suspended")).toEqual(body("admin POST company 403 pm suspended"));
     expect(body("admin POST building 201").data).toMatchObject({ title: "Roof", description: null, priority: "URGENT", buildingId: B1 });
     expect(status("admin POST branch 201")).toBe(201);
     expect(body("admin POST building 404 before the body is read")).toEqual({ success: false, error: "Building not found" });
     expect(body("admin POST branch 403 pm suspended").code).toBe("MODULE_DISABLED");
     expect(body("manager POST building 403 before the building is read").code).toBe("BUILDING_ACCESS_DENIED");
-    expect(status("manager POST building 201 with pm suspended")).toBe(201);
+    expect(body("manager POST building 403 pm suspended")).toEqual(body("admin POST building 403 pm suspended"));
     expect(requestsAfter("admin PUT company 200, assign a staff member and start").find((r) => r.id === R1)).toMatchObject({ status: "IN_PROGRESS", assignedToId: users.staff.id });
     expect(requestsAfter("admin PUT company 200, clear unit and assignee").find((r) => r.id === R5)).toMatchObject({ unitId: null, assignedToId: null, description: "Fixed" });
     expect(body("admin PUT company 400, an assignee of another company")).toEqual({ success: false, error: "Assignee must be a user in your company." });

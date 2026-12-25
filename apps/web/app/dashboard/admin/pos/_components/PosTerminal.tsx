@@ -24,6 +24,7 @@ import { apiFetch } from '@/lib/api-client'
 import { adminToast } from '@/lib/admin-toast'
 import { formatApiError } from '@/lib/format-api-error'
 import { invalidatePosRelatedCaches } from '@/lib/admin-query-invalidation'
+import { useInBrowser } from '@/hooks/use-in-browser'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -478,6 +479,7 @@ function RegisterBar({
   onClear: () => void
 }) {
   const now = useClock()
+  const inBrowser = useInBrowser()
   const today = useShopSales(`dateFrom=${encodeURIComponent(startOfToday())}&status=COMPLETED&take=500`)
   const sales = today.data?.sales ?? []
   const takings = sales.reduce((s, x) => s + x.grandTotal, 0)
@@ -493,8 +495,9 @@ function RegisterBar({
         <div className="leading-tight">
           <p className="text-sm font-semibold text-slate-900 dark:text-foreground">Shop register</p>
           <p className="text-[11px] tabular-nums text-slate-500">
-            {now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} ·{' '}
-            {now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+            {inBrowser
+              ? `${now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · ${now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+              : '\u00a0'}
           </p>
         </div>
       </div>

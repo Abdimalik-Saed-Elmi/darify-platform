@@ -16,7 +16,7 @@
  *     moving to him with its fee terms (#210; unit-handover.postgres.test.ts holds the handover in full).
  *
  * OVER HTTP, through the NestJS gateway and the binder's own chains (src/routes/nest/binders/ownership.ts):
- *   - the pm write gate on the admin assignment and fee-settings PUTs: 403 MODULE_DISABLED while pm is suspended;
+ *   - the pm write gate on the admin and manager assignment and fee-settings PUTs: 403 MODULE_DISABLED while pm is suspended;
  *   - three refusals the comparator excludes by name: owner-not-property-owner-400, owner-occupied-400, and
  *     manager-building-403 on the manager's bulk. Each refusal leaves every row of the tables it could write as it was;
  *   - one manager 2xx each of POST /ownerships, the bootstrap and the bulk, with its AuditLog rows read back.
@@ -298,14 +298,15 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     ["assignment", "assignment", 4, { clear: true }],
     ["fee-settings", "fee-settings", 2, { serviceFeeType: "FIXED", serviceFeeValue: 25.5 }],
   ] as const) {
-    it(`PUT /admin/units/:unitId/${name}: 403 MODULE_DISABLED with pm suspended, nothing written; the same request is 200 with pm active`, async () => {
+    for (const [mount, user] of [["admin", ADMIN_USER], ["manager", MGR]] as const) it(`PUT /${mount}/units/:unitId/${name}: 403 MODULE_DISABLED with pm suspended, nothing written; the same request is 200 with pm active`, async () => {
+      if (mount === "manager") await seedManager();
       await seedPm("suspended");
       const before = await everyRow();
-      const refused = await http(ADMIN_USER, "PUT", `/admin/units/${unit(n)}/${route}`, body);
+      const refused = await http(user, "PUT", `/${mount}/units/${unit(n)}/${route}`, body);
       expect(refused, JSON.stringify(refused.body)).toMatchObject({ statusCode: 403, body: { code: "MODULE_DISABLED" } });
       expect(await everyRow()).toEqual(before);
       await raw.$executeRawUnsafe(`UPDATE platform_entitlements SET status = 'active' WHERE company_id = $1`, C);
-      const allowed = await http(ADMIN_USER, "PUT", `/admin/units/${unit(n)}/${route}`, body);
+      const allowed = await http(user, "PUT", `/${mount}/units/${unit(n)}/${route}`, body);
       expect(allowed.statusCode, JSON.stringify(allowed.body)).toBe(200);
     });
   }

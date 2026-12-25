@@ -165,9 +165,10 @@ async function seed(app: SaveRouteApp) {
 
 /**
  * What the app keeps in its own process, put back after every restore: no token is revoked, and SELF has one code for a
- * new password waiting, none of its tries spent. The codes are dropped by reading the store a day on, when each has expired.
+ * new password waiting, none of its tries spent and none of its twenty password requests counted. The codes are dropped by reading the store a day on, when each has expired.
  */
 async function reset() {
+  (await import("@/lib/route-limiters")).passwordOtpLimiter.resetKey(`user:${SELF.id}`);
   const { tokenBlacklist } = await import("@/lib/token-blacklist");
   const { cleanupExpiredOTPs, createOTP } = await import("@/services/otpService");
   await tokenBlacklist.clear();

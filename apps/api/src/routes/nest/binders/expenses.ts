@@ -38,17 +38,19 @@ const paramTemplatesOf = (mount: Mount): string[] => [EXPENSE_CATEGORY_BY_ID_ROU
 
 /**
  * PM'S EXPENSES (ADR-060, lane 2). Expense.Routes.ts was mounted at /admin/expenses behind the admin mount's guards and
- * requirePmForWrites("/expenses"), and at /manager/expenses behind the manager mount's guards alone. Every :param is in the
- * router, after the gate, so an undecodable one met the gate too.
+ * requirePmForWrites("/expenses"), and at /manager/expenses behind the manager mount's guards; the same gate stands on both
+ * now. Every :param is in the router, after the gate, so an undecodable one meets the gate too.
  */
 export const expensesBinder: AreaBinder = {
   area: "lane 2: pm's expenses",
   modules: () => [ExpensesModule.register()],
   bind(ctx) {
-    const admin = ctx.legacyChain([...ctx.adminChain, requirePmForWrites("/expenses") as express.RequestHandler]);
+    const pmExpenses = requirePmForWrites("/expenses") as express.RequestHandler;
+    const admin = ctx.legacyChain([...ctx.adminChain, pmExpenses]);
+    const manager = ctx.legacyChain([...ctx.managerChain, pmExpenses]);
     ctx.gateway.use(undecodableParamOf(admin, paramTemplatesOf("admin")));
-    ctx.gateway.use(undecodableParamOf(ctx.chains.manager, paramTemplatesOf("manager")));
+    ctx.gateway.use(undecodableParamOf(manager, paramTemplatesOf("manager")));
     ctx.consumer.apply(admin).forRoutes(...routesOf("admin"));
-    ctx.consumer.apply(ctx.chains.manager).forRoutes(...routesOf("manager"));
+    ctx.consumer.apply(manager).forRoutes(...routesOf("manager"));
   },
 };

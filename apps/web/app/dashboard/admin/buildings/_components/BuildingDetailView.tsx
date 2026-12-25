@@ -25,6 +25,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DocumentPreviewDialog } from "@/app/dashboard/global/(pages)/companies/_components/DocumentPreviewDialog";
+import { usePortal } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
 import {
@@ -236,6 +237,7 @@ type Props = {
 };
 
 export function BuildingDetailView({ building }: Props) {
+  const isAdmin = usePortal().kind === "admin";
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [docOpen, setDocOpen] = useState(false);
@@ -390,18 +392,23 @@ export function BuildingDetailView({ building }: Props) {
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Button size="sm" variant="outline" className="border-slate-200" asChild>
-              <Link href={`/dashboard/admin/branch/${building.id}/report`}>
-                <BarChart3 className="mr-1.5 h-4 w-4" />
-                Report
-              </Link>
-            </Button>
-            <Button size="sm" variant="outline" className="border-slate-200" asChild>
-              <Link href={`/dashboard/admin/branch/${building.id}/users`}>
-                <Users className="mr-1.5 h-4 w-4" />
-                Team
-              </Link>
-            </Button>
+            {/* A manager has neither page: the Building's report and its staff logins are the administrator's. */}
+            {isAdmin && (
+              <>
+                <Button size="sm" variant="outline" className="border-slate-200" asChild>
+                  <Link href={`/dashboard/admin/branch/${building.id}/report`}>
+                    <BarChart3 className="mr-1.5 h-4 w-4" />
+                    Report
+                  </Link>
+                </Button>
+                <Button size="sm" variant="outline" className="border-slate-200" asChild>
+                  <Link href={`/dashboard/admin/branch/${building.id}/users`}>
+                    <Users className="mr-1.5 h-4 w-4" />
+                    Team
+                  </Link>
+                </Button>
+              </>
+            )}
             <Button
               size="sm"
               className="bg-slate-900 hover:bg-slate-800"

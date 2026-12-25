@@ -29,9 +29,8 @@ type GuardedRequest = Request & { user?: MaintenanceActor & { companyId?: string
  * Phase 2 preserves Express behaviour, so each handler below is its Express handler transcribed: the same checks IN
  * THE SAME ORDER (the two routers differ - the company router parses the body before it reads anything, the building
  * router checks the scope and the Building first; recorded in src/gateway/maintenance-handover.test.ts), the same
- * bodies, and the same 500 for anything thrown. In front of each route the composition root runs the legacy chain
- * exactly as Express ran it (the legacy app's front middleware, the mount's guards, and on the admin mounts the pm
- * write gate), so each handler starts where its Express handler started.
+ * bodies, and the same 500 for anything thrown. In front of each route the composition root runs the legacy chain (the
+ * legacy app's front middleware, the mount's guards, then the pm write gate), so each handler starts where its Express handler started.
  */
 @Controller()
 export class MaintenanceController {

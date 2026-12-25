@@ -12,11 +12,12 @@
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
 import { createHash } from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
-import { booked, day, NOW, proveSaveRoutes, Upload, type Actor, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+import { booked, changesOf, day, NOW, proveSaveRoutes, Upload, type Actor, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc07); // Hamar Homes
 const D = hexId(0xd07); // another Company
@@ -28,11 +29,13 @@ const OTHER_MANAGER = staff(3, "Yusuf", "MANAGER", C); // of BAKARA
 const D_ADMIN = staff(4, "Farah", "ADMIN", D);
 const D_MANAGER = staff(5, "Liban", "MANAGER", D);
 const P_ADMIN = staff(9, "Idil", "ADMIN", P);
+const P_MANAGER = staff(10, "Warsame", "MANAGER", P);
 const OWNER = staff(6, "Nimco", "PROPERTY_OWNER", C);
 
 const HODAN = hexId(0xb01);
 const BAKARA = hexId(0xb02);
 const D_BUILDING = hexId(0xb03);
+const P_BUILDING = hexId(0xb04);
 const UNIT = { let: hexId(0x1001), let2: hexId(0x1002), vacant: hexId(0x1003), ended: hexId(0x1004), held: hexId(0x1005), bakara: hexId(0x1006), foreign: hexId(0x1007) };
 const TENANT = { amina: hexId(0x2001), bile: hexId(0x2002), cali: hexId(0x2003), hodo: hexId(0x2005), bakara: hexId(0x2006), foreign: hexId(0x2007), free: hexId(0x2008) };
 const personOf = (tenant: string) => tenant.replace(/2(...)$/, "3$1");
@@ -65,7 +68,7 @@ async function seed(app: SaveRouteApp) {
   raw = app.raw;
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
-  // P does not hold Property Management: its Entitlement is suspended, so the admin mount's pm write gate refuses its saves.
+  // P does not hold Property Management: its Entitlement is suspended, so the pm write gate refuses its saves, its manager's as its admin's.
   await add("company", { id: P, name: "Kaaraan Homes", email: `${P}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
   await add("company_settings", { id: P, company_id: P, ...at });
   await add("platform_entitlements", { id: P, company_id: P, capability: "pm", source: "plan", status: "suspended", starts_on: day("2026-01-01"), ...at });
@@ -75,10 +78,10 @@ async function seed(app: SaveRouteApp) {
     await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
     await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
   }
-  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, P_ADMIN, OWNER]) {
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, P_ADMIN, P_MANAGER, OWNER]) {
     await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
   }
-  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
+  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER], [P_BUILDING, P, "Kaaraan Court", P_MANAGER]] as const) {
     await add("building", { id, company_id: companyId, name, ...at });
     await add("staff_assignment", { id, company_id: companyId, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
   }
@@ -154,8 +157,9 @@ async function seed(app: SaveRouteApp) {
 }
 
 const NO_PM = "the admin of a Company whose Property Management is suspended";
-/** The pm write gate's own answer (src/platform/access/pm-write-gate.ts), on the admin mount; the manager mount has no gate. */
+/** The pm write gate's own answer (src/platform/access/pm-write-gate.ts), on both mounts. */
 const NO_PM_ADMIN = { who: NO_PM, actor: P_ADMIN, status: 403, error: "This needs the Property Management module." };
+const NO_PM_MANAGER = { ...NO_PM_ADMIN, who: "the manager of a Company whose Property Management is suspended", actor: P_MANAGER };
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const cases: SaveRouteCase[] = [
@@ -707,16 +711,47 @@ const reads: ReadRouteCase[] = [
   { route: "GET /leases/:leaseId/documents", asks: oneRecord("leaseId", LEASE.let, LEASE.foreign) },
 ];
 
+/** Every save the module gate stands in front of, below its mount: the route inventory (kept current by CI) under PM_GATED_MOUNTS. */
+const gatedSaves = async (mount: "admin" | "manager"): Promise<string[]> => {
+  // Loaded here, after the harness has set the database: the gate brings the database client with it.
+  const { PM_GATED_MOUNTS, under } = await import("@/platform/access/pm-write-gate");
+  const inventory = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../../scripts/m2/route-inventory.json"), "utf8")) as { nestServed: Array<{ route: string }> };
+  return inventory.nestServed
+    .map(({ route }) => route.split(` /api/v1/${mount}`))
+    .filter(([method, to]) => to !== undefined && method !== "GET" && PM_GATED_MOUNTS.some((m) => under(to, m)))
+    .map(([method, to]) => `${method} ${to}`)
+    .sort();
+};
+const also = [
+  {
+    title: "a Company without Property Management: every save its admin is refused by the module gate, its manager is refused with the same answer, and every table stays as it was",
+    async run(app: SaveRouteApp) {
+      const [admins, managers] = [await gatedSaves("admin"), await gatedSaves("manager")];
+      expect(managers.filter((route) => !admins.includes(route))).toEqual([]);
+      expect(managers.length).toBeGreaterThan(60);
+      const before = await app.rows();
+      for (const route of managers) {
+        const [method, to] = route.replace(/:\w+/g, hexId(0xfff)).split(" ");
+        const [admin, manager] = [await app.request(P_ADMIN, method, `/admin${to}`, {}), await app.request(P_MANAGER, method, `/manager${to}`, {})];
+        expect([manager.status, manager.body], route).toEqual([admin.status, admin.body]);
+        expect([manager.status, manager.body?.code, manager.body?.error], route).toEqual([403, "MODULE_DISABLED", NO_PM_ADMIN.error]);
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+];
+
 proveSaveRoutes({
   name: "leases",
   group: /^\w+ \/api\/v1\/(admin|manager)\/((leases|lease-tenants|rent-schedules|reservations)(\/|$)|units\/:unitId\/(leases|reservations)(\/|$)|persons\/:personId\/owner-login$)/,
   mounts: {
     admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Lease not found" }, NO_PM_ADMIN] },
-    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Lease not found" }, { who: "a manager of another Building", actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Lease not found" }, { who: "a manager of another Building", actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, NO_PM_MANAGER] },
   },
   seed,
   reset: layOutById,
   cases,
+  also,
   reads: { recording: path.join(__dirname, "__recordings__", "property-reads.json"), cases: reads },
   named: {},
 });

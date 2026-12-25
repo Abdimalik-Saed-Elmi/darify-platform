@@ -58,6 +58,8 @@ type OwnerFinancialsData = {
     rentCollectedYTD: number;
     outstanding: number;
     lastPaymentAt: string | null;
+    /** Set on a unit the owner no longer owns, or that was deleted, listed for its rent of this year. */
+    formerUnit?: true;
   }>;
   totals: {
     rentYTD: number;
@@ -256,13 +258,13 @@ export default function PropertyOwnerDashboardPage() {
         </Card>
       </div>
 
-      {ownerFin && data.hasAssignedUnits ? (
+      {ownerFin && (data.hasAssignedUnits || ownerFin.perUnit.length > 0) ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Rent receivables</CardTitle>
             <CardDescription>
-              YTD collected rent on your units, outstanding lease balances, and overdue schedules
-              company-wide in your ownership scope.
+              Rent credited to you this year, before fees, and what is outstanding and overdue on the
+              units you own now.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -308,7 +310,12 @@ export default function PropertyOwnerDashboardPage() {
                   ) : (
                     ownerFin.perUnit.map((u) => (
                       <TableRow key={u.unitId}>
-                        <TableCell className="font-medium">{u.unitNumber}</TableCell>
+                        <TableCell className="font-medium">
+                          {u.unitNumber}
+                          {u.formerUnit ? (
+                            <span className="ml-2 text-xs font-normal text-slate-500">Former unit</span>
+                          ) : null}
+                        </TableCell>
                         <TableCell className="text-sm text-slate-600">{u.buildingName}</TableCell>
                         <TableCell className="text-right text-sm tabular-nums">
                           {formatMoney(u.rentCollectedYTD)}
@@ -322,12 +329,14 @@ export default function PropertyOwnerDashboardPage() {
                             : "—"}
                         </TableCell>
                         <TableCell>
-                          <Link
-                            href={`/dashboard/property_owner/my-unit/${u.unitId}`}
-                            className="text-primary text-sm font-medium hover:underline"
-                          >
-                            Open
-                          </Link>
+                          {u.formerUnit ? null : (
+                            <Link
+                              href={`/dashboard/property_owner/my-unit/${u.unitId}`}
+                              className="text-primary text-sm font-medium hover:underline"
+                            >
+                              Open
+                            </Link>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))

@@ -4,7 +4,7 @@
  * these paths:
  *
  *   /admin/expenses...    the admin mount's guards, then requirePmForWrites("/expenses")
- *   /manager/expenses...  the manager mount's guards (requireManagerScope included), no gate
+ *   /manager/expenses...  the manager mount's guards (requireManagerScope included), then the same gate
  *
  * (Expense.Routes.ts, one router on both mounts.)
  */
