@@ -62,6 +62,13 @@ no ready-made login. The administrator then sets up an authenticator app at the 
 e-mail and the plans' prices follow in the app: `deploy/README.md`, steps 10 to 13, with `docker compose exec api node`
 in place of `deploy/run.sh`.
 
+## The scheduled jobs
+
+Automatic Invoices, reminders and expiry run every hour, but only with `AUTOMATION_ENABLED=true` in `api.env`. They are off
+until you set it, so on the day the Companies start working here, set it and run `docker compose up -d`.
+`docker compose logs api | grep Automation` then says `Automation scheduler registered`. Run them in one API container
+only: two would create each Invoice twice.
+
 ## Update
 
 Give each version its own image names in `.env` first, such as `API_IMAGE=darify-api:2026-12-28`, so that the
