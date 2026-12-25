@@ -520,7 +520,7 @@ export type SaveRouteGroup = {
   mounts: Partial<Record<Mount, { actor: Actor | null; strangers: Array<{ who: string; actor: Actor | null; status: number; error: string }> }>>;
   seed(app: SaveRouteApp): Promise<void>;
   cases: SaveRouteCase[];
-  /** What takes more than one request. Each starts from the seeded rows, and must leave no money rule broken. */
+  /** What takes more than one request. Each starts from the seeded rows. In proveSaveRoutes it must leave no money rule broken; proveReadRoutes does not check that. */
   also?: Array<{ title: string; run(app: SaveRouteApp): Promise<void> }>;
   /** Full route -> why it is not tested. */
   named: Record<string, string>;
@@ -687,9 +687,9 @@ function readTests(group: RegExp, senders: Senders, reads: ReadRoutes, app: () =
   });
 }
 
-export type ReadRouteGroup = Pick<SaveRouteGroup, "name" | "group" | "seed" | "reset"> & { mounts: Senders; reads: ReadRoutes };
+export type ReadRouteGroup = Pick<SaveRouteGroup, "name" | "group" | "seed" | "reset" | "also"> & { mounts: Senders; reads: ReadRoutes };
 
-/** A group that has reads only (reports, dashboards): the same app and schema as proveSaveRoutes, and the read tests alone. */
+/** A group that has reads only (reports, dashboards): the same app and schema as proveSaveRoutes, with the read tests and the group's `also` entries. */
 export function proveReadRoutes(g: ReadRouteGroup): void {
   describe.skipIf(!PG_URL)(`read routes on a real PostgreSQL: ${g.name}`, { timeout: 60_000 }, () => {
     let app: Started;
@@ -703,6 +703,12 @@ export function proveReadRoutes(g: ReadRouteGroup): void {
       await reset?.();
     }, 180_000);
     afterAll(() => app?.close());
+    for (const { title, run } of g.also ?? []) {
+      it(title, async () => {
+        await app.restore();
+        await run(app);
+      });
+    }
     readTests(g.group, g.mounts, g.reads, () => app);
   });
 }
