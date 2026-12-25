@@ -915,6 +915,26 @@ async function nimcoOwnsInBakara(app: SaveRouteApp): Promise<{ id: string; invoi
   return { id: invoiceId, invoiceNumber };
 }
 
+const [NO_OWNER_INVOICE, NO_OWNER_PAYMENT] = ["Owner invoice not found", "Owner invoice payment not found"];
+const mountOf = (who: Actor) => (who === ADMIN ? "admin" : "manager");
+/**
+ * Nimco's Owner Invoices, each partly paid: `his` is of HODAN only (MANAGER's Building), `other` of BAKARA only
+ * (OTHER_MANAGER's) and `both` has a line in each. `look` is called before `both` is made, and before it is paid.
+ */
+async function ownerInvoicesOfThreeKinds(app: SaveRouteApp, look: (stage: string) => Promise<void> = async () => undefined) {
+  const post = async (of: string, body: object) => ((await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices${of}`, body), 201)).body!.data as { id: string }).id;
+  const invoice = { his: made.ownerInvoice, other: (await nimcoOwnsInBakara(app)).id, both: "" };
+  const BANK = { source: "ACCOUNT", accountId: CASH.bank, paymentMethodId: METHOD };
+  const payment = { his: await post(`/${invoice.his}/payments`, { amount: 20, ...BANK }), other: await post(`/${invoice.other}/payments`, { amount: 4, ...BANK }), both: "" };
+  await look("no invoice of both");
+  invoice.both = await post("", { ...OWNER_DECEMBER, lines: [...OWNER_DECEMBER.lines, { unitId: hexId(0x1a01), rate: 12 }] });
+  await look("one of both, not paid");
+  payment.both = await post(`/${invoice.both}/payments`, { amount: 10, source: "OWNER_BALANCE" });
+  return { invoice, payment };
+}
+/** `both`'s line in BAKARA is of a Unit with no Building: outside every manager's Buildings too. */
+const noBuilding = (app: SaveRouteApp, invoiceId: string) => app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = NULL WHERE owner_invoice_id = '${invoiceId}' AND building_id = '${BAKARA}'`);
+
 const also = [
   {
     title: "the preview and the run of a month's Owner Invoices, for an Owner of two Buildings: a manager is given his own Building's Units and Owner Invoices, an admin all",
@@ -1000,6 +1020,128 @@ const also = [
           message: ["2 units", "$74.75", "$64.75", "$64.75", "$10.00"],
         },
       ]);
+    },
+  },
+  {
+    title: "the payments of Owner Invoices, read: a manager is given those of an invoice all in his Buildings, an admin all",
+    async run(app: SaveRouteApp) {
+      const { invoice, payment } = await ownerInvoicesOfThreeKinds(app);
+      type Payment = { id: string; amount: number; invoiceBalanceAfter: number; ownerBalanceAfter: number | null; ownerInvoice: { totalAmount: number; balance: number; status: string } };
+      const given = (p: Payment) => [p.amount, p.invoiceBalanceAfter, p.ownerBalanceAfter !== null, p.ownerInvoice.totalAmount, p.ownerInvoice.balance, p.ownerInvoice.status];
+      const read = async (who: Actor) => {
+        const get = (of: string) => app.request(who, "GET", `/${mountOf(who)}/financial/owner-invoice-payments${of}`);
+        const list = (await ok(get(`?ownerId=${NIMCO.id}`))).body! as unknown as { data: Payment[]; pagination: { totalItems: number } };
+        const seen: Record<string, unknown> = { count: list.pagination.totalItems, listed: list.data.map((p) => Object.entries(payment).find(([, id]) => id === p.id)![0]).sort() };
+        for (const [name, id] of Object.entries(payment)) {
+          const [one, message] = [await get(`/${id}`), await get(`/${id}/message-context`)];
+          const vars = (message.body?.data as { mergeVars: Record<string, string> } | undefined)?.mergeVars;
+          seen[name] = [one.status, one.status === 200 ? given(one.body!.data as Payment) : said(one), message.status, vars ? [vars.amount, vars.remainingBalance] : said(message)];
+        }
+        return seen;
+      };
+      const his = [200, [20, 25, false, 45, 25, "PARTIALLY_PAID"], 200, ["$20.00", "$25.00"]];
+      const other = [200, [4, 8, false, 12, 8, "PARTIALLY_PAID"], 200, ["$4.00", "$8.00"]];
+      const both = [200, [10, 64.75, true, 74.75, 64.75, "PARTIALLY_PAID"], 200, ["$10.00", "$64.75"]];
+      const absent = [404, NO_OWNER_PAYMENT, 404, NO_OWNER_PAYMENT];
+      const seen = { manager: await read(MANAGER), otherManager: await read(OTHER_MANAGER), admin: await read(ADMIN) };
+      expect(seen).toEqual({
+        manager: { count: 1, listed: ["his"], his, other: absent, both: absent },
+        otherManager: { count: 1, listed: ["other"], his: absent, other, both: absent },
+        admin: { count: 3, listed: ["both", "his", "other"], his, other, both },
+      });
+      await noBuilding(app, invoice.both);
+      expect(await read(MANAGER), "a line with no Building").toEqual(seen.manager);
+    },
+  },
+  {
+    title: "an Owner Invoice and the receipt of its payment, sent: a manager sends those of an invoice all in his Buildings, an admin all",
+    async run(app: SaveRouteApp) {
+      const { invoice, payment } = await ownerInvoicesOfThreeKinds(app);
+      const send = async (who: Actor) => {
+        const seen: Record<string, unknown> = {};
+        for (const name of ["his", "other", "both"] as const) {
+          for (const [kind, of] of [["invoice", `owner-invoices/${invoice[name]}`], ["receipt", `owner-invoice-payments/${payment[name]}`]]) {
+            const [before, texts] = [await app.rows(), app.sent.length];
+            const answer = await app.request(who, "POST", `/${mountOf(who)}/financial/${of}/send`, { channels: ["sms"], toPhone: "0615550199", messages: { sms: "{invoiceNumber}: {amount}" } });
+            const kept = changesOf(before, await app.rows());
+            seen[`${name}, ${kind}`] = [answer.status, answer.status === 200 ? null : said(answer), app.sent.length - texts, kept.outbound_message?.added.length ?? 0];
+          }
+        }
+        return seen;
+      };
+      const SENT = [200, null, 1, 1];
+      const sent = (name: string) => ({ [`${name}, invoice`]: SENT, [`${name}, receipt`]: SENT });
+      const absent = (name: string) => ({ [`${name}, invoice`]: [404, NO_OWNER_INVOICE, 0, 0], [`${name}, receipt`]: [404, NO_OWNER_PAYMENT, 0, 0] });
+      const part = { "both, invoice": [403, "This owner invoice covers units outside your buildings", 0, 0], "both, receipt": [404, NO_OWNER_PAYMENT, 0, 0] };
+      const seen = { manager: await send(MANAGER), otherManager: await send(OTHER_MANAGER), admin: await send(ADMIN) };
+      expect(seen).toEqual({
+        manager: { ...sent("his"), ...absent("other"), ...part },
+        otherManager: { ...absent("his"), ...sent("other"), ...part },
+        admin: { ...sent("his"), ...sent("other"), ...sent("both") },
+      });
+      await noBuilding(app, invoice.both);
+      expect(await send(MANAGER), "a line with no Building").toEqual(seen.manager);
+    },
+  },
+  {
+    title: "the service charge due and paid on an Owner's page: for a manager of invoices all in his Buildings, and left out when one of them is not; for an admin of all",
+    async run(app: SaveRouteApp) {
+      const seen: Record<string, unknown> = {};
+      const look = async (stage: string) => {
+        const of: unknown[] = [];
+        for (const who of [MANAGER, OTHER_MANAGER, ADMIN]) {
+          const { serviceCharge } = (await ok(app.request(who, "GET", `/${mountOf(who)}/owners/${NIMCO.id}/summary`))).body!.data as { serviceCharge: Record<string, number | null> };
+          of.push([serviceCharge.outstanding, serviceCharge.openInvoices, serviceCharge.paidThisYear]);
+        }
+        seen[stage] = of;
+      };
+      const { invoice } = await ownerInvoicesOfThreeKinds(app, look);
+      await look("one of both, partly paid");
+      await noBuilding(app, invoice.both);
+      await look("its other line with no Building");
+      // MANAGER, OTHER_MANAGER and ADMIN: what is owed, the invoices it is owed on, and what was paid this year.
+      expect(seen).toEqual({
+        "no invoice of both": [[25, 1, 20], [8, 1, 4], [33, 2, 24]],
+        "one of both, not paid": [[null, 2, 20], [null, 2, 4], [107.75, 3, 24]],
+        "one of both, partly paid": [[null, 2, null], [null, 2, null], [97.75, 3, 34]],
+        "its other line with no Building": [[null, 2, null], [8, 1, 4], [97.75, 3, 34]],
+      });
+    },
+  },
+  {
+    title: "the ledger balance on an Owner's page: given to a manager when every Owner Invoice of the Owner is all in his Buildings, and to an admin always",
+    async run(app: SaveRouteApp) {
+      const balances = async (owner: Actor) => {
+        const of: unknown[] = [];
+        for (const who of [MANAGER, OTHER_MANAGER, ADMIN]) {
+          const answer = await app.request(who, "GET", `/${mountOf(who)}/owners/${owner.id}/summary`);
+          of.push(answer.status === 200 ? (answer.body!.data as { balance: number | null }).balance : answer.status);
+        }
+        return of;
+      };
+      const { getOwnerBalance } = await import("@/services/owner-ledger.service");
+      const [nimco, fartun] = [await getOwnerBalance(NIMCO.id, C), await getOwnerBalance(FARTUN.id, C)];
+      expect(nimco).not.toBe(0);
+      const all = await balances(NIMCO);
+      // From here on she owns a Unit in BAKARA too, billed on an Owner Invoice of its own.
+      const { id: september } = await nimcoOwnsInBakara(app);
+      const apart = await balances(NIMCO);
+      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = '${HODAN}' WHERE owner_invoice_id = '${september}'`);
+      const his = await balances(NIMCO);
+      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = NULL WHERE owner_invoice_id = '${september}'`);
+      const noPlace = await balances(NIMCO);
+      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = '${BAKARA}' WHERE owner_invoice_id = '${september}'`);
+      await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${september}/cancel`, REASON));
+      await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...OWNER_DECEMBER, lines: [...OWNER_DECEMBER.lines, { unitId: hexId(0x1a01), rate: 12 }] }), 201);
+      // MANAGER (HODAN), OTHER_MANAGER (BAKARA) and ADMIN.
+      expect({ all, apart, his, noPlace, both: await balances(NIMCO), "another Owner": await balances(FARTUN) }).toEqual({
+        all: [nimco, 403, nimco],
+        apart: [null, null, nimco],
+        his: [nimco, null, nimco],
+        noPlace: [null, null, nimco],
+        both: [null, null, nimco],
+        "another Owner": [fartun, 403, fartun],
+      });
     },
   },
   {

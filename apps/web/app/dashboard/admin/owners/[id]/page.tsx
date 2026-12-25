@@ -38,6 +38,7 @@ import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { formatMoney } from "@/lib/money";
+import { ownerInvoiceMoney } from "@/lib/owner-invoices";
 import { usePortal } from "@/lib/portal";
 import { StatCard } from "../../financial/_components/StatCard";
 import { BulkAssignUnitsDialog } from "../_components/BulkAssignUnitsDialog";
@@ -282,21 +283,21 @@ export default function OwnerProfilePage() {
           />
           <StatCard
             label="Ledger balance"
-            value={formatMoney(balance)}
+            value={ownerInvoiceMoney(balance)}
             sub="Owner Ledger"
             icon={Wallet}
-            tone={balance < 0 ? "overdue" : "collected"}
+            tone={balance == null ? "default" : balance < 0 ? "overdue" : "collected"}
           />
           <StatCard
             label="Service charge due"
-            value={formatMoney(serviceCharge.outstanding)}
+            value={ownerInvoiceMoney(serviceCharge.outstanding)}
             sub={`${serviceCharge.openInvoices ?? 0} unpaid · ${formatMoney(serviceCharge.monthlyTotal)}/mo`}
             icon={Receipt}
             tone="outstanding"
           />
           <StatCard
             label="Paid this year"
-            value={formatMoney(serviceCharge.paidThisYear)}
+            value={ownerInvoiceMoney(serviceCharge.paidThisYear)}
             sub="Owner invoice payments"
             icon={CircleDollarSign}
             tone="paid"
@@ -393,7 +394,7 @@ export default function OwnerProfilePage() {
         open={payoutOpen}
         onOpenChange={setPayoutOpen}
         title="Owner payout"
-        description={`Money the company pays out to the owner from their owner ledger. It leaves the Cash & Bank Account you choose. Current balance: ${formatMoney(balance)}.`}
+        description={`Money the company pays out to the owner from their owner ledger. It leaves the Cash & Bank Account you choose. Current balance: ${ownerInvoiceMoney(balance)}.`}
         amount={amount}
         setAmount={setAmount}
         accountLabel="Paid from"
