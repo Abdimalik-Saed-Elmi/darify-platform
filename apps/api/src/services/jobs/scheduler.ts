@@ -9,10 +9,31 @@ let started = false;
 /** Jobs that already have a dedicated frequent cron (skip on hourly tick). TEMP — remove with job-demo. */
 const FREQUENT_JOBS = new Set(['scheduled-demo-messages']);
 
+/** What AUTOMATION_DISABLED may say to stop the jobs, in any case and with spaces around it. */
+const STOPS = new Set(['true', '1', 'yes', 'on']);
+
+/**
+ * THE SETTINGS OF THE SCHEDULED JOBS. src/index.ts calls this at every start; the settings decide.
+ *
+ *   AUTOMATION_ENABLED=true    starts the hourly jobs. Unset, or any other value: nothing is scheduled.
+ *   AUTOMATION_DISABLED=true   nothing is scheduled, whatever the others say. 1, yes and on stop them too, in any case.
+ *   AUTOMATION_DEMO_JOB=true   with AUTOMATION_ENABLED=true, also starts the every-minute demo job (TEMP, job-demo).
+ *
+ * A doubtful value never starts a job: the two that start something take exactly `true`, the one that stops is read widely.
+ *
+ * AUTOMATION_ENABLED MUST BE ON IN EXACTLY ONE API PROCESS. Nothing here holds a lock between processes: two that both
+ * run the jobs would send each reminder and create each Invoice twice.
+ *
+ * The automation routes, where an administrator runs one job for one Company, read none of these.
+ */
 export function startAutomationScheduler() {
   if (started) return;
-  if (process.env.AUTOMATION_DISABLED === 'true') {
-    logger.info('Automation scheduler disabled (AUTOMATION_DISABLED=true)');
+  if (STOPS.has((process.env.AUTOMATION_DISABLED ?? '').trim().toLowerCase())) {
+    logger.info('Automation scheduler not started: AUTOMATION_DISABLED is set');
+    return;
+  }
+  if (process.env.AUTOMATION_ENABLED !== 'true') {
+    logger.info('Automation scheduler not started: AUTOMATION_ENABLED is not true');
     return;
   }
   started = true;
@@ -33,6 +54,7 @@ export function startAutomationScheduler() {
   });
   logger.info(`Automation scheduler registered: ${cronExpr} UTC`);
 
+  if (process.env.AUTOMATION_DEMO_JOB !== 'true') return;
   // TEMP — remove later (job-demo): poll due ScheduledDemoMessage every minute.
   // In-process overlap guard: node-cron does not wait for the previous tick.
   let demoJobRunning = false;

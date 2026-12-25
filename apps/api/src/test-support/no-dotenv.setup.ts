@@ -65,7 +65,13 @@ const KEEP = new Set(["DATABASE_URL"]);
  * a long list would rot and would claim a coverage nobody measured. Add to it only when a key is shown
  * to move a verdict, and `no-dotenv.plant.test.ts` is where that is shown.
  */
-const ALWAYS = ["SMS_CREDENTIALS_KEY"];
+const ALWAYS = [
+  "SMS_CREDENTIALS_KEY",
+  // src/index.ts starts the scheduled jobs by these, and src/realtime/scanner.test.ts runs it with the real node-cron.
+  "AUTOMATION_ENABLED",
+  "AUTOMATION_DISABLED",
+  "AUTOMATION_DEMO_JOB",
+];
 
 const ENV_FILE = path.resolve(__dirname, "..", "..", ".env");
 const fromFile = fs.existsSync(ENV_FILE) ? Object.keys(dotenv.parse(fs.readFileSync(ENV_FILE))) : [];
