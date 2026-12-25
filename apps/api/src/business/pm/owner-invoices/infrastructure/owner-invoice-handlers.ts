@@ -22,6 +22,7 @@ import {
   ownerInvoiceListSelect,
   ownerInvoicePaymentSelect,
   ownerInvoicePaymentVisibleWhere,
+  ownerInvoicePaymentsForScope,
   ownerInvoiceVisibleWhere,
   previewOwnerInvoiceGeneration,
   recordOwnerInvoicePayment,
@@ -304,7 +305,7 @@ export const getOwnerInvoiceById = async (req: Request, res: Response) => {
       req.params.ownerInvoiceId,
       ownerInvoiceVisibleWhere(scope),
     );
-    return res.status(200).json({ success: true, data: ownerInvoiceDetailForScope(scope, withOverdue(data)) });
+    return res.status(200).json({ success: true, data: await ownerInvoiceDetailForScope(companyId, scope, withOverdue(data)) });
   } catch (error) {
     return fail(res, error, "Failed to load owner invoice");
   }
@@ -401,7 +402,7 @@ export const listOwnerInvoicePayments = async (req: Request, res: Response) => {
     ]);
     return res.status(200).json({
       success: true,
-      data: rows,
+      data: await ownerInvoicePaymentsForScope(companyId, scope, rows),
       pagination: {
         page,
         limit,
@@ -419,11 +420,9 @@ export const getOwnerInvoicePaymentById = async (req: Request, res: Response) =>
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
-    const data = await getOwnerInvoicePayment(
-      companyId,
-      req.params.paymentId,
-      ownerInvoicePaymentVisibleWhere(scopeOf(req)),
-    );
+    const scope = scopeOf(req);
+    const payment = await getOwnerInvoicePayment(companyId, req.params.paymentId, ownerInvoicePaymentVisibleWhere(scope));
+    const [data] = await ownerInvoicePaymentsForScope(companyId, scope, [payment]);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return fail(res, error, "Failed to load owner invoice payment");

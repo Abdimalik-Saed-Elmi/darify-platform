@@ -131,6 +131,7 @@ export type AssignmentDetail = {
       createdAt: string;
     };
   } | null;
+  /** null with no owner, and for a manager when the owner has units outside his buildings. */
   ownerBalance: number | null;
   feeSettings: FeeSettingsValue | null;
   activeLease: AssignmentLease | null;

@@ -26,7 +26,7 @@ import {
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { readRentalProfile, readRentalProfiles, rentalValuesFor } from "@/business/pm/rental-profile/rental-profile.service";
 import { deriveOccupancy, unitStatusCache } from "@/utils/occupancy";
-import { getOwnerBalance } from "@/services/owner-ledger.service";
+import { ownerBalanceForScope } from "@/services/owner-ledger.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
 import {
   ownerBulkAssignSchema,
@@ -670,7 +670,7 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
 
     const [balance, ledgerTransactions, recentInvoices] = await Promise.all([
       ownership
-        ? getOwnerBalance(ownership.ownerId, companyId)
+        ? ownerBalanceForScope(ownership.ownerId, companyId, req.managerScope?.buildingIds ?? null)
         : Promise.resolve(null),
       ownership
         ? prisma.ownerLedgerTransaction.findMany({

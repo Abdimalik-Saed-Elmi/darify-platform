@@ -8,7 +8,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { denyIfManagerOwnerDenied, denyUnlessAdministrator, managerOwnershipWhere, ownerLedgerRowsFor } from "@/utils/manager-scope";
-import { getOwnerBalance } from "@/services/owner-ledger.service";
+import { getOwnerBalance, ownerBalanceForScope, ownersWithBalanceGiven } from "@/services/owner-ledger.service";
 import { OwnerBalanceShort, OwnerNotFound, recordOwnerPayout as recordOwnerPayoutInBooks, recordOwnerTopUp as recordOwnerTopUpInBooks } from "@/services/financial/owner-money.service";
 import {
   inferOccupancyType,
@@ -64,7 +64,7 @@ async function loadOwnerOrRespond(
 
 /**
  * An Owner Ledger entry is shown to a manager when its Unit is in his Buildings; one with no Unit (a payout, a
- * top-up) is not. Empty for an administrator. `balance` is always the Owner's whole ledger.
+ * top-up) is not. Empty for an administrator. `balance` is of the Owner's whole ledger, or null (`ownerBalanceForScope`).
  */
 function managerLedgerWhere(req: Request): Prisma.OwnerLedgerTransactionWhereInput {
   const ids = req.managerScope?.buildingIds;
@@ -161,9 +161,12 @@ export const listOwnerPayments = async (req: Request, res: Response) => {
       }),
     );
 
+    // After the balances: an entry posted meanwhile is then seen by this check.
+    const given = await ownersWithBalanceGiven(companyId, owners.map((o) => o.id), req.managerScope?.buildingIds ?? null);
+
     return res.status(200).json({
       success: true,
-      data,
+      data: data.map((owner) => (given.has(owner.id) ? owner : { ...owner, balance: null })),
       pagination: {
         page,
         limit,
@@ -230,7 +233,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
         },
       }),
       prisma.ownerLedgerTransaction.count({ where }),
-      getOwnerBalance(ownerId, companyId),
+      ownerBalanceForScope(ownerId, companyId, req.managerScope?.buildingIds ?? null),
       prisma.ownership.findMany({
         // includeOwnerships=false (profile Ledger tab) skips this list.
         where: includeOwnerships

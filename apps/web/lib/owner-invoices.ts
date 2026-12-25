@@ -87,7 +87,7 @@ export type OwnerInvoicePayment = {
   receiptNumber: string;
   /** Owner Invoice balance left after this payment. */
   invoiceBalanceAfter: number;
-  /** Owner Ledger balance after this payment (OWNER_BALANCE only). */
+  /** Owner Ledger balance after this payment (OWNER_BALANCE only). null for a manager when the owner has units outside his buildings. */
   ownerBalanceAfter: number | null;
   isCancelled: boolean;
   cancelledAt: string | null;
@@ -120,9 +120,9 @@ export type OwnerInvoiceDetail = OwnerInvoiceRow & {
     totalUnits: number;
     totalAmount: number;
   };
-  /** Owner Ledger balance now. null as `balance` is. */
+  /** Owner Ledger balance now. null as `balance` is, and for a manager when the owner has units outside his buildings. */
   ownerBalance: number | null;
-  /** Most that "From owner balance" can take now (min of balance and amount owed). null as `balance` is. */
+  /** Most that "From owner balance" can take now (min of balance and amount owed). null as `ownerBalance` is. */
   maxFromBalance: number | null;
 };
 
@@ -145,7 +145,8 @@ export type OwnerInvoicePeriod = {
 /** GET /financial/owner-invoices/draft?ownerId&month */
 export type OwnerInvoiceDraft = {
   owner: OwnerRef;
-  ownerBalance: number;
+  /** null for a manager when the owner has units outside his buildings. */
+  ownerBalance: number | null;
   period: OwnerInvoicePeriod;
   lines: Array<{
     unitId: string;

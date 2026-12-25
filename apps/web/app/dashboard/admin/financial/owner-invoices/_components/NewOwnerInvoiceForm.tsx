@@ -38,6 +38,7 @@ import {
   formatPeriodMonth,
   monthKey,
   ownerInvoiceKeys,
+  ownerInvoiceMoney,
   summarizeOwnerInvoiceLines,
   toDayInput,
   unitCountLabel,
@@ -317,8 +318,8 @@ export function NewOwnerInvoiceForm() {
                     />
                     <Stat
                       label="Owner balance"
-                      value={formatMoney(draft.ownerBalance)}
-                      tone={draft.ownerBalance < 0 ? "text-red-600" : undefined}
+                      value={ownerInvoiceMoney(draft.ownerBalance)}
+                      tone={(draft.ownerBalance ?? 0) < 0 ? "text-red-600" : undefined}
                     />
                   </div>
                 ) : null}

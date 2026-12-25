@@ -396,16 +396,16 @@ describe("the Owner Ledger a manager is shown", () => {
   });
 
   it.each([
-    ["hassan", [1], [dayax.unit]],
-    ["idil", [2, 1], [dayax.unit, waberi.unit]],
-    ["admin", [3, 2, 1], [dayax.unit, waberi.unit]],
-  ] as const)("%s: the entries and Ownerships of his Buildings; the balance is the Owner's whole ledger, and only an administrator's rows carry a running one", async (who, entries, units) => {
+    ["hassan", [1], [dayax.unit], null],
+    ["idil", [2, 1], [dayax.unit, waberi.unit], 450],
+    ["admin", [3, 2, 1], [dayax.unit, waberi.unit], 450],
+  ] as const)("%s: the entries and Ownerships of his Buildings; the balance when every Unit of the Owner is in them, and only an administrator's rows carry a running one", async (who, entries, units, balance) => {
     const out = await ledger(who, NIMCO);
     expect(out.status, JSON.stringify(out.body)).toBe(200);
     expect(ids(out)).toEqual(entries.map((n) => hex(0xf00 + n)));
     expect(out.body.pagination.totalItems).toBe(entries.length);
     expect(out.body.data.ownerships.map((o: any) => o.unit.id).sort()).toEqual([...units].sort());
-    expect(out.body.data.balance).toBe(450);
+    expect(out.body.data.balance).toBe(balance);
     expect(out.body.data.transactions.map((t: any) => t.runningBalance)).toEqual(who === "admin" ? [450, 500, 300] : entries.map(() => undefined));
     expect(out.body.data.transactions.at(-1)).toMatchObject({ amount: 300, unit: { id: dayax.unit } });
   });

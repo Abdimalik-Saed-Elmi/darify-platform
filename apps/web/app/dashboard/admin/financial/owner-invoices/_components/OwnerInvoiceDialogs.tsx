@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import {
   OWNER_INVOICE_API,
   ownerInvoiceKeys,
+  ownerInvoiceMoney,
   type OwnerInvoiceDetail,
   type OwnerInvoicePayment,
   type OwnerInvoicePaymentSource,
@@ -93,16 +94,18 @@ export function RecordOwnerPaymentDialog({
   });
   const activeMethods = methods.filter((m) => m.isActive !== false);
 
-  // Opened only for a whole invoice (ownerInvoiceCan), so the figures are there.
-  const maxFromBalance = invoice.maxFromBalance ?? 0;
-  const available = Math.max(0, invoice.ownerBalance ?? 0);
-  const cap = source === "OWNER_BALANCE" ? maxFromBalance : (invoice.balance ?? 0);
+  // Opened only for a whole invoice (ownerInvoiceCan), so its balance is there. The owner's balance may not be given to
+  // a manager: he may still pay from it, up to what is owed, and the server refuses more than it holds.
+  const maxFromBalance = invoice.maxFromBalance;
+  const available = invoice.ownerBalance == null ? null : Math.max(0, invoice.ownerBalance);
+  const owed = invoice.balance ?? 0;
+  const cap = source === "OWNER_BALANCE" ? (maxFromBalance ?? owed) : owed;
   const value = Number(amount);
   const amountError =
     !(value > 0)
       ? "Enter an amount"
       : value > cap + 0.001
-        ? source === "OWNER_BALANCE"
+        ? source === "OWNER_BALANCE" && maxFromBalance != null
           ? `At most ${formatMoney(cap)} can be taken from the owner's balance`
           : `At most ${formatMoney(cap)} is still owed`
         : null;
@@ -112,7 +115,7 @@ export function RecordOwnerPaymentDialog({
   const pickSource = (next: OwnerInvoicePaymentSource) => {
     setSource(next);
     if (next === "OWNER_BALANCE") {
-      setAmount(String(maxFromBalance));
+      setAmount(maxFromBalance == null ? "" : String(maxFromBalance));
     } else {
       setAmount(String(invoice.balance));
     }
@@ -175,7 +178,7 @@ export function RecordOwnerPaymentDialog({
                   value: "OWNER_BALANCE",
                   icon: Wallet,
                   title: "From owner balance",
-                  sub: `Available: ${formatMoney(available)}`,
+                  sub: `Available: ${ownerInvoiceMoney(available)}`,
                 },
               ] as const
             ).map((o) => (
@@ -183,7 +186,7 @@ export function RecordOwnerPaymentDialog({
                 key={o.value}
                 type="button"
                 onClick={() => pickSource(o.value)}
-                disabled={o.value === "OWNER_BALANCE" && maxFromBalance <= 0}
+                disabled={o.value === "OWNER_BALANCE" && maxFromBalance != null && maxFromBalance <= 0}
                 className={cn(
                   "flex items-start gap-2.5 rounded-lg border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50",
                   source === o.value
@@ -213,7 +216,11 @@ export function RecordOwnerPaymentDialog({
                 className="border-slate-200"
               />
               <p className={cn("text-xs", amountError && amount ? "text-red-600" : "text-slate-500")}>
-                {amountError && amount ? amountError : `Max ${formatMoney(cap)}`}
+                {amountError && amount
+                  ? amountError
+                  : source === "OWNER_BALANCE" && maxFromBalance == null
+                    ? `Up to the ${formatMoney(cap)} owed, if the owner's balance is enough`
+                    : `Max ${formatMoney(cap)}`}
               </p>
             </div>
             <div className="space-y-1.5">
@@ -247,7 +254,7 @@ export function RecordOwnerPaymentDialog({
           ) : (
             <p className="rounded-lg border border-violet-100 bg-violet-50 px-3 py-2 text-xs text-violet-900">
               Takes the amount from {invoice.owner.name}&apos;s owner ledger (balance{" "}
-              {formatMoney(invoice.ownerBalance)}). No money moves into a Cash & Bank Account.
+              {ownerInvoiceMoney(invoice.ownerBalance)}). No money moves into a Cash & Bank Account.
             </p>
           )}
 

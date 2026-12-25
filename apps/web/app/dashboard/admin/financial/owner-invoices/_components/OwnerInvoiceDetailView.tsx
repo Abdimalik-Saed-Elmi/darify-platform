@@ -586,7 +586,7 @@ export function OwnerInvoiceDetailView({
                 {!readOnly && canPay && (
                   <DetailRow
                     label="Usable from balance"
-                    value={`Up to ${formatMoney(invoice.maxFromBalance)}`}
+                    value={invoice.maxFromBalance == null ? "—" : `Up to ${formatMoney(invoice.maxFromBalance)}`}
                   />
                 )}
               </dl>

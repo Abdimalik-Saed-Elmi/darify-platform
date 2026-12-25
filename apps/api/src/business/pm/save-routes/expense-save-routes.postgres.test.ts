@@ -1109,39 +1109,127 @@ const also = [
     },
   },
   {
-    title: "the ledger balance on an Owner's page: given to a manager when every Owner Invoice of the Owner is all in his Buildings, and to an admin always",
+    title: "an Owner's ledger balance, wherever it is read: given to a manager when every Unit the Owner holds or held is in his Buildings, and to an admin always",
     async run(app: SaveRouteApp) {
-      const balances = async (owner: Actor) => {
-        const of: unknown[] = [];
-        for (const who of [MANAGER, OTHER_MANAGER, ADMIN]) {
-          const answer = await app.request(who, "GET", `/${mountOf(who)}/owners/${owner.id}/summary`);
-          of.push(answer.status === 200 ? (answer.body!.data as { balance: number | null }).balance : answer.status);
-        }
-        return of;
+      const post = async (to: string, body: object) => ((await ok(app.request(ADMIN, "POST", `/admin${to}`, body), 201)).body!.data as { id: string }).id;
+      // Two entries that have no Unit: a top-up, and an Owner Invoice paid from the balance.
+      await post(`/owners/${NIMCO.id}/top-up`, { amount: 30, accountId: CASH.bank });
+      const payment = await post(`/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 5, source: "OWNER_BALANCE" });
+      const { getOwnerBalance, ownersWithBalanceGiven } = await import("@/services/owner-ledger.service");
+      const [nimco, luul] = [await getOwnerBalance(NIMCO.id, C), await getOwnerBalance(LUUL.id, C)];
+      expect(nimco).toBeGreaterThan(40);
+
+      /** What one asker is told of NIMCO's balance; the status where he is refused. */
+      const told = async (who: Actor) => {
+        const get = async (of: string, pick: (data: any) => unknown) => {
+          const answer = await app.request(who, "GET", `/${mountOf(who)}${of}`);
+          return answer.status === 200 ? pick(answer.body!.data) : answer.status;
+        };
+        return {
+          list: await get("/financial/owner-payments?search=nimco", ([owner]) => (owner ? owner.balance : "not listed")),
+          ledger: await get(`/owners/${NIMCO.id}/ledger`, (d) => d.balance),
+          rows: await get(`/owners/${NIMCO.id}/ledger`, (d) => d.transactions.some((t: object) => "runningBalance" in t)),
+          owner: await get(`/owners/${NIMCO.id}`, (d) => d.balance),
+          card: await get(`/owners/${NIMCO.id}/summary`, (d) => d.balance),
+          unit: await get(`/units/${UNIT.nimco}/assignment`, (d) => d.ownerBalance),
+          draft: await get(`/financial/owner-invoices/draft?ownerId=${NIMCO.id}&month=2026-12`, (d) => d.ownerBalance),
+          invoice: await get(`/financial/owner-invoices/${made.ownerInvoice}`, (d) => [d.ownerBalance, d.maxFromBalance, d.payments[0].ownerBalanceAfter]),
+          payment: await get(`/financial/owner-invoice-payments/${payment}`, (d) => d.ownerBalanceAfter),
+          payments: await get(`/financial/owner-invoice-payments?ownerId=${NIMCO.id}`, (d) => d.map((p: { ownerBalanceAfter: number | null }) => p.ownerBalanceAfter)),
+        };
       };
+      const given = { list: nimco, ledger: nimco, rows: false, owner: nimco, card: nimco, unit: nimco, draft: nimco, invoice: [nimco, 40, nimco], payment: nimco, payments: [nimco] };
+      const hidden = { list: null, ledger: null, rows: false, owner: null, card: null, unit: null, draft: null, invoice: [null, null, null], payment: null, payments: [null] };
+      const elsewhere = { list: "not listed", ledger: 403, rows: 403, owner: 403, card: 403, unit: 403, draft: 403, invoice: 404, payment: 404, payments: [] };
+      const his = { ...hidden, unit: 403, draft: 403, invoice: 404, payment: 404, payments: [] };
+      const all = { ...given, rows: true };
+      const look = async () => ({ manager: await told(MANAGER), otherManager: await told(OTHER_MANAGER), admin: await told(ADMIN) });
+      expect(await look(), "every Unit in HODAN").toEqual({ manager: given, otherManager: elsewhere, admin: all });
+
+      const second = hexId(0x1a01);
+      const [at, sql] = [{ updated_at: day("2026-11-20") }, (text: string) => app.raw.$executeRawUnsafe(text)];
+      await app.insert("unit", { id: second, company_id: C, building_id: BAKARA, unit_number: "second", floor_number: 1, status: "OCCUPIED", ...at });
+      await app.insert("pm_rental_profiles", { id: second, unit_id: second, company_id: C, status: "OCCUPIED", service_charge_override: 12, ...at });
+      await app.insert("ownership", { id: second, company_id: C, unit_id: second, owner_id: NIMCO.id, person_id: NIMCO.id, start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
+      // The draft is refused as before: she held a Unit outside the manager's Buildings that month.
+      expect(await look(), "a second Unit, in BAKARA").toEqual({ manager: { ...hidden, draft: 403 }, otherManager: his, admin: all });
+
+      await sql(`UPDATE ownership SET is_active = false, end_date = '2026-02-01' WHERE id = '${second}'`);
+      expect(await look(), "the second Unit's ownership ended").toEqual({ manager: hidden, otherManager: elsewhere, admin: all });
+      await sql(`UPDATE unit SET building_id = NULL WHERE id = '${second}'`);
+      expect(await told(MANAGER), "the second Unit has no Building").toEqual(hidden);
+      await sql(`UPDATE unit SET building_id = '${HODAN}' WHERE id = '${second}'`);
+      expect(await told(MANAGER), "the second Unit is in HODAN").toEqual(given);
+
+      // The Unit is off her record, and an entry of it stands in her ledger.
+      await sql(`UPDATE unit SET building_id = '${BAKARA}' WHERE id = '${second}'`);
+      await sql(`UPDATE ownership SET is_deleted = true WHERE id = '${second}'`);
+      expect(await told(MANAGER), "nothing of the second Unit").toEqual(given);
+      await app.insert("owner_ledger_transaction", { id: second, company_id: C, owner_id: NIMCO.id, unit_id: second, type: "RENT_INCOME", amount: 1, running_balance: nimco, created_at: day("2026-01-02"), ...at });
+      expect(await told(MANAGER), "an entry of the second Unit").toEqual(hidden);
+      await sql(`UPDATE owner_ledger_transaction SET is_deleted = true WHERE id = '${second}'`);
+      expect(await told(MANAGER), "the entry taken back").toEqual(given);
+
+      // The second manager, of an Owner all in his Building; a new Owner; and a manager of no Building.
+      const balance = async (who: Actor, ownerId: string) => ((await ok(app.request(who, "GET", `/${mountOf(who)}/owners/${ownerId}/summary`))).body!.data as { balance: number | null }).balance;
+      expect([await balance(OTHER_MANAGER, LUUL.id), await balance(ADMIN, LUUL.id)]).toEqual([luul, luul]);
+      const fresh = hexId(0xa0ff);
+      await app.insert("user", { id: fresh, company_id: C, email: "sahra@example.test", name: "Sahra", role: "PROPERTY_OWNER", is_active: true, ...at });
+      expect([await balance(MANAGER, fresh), await balance(ADMIN, fresh)]).toEqual([0, 0]);
+      expect([...(await ownersWithBalanceGiven(C, [NIMCO.id, fresh], []))]).toEqual([]);
+    },
+  },
+  {
+    title: "an Owner's ledger balance after an Ownership is taken off the record: withheld from a manager while an Owner Invoice has a line outside his Buildings; and a list decides each Owner on its own",
+    async run(app: SaveRouteApp) {
       const { getOwnerBalance } = await import("@/services/owner-ledger.service");
-      const [nimco, fartun] = [await getOwnerBalance(NIMCO.id, C), await getOwnerBalance(FARTUN.id, C)];
-      expect(nimco).not.toBe(0);
-      const all = await balances(NIMCO);
-      // From here on she owns a Unit in BAKARA too, billed on an Owner Invoice of its own.
+      // A Unit in BAKARA, billed on an Owner Invoice of its own that is paid from the balance: an entry with no Unit.
       const { id: september } = await nimcoOwnsInBakara(app);
-      const apart = await balances(NIMCO);
-      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = '${HODAN}' WHERE owner_invoice_id = '${september}'`);
-      const his = await balances(NIMCO);
-      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = NULL WHERE owner_invoice_id = '${september}'`);
-      const noPlace = await balances(NIMCO);
-      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = '${BAKARA}' WHERE owner_invoice_id = '${september}'`);
-      await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${september}/cancel`, REASON));
-      await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...OWNER_DECEMBER, lines: [...OWNER_DECEMBER.lines, { unitId: hexId(0x1a01), rate: 12 }] }), 201);
-      // MANAGER (HODAN), OTHER_MANAGER (BAKARA) and ADMIN.
-      expect({ all, apart, his, noPlace, both: await balances(NIMCO), "another Owner": await balances(FARTUN) }).toEqual({
-        all: [nimco, 403, nimco],
-        apart: [null, null, nimco],
-        his: [nimco, null, nimco],
-        noPlace: [null, null, nimco],
-        both: [null, null, nimco],
-        "another Owner": [fartun, 403, fartun],
-      });
+      await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${september}/payments`, { amount: 5, source: "OWNER_BALANCE" }), 201);
+      await ok(app.request(ADMIN, "POST", `/admin/owners/${FARTUN.id}/top-up`, { amount: 30, accountId: CASH.bank }), 201);
+      await ok(app.request(ADMIN, "DELETE", `/admin/ownerships/${hexId(0x1a01)}`));
+      const [nimco, fartun] = [await getOwnerBalance(NIMCO.id, C), await getOwnerBalance(FARTUN.id, C)];
+      const line = (building: string) => app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = ${building} WHERE owner_invoice_id = '${september}'`);
+      /** NIMCO and FARTUN in one list. */
+      const list = async (who: Actor) => {
+        const owners = (await ok(app.request(who, "GET", `/${mountOf(who)}/financial/owner-payments`))).body!.data as unknown as { id: string; balance: number | null }[];
+        return [NIMCO.id, FARTUN.id].map((id) => owners.find((o) => o.id === id)!.balance);
+      };
+      const seen: Record<string, unknown> = { outside: await list(MANAGER), admin: await list(ADMIN) };
+      await line("NULL");
+      seen["no Building"] = await list(MANAGER);
+      await line(`'${HODAN}'`);
+      seen.his = await list(MANAGER);
+      expect(seen).toEqual({ outside: [null, fartun], admin: [nimco, fartun], "no Building": [null, fartun], his: [nimco, fartun] });
+    },
+  },
+  {
+    title: "an Owner Invoice paid from the Owner's balance by a manager: he may pay as much as before, and is told the balance only when every Unit of the Owner is in his Buildings",
+    async run(app: SaveRouteApp) {
+      const { getOwnerBalance } = await import("@/services/owner-ledger.service");
+      const balance = await getOwnerBalance(NIMCO.id, C);
+      const { id } = (await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...OWNER_DECEMBER, lines: [{ unitId: UNIT.nimco, rate: 1000 }] }), 201)).body!.data as { id: string };
+      const pay = async (who: Actor, amount: number) => {
+        const answer = await app.request(who, "POST", `/${mountOf(who)}/financial/owner-invoices/${id}/payments`, { amount, source: "OWNER_BALANCE" });
+        const data = answer.body?.data as { id: string; amount: number; ownerBalanceAfter: number | null } | undefined;
+        return { id: data?.id, told: [answer.status, data ? [data.amount, data.ownerBalanceAfter] : said(answer), answer.body?.code] };
+      };
+      const cancel = async (who: Actor, paymentId: string) => {
+        const { data } = (await ok(app.request(who, "POST", `/${mountOf(who)}/financial/owner-invoice-payments/${paymentId}/cancel`, REASON))).body as unknown as { data: { isCancelled: boolean; ownerBalanceAfter: number | null } };
+        return [data.isCancelled, data.ownerBalanceAfter];
+      };
+      const over = Math.round((balance + 0.01) * 100) / 100;
+      const figure = [400, `Only $${balance.toFixed(2)} is available in the owner's balance`, undefined];
+      const seen = async (who: Actor) => {
+        const refused = (await pay(who, over)).told;
+        const paid = await pay(who, balance);
+        return { refused, paid: paid.told, cancelled: await cancel(who, paid.id!), after: await getOwnerBalance(NIMCO.id, C) };
+      };
+      const whole = { refused: figure, paid: [201, [balance, 0], undefined], cancelled: [true, 0], after: balance };
+      expect(await seen(MANAGER), "every Unit in HODAN").toEqual(whole);
+      await nimcoOwnsInBakara(app);
+      expect(await seen(MANAGER), "a second Unit, in BAKARA").toEqual({ refused: [400, "The owner's balance is not enough for this payment", undefined], paid: [201, [balance, null], undefined], cancelled: [true, null], after: balance });
+      expect(await seen(ADMIN)).toEqual(whole);
     },
   },
   {
