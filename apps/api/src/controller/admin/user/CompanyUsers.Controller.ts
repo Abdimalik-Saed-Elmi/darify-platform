@@ -28,6 +28,7 @@ import {
   PASSWORD_RESET_REFUSED,
   passwordResetRefusal,
 } from "@/platform/access/password-reset-roles";
+import { answeredLastAdministrator, keepAnAdministrator } from "@/platform/access/last-administrator";
 import { passwordProblem } from "@/lib/password-rules";
 import { isLocked } from "@/lib/sign-in-lock";
 import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/platform/authenticator-app/app-reset";
@@ -838,6 +839,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
     }
 
     await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { role: role as string | undefined, isActive });
       await tx.user.update({
         // Only while the role is still the one read above, which decides below whether the sessions end.
         where: { id: userId, role: user.role },
@@ -930,6 +932,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
       message: "User updated successfully",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error updating company user:", error);
     return res.status(500).json({
       success: false,
@@ -1087,11 +1090,14 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
     if (denyIfManagerOwnerLogin(req, res, user.role)) return;
     if (denyIfManagerStaffLogin(req, res, user.role)) return;
 
-    const updated = await prisma.user.update({
-      where: { id: userId },
-      // Switched off, the login's sessions end: switching it on again does not bring them back.
-      data: { isActive: parsed.data.isActive, ...(!parsed.data.isActive && { sessionVersion: await nextSession(prisma, userId) }) },
-      select: companyUserSelect(companyId),
+    const updated = await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { isActive: parsed.data.isActive });
+      return tx.user.update({
+        where: { id: userId },
+        // Switched off, the login's sessions end: switching it on again does not bring them back.
+        data: { isActive: parsed.data.isActive, ...(!parsed.data.isActive && { sessionVersion: await nextSession(tx, userId) }) },
+        select: companyUserSelect(companyId),
+      });
     });
 
     await createAuditLog({
@@ -1117,6 +1123,7 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
       message: parsed.data.isActive ? "User activated" : "User deactivated",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error toggling user status:", error);
     return res.status(500).json({
       success: false,
@@ -1231,6 +1238,7 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
 
     // The login and the Buildings it was given end together: a deleted login holds no live staff assignment.
     await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { isDeleted: true });
       await tx.user.update({
         where: { id: userId },
         data: { isDeleted: true },
@@ -1262,6 +1270,7 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
       message: "User deleted successfully",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error deleting company user:", error);
     return res.status(500).json({
       success: false,

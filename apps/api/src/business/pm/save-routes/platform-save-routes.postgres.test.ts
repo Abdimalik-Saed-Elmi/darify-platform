@@ -1046,6 +1046,20 @@ const also = [
     },
   },
   {
+    title: "a Company is switched off, its last administrator's login deleted, and the Company then deleted, all by platform staff; while it is switched on that login stays",
+    async run(app: SaveRouteApp) {
+      const login = hexId(0xa8e3);
+      await app.insert("user", { id: login, company_id: E, email: "deeqa@jubba.example.test", name: "Deeqa", role: "ADMIN", password: "x", is_active: true, is_deleted: false });
+      expect((await ok(app.request(PLATFORM, "DELETE", `/global/user/delete/${login}`), 409)).body?.code).toBe("LAST_ADMINISTRATOR");
+      await ok(app.request(PLATFORM, "PATCH", `/global/company/toggle-status/${E}`));
+      expect((await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409)).body?.code).toBe("COMPANY_NOT_EMPTY");
+      await ok(app.request(PLATFORM, "DELETE", `/global/user/delete/${login}`));
+      const changes = await changesOfRun(app, () => ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`)));
+      expect(changes.company.removed.map((c) => c.id)).toEqual([E]);
+      expect(changes.user.changed.map((c) => [c.after.id, c.after.company_id, c.after.is_deleted])).toEqual([[login, null, true]]);
+    },
+  },
+  {
     title: "a Company is not deleted while its books, an Association, a Levy, a Deal, a Person or a login's Module access name it",
     async run(app: SaveRouteApp) {
       const at = { updated_at: day("2026-11-20") };

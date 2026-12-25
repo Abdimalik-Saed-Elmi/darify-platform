@@ -2,6 +2,7 @@ import { Controller, Delete, Get, Inject, Post, Put, Req, Res } from "@nestjs/co
 import type { Request, Response } from "express";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { answeredLastAdministrator } from "@/platform/access/last-administrator";
 import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema, employeeUpdateSchema } from "@/validation/admin/hrm/HrmValidation";
 import { employeeUniqueViolationMessage, normalizeOptionalCode, withOptionalCode } from "@/utils/validators";
 import { asksForAnotherLoginEmail, DEFAULT_STAFF_USER_ROLE, EMAIL_IS_LOGIN_IDENTITY, LOGIN_EMAIL_REQUIRED, PASSWORD_REQUIRED_FOR_LOGIN, PASSWORD_REQUIRED_TO_ENABLE } from "../domain/people";
@@ -474,6 +475,7 @@ export class HrPeopleController {
 
       res.status(200).json({ success: true, data: updated, message: "Staff member updated" });
     } catch (error) {
+      if (answeredLastAdministrator(error, res)) return;
       logger.error("Error updating employee:", error);
       const uniqueMessage = employeeUniqueViolationMessage(error);
       if (uniqueMessage) {
@@ -506,6 +508,7 @@ export class HrPeopleController {
 
       res.status(200).json({ success: true, message: "Staff member deleted" });
     } catch (error) {
+      if (answeredLastAdministrator(error, res)) return;
       logger.error("Error deleting employee:", error);
       res.status(500).json({ success: false, error: "Failed to delete staff member" });
     }
