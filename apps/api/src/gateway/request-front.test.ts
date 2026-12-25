@@ -12,7 +12,7 @@ import type express from "express";
 type Handle = (...args: unknown[]) => unknown;
 const seen = vi.hoisted(() => {
   process.env.JWT_SECRET_KEY ||= "request-front-test-secret-at-least-32-chars";
-  return { fronts: [] as unknown[], chained: [] as unknown[], stack: [] as unknown[] };
+  return { fronts: [] as unknown[], chained: [] as unknown[], stack: [] as unknown[], routes: [] as unknown[] };
 });
 
 vi.mock("@/lib/prisma", () => ({ default: {} }));
@@ -36,20 +36,24 @@ vi.mock("@/routes/nest/binders/chain", async (original) => {
 vi.mock("@/middlewares/auth", async (original) => ({
   ...(await original<typeof import("@/middlewares/auth")>()),
   authenticate: (req: express.Request, res: express.Response) => {
-    const app = req.app as unknown as { _router: { stack: { handle: unknown }[] }; get(name: string): unknown };
+    const app = req.app as unknown as { _router: { stack: { handle: unknown; route?: { path: string } }[] }; get(name: string): unknown };
     seen.stack = app._router.stack.map((layer) => layer.handle);
+    seen.routes = app._router.stack.map((layer) => layer.route?.path);
     res.status(401).json({ trustProxy: app.get("trust proxy") });
   },
 }));
 
+import { handoverOf } from "@/gateway/handover";
 import fileUploadErrorHandler from "@/middlewares/fileUploadErrorHandler";
 import { send, startArms, type Arms } from "@/test-support/gateway-arms";
 
 let arms: Arms;
+let legacy: object;
 beforeAll(async () => {
   const { createLegacyExpressApp } = await import("@/legacy-express-app");
   const { createGateway } = await import("@/gateway/create-gateway");
   const { app } = createLegacyExpressApp();
+  legacy = app;
   arms = await startArms(() => app as never, (legacy) => createGateway(legacy, { logger: false }));
 }, 180_000);
 afterAll(() => arms?.close());
@@ -81,8 +85,19 @@ describe("the request front", () => {
   it("is the first thing in the Express app and in the chain of each mount, the same objects in the same order", async () => {
     const front = seen.fronts[0] as Handle[];
     const settings = await stackOf("/api/v1/settings/no-such-address"); // Express: the last router it mounts
-    expect(settings).toHaveLength(front.length + 5); // /health, the upload error handler, /settings, the 404, the error handler
     front.forEach((mw, i) => expect(settings[i], `the Express app, ${i}`).toBe(mw));
+    // After it, five and no more: /health, the upload error handler, the settings router, the 404 and the error handler.
+    const { default: settingsRoutes } = await import("@/routes/settings/settings.Routes");
+    const [, uploadErrors, settingsRouter, notFound, errorHandler, ...more] = settings.slice(front.length);
+    expect(seen.routes.slice(2 + front.length)).toEqual(["/health", undefined, undefined, undefined, undefined]);
+    expect(uploadErrors).toBe(fileUploadErrorHandler);
+    expect(settingsRouter).toBe(settingsRoutes);
+    const answered: unknown[] = [];
+    const res = { status: (code: number) => (answered.push(code), res), json: (body: unknown) => void answered.push(body) };
+    notFound({ headers: {}, originalUrl: "/asked" }, res);
+    expect(answered).toEqual([404, { error: "Route not found", path: "/asked" }]);
+    expect(errorHandler).toBe(handoverOf(legacy)!.errorHandler);
+    expect(more).toEqual([]);
 
     for (const path of ["admin/buildings", "admin/financial/invoices", "admin/sales/listings", "manager/buildings", "global/company/get", "tenant/invoices", "property-owner/units", "utility/bills", "auth/profile"]) {
       const chain = await stackOf(`/api/v1/${path}`);

@@ -10,10 +10,10 @@ import { createRequestFront } from "./platform/request-front";
 /*
  * THE LEGACY EXPRESS APP, BUILT WITHOUT LISTENING (P2-03, the gateway shell).
  *
- * Moved here from src/index.ts unchanged, statement for statement and in the same order, so that a
- * test or a harness can build the very app production serves without starting a server, installing
- * the process-wide catch or connecting Redis. src/index.ts still does those, in the order it always
- * did, and calls this where it used to build the app inline.
+ * A test or a harness can build the very app production serves with it, without starting a server,
+ * installing the process-wide catch or connecting Redis: src/index.ts does those. The middleware in
+ * front of everything is built by src/platform/request-front.ts, the error handler by
+ * src/gateway/error-handler.ts; what is left here is /health, the settings mount and the 404.
  *
  * The app is served through the NestJS gateway (src/gateway/create-gateway.ts), which mounts it as
  * its fallback: every request Nest does not route itself - today, every request - reaches this app

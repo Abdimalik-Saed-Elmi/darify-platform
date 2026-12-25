@@ -18,6 +18,8 @@ import type { AddressInfo } from "net";
  *   - the socket.io client: the API does not have that package, so the few frames of its protocol are written out here.
  */
 vi.mock("@/lib/prisma", () => ({ default: { $connect: async () => undefined, $disconnect: async () => undefined } }));
+// Port 0: the system picks a free port as the server listens. Only the number is replaced; PORT itself may not be 0.
+vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import("@/lib/config")>()), port: "0" }));
 vi.mock("@/lib/process-fault", () => ({ installProcessFaultHandlers: () => true, flushProcessFaults: async () => undefined }));
 
 const ORIGIN = "http://localhost:3000"; // on the app's whitelist unconditionally
@@ -154,10 +156,6 @@ const before = signals.map((s) => process.listeners(s));
 beforeAll(async () => {
   redis = redisServer();
   const redisPort = await listeningOn(redis);
-  const free = net.createServer();
-  port = await listeningOn(free);
-  await new Promise((r) => free.close(r));
-  vi.stubEnv("PORT", String(port));
   vi.stubEnv("REDIS_URL", `redis://127.0.0.1:${redisPort}`);
   vi.stubEnv("SUKAAN_DB", "mongo");
   vi.stubEnv("DATABASE_URL", "mongodb://127.0.0.1:1/never-opened");
@@ -167,6 +165,7 @@ beforeAll(async () => {
   await import("@/index");
   // NestJS makes a server of its own first and never listens on it; the product's is the one that does.
   await vi.waitFor(() => expect((server = createServer.mock.results.map((r) => r.value as http.Server).find((s) => s.listening))).toBeDefined(), { timeout: 60_000 });
+  port = (server!.address() as AddressInfo).port;
   createServer.mockRestore();
   const { isRedisConnected } = await import("@/lib/redis");
   await vi.waitFor(() => expect(isRedisConnected()).toBe(true), { timeout: 10_000 });
@@ -231,8 +230,8 @@ describe("the scanner socket on the server src/index.ts starts", () => {
     const { ticket, pos, phone } = await pair("four");
     for (let i = 1; i <= 11; i++) phone.emit("scanner:barcode", { sessionId: ticket.sessionId, barcode: `n-${i}` });
     // All eleven are counted before the point of sale asks to join again, so its answer comes after every scan it was sent.
-    await vi.waitFor(() => expect(keys.get("scanner:rate:four")).toBe("11"));
-    expect(lifetimes.get("scanner:rate:four")).toBe(1);
+    // The count's lifetime of a second is set after the first answer, which can be later than the eleventh count.
+    await vi.waitFor(() => expect([keys.get("scanner:rate:four"), lifetimes.get("scanner:rate:four")]).toEqual(["11", 1]));
     pos.emit("scanner:pos:join", ticket);
     const got: string[] = [];
     for (;;) {
