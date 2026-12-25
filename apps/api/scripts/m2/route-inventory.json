@@ -1,15 +1,14 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-24T22:59:41.943Z",
+  "takenAt": "2026-12-25T03:27:53.268Z",
   "totals": {
-    "registrations": 454,
+    "registrations": 453,
     "byMethod": {
-      "GET": 453,
-      "POST": 1
+      "GET": 453
     },
     "reads": 453,
-    "writes": 1,
+    "writes": 0,
     "readGroups": 101
   },
   "mountsThatFailedToLoad": [],
@@ -1074,9 +1073,7 @@
       ]
     }
   ],
-  "writesExcluded": [
-    "POST /api/v1/settings/password/confirm"
-  ],
+  "writesExcluded": [],
   "nestServed": [
     {
       "route": "POST /api/v1/admin/accounting/catch-up",
@@ -5737,6 +5734,11 @@
       "route": "GET /api/v1/property-owner/units/:unitId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/settings/password/confirm",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "POST /api/v1/settings/password/request-otp",
