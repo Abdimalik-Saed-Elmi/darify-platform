@@ -1,7 +1,7 @@
 /**
  * THE SAVE ROUTES OF THE SHOP AND STOCK STILL ON EXPRESS, ON A REAL POSTGRESQL: Supplies (made, changed, removed, Stock
- * In, used, adjusted, costed), Shop Products (the same), Shop sales (sold, voided, removed) and Supplier Bills and
- * payouts.
+ * In, used, adjusted, costed), Shop Products (the same) and their categories, Shop sales (sold, voided, removed) and
+ * Supplier Bills and payouts.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
  * mount that serves it. Every case and every run of `also` also proves the stock rules of `stockFaults`: each item holds
@@ -43,7 +43,8 @@ const buildingOf = (k: Key) => ({ h1: HODAN, h2: HODAN, b1: BAKARA, foreign: D_B
 const CASH = { bank: hexId(0x8061), till: hexId(0x8062), empty: hexId(0x8063), foreign: hexId(0x8064), safe: hexId(0x8065) };
 const METHOD = { cash: hexId(0x8161), foreign: hexId(0x8162) };
 const UOM = { pcs: hexId(0x8261), box: hexId(0x8262), litre: hexId(0x8263), foreign: hexId(0x8264) };
-const SHOP_CATEGORY = { own: hexId(0x8361), foreign: hexId(0x8362) };
+/** `empty` has no product and is switched off, so the list of what is for sale does not show it; `removed` was removed. */
+const SHOP_CATEGORY = { own: hexId(0x8361), foreign: hexId(0x8362), empty: hexId(0x8367), removed: hexId(0x8368) };
 const SUPPLY_CATEGORY = { own: hexId(0x8363), foreign: hexId(0x8364) };
 const EXPENSE_CATEGORY = { own: hexId(0x8365), foreign: hexId(0x8366) };
 /** Juba Wholesale is owed 210.60 of utility share; Hiiraan Hardware is owed nothing; Old Port Traders is switched off. */
@@ -99,6 +100,8 @@ async function seed(app: SaveRouteApp) {
   for (const [id, company_id, name] of [[UOM.pcs, C, "pcs"], [UOM.box, C, "box"], [UOM.litre, C, "litre"], [UOM.foreign, D, "pcs"]] as const) await add("unit_of_measure", { id, company_id, name, ...at });
   await add("sale_product_category", { id: SHOP_CATEGORY.own, company_id: C, name: "Drinks", ...at });
   await add("sale_product_category", { id: SHOP_CATEGORY.foreign, company_id: D, name: "Drinks", ...at });
+  await add("sale_product_category", { id: SHOP_CATEGORY.empty, company_id: C, name: "Stationery", is_active: false, ...at });
+  await add("sale_product_category", { id: SHOP_CATEGORY.removed, company_id: C, name: "Phone cards", is_active: false, is_deleted: true, ...at });
   await add("inventory_category", { id: SUPPLY_CATEGORY.own, company_id: C, name: "Cleaning", ...at });
   await add("inventory_category", { id: SUPPLY_CATEGORY.foreign, company_id: D, name: "Cleaning", ...at });
   await add("expense_category", { id: EXPENSE_CATEGORY.own, company_id: C, name: "Shop fittings", ...at });
@@ -259,6 +262,11 @@ const PAYOUT = { amount: 50.6, accountId: CASH.bank, paymentMethodId: METHOD.cas
 /** Shared by Supplies and Shop Products: the stock routes take the same body. */
 const WRITE_DOWN = { kind: "COST_WRITE_DOWN", newCostPerUnit: 0.5, reason: "EXPIRED", adjustedAt: "2026-12-07" };
 const LOSS = { kind: "QUANTITY_LOSS", quantity: 4, reason: "DAMAGED", adjustedAt: "2026-12-07" };
+/** A category's row as the routes answer it. */
+const categoryShown = (row: Row) => ({
+  id: row.id, name: row.name, description: row.description, isActive: row.is_active, isDeleted: row.is_deleted, companyId: row.company_id,
+  createdAt: expect.stringMatching(/Z$/), updatedAt: expect.stringMatching(/Z$/),
+});
 /** A body that names a record the seed made: read when it is sent. */
 const later = (body: () => object) => ({ toJSON: body });
 
@@ -495,6 +503,68 @@ const cases: SaveRouteCase[] = [
       expect(changes.sale_product.changed[0].after).toMatchObject({ id: PRODUCT.spare, is_deleted: true, is_active: false });
     },
     refuses: [{ why: "another Company's Product", params: { productId: PRODUCT.foreign }, status: 404, error: "Product not found" }],
+  },
+  {
+    route: "POST /pos/products/categories",
+    body: { name: "  Snacks ", description: " Crisps and biscuits " },
+    status: 201,
+    audit: [],
+    writes: { sale_product_category: "+1" },
+    // It names no record: each Company makes one of its own (asked in `also`).
+    strangers: { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, ...COMPANY_WIDE },
+    saved({ changes, answer }) {
+      const [category] = changes.sale_product_category.added;
+      expect(category).toMatchObject({ company_id: C, name: "Snacks", description: "Crisps and biscuits", is_active: true, is_deleted: false });
+      expect(answer.body).toEqual({ success: true, data: categoryShown(category), message: "Product category created successfully" });
+    },
+    refuses: [
+      { why: "no name", body: { description: "Crisps" }, status: 400, error: "Category name is required" },
+      { why: "a name of spaces", body: { name: "  " }, status: 400, error: "Category name is required" },
+      { why: "a name over 200 characters", body: { name: "x".repeat(201) }, status: 400, error: "Name must be 200 characters or fewer" },
+      { why: "a name taken", body: { name: "Drinks" }, status: 400, error: "A category with this name already exists" },
+      { why: "the name of a category that is switched off", body: { name: "Stationery" }, status: 400, error: "A category with this name already exists" },
+    ],
+  },
+  {
+    route: "PUT /pos/products/categories/:categoryId",
+    params: { categoryId: SHOP_CATEGORY.own },
+    body: { name: " Cold drinks ", description: " From the fridge ", isActive: false },
+    status: 200,
+    audit: [],
+    writes: { sale_product_category: "~1" },
+    strangers: { ...foreignSays(404, "Product category not found"), ...COMPANY_WIDE },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.sale_product_category.changed;
+      expect(after).toEqual({ ...before, id: SHOP_CATEGORY.own, name: "Cold drinks", name_folded: "cold drinks", description: "From the fridge", is_active: false, updated_at: after.updated_at });
+      expect(answer.body).toEqual({ success: true, data: categoryShown(after), message: "Product category updated successfully" });
+    },
+    refuses: [
+      { why: "a name of spaces", body: { name: " " }, status: 400, error: "Category name cannot be empty" },
+      { why: "a name over 200 characters", body: { name: "x".repeat(201) }, status: 400, error: "Name must be 200 characters or fewer" },
+      { why: "a name taken", body: { name: "Stationery" }, status: 400, error: "A category with this name already exists" },
+      { why: "another Company's category", params: { categoryId: SHOP_CATEGORY.foreign }, status: 404, error: "Product category not found" },
+      { why: "a category that was removed", params: { categoryId: SHOP_CATEGORY.removed }, status: 404, error: "Product category not found" },
+      { why: "an id that is not an id", params: { categoryId: "not-an-id" }, status: 404, error: "Product category not found" },
+    ],
+  },
+  {
+    route: "DELETE /pos/products/categories/:categoryId",
+    params: { categoryId: SHOP_CATEGORY.empty },
+    status: 200,
+    audit: [],
+    writes: { sale_product_category: "~1" },
+    strangers: { ...foreignSays(404, "Product category not found"), ...COMPANY_WIDE },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.sale_product_category.changed;
+      expect(after).toEqual({ ...before, id: SHOP_CATEGORY.empty, is_deleted: true, is_active: false, updated_at: after.updated_at });
+      expect(answer.body).toEqual({ success: true, message: "Product category deleted successfully" });
+    },
+    refuses: [
+      { why: "a category with products", params: { categoryId: SHOP_CATEGORY.own }, status: 400, error: "Cannot delete category that has products. Reassign or remove products first." },
+      { why: "another Company's category", params: { categoryId: SHOP_CATEGORY.foreign }, status: 404, error: "Product category not found" },
+      { why: "a category that was removed already", params: { categoryId: SHOP_CATEGORY.removed }, status: 404, error: "Product category not found" },
+      { why: "an id that is not an id", params: { categoryId: "not-an-id" }, status: 404, error: "Product category not found" },
+    ],
   },
   {
     route: "POST /pos/products/:productId/stock-in",
@@ -788,6 +858,40 @@ async function buysInBothBuildings(app: SaveRouteApp): Promise<string> {
 }
 
 const also = [
+  {
+    title: "a Product category of a name another Company has: made for the sender's own Company, on both mounts",
+    async run(app: SaveRouteApp) {
+      for (const [who, mount, name] of [[D_ADMIN, "admin", "Stationery"], [D_MANAGER, "manager", "Phone cards"]] as const) {
+        const before = await app.rows();
+        await ok(app.request(who, "POST", `/${mount}/pos/products/categories`, { name, companyId: C }), 201);
+        const changes = changesOf(before, await app.rows());
+        expect(Object.keys(changes)).toEqual(["sale_product_category"]);
+        expect(changes.sale_product_category.changed).toEqual([]);
+        expect(changes.sale_product_category.added).toEqual([expect.objectContaining({ company_id: D, name, description: null })]);
+      }
+    },
+  },
+  {
+    title: "a Product category of the name of one that was removed: a new row, and the removed one stays as it was",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const { body } = await ok(app.request(ADMIN, "POST", "/admin/pos/products/categories", { name: "Phone cards" }), 201);
+      const { sale_product_category, ...others } = changesOf(before, await app.rows());
+      expect([others, sale_product_category.changed, sale_product_category.removed]).toEqual([{}, [], []]);
+      expect(sale_product_category.added).toEqual([expect.objectContaining({ id: (body!.data as { id: string }).id, company_id: C, name: "Phone cards", is_active: true, is_deleted: false })]);
+    },
+  },
+  {
+    title: "a Product category whose name or description is not text: 500, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const failed = "Failed to create product category";
+      expect((await ok(app.request(ADMIN, "POST", "/admin/pos/products/categories", { name: 5 }), 500)).body).toEqual({ success: false, error: failed });
+      expect((await ok(app.request(ADMIN, "POST", "/admin/pos/products/categories", { name: "Snacks", description: 5 }), 500)).body).toEqual({ success: false, error: failed });
+      expect((await ok(app.request(ADMIN, "PUT", `/admin/pos/products/categories/${SHOP_CATEGORY.own}`, { description: 5 }), 500)).body).toEqual({ success: false, error: "Failed to update product category" });
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
   {
     title: "the sales of one day: from midnight UTC to the last moment of that date by the server's own clock",
     async run(app: SaveRouteApp) {
