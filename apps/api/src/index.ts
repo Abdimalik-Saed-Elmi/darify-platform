@@ -8,7 +8,7 @@ import { validateEnvironmentVariables } from "./lib/env-validation";
 import { connectDatabase } from "./lib/connect-database";
 import { initializeRedis } from "./lib/redis";
 import { Server as SocketIOServer } from "socket.io";
-import { createLegacyExpressApp } from "./legacy-express-app";
+import { createGatewayInput } from "./routes/gateway-input";
 import { createGateway } from "./gateway/create-gateway";
 import { registerScannerSocketHandlers } from "./realtime/scanner";
 import { startAutomationScheduler } from "./services/jobs/scheduler";
@@ -38,7 +38,7 @@ registerBooksModulePorts();
 // Initialize Redis connection
 initializeRedis();
 
-const { app, whitelist } = createLegacyExpressApp();
+const gatewayInput = createGatewayInput();
 const PORT = port || 3000;
 
 // Start server
@@ -49,14 +49,13 @@ async function startServer() {
     logger.success("Database connected successfully");
     await reportSignInCodeProblems();
 
-    // P2-03: the server answers through the NestJS gateway. Nest routes nothing yet, so every request
-    // falls through to the legacy Express app below it, exactly as when the app was this handler itself.
-    const gateway = await createGateway(app);
+    // The server answers through the NestJS gateway (src/gateway/create-gateway.ts).
+    const gateway = await createGateway(gatewayInput);
     const server = http.createServer(gateway.getHttpAdapter().getInstance());
     httpServer = server;
     const io = new SocketIOServer(server, {
       cors: {
-        origin: whitelist as string[],
+        origin: gatewayInput.whitelist,
         credentials: true,
       },
     });
