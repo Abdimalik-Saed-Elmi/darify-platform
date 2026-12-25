@@ -15,8 +15,8 @@ export type BoundRoute = { path: string; method: number };
  * the chain in front of its handler makes (helmet's headers, CORS on a real request and a preflight, the
  * rate limiter's headers and 429, the body parsers' and CORS's errors, authenticate's 401s, the writable-
  * company, role and manager-scope 403/404s). So nothing in that chain is re-implemented: each ported path
- * runs THE SAME middleware instances the legacy app runs (`front`, collected by createLegacyExpressApp in
- * its own order - one rate limiter, one window, counting legacy and Nest requests together), then the
+ * runs THE SAME middleware instances the legacy app runs (`front`, built once by
+ * src/platform/request-front.ts, in its order - one rate limiter, one window, counting legacy and Nest requests together), then the
  * upload error middleware the legacy app has after them, then the mount's own guards, in the order
  * its Express router applied them (they are written out in src/routes/nest/ported-routes.ts; the routers are gone, ADR-060).
  *

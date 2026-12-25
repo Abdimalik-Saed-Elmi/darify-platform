@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import http from "http";
 import type { AddressInfo } from "net";
 import express from "express";
-import { createLegacyGlobalErrorHandler } from "./legacy-global-error-handler";
+import { createGlobalErrorHandler } from "./error-handler";
 
 /**
  * Issue #104 (the #135 review): the legacy app's global error handler, as one function both the legacy app
@@ -18,14 +18,14 @@ beforeAll(async () => {
     throw new Error("kaboom");
   });
   app.get("/invitation/:token", (_req, res) => void res.json({ ok: true }));
-  app.use(createLegacyGlobalErrorHandler(["http://localhost:3000"]));
+  app.use(createGlobalErrorHandler(["http://localhost:3000"]));
   server = http.createServer(app);
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
-describe("createLegacyGlobalErrorHandler", () => {
+describe("createGlobalErrorHandler", () => {
   it("answers 500 { error, message } with the internal message hidden outside development", async () => {
     const env = process.env.NODE_ENV;
     process.env.NODE_ENV = "test";

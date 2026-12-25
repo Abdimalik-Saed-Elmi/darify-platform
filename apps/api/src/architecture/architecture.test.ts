@@ -178,7 +178,8 @@ describe("code dependencies between areas", () => {
     // (platform middleware) in front of core's FacilityModule, and platform's company-writability port into
     // it. A routes file is a root for the reason src/routes/admin/index.ts is one; the gateway it feeds stays
     // kernel and mapped (handover.ts), and the module's own layers are checked by layer-rule.test.ts.
-    const COMPOSITION_ROOT_CEILING = 109;
+    // ADR-060 (25 Dec 2026): 109 -> 14. The routes files left with the routes NestJS took over; 14 is the count measured today.
+    const COMPOSITION_ROOT_CEILING = 14;
     expect(
       codeResult.mappedFiles.length,
       `only ${codeResult.mappedFiles.length} files are mapped to an area, against a declared floor of ${MAPPED_FLOOR}. ` +

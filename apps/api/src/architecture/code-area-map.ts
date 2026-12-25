@@ -63,10 +63,6 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // file under src/gateway/ imports an area's module, the area check fails here, and that wiring has to
     // be declared as a composition root deliberately (architecture.test.ts COMPOSITION_ROOT_CEILING).
     "src/gateway/**",
-    // #104: the legacy global error handler, extracted verbatim from legacy-express-app.ts so the gateway's
-    // read harness answers a NestJS route's error with it too. Kernel by the same test: an Express error
-    // handler with no business meaning, importing only the logger.
-    "src/legacy-global-error-handler.ts",
     "src/lib/logger.ts",
     "src/utils/logger.ts",
     "src/utils/errors.ts",

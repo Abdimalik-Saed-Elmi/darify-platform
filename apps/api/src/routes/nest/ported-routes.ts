@@ -69,7 +69,7 @@ import { APPENDED_BINDERS, type BinderContext } from "./binders";
  * AreaBinder to ./binders/index.ts (APPENDED_BINDERS) and does not edit this file.
  */
 export type PortedRoutesInput = {
-  /** The legacy app's front middleware instances, in its order (createLegacyExpressApp). */
+  /** The request front (src/platform/request-front.ts): the instances the legacy app runs, in the same order. */
   front: readonly express.RequestHandler[];
   /**
    * The authentication step at the head of each mount's guards. Production passes none and gets the real
