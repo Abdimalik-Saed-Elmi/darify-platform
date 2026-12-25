@@ -1,15 +1,15 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-25T03:27:53.268Z",
+  "takenAt": "2026-12-25T10:19:50.329Z",
   "totals": {
-    "registrations": 453,
+    "registrations": 455,
     "byMethod": {
-      "GET": 453
+      "GET": 455
     },
-    "reads": 453,
+    "reads": 455,
     "writes": 0,
-    "readGroups": 101
+    "readGroups": 102
   },
   "mountsThatFailedToLoad": [],
   "groups": [
@@ -355,6 +355,21 @@
       ]
     },
     {
+      "group": "manager/buildings",
+      "reads": 9,
+      "paths": [
+        "GET /api/v1/manager/buildings",
+        "GET /api/v1/manager/buildings/:buildingId",
+        "GET /api/v1/manager/buildings/:buildingId/businesses",
+        "GET /api/v1/manager/buildings/:buildingId/location",
+        "GET /api/v1/manager/buildings/:buildingId/maintenance-requests",
+        "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+        "GET /api/v1/manager/buildings/:buildingId/report",
+        "GET /api/v1/manager/buildings/:buildingId/units",
+        "GET /api/v1/manager/buildings/:buildingId/units/:unitId"
+      ]
+    },
+    {
       "group": "manager/inventory",
       "reads": 9,
       "paths": [
@@ -367,20 +382,6 @@
         "GET /api/v1/manager/inventory/items/:itemId/usages",
         "GET /api/v1/manager/inventory/items/export",
         "GET /api/v1/manager/inventory/items/low-stock"
-      ]
-    },
-    {
-      "group": "manager/buildings",
-      "reads": 8,
-      "paths": [
-        "GET /api/v1/manager/buildings",
-        "GET /api/v1/manager/buildings/:buildingId",
-        "GET /api/v1/manager/buildings/:buildingId/location",
-        "GET /api/v1/manager/buildings/:buildingId/maintenance-requests",
-        "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
-        "GET /api/v1/manager/buildings/:buildingId/report",
-        "GET /api/v1/manager/buildings/:buildingId/units",
-        "GET /api/v1/manager/buildings/:buildingId/units/:unitId"
       ]
     },
     {
@@ -958,6 +959,13 @@
       "reads": 1,
       "paths": [
         "GET /api/v1/manager/financials"
+      ]
+    },
+    {
+      "group": "manager/settings",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/manager/settings/pdf/context"
       ]
     },
     {
@@ -4376,6 +4384,11 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/manager/buildings/:buildingId/businesses",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/manager/buildings/:buildingId/location",
       "servedBy": "nest",
       "counted": "reads"
@@ -5427,6 +5440,11 @@
     },
     {
       "route": "GET /api/v1/manager/reports/utility-profit",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/settings/pdf/context",
       "servedBy": "nest",
       "counted": "reads"
     },

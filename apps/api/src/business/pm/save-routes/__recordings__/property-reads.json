@@ -6323,6 +6323,86 @@
       }
     }
   },
+  "manager | GET /buildings/:buildingId/businesses | a manager of another Building": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /buildings/:buildingId/businesses | an id nobody has": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /buildings/:buildingId/businesses | an owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "manager | GET /buildings/:buildingId/businesses | another Company's manager": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /buildings/:buildingId/businesses | another Company's record": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /buildings/:buildingId/businesses | bad input: an id that is not an id": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Building not in your assignments",
+      "code": "BUILDING_ACCESS_DENIED"
+    }
+  },
+  "manager | GET /buildings/:buildingId/businesses | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /buildings/:buildingId/businesses | the usual sender": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "building": {
+          "id": "000000000000000000000b01",
+          "name": "Hodan Towers"
+        },
+        "businesses": [
+          {
+            "business": "pm",
+            "name": "Property Management",
+            "use": "full",
+            "periods": []
+          }
+        ]
+      }
+    }
+  },
   "manager | GET /buildings/:buildingId/location | a manager of another Building": {
     "status": 403,
     "body": {

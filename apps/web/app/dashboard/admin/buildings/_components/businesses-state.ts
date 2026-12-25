@@ -50,6 +50,7 @@ export function useBusinessesStep({
   mode,
   buildingId,
   door,
+  enabled = true,
 }: {
   mode: "create" | "edit";
   buildingId: string | null;
@@ -61,10 +62,12 @@ export function useBusinessesStep({
    * taken wrongly for two of our three customers" (section 1).
    */
   door?: BusinessKey;
+  /** False for a manager: the step and every address it asks are the administrator's. */
+  enabled?: boolean;
 }) {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const access = useModuleAccess(true);
+  const access = useModuleAccess(enabled);
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const [draft, setDraft] = useState<BusinessesDraft>(() => {
     const empty = emptyDraft(toDateInput(new Date()));
@@ -106,7 +109,7 @@ export function useBusinessesStep({
   const queries = useQueries({
     queries: (["sales", "assoc", "pm"] as BusinessKey[]).map((business) => ({
       queryKey: businessKeys.periods(business, buildingId ?? ""),
-      enabled: !!buildingId && use[business] !== "none" && !access.isLoading,
+      enabled: enabled && !!buildingId && use[business] !== "none" && !access.isLoading,
       staleTime: 0,
       queryFn: async () => {
         const res = await apiFetch<{ periods: unknown[] }>(`${attachmentBase(business, buildingId as string)}/attachments`);
@@ -127,7 +130,7 @@ export function useBusinessesStep({
   const unitsQuery = useQuery({
     queryKey: ["units", "all"],
     queryFn: fetchAllUnits,
-    enabled: mode === "edit" && !!buildingId,
+    enabled: enabled && mode === "edit" && !!buildingId,
   });
   const units: BuildingUnitOption[] = useMemo(
     () =>

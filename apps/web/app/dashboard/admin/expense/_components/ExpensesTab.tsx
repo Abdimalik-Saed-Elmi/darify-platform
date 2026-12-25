@@ -47,7 +47,7 @@ export function ExpensesTab() {
   const { data: branches = [] } = useQuery({
     queryKey: ['branches'],
     queryFn: async () => {
-      const response = await apiFetch<Branch[]>('/api/v1/admin/branches')
+      const response = await apiFetch<Branch[]>('/api/v1/admin/buildings')
       if (!response.success) throw new Error(response.error || 'Failed to load branches')
       return response.data || []
     },

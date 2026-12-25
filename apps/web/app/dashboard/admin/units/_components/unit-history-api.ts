@@ -78,11 +78,11 @@ export function hasAssociationOrSaleRole(history: UnitHistory): boolean {
   return history.roles.some((r) => r.module === "assoc" || r.module === "sales");
 }
 
-/** The Unit's whole history across the three lines, in one read (Brief 8 I). */
-export function useUnitHistory(unitId: string) {
+/** The Unit's whole history across the three lines, in one read (Brief 8 I). Administrators only: a manager's page does not ask it. */
+export function useUnitHistory(unitId: string, enabled = true) {
   return useQuery({
     queryKey: unitHistoryQueryKey(unitId),
-    enabled: !!unitId,
+    enabled: enabled && !!unitId,
     queryFn: async () => {
       const res = await apiFetch<UnitHistory>(unitHistoryApiPath(unitId));
       if (!res.success || !res.data) {

@@ -202,7 +202,8 @@ export const getBuildingById = async (req: Request, res: Response) => {
       omit: BUILDING_ADDRESS_ID_OMIT,
       include: {
         staffAssignments: {
-          where: { isDeleted: false, isActive: true },
+          // A manager picks a request's assignee from these: the people GET /branches/:branchId/users gives an administrator.
+          where: { isDeleted: false, isActive: true, ...(managed && { user: { companyId, isDeleted: false } }) },
           select: {
             id: true,
             role: true,

@@ -38,8 +38,11 @@ export const BUILDING_LOCATION_ROUTES = {
   admin: "api/v1/admin/buildings/:buildingId/location",
   manager: "api/v1/manager/buildings/:buildingId/location",
 } as const;
-/** Admin only: the manager mount never had it. */
-export const BUILDING_BUSINESSES_ROUTE = "api/v1/admin/buildings/:buildingId/businesses";
+/** On the manager mount since 25 December 2026: his own Buildings, and Property Management alone (BuildingBusinessesController.ts). */
+export const BUILDING_BUSINESSES_ROUTES = {
+  admin: "api/v1/admin/buildings/:buildingId/businesses",
+  manager: "api/v1/manager/buildings/:buildingId/businesses",
+} as const;
 
 /**
  * POST /buildings/upload/:buildingId/image (B2, the cover) and .../gallery (B3), on the same three routers. The

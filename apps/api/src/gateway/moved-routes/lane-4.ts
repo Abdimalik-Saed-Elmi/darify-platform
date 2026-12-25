@@ -26,6 +26,7 @@ export const LANE_4_MOVED: readonly string[] = [
   "PUT /api/v1/admin/settings/company-profile",
   "GET /api/v1/admin/settings/automation",
   "PUT /api/v1/admin/settings/automation",
+  "GET /api/v1/manager/settings/pdf/context", // new on 25 December 2026: Express never had it
   "GET /api/v1/admin/settings/lease-terms",
   "PUT /api/v1/admin/settings/lease-terms",
   "GET /api/v1/admin/settings/waafipay",
