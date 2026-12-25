@@ -18,7 +18,7 @@
  *
  * Dates: the Books Start Date is the 1st of the month three months before
  * `today`; the history fills those three whole months. Every phone number is
- * +252616666886. Every login (admin ahmed@gmail.com, managers, Owners, three
+ * DEMO_PHONE. Every login (admin ahmed@gmail.com, managers, Owners, three
  * Tenants) has the password DEMO_PASSWORD.
  */
 import bcrypt from "bcryptjs";
@@ -67,9 +67,10 @@ import { attachPendingUtilityCharges, prepareUtilityCharge, type PreparedUtility
 import { addChargesToInvoice, type UtilityChargeType } from "@/services/utility/utility-charge-rules";
 import { leaseCreateSchema } from "@/validation/admin/lease/LeaseValidation";
 import { createFeeSettingsUnderMandate } from "@/business/pm/mandate/mandate.service";
+import { demoPhone } from "./demo-seed-guard";
 
-/** Every demo phone number (the owner's test line). */
-export const DEMO_PHONE = "+252616666886";
+/** Every demo phone number: the setting DEMO_SEED_PHONE, or a placeholder. */
+export const DEMO_PHONE = demoPhone();
 export const DEMO_COMPANY_NAME = "Hamar Homes";
 export const DEMO_COMPANY_EMAIL = "info@hamarhomes.test";
 export const DEMO_ADMIN_EMAIL = "ahmed@gmail.com";
@@ -317,7 +318,7 @@ export async function seedDemoCompany(options: {
     { key: "salaam", name: "Salaam Bank", code: "SALAAM", type: "BANK", bankName: "Salaam Somali Bank", accountNumber: "0012-458-7731", opening: 15000 },
     { key: "premier", name: "Premier Bank", code: "PREMIER", type: "BANK", bankName: "Premier Bank", accountNumber: "2201-339-0045", opening: 8000 },
     { key: "cash", name: "Cash box", code: "CASH", type: "CASH", bankName: null, accountNumber: null, opening: 1500 },
-    { key: "evc", name: "EVC Plus", code: "EVC", type: "MOBILE_MONEY", bankName: null, accountNumber: "616666886", opening: 2000 },
+    { key: "evc", name: "EVC Plus", code: "EVC", type: "MOBILE_MONEY", bankName: null, accountNumber: DEMO_PHONE.replace(/^\+252/, ""), opening: 2000 },
   ] as const;
   const acc = {} as Record<(typeof accountSpecs)[number]["key"], string>;
   for (const spec of accountSpecs) {

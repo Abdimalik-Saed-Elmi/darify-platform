@@ -2,7 +2,9 @@
  * When the demo seed (scripts/seed-demo-company.ts) may run: only with an
  * explicit confirmation, and only on a local database unless remote use is
  * explicitly allowed. The production host (from server/.env) is named as such.
+ * And the phone number it writes (demoPhone).
  */
+import { validatePhone } from "@/utils/validators";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "0.0.0.0"]);
 
@@ -51,4 +53,20 @@ export function decideDemoSeedRun(input: {
     return { ok: false, hosts, reason: "Nothing done: re-run with --confirm-demo to create the demo Company." };
   }
   return { ok: true, hosts, isProduction };
+}
+
+/**
+ * The phone number the demo seeds write (scripts/seed-demo-company.ts, scripts/upgrade-xamar-demo.ts): the setting
+ * DEMO_SEED_PHONE, to send the demo's messages to a phone of your own, or the placeholder when it is not set.
+ *
+ * The placeholder has the length and the form of a number in Somalia, and nobody can have it: 0 is what is dialled before a
+ * national number, so none begins with it.
+ */
+export const PLACEHOLDER_PHONE = "+252000000000";
+
+export function demoPhone(setting = process.env.DEMO_SEED_PHONE): string {
+  const phone = setting?.trim();
+  if (!phone) return PLACEHOLDER_PHONE;
+  if (!validatePhone(phone)) throw new Error("DEMO_SEED_PHONE is not a phone number: digits, at least seven, with + in front of the country's code.");
+  return phone;
 }
