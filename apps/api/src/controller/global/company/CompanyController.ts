@@ -593,7 +593,7 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
        * was written. An edit that changed only a company's name, or its colours, or its tax number
        * DEACTIVATED THE COMPANY, cutting its tenant off from every record while the records stayed.
        *
-       * Absent now means absent: `prismaPayload` already drops undefined, so the column is not
+       * Absent now means absent: `prismaPayload` holds only what was sent, so the column is not
        * touched unless somebody actually sent a value for it.
        */
       ...(req.body.isActive !== undefined
@@ -601,6 +601,8 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
         : {}),
     };
 
+    // The schema's defaults are a new Company's: here a field that was not sent is not written.
+    const sent = (key: string) => (processedBody as Record<string, unknown>)[key] !== undefined;
     const validation = companySchema.partial().safeParse(processedBody);
     if (!validation.success) {
       return res.status(400).json({
@@ -611,7 +613,7 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
     }
 
     try {
-      await assertCompanyTimeZoneWritable(prisma, ports, { companyId: company.id, current: company.timezone, next: validation.data.timezone });
+      await assertCompanyTimeZoneWritable(prisma, ports, { companyId: company.id, current: company.timezone, next: sent("timezone") ? validation.data.timezone : undefined });
     } catch (zoneError) {
       if (!(zoneError instanceof CompanyTimeZoneError)) throw zoneError;
       return res.status(zoneError.code === TIMEZONE_LOCKED ? 409 : 400).json({ success: false, error: zoneError.message, code: zoneError.code });
@@ -621,7 +623,7 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
       COMPANY_UPDATE_PRISMA_KEYS.map((key) => {
         const value = validation.data[key as keyof typeof validation.data];
         return [key, value];
-      }).filter(([, value]) => value !== undefined)
+      }).filter(([key, value]) => sent(String(key)) && value !== undefined)
     );
 
     if (typeof prismaPayload.email === "string" && prismaPayload.email !== company.email) {

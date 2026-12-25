@@ -31,10 +31,12 @@ import { makeUpdateCompany } from "@/controller/global/company/CompanyController
 
 const ID = "665f0000000000000000c001";
 
-/** The time-zone port: this test is not about the zone, so it never refuses. */
-const ports = { hasAnyPosting: async () => false } as never;
+/** The time-zone port: whether the Company has postings, which fix its time zone. */
+const books = { posted: false };
+const ports = { hasPostings: async () => books.posted };
 
 function seed() {
+  books.posted = false;
   h.db = new FakePrisma({ schema: true });
   h.db.seed("company", {
     id: ID,
@@ -58,7 +60,7 @@ function put(body: Record<string, unknown>) {
     json(b: unknown) { payload = b; return res; },
   };
   const req = { params: { id: ID }, body, user: { id: "u1", name: "Staff", email: "s@x.test", role: "GLOBAL_ADMIN" }, ip: "127.0.0.1", get: () => undefined };
-  return Promise.resolve(makeUpdateCompany(ports)(req as unknown as Request, res as unknown as Response)).then(() => ({
+  return Promise.resolve(makeUpdateCompany(ports as never)(req as unknown as Request, res as unknown as Response)).then(() => ({
     status,
     body: payload as Record<string, unknown>,
   }));
@@ -80,6 +82,17 @@ describe("the platform company edit and isActive", () => {
   it("PLANTED: changing only the colours does not switch it off either", async () => {
     await put({ primaryColor: "#00467a", secondaryColor: "#ea9e18" });
     expect(company().isActive).toBe(true);
+  });
+
+  it("an edit of the name alone leaves a switched-off Company off, and a Company its own time zone, with postings and without", async () => {
+    const row = company();
+    for (const posted of [false, true]) {
+      books.posted = posted;
+      Object.assign(row, { name: "Hamar Homes", isActive: false, timezone: "Africa/Nairobi" });
+      const out = await put({ name: "Hamar Homes Ltd" });
+      expect(out.status, JSON.stringify(out.body)).toBe(200);
+      expect(company()).toMatchObject({ name: "Hamar Homes Ltd", isActive: false, timezone: "Africa/Nairobi" });
+    }
   });
 
   it("switching it off still works when that is what was asked", async () => {
