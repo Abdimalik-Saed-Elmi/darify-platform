@@ -32,7 +32,7 @@ const { GET, POST } = RequestMethod;
  *   POST /auth/login, /auth/verify-otp       public: authLimiter alone
  *   POST /auth/logout                        no guard: a session that has ended can still be cleared
  *   POST /auth/refresh                       authenticate
- *   GET  /auth/profile                       authenticate, profileLimiter
+ *   GET  /auth/profile                       authenticate, profileLimiter: it counts per login, so it stands after authenticate
  *   GET  /auth/check                         optionalAuth: it refuses nobody
  *   GET  /auth/app                           authenticateForAppEnrolment: a session, or the token that may only set up the app
  *   POST /auth/app/start, /auth/app/confirm  authenticateForAppEnrolment

@@ -68,7 +68,8 @@ function formatRetryAfter(seconds: number): string {
   }
 }
 
-// Less strict rate limit for profile endpoints
+// GET /auth/profile, counted per login: the web app asks from its own server, so one address is every user of every Company.
+// `authenticate` stands before it and refuses a request with no login, so the address is only what is left if that ever changes.
 export const profileLimiter = rateLimit({
   store: redisClient && isRedisConnected()
     ? new RedisStore({
@@ -78,7 +79,11 @@ export const profileLimiter = rateLimit({
       } as any)
     : undefined, // Falls back to memory store
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // 100 requests per IP per 15 minutes
+  max: 300, // 300 requests per login per 15 minutes
+  keyGenerator: (req) => {
+    const login = (req as { user?: { id?: string } }).user?.id;
+    return login ? `user:${login}` : req.ip ?? '';
+  },
   message: {
     success: false,
     error: 'Too many requests. Please try again later.',
