@@ -10,9 +10,8 @@ import jwt from "jsonwebtoken";
  *
  * The shape of hr-people-handover.test.ts (#214). The reference is a RECORDING (ADR-057), written by THIS file at the
  * pinned ref - the last commit with these registrations on Express - from the legacy app served directly, after checking
- * that the gateway's fall-through answered the same:
- *
- *   P2_RECORD_SETTINGS_A=1 npx vitest run src/gateway/company-settings-a-handover.test.ts
+ * that the gateway's fall-through answered the same. The Express
+ * app is gone, so it is never taken again.
  *
  * WHAT THIS FILE CARRIES THAT THE WRITE COMPARATOR CANNOT (docs/docs/findings/P2-18-settings-a):
  *   - the writes that encrypt a credential (a random IV) or make a webhook secret: `randomBytes` is a counter here, so the
@@ -81,12 +80,11 @@ vi.mock("whatsapp-web.js", () => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 import { decryptSmsSecret, encryptSmsSecret } from "@/utils/sms-credentials-crypto";
 
 const { FAKE, maskSecrets, sent, control, reset, setSession } = h.fakes;
 const RECORDING = path.join(__dirname, "__recordings__", "company-settings-a.json");
-const RECORD = process.env.P2_RECORD_SETTINGS_A === "1";
 
 const C = "665f0000000000000000c001";
 const C_OFF = "665f0000000000000000c002";
@@ -179,7 +177,7 @@ type Scenario = {
 };
 const admin = (name: string, method: string, p: string, json?: unknown, seed?: Seed, more: Partial<Scenario> = {}): Scenario => ({ name, actor: "admin", method, path: p, json, seed, ...more });
 
-/** In order. The rate limiter skips every /admin/settings/ URL (legacy-express-app.ts), so their number is free. */
+/** In order. The rate limiter skips every /admin/settings/ URL (request-front.ts), so their number is free. */
 const SCENARIOS: Scenario[] = [
   // ---- e-mail
   admin("email get 200, allowed Origin", "GET", `${S}/email`, undefined, undefined, { headers: { origin: ORIGIN } }),
@@ -314,10 +312,9 @@ async function run(base: string, s: Scenario): Promise<Run> {
   }
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Run[] = [];
-const legacyAnswers: Run[] = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-18T09:00:00.000Z") });
@@ -334,16 +331,13 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  served = await startGateway();
   // One pass per arm, in order, the order the recording has.
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
 }, 300_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   h.restoreFetch();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
@@ -379,52 +373,7 @@ const answerOf = (a: RawAnswer) => {
 const recordOf = (r: Run) => ({ request: r.request, answer: answerOf(r.answer), rows: maskSecrets(plain(r.rows)), sent: r.sent });
 type Recorded = { name: string } & ReturnType<typeof recordOf>;
 
-/** One scenario per route that left Express: after the move the legacy app alone answers each its 404. */
-const MOVED = [
-  "email get 200, allowed Origin",
-  "email put 200, the stored key verified",
-  "email test 200, the stored settings",
-  "templates list 200, one type",
-  "template preview 200",
-  "template create 201, active: the other is switched off",
-  "template get 200",
-  "template put 200",
-  "template activate 200, the other is switched off",
-  "template restore 200",
-  "template delete 200, the row is REMOVED",
-  "sms get 200, a row",
-  "sms put 200, the sender only: the stored password kept",
-  "sms test 200, the stored credentials",
-  "sms send-test 200",
-  "whatsapp get 200, a linked phone",
-  "whatsapp put 200, switched off",
-  "whatsapp connect 200, a QR code to scan",
-  "whatsapp disconnect 200",
-  "whatsapp send-test 200, logged SENT",
-];
-
 describe("#221: every e-mail, template, SMS and WhatsApp settings route through the gateway answers its Express recording", () => {
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(comparable(gatewayAnswers[i].answer), SCENARIOS[i].name).toEqual(comparable(legacyAnswers[i].answer));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-      expect(gatewayAnswers[i].sent, SCENARIOS[i].name).toEqual(legacyAnswers[i].sent);
-    }
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(
-      RECORDING,
-      JSON.stringify(
-        {
-          $comment:
-            "Written by company-settings-a-handover.test.ts with P2_RECORD_SETTINGS_A=1 at the pinned ref (the last commit with the e-mail, e-mail template, SMS and WhatsApp settings on Express). Answers of the legacy app served directly, with the rows and the provider calls each request left. No provider was called and every secret is made up, and masked by rule all the same (scripts/p2/fake-providers maskSecrets). Do not edit by hand.",
-          scenarios: SCENARIOS.map((s, i) => ({ name: s.name, ...recordOf(legacyAnswers[i]) })),
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  });
-
   it("no made-up secret is in the recording: the masking rule reached every one", () => {
     const text = fs.readFileSync(RECORDING, "utf8");
     for (const secret of Object.entries(FAKE).filter(([k]) => k !== "base").map(([, v]) => v).concat("FAKE-another-secret", Buffer.alloc(24, 101).toString("hex"))) {
@@ -432,7 +381,7 @@ describe("#221: every e-mail, template, SMS and WhatsApp settings route through 
     }
   });
 
-  it.skipIf(RECORD)("every scenario: the gateway's answer, the rows it left and what it sent equal the recording", () => {
+  it("every scenario: the gateway's answer, the rows it left and what it sent equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) expect({ name: SCENARIOS[i].name, ...recordOf(gatewayAnswers[i]) }).toEqual(recording.scenarios[i]);
@@ -575,12 +524,8 @@ describe("#221: every e-mail, template, SMS and WhatsApp settings route through 
 });
 
 describe("#221: the routes left Express - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route; the gateway's router holds the Nest routes", () => {
-    for (const name of MOVED) {
-      expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
-      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
-    }
-    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+  it("the gateway's router holds the Nest routes", () => {
+    const stack = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     const moved = [
       `get ${S}/email`, `put ${S}/email`, `post ${S}/email/test`,
@@ -597,20 +542,16 @@ describe("#221: the routes left Express - nothing is live twice", () => {
 
 describe("#221: the rate limiter never counts a settings request, on either side", () => {
   it("101 more settings reads all answer 200, and the first request elsewhere is the window's first", async () => {
-    // legacy-express-app.ts skips every URL under /admin/settings/, so these routes have no 429. NestJS must keep that.
+    // request-front.ts skips every URL under /admin/settings/, so these routes have no 429. NestJS must keep that.
     for (let n = 0; n < 101; n++) {
       fresh();
-      const read = await send(arms.after, request({ name: "rate", actor: "admin", method: "GET", path: `${S}/sms` }));
+      const read = await send(served.base, request({ name: "rate", actor: "admin", method: "GET", path: `${S}/sms` }));
       expect(read.status, `read ${n + 1}`).toBe(200);
     }
-    const elsewhere = await send(arms.after, request({ name: "rate", actor: "admin", method: "GET", path: "/api/v1/no-such-route" }));
+    const elsewhere = await send(served.base, request({ name: "rate", actor: "admin", method: "GET", path: "/api/v1/no-such-route" }));
     expect(elsewhere.headers.find(([k]) => k.toLowerCase() === "ratelimit-remaining")?.[1]).toBe("99");
     const answer = answerOf(elsewhere);
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; firstCounted?: ReturnType<typeof answerOf> };
-    if (RECORD) {
-      recording.firstCounted = answer;
-      fs.writeFileSync(RECORDING, JSON.stringify(recording, null, 2) + "\n");
-    }
     expect(answer).toEqual(recording.firstCounted);
   });
 });

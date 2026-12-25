@@ -508,13 +508,14 @@ describe("POST /admin/units/:unitId/reservations with reservationLinkId", () => 
 describe("the public route's own rate limit, over HTTP through the gateway that ships", () => {
   let gateway: INestApplication;
   let server: http.Server;
-  let expressApp: unknown;
+  let lastStep: unknown;
   const base = () => `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/auth`;
   beforeAll(async () => {
-    const { createLegacyExpressApp } = await import("@/legacy-express-app");
+    const { createGatewayInput } = await import("@/routes/gateway-input");
     const { createGateway } = await import("@/gateway/create-gateway");
-    expressApp = createLegacyExpressApp().app;
-    gateway = await createGateway(expressApp as never, { logger: false });
+    const input = createGatewayInput();
+    lastStep = input.lastStep;
+    gateway = await createGateway(input, { logger: false });
     server = http.createServer(gateway.getHttpAdapter().getInstance()).listen(0);
   }, 180_000);
   afterAll(async () => {
@@ -535,7 +536,7 @@ describe("the public route's own rate limit, over HTTP through the gateway that 
     const mine = boundBy(reservationsBinder).filter((r) => r.path.includes("/reservation-link"));
     expect(mine).toEqual([{ path: "api/v1/auth/reservation-link/:token", method: RequestMethod.GET, guards: [reservationLinkLimiter] }]);
     expect(reservationHandlers.viewReservationLink).toBe(viewReservationLink);
-    expect(listRoutesUnder(expressApp, "/api/v1/auth").map((r) => `${r.method} ${r.path}`)).toEqual([]); // the Express app answers none of /auth
+    expect(listRoutesUnder(lastStep, "/api/v1/auth").map((r) => `${r.method} ${r.path}`)).toEqual([]); // the last step answers none of /auth
     // Sign-in, which NestJS serves too, is behind its own limiter, and that is another one.
     const login = boundBy(signInBinder).filter((r) => r.path === "api/v1/auth/login");
     expect(login).toEqual([{ path: "api/v1/auth/login", method: RequestMethod.POST, guards: [authLimiter] }]);

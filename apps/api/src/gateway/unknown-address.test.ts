@@ -22,9 +22,8 @@ let arms: Arms;
 let callers = 0;
 
 beforeAll(async () => {
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  const { createGatewayInput } = await import("@/routes/gateway-input");
+  arms = await startArms(createGatewayInput);
 }, 180_000);
 afterAll(() => arms?.close());
 
@@ -48,7 +47,7 @@ describe("an address no route serves", () => {
         expect([a.status, JSON.parse(a.body.toString("utf8"))], what).toEqual([404, { error: "Route not found", path }]);
         expect(besideTheBody(a), what).toEqual(besideTheBody(elsewhere));
         expect([header(a, "access-control-allow-origin"), header(a, "access-control-allow-credentials")], what).toEqual([asking.origin, "true"]);
-        // The Express app alone, without NestJS in front of it, says the same.
+        // The last step alone, without NestJS in front of it, says the same.
         expect(comparable(await ask(arms.before, method, path, asking)), what).toEqual(comparable(a));
       }
     }

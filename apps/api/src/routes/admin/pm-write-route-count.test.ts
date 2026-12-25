@@ -15,7 +15,7 @@ import { describe, expect, it, vi } from "vitest";
  * A grep of `router.post(` gave 92, and a grep cannot see a route mounted through a factory, a
  * `.all()`, or a sub-router mounted twice. This counts them the way the characterisation test does -
  * by walking the REAL router - so the estimate rests on the router itself rather than on text. (ADR-060: the admin router is
- * gone; what is walked is the whole Express app, for anything it still answers under /api/v1/admin.)
+ * gone; what is walked is the gateway's last step, for anything it answers under /api/v1/admin.)
  *
  * It is a measurement, and it is also a pin: if the count moves, this test says so, and the cut that
  * was costed against 92 has changed underneath.
@@ -35,7 +35,7 @@ import { listRoutesUnder } from "@/test-support/express-routes";
 import { judgePmGating, NEVER_GATED_MOUNTS, PM_GATED_MOUNTS, under } from "@/platform/access/pm-write-gate";
 
 const ADMIN_MOUNT = "/api/v1/admin";
-const expressApp = async (): Promise<Express> => (await import("@/legacy-express-app")).createLegacyExpressApp().app;
+const expressApp = async (): Promise<Express> => (await import("@/routes/gateway-input")).createGatewayInput().lastStep;
 
 /** His ruling: maintenance is PM ("a maintenance request lives on a unit that is let to a tenant"). */
 /**

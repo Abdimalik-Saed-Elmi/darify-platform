@@ -12,7 +12,7 @@ import express from "express";
  * in-memory client stands in for prisma. Every client access is recorded, so "reaches no data" is
  * measured: a refused request touches no assoc or sales model at all.
  *
- * The routes are not a hand-kept list: they are read from the binders, and from the Express app for any it still
+ * The routes are not a hand-kept list: they are read from the binders, and from the gateway's last step for any it
  * answers under /api/v1/admin (test-support/express-routes).
  * Lives under src/routes/** (the composition root), the one place that may import every area.
  */
@@ -187,9 +187,9 @@ beforeAll(async () => {
   moduleAccessRouter = moduleAccessAsBound;
 
   const boundSales = switchedRouters.find((s) => s.file.endsWith("binders/sales.ts"))!.router;
-  // What the Express app still answers under this mount: nothing, which the enumeration below holds.
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  onExpress = listRoutesUnder(createLegacyExpressApp().app, "/api/v1/admin");
+  // What the gateway's last step answers under this mount: nothing, which the enumeration below holds.
+  const { createGatewayInput } = await import("@/routes/gateway-input");
+  onExpress = listRoutesUnder(createGatewayInput().lastStep, "/api/v1/admin");
   allRoutes = [...onExpress, ...listRoutes(adminRoutes as never), ...listRoutes(boundSales as never)];
   const app = express();
   app.use(express.json());

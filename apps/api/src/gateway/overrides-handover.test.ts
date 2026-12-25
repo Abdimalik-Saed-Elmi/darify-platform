@@ -13,11 +13,10 @@ import jwt from "jsonwebtoken";
  *
  * The reference is a RECORDING (ADR-057), not a live twin: `__recordings__/overrides.json` was written by THIS file at
  * the pinned ref - the last commit with the routes on Express - from the legacy app served directly, after checking
- * that the gateway's fall-through answered the same bytes:
+ * that the gateway's fall-through answered the same bytes. The Express
+ * app is gone, so it is never taken again.
  *
- *   P2_RECORD_OVERRIDES=1 npx vitest run src/gateway/overrides-handover.test.ts
- *
- * Without the variable the gateway's answer to every SCENARIO must equal its recording: status, status message, every
+ * The gateway's answer to every SCENARIO must equal its recording: status, status message, every
  * raw header IN WIRE ORDER (only `Date` masked), the body byte for byte, and the rows the requests left (the Company's
  * overrides - MONEY: each amount, percent and grant as given - and the audit rows).
  *
@@ -67,10 +66,9 @@ vi.mock("child_process", async (importActual) => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 
 const RECORDING = path.join(__dirname, "__recordings__", "overrides.json");
-const RECORD = process.env.P2_RECORD_OVERRIDES === "1";
 
 const C = "665f0000000000000000c001";
 const C_GONE = "665f0000000000000000c002"; // deleted
@@ -257,12 +255,10 @@ async function run(base: string, s: Scenario, spelling: Spelling = "mongo"): Pro
   return { answers, rows: await rowsOf() };
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Ran[] = [];
-const legacyAnswers: Ran[] = [];
 const gatewayTwins: Ran[] = [];
-const legacyTwins: Ran[] = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-07T09:00:00.000Z") });
@@ -279,19 +275,15 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  served = await startGateway();
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw: every
   // scenario, then every twin.
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of TWINS) gatewayTwins.push(await run(arms.after, s, "postgres"));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
-  for (const s of TWINS) legacyTwins.push(await run(arms.before, s, "postgres"));
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
+  for (const s of TWINS) gatewayTwins.push(await run(served.base, s, "postgres"));
 }, 240_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -313,37 +305,8 @@ const added = (name: string) => rows(name).overrides.filter((o) => !SEEDED.has(o
 const RATE_COUNTERS = new Set(["ratelimit-remaining", "ratelimit-reset"]);
 const withoutCounters = (a: ReturnType<typeof comparable>) => ({ ...a, headers: a.headers.filter(([n]) => !RATE_COUNTERS.has(n.toLowerCase())) });
 
-const recordOf = (list: Scenario[], ran: Ran[]): Recorded[] =>
-  list.map((s, i) => ({
-    name: s.name,
-    requests: s.requests.map((r) => ({ method: r.method ?? "POST", path: r.path })),
-    answers: ran[i].answers.map(comparable),
-    rows: JSON.parse(JSON.stringify(ran[i].rows)),
-  }));
-
 describe("#153: the company overrides through the gateway answer their Express recording, byte for byte", () => {
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(gatewayAnswers[i].answers.map(comparable), SCENARIOS[i].name).toEqual(legacyAnswers[i].answers.map(comparable));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-    }
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(
-      RECORDING,
-      JSON.stringify(
-        {
-          $comment:
-            "Written by overrides-handover.test.ts with P2_RECORD_OVERRIDES=1 at the pinned ref (the last commit with the /global/selling routes on Express). Raw answers of the legacy app served directly; Date masked; bodies base64. `postgresSpellingAtPin` is the twin scenarios - the same requests with the Company's overrides in the PostgreSQL client's spelling - as Express answered them at the pin: the defect #153 fixes, kept as its measurement.",
-          scenarios: recordOf(SCENARIOS, legacyAnswers),
-          postgresSpellingAtPin: recordOf(TWINS, legacyTwins),
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  });
-
-  it.skipIf(RECORD)("every scenario: the gateway's raw answers and the rows they left equal the recording", () => {
+  it("every scenario: the gateway's raw answers and the rows they left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {
@@ -479,7 +442,7 @@ describe("#153: the company overrides through the gateway answer their Express r
 });
 
 describe("#153: an override in the PostgreSQL client's spelling is read as MongoDB's", () => {
-  it.skipIf(RECORD)("each twin - the Company's overrides spelt DISCOUNT_AMOUNT, DISCOUNT_PERCENT, EXTRA_BUILDINGS - answers what its MongoDB-spelled scenario recorded", () => {
+  it("each twin - the Company's overrides spelt DISCOUNT_AMOUNT, DISCOUNT_PERCENT, EXTRA_BUILDINGS - answers what its MongoDB-spelled scenario recorded", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; postgresSpellingAtPin: Recorded[] };
     for (let t = 0; t < TWINS.length; t++) {
       const rec = recording.scenarios[at(TWINS[t].name)];
@@ -496,7 +459,7 @@ describe("#153: an override in the PostgreSQL client's spelling is read as Mongo
     }
   });
 
-  it.skipIf(RECORD)("THE DEFECT, as recorded at the pin: with the PostgreSQL spelling Express ignored every discount and grant", () => {
+  it("THE DEFECT, as recorded at the pin: with the PostgreSQL spelling Express ignored every discount and grant", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { postgresSpellingAtPin: Recorded[] };
     const pinBill = JSON.parse(Buffer.from(recording.postgresSpellingAtPin[0].answers[0].body, "base64").toString("utf8"));
     // 4 Buildings on 2 (the grant ignored): 2 over at 20, 140, and no discount at all - against 95.50.
@@ -505,17 +468,8 @@ describe("#153: an override in the PostgreSQL client's spelling is read as Mongo
 });
 
 describe("#153: the routes left Express - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to each; the gateway's router holds the Nest routes", () => {
-    for (const name of [
-      "billing 200: the pinned version, one building over the granted allowance, ten per cent then 12.50 off",
-      "overrides 200: the live and not-yet-started rows, newest first, each with its granter, and the bill",
-      "grant 201 extra_buildings 2; nothing over the allowance, no extra charge",
-      "revoke 200 an ended grant",
-    ]) {
-      expect(legacyAnswers[at(name)].answers[0].status, name).toBe(404);
-      expect(JSON.parse(legacyAnswers[at(name)].answers[0].body.toString("utf8")).error, name).toBe("Route not found");
-    }
-    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+  it("the gateway's router holds the Nest routes", () => {
+    const stack = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     expect(routes).toEqual(
       expect.arrayContaining([
@@ -535,16 +489,12 @@ describe("#153: the rate limiter counts Nest-routed and legacy requests in one w
     for (;;) {
       n++;
       fresh();
-      last = await send(arms.after, request({ actor: "global", method: "GET", path: BILL }));
+      last = await send(served.base, request({ actor: "global", method: "GET", path: BILL }));
       if (last.status === 429) break;
       expect(n).toBeLessThan(150);
     }
     const answer = comparable(last);
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; rateLimit?: { refusedAtRequest: number; answer: ReturnType<typeof comparable> } };
-    if (RECORD) {
-      recording.rateLimit = { refusedAtRequest: n, answer };
-      fs.writeFileSync(RECORDING, JSON.stringify(recording, null, 2) + "\n");
-    }
     expect({ refusedAtRequest: n, answer }).toEqual(recording.rateLimit);
     expect(last.body.toString("utf8")).toBe("Too many requests from this IP, please try again later.");
   }, 120_000);

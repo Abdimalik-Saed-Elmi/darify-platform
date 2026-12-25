@@ -396,10 +396,10 @@ beforeAll(async () => {
   } as typeof net.Socket.prototype.connect;
   // As src/index.ts does (P2-1 slice 1): the books' module ports, which the health check reads through.
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  // ADR-060: the Express admin router is gone, so the whole Express app is walked: a route that comes back under this mount, on
+  // ADR-060: the Express admin router is gone, so the gateway's last step is walked: a route that comes back under this mount, on
   // whatever router, is swept again - and is not in `recorded` less the routes handed over, which fails below.
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { app } = createLegacyExpressApp();
+  const { createGatewayInput } = await import("@/routes/gateway-input");
+  const { lastStep: app } = createGatewayInput();
   routes = listRoutesUnder(app, "/api/v1/admin").filter((r) => !NOT_PM.some((re) => re.test(r.path)));
   await new Promise<void>((resolve) => (server = app.listen(0, "127.0.0.1", resolve)));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/admin`;

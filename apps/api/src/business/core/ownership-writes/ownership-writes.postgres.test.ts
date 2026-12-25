@@ -115,9 +115,9 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     h = { ...(ownershipWriteHandlers(UNIT_HANDOVER_PORTS) as unknown as Record<string, Handler>), ...(unitOwnerWriteHandlers as unknown as Record<string, Handler>) };
     prisma = (await import("@/lib/prisma")).default as unknown as typeof prisma;
     (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-    const { createLegacyExpressApp } = await import("@/legacy-express-app");
+    const { createGatewayInput } = await import("@/routes/gateway-input");
     const { createGateway } = await import("@/gateway/create-gateway");
-    gateway = await createGateway(createLegacyExpressApp().app as never, { logger: false });
+    gateway = await createGateway(createGatewayInput(), { logger: false });
     ({ server, base: gatewayBase } = await listen(gateway.getHttpAdapter().getInstance()));
   }, 180_000);
 

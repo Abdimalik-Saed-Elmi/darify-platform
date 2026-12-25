@@ -5,8 +5,8 @@ import express from "express";
 import { createGlobalErrorHandler } from "./error-handler";
 
 /**
- * Issue #104 (the #135 review): the legacy app's global error handler, as one function both the legacy app
- * (src/legacy-express-app.ts) and the read harness (scripts/postgres-boot/serve-aggregate.ts) hand to the
+ * Issue #104 (the #135 review): the global error handler, as one function both the product
+ * (src/routes/gateway-input.ts) and the read harness (scripts/postgres-boot/serve-aggregate.ts) hand to the
  * gateway - so an error a ported Nest route lets escape is answered the same way under the harness as in
  * production, instead of by Express's default HTML handler. Its answer is the one it always gave.
  */

@@ -17,17 +17,15 @@ vi.mock("../controller/auth/AuthController", async (importOriginal) => ({
   login: (req: Request, res: Response) => void res.status(req.body.right ? 200 : 401).json({}),
 }));
 import { createGateway } from "@/gateway/create-gateway";
-import { registerHandover } from "@/gateway/handover";
 import { PortedRoutesModule } from "./nest/ported-routes";
 import { REFUSED_SIGN_INS_PER_ADDRESS as MAX } from "../lib/request-limit";
 
 let gateway: INestApplication;
 let server: http.Server;
 beforeAll(async () => {
-  const legacy = express();
-  legacy.use((_req, res) => void res.status(299).json({ fellThrough: true }));
-  registerHandover(legacy, { modules: [PortedRoutesModule.register({ front: [express.json()] })], errorHandler: (err, _req, _res, next) => next(err) });
-  gateway = await createGateway(legacy, { logger: false });
+  const lastStep = express();
+  lastStep.use((_req, res) => void res.status(299).json({ fellThrough: true }));
+  gateway = await createGateway({ modules: [PortedRoutesModule.register({ front: [express.json()] })], lastStep, errorHandler: (err, _req, _res, next) => next(err) }, { logger: false });
   server = http.createServer(gateway.getHttpAdapter().getInstance());
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
 }, 60_000);

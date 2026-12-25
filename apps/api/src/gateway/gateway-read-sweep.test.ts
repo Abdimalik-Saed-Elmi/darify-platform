@@ -5,20 +5,13 @@ import path from "path";
 import type express from "express";
 
 /**
- * P2-03: EVERY READ ROUTE OF THE APPLICATION ANSWERS THE SAME THROUGH THE GATEWAY AS WITHOUT IT.
+ * EVERY READ ROUTE OF THE APPLICATION IS THE GATEWAY'S OWN.
  *
- * Every GET registration the legacy app serves - enumerated from the app's own router, not from a list
- * - is sent to BEFORE (`http.createServer(app)`, src/index.ts before P2-03) and AFTER (the NestJS
- * gateway with the app as its fallback, src/index.ts now), each from a freshly and identically seeded
- * database, as the user its mount serves. The two raw answers - status, status message, every header
- * in wire order (Date masked), body bytes - must be identical, for EVERY route.
- *
- * And the swept set must contain every one of the 452 reads in scripts/m2/route-inventory.json - the
- * route set the coverage gate counts - so "all 452 read routes pass through the gateway" is checked
- * against the gate's own denominator rather than asserted.
- *
- * The answers are NOT checked for being right - the A/B comparator lanes and the characterisation
- * suites do that. This checks the one claim P2-03 makes: the gateway changes no answer.
+ * The gateway's router must hold every one of the 453 reads in scripts/m2/route-inventory.json, and the last step behind it
+ * (src/platform/last-step.ts) none of them. The last step's own reads, taken from its router and not from a list, are sent
+ * to it alone and to the gateway, each from a freshly and identically seeded database: the two raw answers - status, status
+ * message, every header in wire order (Date masked), body bytes - must be identical. That is /health alone since ADR-060;
+ * what each read answers is proved by its own test.
  *
  * Harness, declared: the in-memory database (fresh per request and per arm); `authenticate` takes the
  * user from `x-test-user`; Date frozen, process.uptime() and process.memoryUsage() constant; and the rate limiters' `max`
@@ -167,11 +160,10 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  const enumerate = createLegacyExpressApp().app as unknown as { _router: never };
+  const { createGatewayInput } = await import("@/routes/gateway-input");
+  const enumerate = createGatewayInput().lastStep as unknown as { _router: never };
   gets = [...new Set(listRoutes(enumerate._router).filter((r) => r.method === "GET").map((r) => r.path))].filter((p) => p !== "*");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  arms = await startArms(createGatewayInput);
 }, 180_000);
 
 afterAll(async () => {
@@ -181,15 +173,14 @@ afterAll(async () => {
   vi.useRealTimers();
 });
 
-describe("P2-03 gateway shell: every read route answers byte-identically through the gateway", () => {
+describe("every read route is the gateway's own", () => {
   // 453 since GET /auth/app (the login's own authenticator app) joined the 452 of P2-03.
   it("the swept set holds every one of the coverage gate's 453 reads (scripts/m2/route-inventory.json)", () => {
     const inventory = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "..", "scripts", "m2", "route-inventory.json"), "utf8")) as { totals: { reads: number }; groups: Array<{ paths: string[] }> };
     const reads = inventory.groups.flatMap((g) => g.paths).filter((p) => p.startsWith("GET ")).map((p) => p.slice(4));
     expect(reads.length).toBe(453);
     expect(inventory.totals.reads).toBe(453);
-    // #104: a read NestJS serves left the legacy app's router; it is swept by its own recording
-    // (facilities-rest-handover.test.ts), and it is still one of the 452 - read off the gateway's own router.
+    // Read off the gateway's own router; `gets` is what the last step holds.
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const nestGets = [...new Set(stack.filter((l) => l.route?.methods.get).map((l) => l.route!.path))];
     expect(nestGets.filter((p) => gets.includes(p))).toEqual([]);
@@ -321,7 +312,7 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     ].concat(movedReadPaths()).sort());
   });
 
-  it("every GET registration: same status, headers and body bytes on both arms", async () => {
+  it("every GET registration of the last step: same status, headers and body bytes on both arms", async () => {
     const differ: string[] = [];
     const statuses: Record<number, number> = {};
     const answered: Record<string, { status: number; bytes: number }> = {};
