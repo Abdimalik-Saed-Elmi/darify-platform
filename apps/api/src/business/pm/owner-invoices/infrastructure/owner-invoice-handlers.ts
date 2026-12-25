@@ -9,6 +9,7 @@ import { denyIfManagerOwnerDenied } from "@/utils/manager-scope";
 import { createAuditLogger, EntityType } from "@/lib/audit-logger";
 import {
   OwnerInvoiceError,
+  assertInScope,
   cancelOwnerInvoice,
   cancelOwnerInvoicePayment,
   createOwnerInvoice,
@@ -20,6 +21,7 @@ import {
   ownerInvoiceForScope,
   ownerInvoiceListSelect,
   ownerInvoicePaymentSelect,
+  ownerInvoicePaymentVisibleWhere,
   ownerInvoiceVisibleWhere,
   previewOwnerInvoiceGeneration,
   recordOwnerInvoicePayment,
@@ -52,7 +54,8 @@ import {
 /**
  * Financial → Owner Invoices (ADR 0004). Mounted under /admin/financial and
  * /manager/financial; building managers see Owner Invoices with a line in
- * one of their Buildings and may change only those wholly inside them.
+ * one of their Buildings and may change or send only those wholly inside them,
+ * and see the payments of those only.
  */
 
 const userId = (req: Request) =>
@@ -371,7 +374,7 @@ export const listOwnerInvoicePayments = async (req: Request, res: Response) => {
     const limit = q.limit ?? 10;
     const scope = scopeOf(req);
     const and: Prisma.OwnerInvoicePaymentWhereInput[] = [{ companyId }];
-    if (scope) and.push({ ownerInvoice: ownerInvoiceVisibleWhere(scope) });
+    if (scope) and.push(ownerInvoicePaymentVisibleWhere(scope));
     if (q.ownerId) and.push({ ownerId: q.ownerId });
     if (q.ownerInvoiceId) and.push({ ownerInvoiceId: q.ownerInvoiceId });
     if (!q.includeCancelled) and.push({ isCancelled: false });
@@ -416,11 +419,10 @@ export const getOwnerInvoicePaymentById = async (req: Request, res: Response) =>
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
-    const scope = scopeOf(req);
     const data = await getOwnerInvoicePayment(
       companyId,
       req.params.paymentId,
-      scope ? { ownerInvoice: ownerInvoiceVisibleWhere(scope) } : {},
+      ownerInvoicePaymentVisibleWhere(scopeOf(req)),
     );
     return res.status(200).json({ success: true, data });
   } catch (error) {
@@ -457,18 +459,21 @@ export const cancelOwnerInvoicePaymentHandler = async (req: Request, res: Respon
 
 // ------------------------------------------------------------------ messaging
 
+/** Not found when the manager is not given the invoice or the payment; `whole`, refused when he is given part of the invoice. */
 async function assertVisible(
   req: Request,
   companyId: string,
   kind: OwnerMessageKind,
   id: string,
+  whole = false,
 ) {
   const scope = scopeOf(req);
   if (!scope) return;
   if (kind === "invoice") {
-    await getOwnerInvoiceDetail(companyId, id, ownerInvoiceVisibleWhere(scope));
+    const { lines } = await getOwnerInvoiceDetail(companyId, id, ownerInvoiceVisibleWhere(scope));
+    if (whole) assertInScope(scope, lines.map((l) => l.buildingId));
   } else {
-    await getOwnerInvoicePayment(companyId, id, { ownerInvoice: ownerInvoiceVisibleWhere(scope) });
+    await getOwnerInvoicePayment(companyId, id, ownerInvoicePaymentVisibleWhere(scope));
   }
 }
 
@@ -498,7 +503,7 @@ function sendHandler(kind: OwnerMessageKind, param: string) {
       const body = parse(ownerInvoiceSendSchema, req.body, res);
       if (!body) return;
       const id = req.params[param];
-      await assertVisible(req, companyId, kind, id);
+      await assertVisible(req, companyId, kind, id, true);
       const { results } = await sendOwnerMessage({
         companyId,
         kind,

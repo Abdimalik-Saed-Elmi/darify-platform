@@ -38,6 +38,7 @@ import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { formatMoney } from "@/lib/money";
+import { ownerInvoiceMoney } from "@/lib/owner-invoices";
 import { usePortal } from "@/lib/portal";
 import { StatCard } from "../../financial/_components/StatCard";
 import { BulkAssignUnitsDialog } from "../_components/BulkAssignUnitsDialog";
@@ -289,14 +290,14 @@ export default function OwnerProfilePage() {
           />
           <StatCard
             label="Service charge due"
-            value={formatMoney(serviceCharge.outstanding)}
+            value={ownerInvoiceMoney(serviceCharge.outstanding)}
             sub={`${serviceCharge.openInvoices ?? 0} unpaid · ${formatMoney(serviceCharge.monthlyTotal)}/mo`}
             icon={Receipt}
             tone="outstanding"
           />
           <StatCard
             label="Paid this year"
-            value={formatMoney(serviceCharge.paidThisYear)}
+            value={ownerInvoiceMoney(serviceCharge.paidThisYear)}
             sub="Owner invoice payments"
             icon={CircleDollarSign}
             tone="paid"
