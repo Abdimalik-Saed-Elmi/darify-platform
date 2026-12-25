@@ -100,13 +100,18 @@ const lineOutside = (scope: string[]): Prisma.OwnerInvoiceLineWhereInput => ({
   OR: [{ buildingId: null }, { buildingId: { notIn: scope } }],
 });
 
+/** Owner Invoices with every line in a manager's Buildings. */
+const ownerInvoiceWholeWhere = (scope: string[]): Prisma.OwnerInvoiceWhereInput => ({
+  lines: { some: { buildingId: { in: scope } }, none: lineOutside(scope) },
+});
+
 /**
  * Owner Invoice Payments a manager is given: those of an Owner Invoice with every line in his Buildings. A payment is
  * for the whole invoice, so one of an invoice that also has lines outside them is left out, as on the invoice's page.
  */
 export function ownerInvoicePaymentVisibleWhere(scope: BuildingScope): Prisma.OwnerInvoicePaymentWhereInput {
   if (!scope) return {};
-  return { ownerInvoice: { lines: { some: { buildingId: { in: scope } }, none: lineOutside(scope) } } };
+  return { ownerInvoice: ownerInvoiceWholeWhere(scope) };
 }
 
 /**
@@ -1275,8 +1280,9 @@ export async function ownerBalanceForScope(input: { companyId: string; ownerId: 
 }
 
 /**
- * Owner profile stat cards: unpaid Owner Invoices and this year's payments. For a manager a sum that would hold the
- * balance or a payment of an invoice with lines outside his Buildings is left out (null), as in the Owner Invoice totals.
+ * Owner profile stat cards: unpaid Owner Invoices and this year's payments. A manager's sums take only invoices with
+ * every line in his Buildings. Where one with lines outside them too would belong in a sum, the figure is left out
+ * (null), as in the Owner Invoice totals; it still counts as an open invoice.
  */
 export async function ownerServiceChargeTotals(input: {
   companyId: string;
@@ -1286,30 +1292,28 @@ export async function ownerServiceChargeTotals(input: {
 }) {
   const now = input.now ?? new Date();
   const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
-  const visible = ownerInvoiceVisibleWhere(input.scope);
   const openWhere: Prisma.OwnerInvoiceWhereInput = {
     companyId: input.companyId,
     ownerId: input.ownerId,
     status: { in: [InvoiceStatus.PENDING, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE] },
-    ...visible,
   };
   const paidWhere: Prisma.OwnerInvoicePaymentWhereInput = {
     companyId: input.companyId,
     ownerId: input.ownerId,
     isCancelled: false,
     paidAt: { gte: yearStart },
-    ...(input.scope ? { ownerInvoice: visible } : {}),
   };
-  const partOnly = input.scope && { lines: { some: lineOutside(input.scope) } };
+  const whole = input.scope ? ownerInvoiceWholeWhere(input.scope) : null;
+  const inPart = input.scope && { AND: [ownerInvoiceVisibleWhere(input.scope), { lines: { some: lineOutside(input.scope) } }] };
   const [open, paid, openInPart, paidInPart] = await Promise.all([
-    prisma.ownerInvoice.aggregate({ where: openWhere, _sum: { balance: true }, _count: { _all: true } }),
-    prisma.ownerInvoicePayment.aggregate({ where: paidWhere, _sum: { amount: true } }),
-    partOnly ? prisma.ownerInvoice.count({ where: { AND: [openWhere, partOnly] } }) : 0,
-    partOnly ? prisma.ownerInvoicePayment.count({ where: { AND: [paidWhere, { ownerInvoice: partOnly }] } }) : 0,
+    prisma.ownerInvoice.aggregate({ where: { ...openWhere, ...whole }, _sum: { balance: true }, _count: { _all: true } }),
+    prisma.ownerInvoicePayment.aggregate({ where: { ...paidWhere, ...(whole && { ownerInvoice: whole }) }, _sum: { amount: true } }),
+    inPart ? prisma.ownerInvoice.count({ where: { ...openWhere, ...inPart } }) : 0,
+    inPart ? prisma.ownerInvoicePayment.count({ where: { ...paidWhere, ownerInvoice: inPart } }) : 0,
   ]);
   return {
     outstanding: openInPart ? null : roundMoney(open._sum.balance ?? 0),
-    openInvoices: open._count._all,
+    openInvoices: open._count._all + openInPart,
     paidThisYear: paidInPart ? null : roundMoney(paid._sum.amount ?? 0),
   };
 }
