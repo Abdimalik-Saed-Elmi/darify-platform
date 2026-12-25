@@ -293,7 +293,7 @@ export const updateUser = async (req: Request, res: Response) => {
 
     // Update user. A new password, or the login switched off, ends every session it had, in this same write. Switching
     // off a platform administrator counts the others first, under the same lock as a delete; switching off a Company's
-    // administrator keeps one active (src/platform/access/last-administrator.ts).
+    // administrator keeps one active unless the Company is switched off (src/platform/access/last-administrator.ts).
     let updatedUser;
     try {
     updatedUser = await prisma.$transaction(async (tx) => {
@@ -301,7 +301,7 @@ export const updateUser = async (req: Request, res: Response) => {
       await lockPlatformAdmins(tx);
       if (await isLastPlatformAdmin(tx, id)) throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", LAST_ADMIN, 409);
     }
-    await keepAnAdministrator(tx, id, { isActive: updateData.isActive });
+    await keepAnAdministrator(tx, id, { isActive: updateData.isActive }, "platform");
     return tx.user.update({
       where: { id },
       data: {
@@ -406,7 +406,7 @@ async function isLastPlatformAdmin(tx: Tx, id: string): Promise<boolean> {
  * still name it); it is marked deleted and switched off, so it can no longer sign in and every token it holds is
  * refused.
  *
- * Three guards: nobody deletes their own login here, a Company keeps one active administrator
+ * Three guards: nobody deletes their own login here, a Company that is switched on keeps one active administrator
  * (src/platform/access/last-administrator.ts), and the last live platform administrator is never deleted. The
  * count and the delete are one transaction; on PostgreSQL it takes a lock first, so two administrators deleting each
  * other at the same moment cannot both pass the count.
@@ -419,7 +419,7 @@ export async function softDeletePlatformUser(id: string) {
     if (user.role === UserRole.GLOBAL_ADMIN && (await isLastPlatformAdmin(tx, id))) {
       throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", "This is the last platform administrator, so it cannot be deleted", 409);
     }
-    await keepAnAdministrator(tx, id, { isDeleted: true });
+    await keepAnAdministrator(tx, id, { isDeleted: true }, "platform");
     await tx.user.update({ where: { id }, data: { isDeleted: true, isActive: false } });
     return user;
   });
