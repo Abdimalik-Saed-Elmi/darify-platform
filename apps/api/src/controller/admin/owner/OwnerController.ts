@@ -242,8 +242,8 @@ export const getOwnerById = async (req: Request, res: Response) => {
     }
     if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId, { orNew: true })) return;
 
-    const { getOwnerBalance } = await import("@/services/owner-ledger.service");
-    const balance = await getOwnerBalance(ownerId, companyId);
+    const { ownerBalanceForScope } = await import("@/services/owner-ledger.service");
+    const balance = await ownerBalanceForScope(ownerId, companyId, req.managerScope?.buildingIds ?? null);
 
     return res.status(200).json({
       success: true,

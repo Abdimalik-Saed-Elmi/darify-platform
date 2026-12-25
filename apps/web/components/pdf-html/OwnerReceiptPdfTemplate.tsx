@@ -261,9 +261,9 @@ export const OwnerReceiptPdfTemplate = forwardRef<
                     paymentSourceLabel(payment)
                   )}
                 </Row>
-                {fromBalance && payment.ownerBalanceAfter != null && (
+                {fromBalance && (
                   <Row label="Owner balance after">
-                    <span className="tabular-nums">{money(payment.ownerBalanceAfter)}</span>
+                    <span className="tabular-nums">{payment.ownerBalanceAfter == null ? "—" : money(payment.ownerBalanceAfter)}</span>
                   </Row>
                 )}
                 {!fromBalance && payment.paymentMethod && (

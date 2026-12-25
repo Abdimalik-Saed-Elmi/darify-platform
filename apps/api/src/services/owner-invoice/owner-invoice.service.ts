@@ -14,6 +14,8 @@ import { formatMoney } from "@/utils/money";
 import { companyCurrency } from "@/services/company-currency";
 import {
   getOwnerBalance,
+  ownerBalanceForScope,
+  ownersWithBalanceGiven,
   postOwnerLedgerEntry,
   recalculateOwnerRunningBalances,
 } from "@/services/owner-ledger.service";
@@ -139,10 +141,16 @@ function linesInScope<L extends { buildingId: string | null }>(scope: BuildingSc
   return scope ? lines.filter((l) => !!l.buildingId && scope.includes(l.buildingId)) : lines;
 }
 
-/** `getOwnerInvoiceDetail` as it is given to a manager: his own lines and their summary, by the rule above. */
-export function ownerInvoiceDetailForScope<T extends Awaited<ReturnType<typeof getOwnerInvoiceDetail>>>(scope: BuildingScope, detail: T) {
+/**
+ * `getOwnerInvoiceDetail` as it is given to a manager: his own lines and their summary, by the rule above. Of an invoice
+ * all in his Buildings, what the Owner's balance is and what it can pay are left out when he is not given that balance.
+ */
+export async function ownerInvoiceDetailForScope<T extends Awaited<ReturnType<typeof getOwnerInvoiceDetail>>>(companyId: string, scope: BuildingScope, detail: T) {
   const lines = linesInScope(scope, detail.lines);
-  if (lines.length === detail.lines.length) return detail;
+  if (lines.length === detail.lines.length) {
+    if ((await ownersWithBalanceGiven(companyId, [detail.owner.id], scope)).has(detail.owner.id)) return detail;
+    return { ...detail, ownerBalance: null, maxFromBalance: null, payments: detail.payments.map((p) => ({ ...p, ownerBalanceAfter: null })) };
+  }
   return {
     ...ownerInvoiceForScope(scope, detail, detail.lines),
     lines,
@@ -151,6 +159,13 @@ export function ownerInvoiceDetailForScope<T extends Awaited<ReturnType<typeof g
     ownerBalance: null,
     maxFromBalance: null,
   };
+}
+
+/** Owner Invoice Payments as they are given to the asker: `ownerBalanceAfter` only of an Owner whose balance he is given. */
+export async function ownerInvoicePaymentsForScope<T extends { ownerId: string; ownerBalanceAfter: number | null }>(companyId: string, scope: BuildingScope, payments: T[]): Promise<T[]> {
+  if (!scope) return payments;
+  const given = await ownersWithBalanceGiven(companyId, [...new Set(payments.map((p) => p.ownerId))], scope);
+  return payments.map((p) => (given.has(p.ownerId) ? p : { ...p, ownerBalanceAfter: null }));
 }
 
 /** A manager may change an Owner Invoice only when every line is in their Buildings. */
@@ -453,7 +468,7 @@ export async function draftOwnerInvoice(input: {
   const [existing, ownerBalance] = await Promise.all([
     // A manager is told only of an Owner Invoice he can see.
     findActiveInvoiceForPeriod(owner.id, period.key, ownerInvoiceVisibleWhere(input.scope)),
-    getOwnerBalance(owner.id, input.companyId),
+    ownerBalanceForScope(owner.id, input.companyId, input.scope),
   ]);
   return {
     owner,
@@ -1075,6 +1090,9 @@ export async function recordOwnerInvoicePayment(input: {
           invoiceBalance: fresh.balance,
           source: input.source,
           ownerBalance,
+          ownerBalanceWithheld:
+            input.source === "OWNER_BALANCE" &&
+            !(await ownersWithBalanceGiven(input.companyId, [invoice.ownerId], input.scope, tx)).has(invoice.ownerId),
           formatMoney: fmt,
         });
         if (!check.ok) throw new OwnerInvoiceError(check.error);
@@ -1268,16 +1286,6 @@ export async function cancelOwnerInvoicePayment(input: {
 }
 
 // ------------------------------------------------------------------ owner profile totals
-
-/**
- * Owner profile "Ledger balance". It is for all the Owner has, so a manager is given it only when every Owner Invoice
- * of the Owner has all its lines in his Buildings; null otherwise.
- */
-export async function ownerBalanceForScope(input: { companyId: string; ownerId: string; scope: BuildingScope }): Promise<number | null> {
-  const { companyId, ownerId, scope } = input;
-  if (scope && (await prisma.ownerInvoice.count({ where: { companyId, ownerId, lines: { some: lineOutside(scope) } } }))) return null;
-  return getOwnerBalance(ownerId, companyId);
-}
 
 /**
  * Owner profile stat cards: unpaid Owner Invoices and this year's payments. A manager's sums take only invoices with

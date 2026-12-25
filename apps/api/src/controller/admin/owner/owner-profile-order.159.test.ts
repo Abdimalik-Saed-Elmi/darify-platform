@@ -16,7 +16,7 @@ vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
-vi.mock("@/services/owner-ledger.service", () => ({ getOwnerBalance: async () => 0 }));
+vi.mock("@/services/owner-ledger.service", () => ({ ownerBalanceForScope: async () => 0 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { getOwnerById } from "./OwnerController";

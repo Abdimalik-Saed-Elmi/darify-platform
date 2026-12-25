@@ -21,7 +21,8 @@ import {
   withServiceChargeOverride,
 } from "@/services/service-charge-rate.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
-import { ownerBalanceForScope, ownerServiceChargeTotals } from "@/services/owner-invoice/owner-invoice.service";
+import { ownerBalanceForScope } from "@/services/owner-ledger.service";
+import { ownerServiceChargeTotals } from "@/services/owner-invoice/owner-invoice.service";
 import {
   ownerProfileUnitsQuerySchema,
   ownerUnitServiceChargeSchema,
@@ -147,11 +148,7 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
           },
         },
       }),
-      ownerBalanceForScope({
-        companyId,
-        ownerId: owner.id,
-        scope: req.managerScope?.buildingIds ?? null,
-      }),
+      ownerBalanceForScope(owner.id, companyId, req.managerScope?.buildingIds ?? null),
       ownerServiceChargeTotals({
         companyId,
         ownerId: owner.id,

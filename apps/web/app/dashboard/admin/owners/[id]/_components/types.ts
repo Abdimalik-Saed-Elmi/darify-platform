@@ -36,7 +36,7 @@ export type OwnerSummary = {
     isActive: boolean;
     createdAt: string;
   };
-  /** Owner Ledger balance. null for a manager when the owner has an Owner Invoice with units outside his buildings. */
+  /** Owner Ledger balance. null for a manager when the owner has units outside his buildings. */
   balance: number | null;
   units: OccupancyCounts;
   buildings: Array<{ id: string; name: string } & OccupancyCounts>;
