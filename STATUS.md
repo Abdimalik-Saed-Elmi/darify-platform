@@ -7,14 +7,11 @@ One page, at most 60 lines. Replace old text; do not add history. The plan is AD
 Move every route to NestJS and PostgreSQL and delete the old Express app. Four working days, 24 to 27 December 2026, and one
 spare day. Go-live comes after and has no date yet. Docker and deployment files are prepared in another session, not here.
 
-## Done (25 December, 07:15)
+## Done (25 December, 10:30)
 
-- All 686 routes are served by NestJS on PostgreSQL and merged; the route inventory shows none on Express.
-- Express routers removed (#394); request front in `src/platform/request-front.ts` (#396); unknown addresses answer 404 at once.
-
-## Next
-
-- Take the Express app itself out (in work, branch `express-out/app`); then the `docker compose up` proof and the handover list.
+- All 686 routes are served by NestJS on PostgreSQL; the Express app is deleted (#401). The scanner socket has a test.
+- Every save route has a PostgreSQL case or a named reason; a group's test file fails otherwise (#403 to #405).
+- Next: the `docker compose up` proof (needs the other session's #365) and the handover list; then `Float` to `Decimal`.
 
 ## Decided by the owner on 24 December
 
@@ -35,7 +32,10 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 - No fixed order: sales, Companies, utility charges and title holds of the same time; platform logins; the payment form's
   open Invoices; a Unit's owners in an Association; a Company's memberships. Two requests at once each open a listing on a Unit.
 - Platform billing: `extend-membership` always adds one month; the payments export stops at 100; five saves write no audit row.
-- Sales: reserving a deal whose listing is taken answers 500; `GET /sales/deals?state=<unknown>` answers 500.
+- Sales: 500 for a deal whose listing is taken, an unknown `state`, a title chain sent twice at once. One Unit can enter
+  sales inventory twice at once. An evidence file is stored before it is checked. `DELETE /financial/invoices/:id` is always 409.
+- `PUT /utility/settings/email` saves before it checks; a failed WhatsApp connect leaves "initializing". A phone that drops
+  out locks its scanner session for 5 minutes, and nothing in the API creates a pairing session.
 - 500 instead of 400: `GET /expenses?skip=-1`; bulk payments all refused; manual journal `lines` not a list; malformed JSON,
   a body over 50 MB or a refused `Origin` on a webhook; an undecodable id in some URLs; bad audit-log parameters; an upload
   of a refused type or size on a Company. `GET /global/entitlements/companies/:id` answers 200 for a Company nobody has.
