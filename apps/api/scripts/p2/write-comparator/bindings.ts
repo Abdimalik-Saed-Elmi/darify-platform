@@ -833,7 +833,7 @@ function maintenanceBindings(): Record<string, Binding> {
     "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
     "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
   };
-  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
+  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/platform/access/pm-write-gate.ts, on both mounts; read here on the admin's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
   const pmGatePinned: Record<string, Exclusion> = { "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate", "refuse-pm-suspended-before-validation") };
   const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a MaintenanceRequest", pinnedBy: "partial-failure-audit-write" };
   const handover = (what: string): Exclusion => ({ reason: `${what}: the request names a row BY ID in its body, which the comparator sends verbatim while the ids differ by design across the arms (ADR-055); compared in src/gateway/maintenance-handover.test.ts` });
@@ -2406,7 +2406,7 @@ function tenantBindings(): Record<string, Binding> {
     "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
     "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
   };
-  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
+  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/platform/access/pm-write-gate.ts, on both mounts; read here on the admin's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
   const pmGatePinned: Record<string, Exclusion> = { "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate", "refuse-pm-suspended-before-validation") };
   const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
   const TC = "TenantController.ts at the pinned ref; the NestJS tenants controller at HEAD";

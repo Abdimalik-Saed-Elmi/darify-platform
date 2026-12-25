@@ -9,23 +9,24 @@ import jwt from "jsonwebtoken";
  * EXPRESS ANSWERED, RAW BYTES.
  *
  *   /admin/maintenance-requests                       requirePmForWrites, MaintenanceCompany.Routes.ts
- *   /manager/maintenance-requests                     (no pm gate), the same router
+ *   /manager/maintenance-requests                     requirePmForWrites, the same router
  *   /admin/buildings/:buildingId/maintenance-requests requirePmForWrites, BuildingMaintenance.Routes.ts
  *   /admin/branches/:branchId/maintenance-requests    requirePmForWrites, the same router (the legacy alias)
- *   /manager/buildings/:buildingId/maintenance-requests (no pm gate), the same router
+ *   /manager/buildings/:buildingId/maintenance-requests requirePmForWrites, the same router
  *
  * The shape of facilities-rest-handover.test.ts (#104). The reference is a RECORDING (ADR-057):
  * `__recordings__/maintenance.json` was written by THIS file at the pinned ref - the last commit with these
  * registrations on Express - from the legacy app served directly, after checking that the gateway's
  * fall-through answered the same bytes. The Express
- * app is gone, so it is never taken again.
+ * app is gone, so it is never taken again. Two answers in it are not Express's: a manager's POST while pm is suspended,
+ * to the company and to a Building, is refused as the admin's is.
  *
  * The gateway's answer to every scenario must equal its recording: status, status message,
  * every raw header IN WIRE ORDER (only `Date` masked) and the body byte for byte - and leave the same rows, audit
  * rows included. It holds what the write comparator cannot: every READ (the lists, the single reads, and the
  * costs read with its PR #16 ruling - a cancelled Expense is not a cost), the ids in a body (a Unit of another
- * Building, an assignee of another Company, a real assignee), the pm write gate on each admin mount and its
- * absence on the manager mount, the manager scope, the undecodable :param on each mount, HEAD, a preflight and
+ * Building, an assignee of another Company, a real assignee), the pm write gate on each admin mount and on the
+ * manager mount, the manager scope, the undecodable :param on each mount, HEAD, a preflight and
  * the shared rate limiter's 429. Date is frozen; a real JWT is minted per actor, so the REAL authenticate runs.
  */
 const h = vi.hoisted(() => {

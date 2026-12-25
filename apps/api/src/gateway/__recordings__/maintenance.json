@@ -1,5 +1,5 @@
 {
-  "$comment": "Written by maintenance-handover.test.ts with P2_RECORD_MAINTENANCE=1 at the pinned ref (the last commit with the five maintenance-request registrations on Express). Raw answers of the legacy app served directly; Date masked; bodies base64. The manager's two answers with pm suspended (403 MODULE_DISABLED) are not Express's: the manager mount has the admin mount's gate since the routes moved.",
+  "$comment": "Written by maintenance-handover.test.ts with P2_RECORD_MAINTENANCE=1 at the pinned ref (the last commit with the five maintenance-request registrations on Express). Raw answers of the legacy app served directly; Date masked; bodies base64. The manager's two answers with pm suspended (403 MODULE_DISABLED) are not Express's: they are the gateway's, which has the pm write gate on the manager mount too.",
   "scenarios": [
     {
       "name": "admin GET company list 200, allowed Origin",
