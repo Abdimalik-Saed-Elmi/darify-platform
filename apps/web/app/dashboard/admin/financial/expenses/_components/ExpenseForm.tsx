@@ -176,7 +176,7 @@ export function ExpenseForm({
     queryKey: ["branches"],
     queryFn: async () => {
       const res = await apiFetch<Array<{ id: string; name: string }>>(
-        "/api/v1/admin/branches",
+        "/api/v1/admin/buildings",
       );
       if (!res.success) throw new Error(formatApiError(res.error));
       return res.data || [];

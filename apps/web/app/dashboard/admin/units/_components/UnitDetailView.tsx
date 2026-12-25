@@ -7,6 +7,7 @@ import {
   unitOccupancy,
 } from "@/lib/occupancy";
 import Link from "@/lib/portal-link";
+import { usePortal } from "@/lib/portal";
 import {
   ArrowUpRight,
   Bath,
@@ -217,7 +218,8 @@ export function UnitDetailView({ unit }: Props) {
   const gallery = useMemo(() => buildUnitMediaGallery(unit), [unit]);
   // Brief 13 decision 3: the unit's whole life across the three lines. Nothing is rendered while it
   // loads, on error, or for a unit with no Association or Real Estate role (R9-17: entries show as returned).
-  const { data: history } = useUnitHistory(unit.id);
+  const isAdmin = usePortal().kind === "admin";
+  const { data: history } = useUnitHistory(unit.id, isAdmin);
   const historyEvents = history && hasAssociationOrSaleRole(history) ? history.events : null;
   const coverImage = unit.imageUrl ?? gallery[0]?.url;
   const currency = getActiveCurrency(); // Company currency

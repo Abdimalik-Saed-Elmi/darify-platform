@@ -3,6 +3,7 @@
 import { sortByUnit } from "@/lib/unit-order";
 import { useEffect, useMemo, useState } from "react";
 import Link from "@/lib/portal-link";
+import { usePortal } from "@/lib/portal";
 import { useRouter } from "@/lib/portal-nav";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -287,7 +288,10 @@ export function LeaseForm(props: Props) {
     staleTime: 30_000,
   });
 
+  // The automation settings are the administrator's: a manager is not shown the billing hint that needs them.
+  const isAdmin = usePortal().kind === "admin";
   const { data: automationSettings } = useQuery({
+    enabled: isAdmin,
     queryKey: ["admin-automation-settings"],
     queryFn: async () => {
       const res = await apiFetch<{
@@ -727,7 +731,7 @@ export function LeaseForm(props: Props) {
               label="Billing every"
               htmlFor="billingPeriod"
               required
-              hint={BILLING_PERIOD_STANDARD_HINT[billingStandard]}
+              hint={isAdmin ? BILLING_PERIOD_STANDARD_HINT[billingStandard] : undefined}
             >
               <div className="space-y-2">
                 <Select
