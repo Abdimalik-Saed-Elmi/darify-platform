@@ -454,7 +454,8 @@ describe("the enumeration: every route, report and export that touches an assoc 
       expect(route.split(" ")[1].startsWith(`/admin${gates[0]}`), `${route} behind ${gates[0]}`).toBe(true);
     }
     expect(Object.keys(bound).filter((r) => r.includes(" /manager/") && bound[r].length > 0)).toEqual([]);
-    expect(Object.keys(bound)).toHaveLength(38);
+    // 39 since 25 December 2026: GET /manager/buildings/:buildingId/businesses joined the 38 of #319.
+    expect(Object.keys(bound)).toHaveLength(39);
   });
 
   /*

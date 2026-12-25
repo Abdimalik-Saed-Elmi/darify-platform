@@ -5,7 +5,6 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { BuildingNotFoundError } from "@/business/core/building-role.service";
 import { readBuildingBusinesses, type BuildingBusinessActor, type BuildingBusinesses, type BuildingBusinessesDeps } from "@/business/core/building-businesses";
 import { recordIdPattern } from "@/utils/record-id";
-import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 
 /**
  * `GET /buildings/:buildingId/businesses` over HTTP (Brief 16 item 6; BRIEF-16-contracts.md section
@@ -29,13 +28,16 @@ const forManager = ({ building, businesses }: BuildingBusinesses): BuildingBusin
   businesses: businesses.map((b) => ({ ...b, periods: b.periods.map(({ id, effectiveFrom, effectiveTo, unitCount }) => ({ id, effectiveFrom, effectiveTo, unitCount })) })),
 });
 
-export function makeBuildingBusinessesHandler(deps: BuildingBusinessesDeps) {
+/** What the handler is handed: the read's own ports, and the check that refuses (and answers) a manager another Building. */
+export type BuildingBusinessesPorts = BuildingBusinessesDeps & { refuseManager: (req: Request, res: Response, buildingId: string | undefined) => boolean };
+
+export function makeBuildingBusinessesHandler(deps: BuildingBusinessesPorts) {
   return async (req: Request, res: Response) => {
     try {
       const companyId = getCompanyIdOrRespond(req, res);
       if (!companyId) return;
       const { buildingId } = req.params;
-      if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
+      if (deps.refuseManager(req, res, buildingId)) return;
       if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404).json({ success: false, error: "Building not found", code: "BUILDING_NOT_FOUND" });
       const user = (req as Request & { user?: BuildingBusinessActor }).user;
       // The Company is the token's, never the path's or the body's.
