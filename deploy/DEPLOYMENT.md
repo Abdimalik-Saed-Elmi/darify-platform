@@ -32,17 +32,20 @@ Needed at the least: `POSTGRES_PASSWORD` and `NEXT_PUBLIC_API_URL` in `.env`; `J
 
 ## Build and start
 
-    docker compose build
-    docker compose up -d
+    deploy/docker/deploy.sh
     docker compose ps
+
+The first install and every update are this one command. It checks the three settings files first and refuses, naming
+the setting, when one is empty, too short, the same as another, readable by others, or not https:// on a server
+(`deploy/docker/deploy.sh --check` runs the check alone). Then it builds, backs up, migrates, starts and waits until
+all is healthy.
 
 **See** `db`, `api` and `web` as `healthy`. `http://127.0.0.1:4000/health/ready` answers `"database":"up"` and
 `http://127.0.0.1:3000/auth/sign-in` shows the sign-in page. **If not:** `docker compose logs api` names the setting
 that is missing or wrong, never its value.
 
 The website's build takes 10 to 20 minutes. `NEXT_PUBLIC_API_URL` is built into the pages: after changing it, build
-again. To build elsewhere and only run here, push both images to a registry and name them in `API_IMAGE` and
-`WEB_IMAGE`.
+again.
 
 ## HTTPS
 
@@ -84,14 +87,13 @@ only: two would create each Invoice twice.
 
 ## Update
 
-Give each version its own image names in `.env` first, such as `API_IMAGE=darify-api:2026-12-28`, so that the
-version before stays on the machine for going back.
+    deploy/docker/deploy.sh VERSION
 
-    git fetch && git checkout VERSION
-    docker compose build
-    docker compose stop web api
-    docker compose run --rm tools node scripts/install/backup.js --before-update /backups/before-update
-    docker compose up -d
+VERSION is a tag, a commit or a branch, such as `origin/main`. The command moves the checkout to it and builds images
+named after the time and the commit, such as `darify-api:20261228-0930-1a2b3c4d`; the five newest stay on the machine for
+going back. When the new version changes the database, the website and the API stop first, so the backup in
+`/backups/before-update` holds everything up to the change. Without a database change nothing stops. If the backup
+fails, the running version is started again and nothing changes.
 
 ## Back up
 
@@ -118,9 +120,13 @@ Then put the new name in `.env` and start:
 
 ## Roll back
 
-Put the names of the images before in `API_IMAGE` and `WEB_IMAGE`, then `docker compose up -d`. If the update changed
-the database, the API of the version before refuses to start on it. Then going back **loses what was entered since
-the backup made before the update**: restore that backup as above, from `/backups/before-update`, and start again.
+    deploy/docker/deploy.sh --releases
+    deploy/docker/deploy.sh --rollback 20261227-1500-9f8e7d6c
+
+Nothing is built: the version before starts again in about a minute. Then `git checkout` its commit, so the next update
+builds from what runs. If the update changed the database, the command refuses and names the backup made just before
+it. Going back then **loses what was entered since that backup**: restore it as above, from `/backups/before-update`,
+then roll back.
 
 ## Good to know
 

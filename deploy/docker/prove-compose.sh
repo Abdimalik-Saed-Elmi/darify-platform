@@ -109,4 +109,19 @@ docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the sta
 docker compose logs migrate | grep -q "nothing to apply" || fail "the database step applied something on a database that was up to date"
 get http://127.0.0.1:4000/health >/dev/null || fail "the API did not come back"
 
-say "done: built, started, migrated, signed in, backed up and restarted"
+say "the deploy command: its check, an update with a backup first, and going back, the data kept"
+# The images were built without the type check above; the same setting lets the deploy reuse them.
+[ "${1:-}" = --no-build ] || export SKIP_TS_BUILD_CHECK=1
+deploy/docker/deploy.sh || fail "deploy/docker/deploy.sh did not deploy"
+release="$(deploy/docker/deploy.sh --releases | head -1)"
+[ -n "$release" ] || fail "the deploy kept no version to go back to"
+tools sh -c 'ls /backups/before-update/*.dump' >/dev/null || fail "the deploy made no backup first"
+deploy/docker/deploy.sh --rollback "$release" || fail "going back to $release failed"
+[ "$(docker image inspect --format '{{.Id}}' darify-api:local)" = "$(docker image inspect --format '{{.Id}}' "darify-api:$release")" ] ||
+  fail "darify-api:local does not follow the running version"
+docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the API is not ready after going back"
+[ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
+  fail "the administrator is gone after the deploy and going back"
+
+say "done: built, started, migrated, signed in, backed up, restarted, deployed and gone back"

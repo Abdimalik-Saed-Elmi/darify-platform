@@ -24,5 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build, start, migrate, sign in, back up, restart
+      - name: The deploy command refuses unsafe settings
+        run: bash deploy/docker/check-deploy.sh
+      - name: Build, start, migrate, sign in, back up, restart, deploy, go back
         run: bash deploy/docker/prove-compose.sh
