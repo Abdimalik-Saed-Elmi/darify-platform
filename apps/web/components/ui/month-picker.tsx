@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useInBrowser } from "@/hooks/use-in-browser";
 import { cn } from "@/lib/utils";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -58,6 +59,8 @@ export function MonthPicker({
   "aria-label": ariaLabel,
 }: Props) {
   const [open, setOpen] = useState(false);
+  // A field that starts at "this month" may start at another month on the server.
+  const inBrowser = useInBrowser();
   const selectedYear = value ? Number(value.slice(0, 4)) : new Date().getFullYear();
   const [year, setYear] = useState(selectedYear);
   const today = currentMonth();
@@ -86,7 +89,7 @@ export function MonthPicker({
           )}
         >
           <CalendarDays className="size-4 shrink-0 text-slate-400" />
-          <span className="truncate">{value ? formatMonthValue(value) : placeholder}</span>
+          <span className="truncate">{value ? (inBrowser ? formatMonthValue(value) : "\u00a0") : placeholder}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[17rem] p-3">
