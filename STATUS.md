@@ -7,17 +7,16 @@ One page, at most 60 lines. Replace old text; do not add history. The plan is AD
 Move every route to NestJS and PostgreSQL and delete the old Express app. Four working days, 24 to 27 December 2026, and one
 spare day. Go-live comes after and has no date yet. Docker and deployment files are prepared in another session, not here.
 
-## Done (25 December, 02:00)
+## Done (25 December, 03:30)
 
 - 685 of the 686 routes are moved and merged (`apps/api/scripts/m2/route-inventory.json`): every lane is done. One route
   is left on Express, `POST /settings/password/confirm`; it moves last, by the orchestrator's word.
-- `gateway-fall-through.test.ts` proves the hand-over to Express with routes of its own; it needs no product route there.
+- The Express routers that serve no route are removed (#394); an address that nothing serves answers the app's 404 at once.
 
 ## Next
 
-- Move the last route; then delete the Express app, keeping the scheduled jobs and the scanner socket (day 5's list).
+- Move the last route; then delete the Express app (its front goes to a file of its own first) and keep the scanner socket.
 - The page check, the `docker compose up` proof (with the other session's files) and the handover list.
-- A recorded list needs one order: seed rows distinct on the sort key; a list with no ORDER BY is named `unordered` in its case.
 
 ## Decided by the owner on 24 December
 
@@ -44,7 +43,7 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
   of a refused type or size on a Company. `GET /global/entitlements/companies/:id` answers 200 for a Company nobody has.
 - "Sales of one day" ends by the server's clock, not UTC. `POST /utility/bills/bulk` has no transaction. Hormuud's status
   "Undelivered" is read as delivered. Tenant statement: `?buildingId=` does not narrow. Audit log: `limit` has no cap.
-- Audit rows of Owner Invoice and Association saves have no Company. The reservation-link limiter counts per process.
+- Audit rows of Owner Invoice and Association saves have no Company. Every route limiter counts per process, not in Redis.
 - Flaky: `scripts/import/load.postgres.test.ts` in CI; locally under load `layer-rule.test.ts` and `hand-back.test.ts` (5 s limit).
 
 ## Open questions for the owner
@@ -58,3 +57,4 @@ spare day. Go-live comes after and has no date yet. Docker and deployment files 
 - Most money columns are still `Float`. They become `Decimal(18,2)` after the move (ADR-060).
 - Old one-off scripts name deleted routers; PDF pictures come only from DigitalOcean storage. Five end-date columns of
   Associations and title links were not measured on MongoDB. One-time codes live in the server process's memory.
+- The scheduled jobs are not started: `src/index.ts` leaves `startAutomationScheduler()` commented out. Owner's decision.
