@@ -461,8 +461,8 @@ export const createCompany = async (req: Request, res: Response) => {
   }
 };
 
-/** A Company's logins, whole but for the password field, which is not part of an answer (prisma-client-options.ts hides it too). */
-const COMPANY_LOGINS = { omit: { password: true } } satisfies Prisma.Company$usersArgs;
+/** A Company's logins, oldest first, whole but for the password field, which is not part of an answer (prisma-client-options.ts hides it too). */
+const COMPANY_LOGINS = { omit: { password: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] } satisfies Prisma.Company$usersArgs;
 
 export const getAllCompanies = async (_req: Request, res: Response) => {
   try {
