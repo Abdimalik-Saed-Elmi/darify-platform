@@ -71,6 +71,8 @@ import { demoPhone } from "./demo-seed-guard";
 
 /** Every demo phone number: the setting DEMO_SEED_PHONE, or a placeholder. */
 export const DEMO_PHONE = demoPhone();
+/** The same number without Somalia's code: the EVC Plus account, and where to pay. */
+const EVC_NUMBER = DEMO_PHONE.replace(/^\+252/, "");
 export const DEMO_COMPANY_NAME = "Hamar Homes";
 export const DEMO_COMPANY_EMAIL = "info@hamarhomes.test";
 export const DEMO_ADMIN_EMAIL = "ahmed@gmail.com";
@@ -318,7 +320,7 @@ export async function seedDemoCompany(options: {
     { key: "salaam", name: "Salaam Bank", code: "SALAAM", type: "BANK", bankName: "Salaam Somali Bank", accountNumber: "0012-458-7731", opening: 15000 },
     { key: "premier", name: "Premier Bank", code: "PREMIER", type: "BANK", bankName: "Premier Bank", accountNumber: "2201-339-0045", opening: 8000 },
     { key: "cash", name: "Cash box", code: "CASH", type: "CASH", bankName: null, accountNumber: null, opening: 1500 },
-    { key: "evc", name: "EVC Plus", code: "EVC", type: "MOBILE_MONEY", bankName: null, accountNumber: DEMO_PHONE.replace(/^\+252/, ""), opening: 2000 },
+    { key: "evc", name: "EVC Plus", code: "EVC", type: "MOBILE_MONEY", bankName: null, accountNumber: EVC_NUMBER, opening: 2000 },
   ] as const;
   const acc = {} as Record<(typeof accountSpecs)[number]["key"], string>;
   for (const spec of accountSpecs) {
@@ -366,7 +368,7 @@ export async function seedDemoCompany(options: {
   // ------------------------------------------------- In-house Utility Providers
   const provider = {
     ELECTRICITY: await db.utilityCompany.create({
-      data: { name: "Hamar Homes Electricity", type: "ELECTRICITY", phone: DEMO_PHONE, unitLabel: "kWh", isOwnCompanyUtility: true, ratePerUnit: 0.4, buyingRate: 0.3, supplierId: supplier.beco, assignedBuildingIds: [], parentCompanyId: C, paymentInstructions: "Pay with your rent via EVC Plus 616666886." },
+      data: { name: "Hamar Homes Electricity", type: "ELECTRICITY", phone: DEMO_PHONE, unitLabel: "kWh", isOwnCompanyUtility: true, ratePerUnit: 0.4, buyingRate: 0.3, supplierId: supplier.beco, assignedBuildingIds: [], parentCompanyId: C, paymentInstructions: `Pay with your rent via EVC Plus ${EVC_NUMBER}.` },
     }),
     WATER: await db.utilityCompany.create({
       data: { name: "Hamar Homes Water", type: "WATER", phone: DEMO_PHONE, unitLabel: "m³", isOwnCompanyUtility: true, ratePerUnit: 1.5, buyingRate: 1, supplierId: supplier.water, assignedBuildingIds: [], parentCompanyId: C },
