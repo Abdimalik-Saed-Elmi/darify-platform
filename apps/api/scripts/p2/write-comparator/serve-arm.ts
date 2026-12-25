@@ -4,10 +4,10 @@
  *   SUKAAN_DB=mongo    DATABASE_URL=...          P2_ARM_PORT=4821 node -r ts-node/register ... serve-arm.ts
  *   SUKAAN_DB=postgres DATABASE_URL_POSTGRES=... P2_ARM_PORT=4822 node -r ts-node/register ... serve-arm.ts
  *
- * WHAT IT SERVES: THE PRODUCTION CHAIN. src/index.ts builds the app with `createLegacyExpressApp()`
- * (helmet, CORS, the rate limiter, morgan, express.json, cookieParser, `sanitizeAll`, apiLogger, every
- * router, the JSON 404 and the JSON error handler) and serves it through the NestJS gateway
- * (`createGateway`). This does exactly that, with the same two calls, so every write is compared after
+ * WHAT IT SERVES: THE PRODUCTION CHAIN. src/index.ts serves the NestJS gateway, `createGateway(createGatewayInput())`:
+ * every route behind the request front (helmet, CORS, the rate limiter, morgan, express.json, cookieParser,
+ * `sanitizeAll`, apiLogger), the JSON 404 and the JSON error handler. This does exactly that, with the
+ * same two calls, so every write is compared after
  * the middleware production runs - `sanitizeAll` rewrites stored text (`&` -> `&amp;`) and turns an
  * array body into an object, and a harness that skipped it would pin bodies production cannot emit.
  *
@@ -37,7 +37,7 @@
 import http from "http";
 import https from "https";
 import prisma from "@/lib/prisma";
-import { createLegacyExpressApp } from "@/legacy-express-app";
+import { createGatewayInput } from "@/routes/gateway-input";
 import { createGateway } from "@/gateway/create-gateway";
 import { readLiveDatabaseIdentity, identityLine, type LiveDatabaseIdentity } from "../../postgres-boot/live-database-identity";
 import { installArmHooks, hookContext, HOOK_HEADERS, type HookCtx } from "./arm-hooks";
@@ -99,8 +99,7 @@ async function main() {
   log(servingTreeLine(servingTree));
   installArmHooks(ASKED_FOR);
 
-  const { app } = createLegacyExpressApp();
-  const gateway = await createGateway(app);
+  const gateway = await createGateway(createGatewayInput());
   const handler = gateway.getHttpAdapter().getInstance() as (req: http.IncomingMessage, res: http.ServerResponse) => void;
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/__p2/identity") {
@@ -123,7 +122,7 @@ async function main() {
     };
     hookContext.run(ctx, () => handler(req, res));
   });
-  server.listen(PORT, "127.0.0.1", () => log(`serving the gateway over createLegacyExpressApp() on 127.0.0.1:${PORT}`));
+  server.listen(PORT, "127.0.0.1", () => log(`serving the gateway on 127.0.0.1:${PORT}`));
 }
 
 main().catch((e) => {

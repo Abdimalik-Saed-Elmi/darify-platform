@@ -12,7 +12,7 @@
  *            audit entries; the route's own checks on the rows; and the money rules of `ledgerFaults`;
  *   ALSO     what takes more than one request (paid and cancelled, the same request twice): `also`.
  *
- * What a request meets is what it meets in production: the NestJS gateway in front of the whole Express app, the
+ * What a request meets is what it meets in production: the NestJS gateway as src/index.ts builds it, the
  * mount's own chain (sign-in, role, manager scope, module gate), the process's real client (src/lib/prisma.ts with
  * SUKAAN_DB=postgres) and every table, index, CHECK and FOREIGN KEY of migrations-postgres.
  *
@@ -63,9 +63,8 @@ const inventory = (): Inventory => JSON.parse(fs.readFileSync(path.join(API, "sc
 
 /**
  * Why the group is not covered; empty when it is. `group` picks the group's routes out of the inventory's save routes
- * still on Express, so a route added there is a problem until it is tested or named. A route that has moved to NestJS
- * may stay tested. A group may be wholly on NestJS: its pattern is a problem only when it matches neither a save route on
- * Express nor one NestJS serves.
+ * on Express (`writesExcluded`: none since ADR-060), so a route added there is a problem until it is tested or named. The
+ * group's pattern is a problem when it matches neither such a route nor one NestJS serves.
  */
 export function coverageProblems(group: RegExp, tested: string[], named: Record<string, string>, inv: Inventory = inventory()): string[] {
   const routes = inv.writesExcluded.filter((r) => group.test(r));
@@ -364,8 +363,8 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
     (prisma as unknown as { _middlewares: { use(m: (call: Call, next: (call: Call) => Promise<unknown>) => Promise<unknown>): void } })._middlewares.use((call, next) => track(`${call.model ?? ""}.${call.action}`, next(call)));
     undo.push(() => prisma.$disconnect());
     (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-    const express = (await import("@/legacy-express-app")).createLegacyExpressApp().app;
-    const gateway: INestApplication = await (await import("@/gateway/create-gateway")).createGateway(express as never, { logger: false });
+    const input = (await import("@/routes/gateway-input")).createGatewayInput();
+    const gateway: INestApplication = await (await import("@/gateway/create-gateway")).createGateway(input, { logger: false });
     undo.push(() => gateway.close());
     const served = await listen(gateway.getHttpAdapter().getInstance());
     undo.push(() => shut(served.server));
@@ -421,7 +420,7 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
     return {
       ...app,
       close,
-      expressWrites: () => listRoutes((express as unknown as { _router: never })._router).filter((r) => r.method.toUpperCase() !== "GET").map((r) => `${r.method.toUpperCase()} ${r.path}`),
+      expressWrites: () => listRoutes((input.lastStep as unknown as { _router: never })._router).filter((r) => r.method.toUpperCase() !== "GET").map((r) => `${r.method.toUpperCase()} ${r.path}`),
       async restore() {
         stored.length = 0;
         fake.reset();
@@ -557,7 +556,7 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
     }, 180_000);
     afterAll(() => app?.close());
 
-    it("the inventory holds exactly the save routes of the group that Express serves", () => {
+    it("the gateway's last step serves exactly the save routes of the group that the inventory puts on Express: none", () => {
       const ofGroup = (routes: string[]) => [...new Set(routes.filter((r) => g.group.test(r)))].sort();
       expect(ofGroup(inventory().writesExcluded)).toEqual(ofGroup(app.expressWrites()));
     });
