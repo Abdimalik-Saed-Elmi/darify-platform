@@ -1831,8 +1831,6 @@ export async function initiateInvoiceWaafiPayment(input: {
   phone: string;
   amount?: number;
   initiatedByUserId?: string;
-  /** Tenant portal: allow online pay for any open invoice when Waafi is configured */
-  fromTenantPortal?: boolean;
 }): Promise<{
   referenceId: string;
   transactionId: string;
@@ -1872,7 +1870,8 @@ export async function initiateInvoiceWaafiPayment(input: {
     throw new WaafiPayInvoiceError("Invoice not found", "INVOICE_NOT_FOUND", 404);
   }
 
-  if (!input.fromTenantPortal && !invoice.allowWaafiPay) {
+  // Staff and tenant alike (the owner, 25 December 2026): before WaafiPay is asked and before anything is written.
+  if (!invoice.allowWaafiPay) {
     throw new WaafiPayInvoiceError(
       "Online payment is not enabled for this invoice",
       "WAAFI_DISABLED",

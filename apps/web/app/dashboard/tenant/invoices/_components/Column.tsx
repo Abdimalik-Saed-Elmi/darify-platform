@@ -15,6 +15,7 @@ type ColumnOpts = {
 function canPayInvoice(inv: InvoiceRow, waafiPayAvailable: boolean) {
   return (
     waafiPayAvailable &&
+    inv.allowWaafiPay !== false &&
     !["PAID", "CANCELLED"].includes(inv.status) &&
     inv.balance > 0
   );
