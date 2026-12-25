@@ -1109,6 +1109,42 @@ const also = [
     },
   },
   {
+    title: "the ledger balance on an Owner's page: given to a manager when every Owner Invoice of the Owner is all in his Buildings, and to an admin always",
+    async run(app: SaveRouteApp) {
+      const balances = async (owner: Actor) => {
+        const of: unknown[] = [];
+        for (const who of [MANAGER, OTHER_MANAGER, ADMIN]) {
+          const answer = await app.request(who, "GET", `/${mountOf(who)}/owners/${owner.id}/summary`);
+          of.push(answer.status === 200 ? (answer.body!.data as { balance: number | null }).balance : answer.status);
+        }
+        return of;
+      };
+      const { getOwnerBalance } = await import("@/services/owner-ledger.service");
+      const [nimco, fartun] = [await getOwnerBalance(NIMCO.id, C), await getOwnerBalance(FARTUN.id, C)];
+      expect(nimco).not.toBe(0);
+      const all = await balances(NIMCO);
+      // From here on she owns a Unit in BAKARA too, billed on an Owner Invoice of its own.
+      const { id: september } = await nimcoOwnsInBakara(app);
+      const apart = await balances(NIMCO);
+      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = '${HODAN}' WHERE owner_invoice_id = '${september}'`);
+      const his = await balances(NIMCO);
+      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = NULL WHERE owner_invoice_id = '${september}'`);
+      const noPlace = await balances(NIMCO);
+      await app.raw.$executeRawUnsafe(`UPDATE owner_invoice_line SET building_id = '${BAKARA}' WHERE owner_invoice_id = '${september}'`);
+      await ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${september}/cancel`, REASON));
+      await ok(app.request(ADMIN, "POST", "/admin/financial/owner-invoices", { ...OWNER_DECEMBER, lines: [...OWNER_DECEMBER.lines, { unitId: hexId(0x1a01), rate: 12 }] }), 201);
+      // MANAGER (HODAN), OTHER_MANAGER (BAKARA) and ADMIN.
+      expect({ all, apart, his, noPlace, both: await balances(NIMCO), "another Owner": await balances(FARTUN) }).toEqual({
+        all: [nimco, 403, nimco],
+        apart: [null, null, nimco],
+        his: [nimco, null, nimco],
+        noPlace: [null, null, nimco],
+        both: [null, null, nimco],
+        "another Owner": [fartun, 403, fartun],
+      });
+    },
+  },
+  {
     title: "a Unit of another Building with no rental profile, and an Owner Invoice of another Building: a manager's preview, run and draft are not stopped by the one and do not name the other",
     async run(app: SaveRouteApp) {
       await nimcoOwnsInBakara(app);

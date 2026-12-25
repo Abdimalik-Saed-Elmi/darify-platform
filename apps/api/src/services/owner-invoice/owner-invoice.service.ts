@@ -1265,6 +1265,16 @@ export async function cancelOwnerInvoicePayment(input: {
 // ------------------------------------------------------------------ owner profile totals
 
 /**
+ * Owner profile "Ledger balance". It is for all the Owner has, so a manager is given it only when every Owner Invoice
+ * of the Owner has all its lines in his Buildings; null otherwise.
+ */
+export async function ownerBalanceForScope(input: { companyId: string; ownerId: string; scope: BuildingScope }): Promise<number | null> {
+  const { companyId, ownerId, scope } = input;
+  if (scope && (await prisma.ownerInvoice.count({ where: { companyId, ownerId, lines: { some: lineOutside(scope) } } }))) return null;
+  return getOwnerBalance(ownerId, companyId);
+}
+
+/**
  * Owner profile stat cards: unpaid Owner Invoices and this year's payments. For a manager a sum that would hold the
  * balance or a payment of an invoice with lines outside his Buildings is left out (null), as in the Owner Invoice totals.
  */

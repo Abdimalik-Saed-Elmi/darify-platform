@@ -283,10 +283,10 @@ export default function OwnerProfilePage() {
           />
           <StatCard
             label="Ledger balance"
-            value={formatMoney(balance)}
+            value={ownerInvoiceMoney(balance)}
             sub="Owner Ledger"
             icon={Wallet}
-            tone={balance < 0 ? "overdue" : "collected"}
+            tone={balance == null ? "default" : balance < 0 ? "overdue" : "collected"}
           />
           <StatCard
             label="Service charge due"
@@ -394,7 +394,7 @@ export default function OwnerProfilePage() {
         open={payoutOpen}
         onOpenChange={setPayoutOpen}
         title="Owner payout"
-        description={`Money the company pays out to the owner from their owner ledger. It leaves the Cash & Bank Account you choose. Current balance: ${formatMoney(balance)}.`}
+        description={`Money the company pays out to the owner from their owner ledger. It leaves the Cash & Bank Account you choose. Current balance: ${ownerInvoiceMoney(balance)}.`}
         amount={amount}
         setAmount={setAmount}
         accountLabel="Paid from"
