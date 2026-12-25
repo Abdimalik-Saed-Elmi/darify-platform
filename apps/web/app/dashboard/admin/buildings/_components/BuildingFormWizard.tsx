@@ -520,7 +520,8 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
 
   const handleSave = (redirectAfter: boolean) => {
     if (!validateForSave()) return;
-    const businessProblem = businesses.problem();
+    // A manager's form has no "businesses" step to be sent to.
+    const businessProblem = isAdmin ? businesses.problem() : null;
     if (businessProblem) {
       setActiveStep("businesses");
       adminToast({ title: "Complete this step", description: businessProblem, variant: "destructive" });

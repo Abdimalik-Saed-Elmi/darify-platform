@@ -7,6 +7,7 @@ import { useRouter } from "@/lib/portal-nav";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Receipt, Tag } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
+import { fetchEveryPage } from "@/lib/fetch-every-page";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { invalidateExpenseRelatedCaches } from "@/lib/admin-query-invalidation";
@@ -56,20 +57,6 @@ interface ExpenseFormProps {
   expenseId?: string;
   /** Pre-select a Maintenance Request (e.g. "Add expense" from its page). */
   defaultMaintenanceRequestId?: string;
-}
-
-/** A whole list, read in pages of 100 (the API's largest page), as fetchAllUnits reads the Units. */
-async function fetchEveryPage<T>(path: string, params: Record<string, string> = {}): Promise<T[]> {
-  const all: T[] = [];
-  const limit = 100;
-  for (let page = 1; ; page += 1) {
-    const query = new URLSearchParams({ ...params, page: String(page), limit: String(limit) });
-    const res = await apiFetch<T[]>(`${path}?${query}`);
-    if (!res.success) throw new Error(formatApiError(res.error));
-    const batch = res.data ?? [];
-    all.push(...batch);
-    if (batch.length < limit) return all;
-  }
 }
 
 export function ExpenseForm({

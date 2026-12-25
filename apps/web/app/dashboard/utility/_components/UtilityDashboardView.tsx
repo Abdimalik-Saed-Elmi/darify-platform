@@ -30,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useInBrowser } from "@/hooks/use-in-browser";
 import { cn } from "@/lib/utils";
 import { setActiveUtilityCompanyId } from "@/lib/utility-active-company";
 import {
@@ -200,6 +201,9 @@ export function UtilityDashboardView({
   formatDate,
   isFetching,
 }: Props) {
+  const inBrowser = useInBrowser();
+  // Until the browser draws it, the clock's place is kept empty.
+  const drawn = (text: string) => (inBrowser ? text : "\u00a0");
   const timeStr = now.toLocaleTimeString(undefined, {
     hour: "2-digit",
     minute: "2-digit",
@@ -247,14 +251,14 @@ export function UtilityDashboardView({
               <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-200/70">
                 Today
               </p>
-              <p className="truncate text-xs text-slate-200">{dateShort}</p>
+              <p className="truncate text-xs text-slate-200">{drawn(dateShort)}</p>
             </div>
             <div className="text-right">
               <p className="text-2xl font-bold tabular-nums tracking-tight text-teal-200 sm:text-3xl">
-                {timeStr}
+                {drawn(timeStr)}
               </p>
               <p className="mt-0.5 hidden text-sm text-slate-300 sm:block">
-                {dateStr}
+                {drawn(dateStr)}
               </p>
             </div>
           </div>

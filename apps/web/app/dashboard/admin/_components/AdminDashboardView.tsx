@@ -44,6 +44,7 @@ import { formatMoney } from "../reports/_components/types";
 import { cn } from "@/lib/utils";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { DateInput } from "@/components/ui/date-input";
+import { useInBrowser } from "@/hooks/use-in-browser";
 import { DashboardHero } from "./DashboardHero";
 import { DashboardStatCard } from "./DashboardStatCard";
 import { DashboardMoneyCard } from "./DashboardMoneyCard";
@@ -343,6 +344,9 @@ export function AdminDashboardView({
         (utilityCollected?.water ?? 0) +
         (utilityCollected?.electricity ?? 0) +
         (utilityCollected?.waste ?? 0);
+    const inBrowser = useInBrowser();
+    // Until the browser draws it, the clock's place is kept empty.
+    const drawn = (text: string) => (inBrowser ? text : "\u00a0");
     const timeStr = now.toLocaleTimeString(undefined, {
         hour: "2-digit",
         minute: "2-digit",
@@ -432,9 +436,9 @@ export function AdminDashboardView({
                 heading={heroHeading}
                 companyLogo={companyLogo}
                 firstName={firstName}
-                timeStr={timeStr}
-                dateStr={dateStr}
-                dateShort={dateShort}
+                timeStr={drawn(timeStr)}
+                dateStr={drawn(dateStr)}
+                dateShort={drawn(dateShort)}
             />
 
             {/* Filter + Quick actions. Two rows on purpose at every width: filters, then the quick actions under a
