@@ -6,7 +6,7 @@
  * called, UNCHANGED and where they were: createOwnershipForUnit, updateOwnership and deleteOwnership
  * (src/controller/admin/unit/OwnershipController.ts, beside listOwnershipsForUnit), and the
  * handover handler makeUnitHandoverHandler builds over the composition root's ports
- * (src/controller/admin/unit/UnitHandoverController.ts; the ports are src/routes/admin/unit/UnitHandover.Routes.ts's
+ * (src/controller/admin/unit/UnitHandoverController.ts; the ports are src/routes/unit-handover-ports.ts's
  * UNIT_HANDOVER_PORTS, wired by src/routes/nest/binders/ownership.ts). Each reads the request and writes the
  * response itself, so every check runs in the same order, with the same bodies, the same transactions (the Ownership
  * write and its Mandate in one; the audit row after it, outside - ruling 3 of batch 1 keeps that), the same log

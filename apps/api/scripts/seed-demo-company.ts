@@ -16,6 +16,8 @@
  *   - refuses if the demo Company already exists.
  * Nothing connects to a database before the checks pass.
  *
+ * Every phone number it writes is DEMO_SEED_PHONE, or a placeholder when that is not set (demoPhone, in the same file).
+ *
  * Usage (from server/, with a local MongoDB replica set — Prisma needs one for transactions):
  *   PowerShell:
  *     $env:DATABASE_URL="mongodb://localhost:27017/skyproperty_demo?replicaSet=rs0"
@@ -28,7 +30,7 @@
 import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
-import { decideDemoSeedRun } from "../src/prisma/demo-seed-guard";
+import { decideDemoSeedRun, demoPhone } from "../src/prisma/demo-seed-guard";
 
 const yes = (v: string | undefined) => !!v && ["1", "yes", "true"].includes(v.toLowerCase());
 
@@ -55,7 +57,7 @@ async function main() {
   console.log("  6 Owners, 3 Buildings, 40 Units, 32 Tenants with Leases, 5 staff, 4 Cash & Bank Accounts with Opening Balances,");
   console.log("  the Books Start Date and confirmed Opening Balances, then 3 months of Invoices, Payments,");
   console.log("  Owner Invoices, payouts, Expenses, payroll, Transfers, stock, Shop sales and utilities.");
-  console.log("  Every phone number is +252616666886.");
+  console.log(`  Every phone number is ${demoPhone()} (${process.env.DEMO_SEED_PHONE?.trim() ? "DEMO_SEED_PHONE" : "a placeholder; DEMO_SEED_PHONE sets another"}).`);
 
   if (!decision.ok) {
     console.error(`\nRefused: ${decision.reason}`);

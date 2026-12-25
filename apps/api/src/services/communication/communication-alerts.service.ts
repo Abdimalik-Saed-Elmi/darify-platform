@@ -4,6 +4,7 @@ import {
   RentScheduleStatus,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { visibleSmsWhere } from "@/services/sms/sms-visible-messages";
 
 export type CommunicationAlertItem = {
   id: string;
@@ -29,31 +30,32 @@ export async function getCommunicationAlertsForCompany(
   const prevStart = new Date(curStart);
   prevStart.setDate(prevStart.getDate() - periodDays);
 
+  const { messages: visible } = await visibleSmsWhere(companyId);
   const [curFail, curDeliv, prevFail, prevDeliv] = await Promise.all([
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: curStart, lte: curEnd },
         status: "FAILED",
       },
     }),
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: curStart, lte: curEnd },
         status: "DELIVERED",
       },
     }),
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: prevStart, lt: prevEnd },
         status: "FAILED",
       },
     }),
     prisma.smsMessage.count({
       where: {
-        companyId,
+        ...visible,
         createdAt: { gte: prevStart, lt: prevEnd },
         status: "DELIVERED",
       },
@@ -163,9 +165,10 @@ export async function getCommunicationMonitorSnapshot(
   limit = 20,
 ) {
   const take = Math.min(Math.max(limit, 5), 50);
+  const visible = await visibleSmsWhere(companyId);
   const [recent, failures, batches] = await Promise.all([
     prisma.smsMessage.findMany({
-      where: { companyId },
+      where: visible.messages,
       orderBy: { createdAt: "desc" },
       take,
       select: {
@@ -180,7 +183,7 @@ export async function getCommunicationMonitorSnapshot(
       },
     }),
     prisma.smsMessage.findMany({
-      where: { companyId, status: "FAILED" },
+      where: { ...visible.messages, status: "FAILED" },
       orderBy: { createdAt: "desc" },
       take: Math.min(8, take),
       select: {
@@ -191,7 +194,7 @@ export async function getCommunicationMonitorSnapshot(
       },
     }),
     prisma.smsBatch.findMany({
-      where: { companyId },
+      where: visible.batches,
       orderBy: { createdAt: "desc" },
       take: 6,
       select: {
@@ -200,7 +203,7 @@ export async function getCommunicationMonitorSnapshot(
         recipientScope: true,
         buildingId: true,
         createdAt: true,
-        _count: { select: { messages: true } },
+        _count: { select: { messages: { where: visible.messages } } },
       },
     }),
   ]);

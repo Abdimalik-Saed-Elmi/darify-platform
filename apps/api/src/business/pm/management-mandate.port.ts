@@ -3,7 +3,7 @@ import type { PeriodApportionmentMode } from "@/business/core/ownership-period";
 
 /**
  * The Management Mandate as a unit handover needs it. Implemented by business/pm/mandate/mandate-handover.ts
- * (MANAGEMENT_MANDATE), wired in src/routes/admin/unit/UnitHandover.Routes.ts (#210). What a change of Owner
+ * (MANAGEMENT_MANDATE), wired in src/routes/unit-handover-ports.ts (#210). What a change of Owner
  * requires of the Mandate:
  *
  *   - ADR-025: a change of Owner ENDS the current Mandate and OPENS a new one, copying the fees.

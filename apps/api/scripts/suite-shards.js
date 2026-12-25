@@ -259,6 +259,10 @@ const POSTGRES_SUITES = {
   // The save routes of utilities: meter readings on Invoices, Service Providers and their logins, Bulk Bills, and the
   // service provider portal's bills. Likewise.
   "src/business/pm/save-routes/utility-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The saves that read an Association's rows not ended yet, and the close of a sale. Likewise.
+  "src/business/pm/save-routes/assoc-title-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes and the reads of Association Management: associations, quotas, budgets, levies, payments and reconciliations. Likewise.
+  "src/business/pm/save-routes/assoc-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of the shop and stock: Supplies, Shop Products, Shop sales, and Supplier Bills and payouts. Likewise.
   "src/business/pm/save-routes/shop-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of sign-in, users and messages: signing in and out, invitations, the Company's and the platform's
@@ -277,6 +281,13 @@ const POSTGRES_SUITES = {
   "src/business/pm/save-routes/messaging-read-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // What a manager reads is of the Buildings he manages: asked as two managers of one Company and as its administrator.
   "src/business/pm/save-routes/manager-buildings-reads.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The messages of a Module that is switched off are left out of the communication monitor, the alerts, the admin dashboard's SMS
+  // block, a manager's communication summary, the SMS messages, batches and analytics, and four SMS reports.
+  "src/business/pm/save-routes/hidden-module-messages.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The whole answer of every route of sign-in and of a login's own password, headers and cookies too, and their limits. Likewise.
+  "src/business/pm/save-routes/sign-in-answers.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes and the reads of Real Estate sales: a Building in sales, listings, deals and double-sale holds. Likewise.
+  "src/business/sales/save-routes/sales-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

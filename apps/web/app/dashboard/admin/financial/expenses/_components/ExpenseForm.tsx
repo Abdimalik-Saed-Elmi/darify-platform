@@ -7,6 +7,7 @@ import { useRouter } from "@/lib/portal-nav";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Receipt, Tag } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
+import { fetchEveryPage } from "@/lib/fetch-every-page";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { invalidateExpenseRelatedCaches } from "@/lib/admin-query-invalidation";
@@ -113,16 +114,8 @@ export function ExpenseForm({
   const { data: units = [] } = useQuery({
     queryKey: ["units", "expense-form", selectedBuildingId],
     queryFn: async () => {
-      const p = new URLSearchParams({
-        page: "1",
-        limit: "500",
-        buildingId: selectedBuildingId,
-      });
-      const res = await apiFetch<Array<{ id: string; unitNumber: string }>>(
-        `/api/v1/admin/units?${p.toString()}`,
-      );
-      if (!res.success) throw new Error(formatApiError(res.error));
-      return (res.data || []).sort((a, b) => compareUnitNumbers(a.unitNumber, b.unitNumber));
+      const all = await fetchEveryPage<{ id: string; unitNumber: string }>("/api/v1/admin/units", { buildingId: selectedBuildingId });
+      return all.sort((a, b) => compareUnitNumbers(a.unitNumber, b.unitNumber));
     },
     enabled: !!selectedBuildingId,
     staleTime: 60_000,
@@ -130,13 +123,7 @@ export function ExpenseForm({
 
   const { data: maintenanceRequests = [] } = useQuery({
     queryKey: ["maintenance-requests", "expense-form"],
-    queryFn: async () => {
-      const res = await apiFetch<MaintenanceOption[]>(
-        "/api/v1/admin/maintenance-requests?page=1&limit=200",
-      );
-      if (!res.success) throw new Error(formatApiError(res.error));
-      return res.data || [];
-    },
+    queryFn: () => fetchEveryPage<MaintenanceOption>("/api/v1/admin/maintenance-requests"),
     staleTime: 60_000,
   });
 
@@ -176,7 +163,7 @@ export function ExpenseForm({
     queryKey: ["branches"],
     queryFn: async () => {
       const res = await apiFetch<Array<{ id: string; name: string }>>(
-        "/api/v1/admin/branches",
+        "/api/v1/admin/buildings",
       );
       if (!res.success) throw new Error(formatApiError(res.error));
       return res.data || [];

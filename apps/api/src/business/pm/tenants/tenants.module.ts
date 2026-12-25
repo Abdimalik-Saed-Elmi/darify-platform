@@ -19,7 +19,7 @@ export const tenantHandlers: TenantHandlers = {
 
 /**
  * PM'S TENANTS MODULE (issue #203): every route of /tenants and /tenants/:tenantId/documents on both mounts. The module
- * registers the routes and nothing in front of them: the guard chains (each mount's, the admin mount's two pm write
+ * registers the routes and nothing in front of them: the guard chains (each mount's, the two pm write
  * gates, and the documents POST's multer and content check) are the composition root's, exactly as the Express router
  * files - not the controllers - owned them.
  */

@@ -12,9 +12,8 @@ import jwt from "jsonwebtoken";
  *
  * The shape of tenants-handover.test.ts (#203). The reference is a RECORDING (ADR-057): `__recordings__/hr-people.json`
  * was written by THIS file at the pinned ref - the last commit with these registrations on Express - from the legacy
- * app served directly, after checking that the gateway's fall-through answered the same bytes:
- *
- *   P2_RECORD_HR_PEOPLE=1 npx vitest run src/gateway/hr-people-handover.test.ts
+ * app served directly, after checking that the gateway's fall-through answered the same bytes. The Express
+ * app is gone, so it is never taken again.
  *
  * WHAT THIS FILE CARRIES THAT THE WRITE COMPARATOR CANNOT (docs/docs/findings/P2-17-staff):
  *   - a staff login's 2xx (create, and an edit that gives one or a new password). The User row's password is a bcrypt
@@ -69,10 +68,9 @@ vi.mock("child_process", async (importActual) => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 
 const RECORDING = path.join(__dirname, "__recordings__", "hr-people.json");
-const RECORD = process.env.P2_RECORD_HR_PEOPLE === "1";
 
 const C = "665f0000000000000000c001";
 const C_OFF = "665f0000000000000000c002";
@@ -252,10 +250,9 @@ async function run(base: string, s: Scenario): Promise<Run> {
   return { request: { method: r.method, path: r.path }, answer, rows: await rowsOf() };
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Run[] = [];
-const legacyAnswers: Run[] = [];
 const requestsSent = SCENARIOS.length;
 
 beforeAll(async () => {
@@ -273,16 +270,13 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  served = await startGateway();
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw.
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
 }, 300_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -331,20 +325,6 @@ const headersBut = (headers: unknown) => (headers as Array<[string, string]>).fi
 
 type Recorded = { name: string; request: { method: string; path: string }; answer: ReturnType<typeof comparable>; rows: unknown };
 
-/** The scenarios whose route left Express: after the move the legacy app alone answers each its 404. */
-const MOVED = [
-  "designations list 200, allowed Origin",
-  "designation get 200",
-  "staff list 200",
-  "staff get 200 with its designation and login",
-  "designation create 201",
-  "designation put 200",
-  "designation delete 200, one a staff member holds",
-  "staff create 201 with a login and a designation",
-  "staff put 200, a login given to a staff member without one",
-  "staff delete 200, one with a login and payroll lines",
-];
-
 /**
  * Columns added after the recording: the login's session version (PostgreSQL migration 0009) and its count of wrong
  * passwords (0010). Setting a login's password adds one to the version and clears the count; retiring a login (or
@@ -376,33 +356,7 @@ describe("#214: every designation and staff route through the gateway answers it
     expect(requestsSent).toBeLessThan(100);
   });
 
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(comparable(gatewayAnswers[i].answer), SCENARIOS[i].name).toEqual(comparable(legacyAnswers[i].answer));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-    }
-    const recorded: Recorded[] = SCENARIOS.map((s, i) => ({
-      name: s.name,
-      request: legacyAnswers[i].request,
-      answer: comparable(legacyAnswers[i].answer),
-      rows: plain(legacyAnswers[i].rows),
-    }));
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(
-      RECORDING,
-      JSON.stringify(
-        {
-          $comment:
-            "Written by hr-people-handover.test.ts with P2_RECORD_HR_PEOPLE=1 at the pinned ref (the last commit with the six designation and staff writes and their four reads on Express). Raw answers of the legacy app served directly and the rows each scenario left; Date masked; bodies base64; bcrypt ran with one fixed salt, so a login's hash is the same bytes on every run. A `password` key inside a recorded staff member's `user` is the FAKE client returning whole rows for a nested `select` - not the app's answer; the real omission is proven on PostgreSQL by src/business/hr/people/infrastructure/prisma-people.postgres.test.ts.",
-          scenarios: recorded,
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  });
-
-  it.skipIf(RECORD)("every scenario NOT owner-ruled: the gateway's raw answer and the rows it left equal the recording", () => {
+  it("every scenario NOT owner-ruled: the gateway's raw answer and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {
@@ -437,7 +391,7 @@ describe("#214: every designation and staff route through the gateway answers it
     }
   });
 
-  it.skipIf(RECORD)("every OWNER-RULED scenario: refused as ruled, nothing written, and still different from the recording", async () => {
+  it("every OWNER-RULED scenario: refused as ruled, nothing written, and still different from the recording", async () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     fresh();
     const untouched = plain(await rowsOf());
@@ -533,12 +487,8 @@ describe("#214: every designation and staff route through the gateway answers it
 });
 
 describe("#214: the routes left Express - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route; the gateway's router holds the Nest routes", () => {
-    for (const name of MOVED) {
-      expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
-      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
-    }
-    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+  it("the gateway's router holds the Nest routes", () => {
+    const stack = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     expect(routes).toEqual(
       expect.arrayContaining([
@@ -600,16 +550,12 @@ describe("#214: the rate limiter counts Nest-routed and legacy requests in one w
     for (;;) {
       n++;
       fresh();
-      last = await send(arms.after, request({ name: "rate", actor: "admin", method: "GET", path: S }));
+      last = await send(served.base, request({ name: "rate", actor: "admin", method: "GET", path: S }));
       if (last.status === 429) break;
       expect(n).toBeLessThan(150);
     }
     const answer = comparable(last);
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; rateLimit?: { refusedAtRequest: number; answer: ReturnType<typeof comparable> } };
-    if (RECORD) {
-      recording.rateLimit = { refusedAtRequest: n, answer };
-      fs.writeFileSync(RECORDING, JSON.stringify(recording, null, 2) + "\n");
-    }
     expect({ refusedAtRequest: n, answer }).toEqual(recording.rateLimit);
     expect(last.body.toString("utf8")).toBe("Too many requests from this IP, please try again later.");
   });

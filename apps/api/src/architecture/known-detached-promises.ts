@@ -54,8 +54,8 @@ export const KNOWN_DETACHED_PROMISES: readonly KnownDetachedPromise[] = [
   // ----- sign-in and tokens -----
   { file: "src/lib/token-blacklist.ts", kind: "CHAIN", what: "this.cleanupExpiredTokens", count: 1, basis: "not money: the hourly clean-up timer; .catch on the call" },
 
-  // ----- the scheduler (not started: src/index.ts leaves startAutomationScheduler commented out) -----
-  { file: "src/services/jobs/scheduler.ts", kind: "CALLBACK", what: "cron.schedule", count: 1, basis: "MONEY, NOT RUNNING: the hourly tick runs auto-invoice, which creates Invoices; each job in its own try/catch, but a failed job is only logged, with NO alarm row (catch-report F3: that must be fixed before startAutomationScheduler is switched on in src/index.ts)" },
+  // ----- the scheduler (src/index.ts calls it at start-up; it schedules only when AUTOMATION_ENABLED is true, and the demo poll only with AUTOMATION_DEMO_JOB as well) -----
+  { file: "src/services/jobs/scheduler.ts", kind: "CALLBACK", what: "cron.schedule", count: 1, basis: "MONEY, NOT RUNNING unless AUTOMATION_ENABLED is true: the hourly tick runs auto-invoice, which creates Invoices; each job in its own try/catch, and a job that fails or ends with errors writes an alarm row (src/services/jobs/job-alarm.ts)" },
   { file: "src/services/jobs/scheduler.ts", kind: "CALLBACK", what: "cron.schedule * * * * *", count: 1, basis: "not money, NOT RUNNING: the demo message poll; whole body in try/catch/finally" },
 
   // ----- the entry point and the catch itself -----

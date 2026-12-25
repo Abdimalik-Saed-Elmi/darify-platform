@@ -49,9 +49,8 @@ export const portalSettingsRoutes = (): BoundRoute[] => [
 /**
  * #233 (P2-19): COMPANY SETTINGS B AND THE UTILITY PORTAL'S SETTINGS. The admin routes sit behind the admin mount's guards
  * (the logo with the upload steps its router had; their controllers are registered by #221's CompanySettingsModule). THE
- * UTILITY MOUNT'S FIRST PORT: its chain is src/routes/utility/index.ts's three `router.use` steps - sign-in, a Company that
- * may still write, the UTILITY_ADMIN role - which keeps guarding the bills, Units and dashboard that stay on Express. No
- * route here has a :param.
+ * UTILITY MOUNT'S FIRST PORT: its chain is the three steps its Express router ran - sign-in, a Company that may still write, the
+ * UTILITY_ADMIN role. No route here has a :param.
  */
 export const portalSettingsBinder: AreaBinder = {
   area: "P2-19 company settings B and the utility portal's settings",

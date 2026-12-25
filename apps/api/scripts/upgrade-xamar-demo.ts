@@ -15,17 +15,19 @@
  *   phase "check":   prints the Balance Sheet / Trial Balance / health check only.
  *
  * Refuses unless XAMAR_UPGRADE_CONFIRM=yes, and refuses the production
- * database `skyproperty`. Every phone number it writes is +252616666886.
+ * database `skyproperty`. Every phone number it writes is DEMO_SEED_PHONE, or a
+ * placeholder when that is not set (src/prisma/demo-seed-guard.ts).
  *
  * Usage (from server/, bash):
  *   DATABASE_URL=... XAMAR_UPGRADE_CONFIRM=yes npx ts-node -r tsconfig-paths/register scripts/upgrade-xamar-demo.ts start
  */
 import "dotenv/config";
+import { demoPhone } from "@/prisma/demo-seed-guard";
 
 const PHASE = process.argv[2];
 const DB_NAME = (process.env.DATABASE_URL ?? "").replace(/^[^/]*\/\/[^/]*\/?/, "").split("?")[0];
 const COMPANY_NAME = "Xamar Homes & Properties";
-const PHONE = "+252616666886";
+const PHONE = demoPhone();
 const START = "2026-10-01";
 
 /** October 2026 day at a Mogadishu morning hour (UTC+3). */
@@ -38,6 +40,7 @@ async function main() {
   if (process.env.XAMAR_UPGRADE_CONFIRM !== "yes") throw new Error("Refused: set XAMAR_UPGRADE_CONFIRM=yes");
   if (!DB_NAME || DB_NAME === "skyproperty") throw new Error(`Refused: database "${DB_NAME}" is not a demo database`);
   console.log(`Database: ${DB_NAME} — phase ${PHASE}`);
+  console.log(`Phone number: ${PHONE}`);
 
   const { default: prisma } = await import("@/lib/prisma");
   // As src/index.ts does: the books read stock, shop, hr and utility through their module ports (P2-1).

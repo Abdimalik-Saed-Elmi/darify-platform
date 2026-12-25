@@ -40,13 +40,13 @@ export const tenantDocumentsUploadOf = (mount: Mount): BoundRoute => ({ path: TE
  *            router.use("/tenants", tenantRoutes)                                              (Manager.Routes.ts:70,77)
  *
  * and the documents router ran `companyDocumentsUpload, validateUploadedFileContent` before its POST handler. So each
- * route's chain is its mount's guards, then (admin) the pm write gate of the mount it came through, then (the documents
+ * route's chain is its mount's guards, then the pm write gate of the mount it came through, then (the documents
  * POST) the multer and the content check. A multer error goes on to LegacyErrorFilter - the legacy global handler - as
  * it went there from the router.
  *
  * WHICH CHAIN AN UNDECODABLE :tenantId MET: on /tenants/:tenantId/documents the MOUNT's own layer decoded it, before
  * the pm gate - the mount's guards alone; on /tenants/:tenantId and /:tenantId/create-user the ROUTER's layer decoded
- * it, after the "/tenants" mount's pm gate (admin). The manager mount has no gate, so its guards alone.
+ * it, after the "/tenants" mount's pm gate.
  */
 export const tenantsBinder: AreaBinder = {
   area: "P2-16 pm tenants",
@@ -58,16 +58,20 @@ export const tenantsBinder: AreaBinder = {
     const adminTenants = ctx.legacyChain([...ctx.adminChain, pmTenants]);
     const adminDocuments = ctx.legacyChain([...ctx.adminChain, pmDocuments]);
     const adminDocumentsUpload = ctx.legacyChain([...ctx.adminChain, pmDocuments, ...upload]);
-    const managerDocumentsUpload = ctx.legacyChain([...ctx.managerChain, ...upload]);
+    const managerTenants = ctx.legacyChain([...ctx.managerChain, pmTenants]);
+    const managerDocuments = ctx.legacyChain([...ctx.managerChain, pmDocuments]);
+    const managerDocumentsUpload = ctx.legacyChain([...ctx.managerChain, pmDocuments, ...upload]);
 
     ctx.gateway.use(undecodableParamOf(ctx.chains.admin, [TENANT_DOCUMENTS_ROUTES.admin]));
     ctx.gateway.use(undecodableParamOf(adminTenants, [TENANT_CREATE_USER_ROUTES.admin, TENANT_BY_ID_ROUTES.admin]));
-    ctx.gateway.use(undecodableParamOf(ctx.chains.manager, [TENANT_DOCUMENTS_ROUTES.manager, TENANT_CREATE_USER_ROUTES.manager, TENANT_BY_ID_ROUTES.manager]));
+    ctx.gateway.use(undecodableParamOf(ctx.chains.manager, [TENANT_DOCUMENTS_ROUTES.manager]));
+    ctx.gateway.use(undecodableParamOf(managerTenants, [TENANT_CREATE_USER_ROUTES.manager, TENANT_BY_ID_ROUTES.manager]));
 
     ctx.consumer.apply(adminDocuments).forRoutes(tenantDocumentsListOf("admin"));
     ctx.consumer.apply(adminDocumentsUpload).forRoutes(tenantDocumentsUploadOf("admin"));
     ctx.consumer.apply(adminTenants).forRoutes(...tenantRoutesOf("admin"));
-    ctx.consumer.apply(ctx.chains.manager).forRoutes(tenantDocumentsListOf("manager"), ...tenantRoutesOf("manager"));
+    ctx.consumer.apply(managerTenants).forRoutes(...tenantRoutesOf("manager"));
+    ctx.consumer.apply(managerDocuments).forRoutes(tenantDocumentsListOf("manager"));
     ctx.consumer.apply(managerDocumentsUpload).forRoutes(tenantDocumentsUploadOf("manager"));
   },
 };

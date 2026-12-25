@@ -36,18 +36,19 @@ export type OwnerSummary = {
     isActive: boolean;
     createdAt: string;
   };
-  balance: number;
+  /** Owner Ledger balance. null for a manager when the owner has units outside his buildings. */
+  balance: number | null;
   units: OccupancyCounts;
   buildings: Array<{ id: string; name: string } & OccupancyCounts>;
   serviceCharge: {
     monthlyTotal: number;
     unitsWithoutRate: number;
-    /** Balance still owed on unpaid Owner Invoices. */
-    outstanding: number;
+    /** Balance still owed on unpaid Owner Invoices. null for a manager when one of them also has units outside his buildings. */
+    outstanding: number | null;
     /** Number of unpaid Owner Invoices. */
     openInvoices?: number;
-    /** Owner Invoice Payments (not cancelled) dated this calendar year. */
-    paidThisYear: number;
+    /** Owner Invoice Payments (not cancelled) dated this calendar year. null as `outstanding` is. */
+    paidThisYear: number | null;
   };
 };
 

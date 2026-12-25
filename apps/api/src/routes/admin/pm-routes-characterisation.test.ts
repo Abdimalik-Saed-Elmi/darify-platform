@@ -4,15 +4,15 @@ import path from "path";
 import http from "http";
 import net from "net";
 import type { AddressInfo } from "net";
-import express from "express";
+import type express from "express";
 import { Prisma } from "@prisma/client";
 
 /**
  * Brief 9 SW, characterisation outside the golden master (contract §4; CONTRACT-REVIEW 4.5, 24).
  * The golden master calls controllers directly, so it never runs middleware: a store read or a gate
  * added on PM's routes would pass 31/31 and could still refuse PM requests in production. This drives
- * EVERY admin route that is not assoc's, sales' or the new module-access API through the REAL admin
- * router (only `authenticate` is stubbed), for a Company with no Entitlement rows, and compares each
+ * EVERY admin route that is not assoc's, sales' or the new module-access API through the REAL Express
+ * app (only `authenticate` is stubbed), for a Company with no Entitlement rows, and compares each
  * answer (status and body) with the answers recorded by this same file (at 9fad621; since the Brief 12 integration,
  * on the integrated line, see FIXTURE below).
  *
@@ -68,7 +68,7 @@ vi.mock("child_process", async (importActual) => {
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined, http: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
+import { fillPath, listRoutesUnder, type ListedRoute } from "@/test-support/express-routes";
 import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/business/core/facility/presentation/facility.routes";
 import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/business/core/building/presentation/building.routes";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/business/core/person/presentation/person.routes";
@@ -396,12 +396,11 @@ beforeAll(async () => {
   } as typeof net.Socket.prototype.connect;
   // As src/index.ts does (P2-1 slice 1): the books' module ports, which the health check reads through.
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { default: adminRoutes } = await import("@/routes/admin");
-  routes = listRoutes(adminRoutes as never).filter((r) => !NOT_PM.some((re) => re.test(r.path)));
-  const app = express();
-  app.use(express.json());
-  app.use("/api/v1/admin", adminRoutes);
-  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: "unhandled" }));
+  // ADR-060: the Express admin router is gone, so the gateway's last step is walked: a route that comes back under this mount, on
+  // whatever router, is swept again - and is not in `recorded` less the routes handed over, which fails below.
+  const { createGatewayInput } = await import("@/routes/gateway-input");
+  const { lastStep: app } = createGatewayInput();
+  routes = listRoutesUnder(app, "/api/v1/admin").filter((r) => !NOT_PM.some((re) => re.test(r.path)));
   await new Promise<void>((resolve) => (server = app.listen(0, "127.0.0.1", resolve)));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/admin`;
 }, 180_000);

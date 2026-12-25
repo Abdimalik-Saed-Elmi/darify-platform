@@ -8,6 +8,8 @@
  * `/api/v1/property-owner/...`.
  */
 
+import { formatMoney } from "./money";
+
 export type OwnerInvoiceStatus =
   | "PENDING"
   | "PARTIALLY_PAID"
@@ -33,10 +35,12 @@ export type OwnerInvoiceRow = {
   periodEnd: string;
   invoiceDate: string;
   dueDate: string;
+  /** For a manager: the units, and what they bill, in his own buildings. */
   unitCount: number;
   totalAmount: number;
-  paidAmount: number;
-  balance: number;
+  /** null for a manager when the invoice also has units outside his buildings: it is then not his to split. */
+  paidAmount: number | null;
+  balance: number | null;
   status: OwnerInvoiceStatus;
   notes: string | null;
   cancelReason: string | null;
@@ -83,7 +87,7 @@ export type OwnerInvoicePayment = {
   receiptNumber: string;
   /** Owner Invoice balance left after this payment. */
   invoiceBalanceAfter: number;
-  /** Owner Ledger balance after this payment (OWNER_BALANCE only). */
+  /** Owner Ledger balance after this payment (OWNER_BALANCE only). null for a manager when the owner has units outside his buildings. */
   ownerBalanceAfter: number | null;
   isCancelled: boolean;
   cancelledAt: string | null;
@@ -116,19 +120,19 @@ export type OwnerInvoiceDetail = OwnerInvoiceRow & {
     totalUnits: number;
     totalAmount: number;
   };
-  /** Owner Ledger balance now. */
-  ownerBalance: number;
-  /** Most that "From owner balance" can take now (min of balance and amount owed). */
-  maxFromBalance: number;
+  /** Owner Ledger balance now. null as `balance` is, and for a manager when the owner has units outside his buildings. */
+  ownerBalance: number | null;
+  /** Most that "From owner balance" can take now (min of balance and amount owed). null as `ownerBalance` is. */
+  maxFromBalance: number | null;
 };
 
 export type OwnerInvoiceKpis = {
   count: number;
   billed: number;
-  collected: number;
-  outstanding: number;
+  collected: number | null;
+  outstanding: number | null;
   overdueCount: number;
-  overdueAmount: number;
+  overdueAmount: number | null;
 };
 
 export type OwnerInvoicePeriod = {
@@ -141,7 +145,8 @@ export type OwnerInvoicePeriod = {
 /** GET /financial/owner-invoices/draft?ownerId&month */
 export type OwnerInvoiceDraft = {
   owner: OwnerRef;
-  ownerBalance: number;
+  /** null for a manager when the owner has units outside his buildings. */
+  ownerBalance: number | null;
   period: OwnerInvoicePeriod;
   lines: Array<{
     unitId: string;
@@ -301,6 +306,16 @@ export function toDayInput(value: string | null | undefined): string {
   return d
     ? `${d[0]}-${String(d[1]).padStart(2, "0")}-${String(d[2]).padStart(2, "0")}`
     : "";
+}
+
+/** True when a manager is shown only his own buildings' part of the invoice. */
+export function isPartOfOwnerInvoice(row: Pick<OwnerInvoiceRow, "balance">): boolean {
+  return row.balance == null;
+}
+
+/** An amount, or a dash for one that is not given. */
+export function ownerInvoiceMoney(amount: number | null): string {
+  return amount == null ? "—" : formatMoney(amount);
 }
 
 export function unitCountLabel(n: number): string {

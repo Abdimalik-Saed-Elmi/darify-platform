@@ -14,6 +14,8 @@ import { formatMoney } from "@/utils/money";
 import { companyCurrency } from "@/services/company-currency";
 import {
   getOwnerBalance,
+  ownerBalanceForScope,
+  ownersWithBalanceGiven,
   postOwnerLedgerEntry,
   recalculateOwnerRunningBalances,
 } from "@/services/owner-ledger.service";
@@ -93,6 +95,77 @@ export function ownerInvoiceVisibleWhere(
 ): Prisma.OwnerInvoiceWhereInput {
   if (!scope) return {};
   return { lines: { some: { buildingId: { in: scope } } } };
+}
+
+/** A line outside a manager's Buildings; a Unit with no Building is outside every one. */
+const lineOutside = (scope: string[]): Prisma.OwnerInvoiceLineWhereInput => ({
+  OR: [{ buildingId: null }, { buildingId: { notIn: scope } }],
+});
+
+/** Owner Invoices with every line in a manager's Buildings. */
+const ownerInvoiceWholeWhere = (scope: string[]): Prisma.OwnerInvoiceWhereInput => ({
+  lines: { some: { buildingId: { in: scope } }, none: lineOutside(scope) },
+});
+
+/**
+ * Owner Invoice Payments a manager is given: those of an Owner Invoice with every line in his Buildings. A payment is
+ * for the whole invoice, so one of an invoice that also has lines outside them is left out, as on the invoice's page.
+ */
+export function ownerInvoicePaymentVisibleWhere(scope: BuildingScope): Prisma.OwnerInvoicePaymentWhereInput {
+  if (!scope) return {};
+  return { ownerInvoice: ownerInvoiceWholeWhere(scope) };
+}
+
+/**
+ * An Owner Invoice as it is given to a manager: when it has lines outside his Buildings, the unit count and the amount
+ * billed are of his own lines, and what was paid and is owed are left out (null), because a payment is for the whole
+ * invoice and belongs to no Building. Unchanged for an administrator, and when every line is his.
+ */
+export function ownerInvoiceForScope<T extends { unitCount: number; totalAmount: number; paidAmount: number; balance: number }>(
+  scope: BuildingScope,
+  invoice: T,
+  lines: Array<{ buildingId: string | null; amount: number }>,
+): Omit<T, "paidAmount" | "balance"> & { paidAmount: number | null; balance: number | null } {
+  const his = linesInScope(scope, lines);
+  if (his.length === lines.length) return invoice;
+  return {
+    ...invoice,
+    unitCount: his.length,
+    totalAmount: roundMoney(his.reduce((s, l) => s + l.amount, 0)),
+    paidAmount: null,
+    balance: null,
+  };
+}
+
+function linesInScope<L extends { buildingId: string | null }>(scope: BuildingScope, lines: L[]): L[] {
+  return scope ? lines.filter((l) => !!l.buildingId && scope.includes(l.buildingId)) : lines;
+}
+
+/**
+ * `getOwnerInvoiceDetail` as it is given to a manager: his own lines and their summary, by the rule above. Of an invoice
+ * all in his Buildings, what the Owner's balance is and what it can pay are left out when he is not given that balance.
+ */
+export async function ownerInvoiceDetailForScope<T extends Awaited<ReturnType<typeof getOwnerInvoiceDetail>>>(companyId: string, scope: BuildingScope, detail: T) {
+  const lines = linesInScope(scope, detail.lines);
+  if (lines.length === detail.lines.length) {
+    if ((await ownersWithBalanceGiven(companyId, [detail.owner.id], scope)).has(detail.owner.id)) return detail;
+    return { ...detail, ownerBalance: null, maxFromBalance: null, payments: detail.payments.map((p) => ({ ...p, ownerBalanceAfter: null })) };
+  }
+  return {
+    ...ownerInvoiceForScope(scope, detail, detail.lines),
+    lines,
+    summary: summarizeLines(lines),
+    payments: [],
+    ownerBalance: null,
+    maxFromBalance: null,
+  };
+}
+
+/** Owner Invoice Payments as they are given to the asker: `ownerBalanceAfter` only of an Owner whose balance he is given. */
+export async function ownerInvoicePaymentsForScope<T extends { ownerId: string; ownerBalanceAfter: number | null }>(companyId: string, scope: BuildingScope, payments: T[]): Promise<T[]> {
+  if (!scope) return payments;
+  const given = await ownersWithBalanceGiven(companyId, [...new Set(payments.map((p) => p.ownerId))], scope);
+  return payments.map((p) => (given.has(p.ownerId) ? p : { ...p, ownerBalanceAfter: null }));
 }
 
 /** A manager may change an Owner Invoice only when every line is in their Buildings. */
@@ -322,13 +395,15 @@ async function unitsHeldOnFirstDay(
   return byOwner;
 }
 
+/** For a manager, `scope` leaves out the Units of other Buildings before anything is asked of them. */
 async function loadDraftLines(
   companyId: string,
   unitIds: string[],
+  scope: BuildingScope = null,
 ): Promise<DraftLine[]> {
   if (!unitIds.length) return [];
   const units = await prisma.unit.findMany({
-    where: { id: { in: unitIds }, companyId, isDeleted: false },
+    where: { id: { in: unitIds }, companyId, isDeleted: false, ...(scope && { buildingId: { in: scope } }) },
     select: draftUnitSelect,
   });
   // Phase 0 step 9 (ADR-005): the per-Unit override comes from the pm RentalProfile. A live Unit
@@ -349,9 +424,9 @@ async function loadDraftLines(
   }
 }
 
-async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string) {
+async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string, visible: Prisma.OwnerInvoiceWhereInput = {}) {
   return prisma.ownerInvoice.findFirst({
-    where: { ownerId, periodKey },
+    where: { ownerId, periodKey, ...visible },
     select: { id: true, invoiceNumber: true, status: true },
   });
 }
@@ -381,11 +456,19 @@ export async function draftOwnerInvoice(input: {
   const period = monthPeriod(input.month);
   const owner = await loadOwner(input.companyId, input.ownerId);
   const held = await unitsHeldOnFirstDay(input.companyId, period, [owner.id]);
-  const lines = await loadDraftLines(input.companyId, held.get(owner.id) ?? []);
-  assertInScope(input.scope, lines.map((l) => l.buildingId));
+  const heldUnitIds = held.get(owner.id) ?? [];
+  if (input.scope) {
+    const units = await prisma.unit.findMany({
+      where: { id: { in: heldUnitIds }, companyId: input.companyId, isDeleted: false },
+      select: { buildingId: true },
+    });
+    assertInScope(input.scope, units.map((u) => u.buildingId));
+  }
+  const lines = await loadDraftLines(input.companyId, heldUnitIds);
   const [existing, ownerBalance] = await Promise.all([
-    findActiveInvoiceForPeriod(owner.id, period.key),
-    getOwnerBalance(owner.id, input.companyId),
+    // A manager is told only of an Owner Invoice he can see.
+    findActiveInvoiceForPeriod(owner.id, period.key, ownerInvoiceVisibleWhere(input.scope)),
+    ownerBalanceForScope(owner.id, input.companyId, input.scope),
   ]);
   return {
     owner,
@@ -669,7 +752,7 @@ export async function previewOwnerInvoiceGeneration(input: {
       where: { companyId: input.companyId, periodKey: period.key },
       select: { id: true, invoiceNumber: true, ownerId: true },
     }),
-    loadDraftLines(input.companyId, [...held.values()].flat()),
+    loadDraftLines(input.companyId, [...held.values()].flat(), input.scope),
     input.scope
       ? prisma.ownerInvoice.findMany({
           where: { companyId: input.companyId, periodKey: period.key, ...ownerInvoiceVisibleWhere(input.scope) },
@@ -683,15 +766,13 @@ export async function previewOwnerInvoiceGeneration(input: {
 
   const rows: GeneratePreviewRow[] = [];
   for (const owner of owners) {
-    const allLines = (held.get(owner.id) ?? [])
+    const heldUnitIds = held.get(owner.id) ?? [];
+    const lines = heldUnitIds
       .map((id) => lineByUnit.get(id))
       .filter((l): l is DraftLine => Boolean(l));
-    const lines = allLines.filter(
-      (l) => !input.scope || (l.buildingId != null && input.scope.includes(l.buildingId)),
-    );
     if (!lines.length) continue;
     const unitsWithoutRate = lines.filter((l) => l.rate == null).length;
-    const inScope = lines.length === allLines.length;
+    const inScope = !input.scope || lines.length === heldUnitIds.length;
     const ex = existingByOwner.get(owner.id) ?? null;
     rows.push({
       owner,
@@ -987,11 +1068,15 @@ export async function recordOwnerInvoicePayment(input: {
 
   const paidAt = input.paidAt ?? new Date();
   const amount = roundMoney(input.amount);
+  // Decided once, before anything is written: for the refusal and for the answer.
+  const balanceGiven =
+    input.source !== "OWNER_BALANCE" ||
+    (await ownersWithBalanceGiven(input.companyId, [invoice.ownerId], input.scope)).has(invoice.ownerId);
 
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      // The payment, its invoice balance and the Cash & Bank credit commit together.
-      const paymentId = await withCashAndBankTransaction(async (tx) => {
+      // The payment, its invoice balance and the Cash & Bank credit commit together; the answer is read before they do.
+      const payment = await withCashAndBankTransaction(async (tx) => {
         const fresh = await tx.ownerInvoice.findUniqueOrThrow({
           where: { id: invoice.id },
           select: { balance: true, status: true },
@@ -1009,6 +1094,7 @@ export async function recordOwnerInvoicePayment(input: {
           invoiceBalance: fresh.balance,
           source: input.source,
           ownerBalance,
+          ownerBalanceWithheld: !balanceGiven,
           formatMoney: fmt,
         });
         if (!check.ok) throw new OwnerInvoiceError(check.error);
@@ -1094,9 +1180,9 @@ export async function recordOwnerInvoicePayment(input: {
         });
 
         await recomputeOwnerInvoice(tx, invoice.id);
-        return payment.id;
+        return getOwnerInvoicePayment(input.companyId, payment.id, {}, tx);
       });
-      return getOwnerInvoicePayment(input.companyId, paymentId);
+      return balanceGiven ? payment : { ...payment, ownerBalanceAfter: null };
     } catch (err) {
       if (isUniqueViolation(err, "receiptNumber")) continue;
       throw err;
@@ -1109,8 +1195,9 @@ export async function getOwnerInvoicePayment(
   companyId: string,
   paymentId: string,
   where: Prisma.OwnerInvoicePaymentWhereInput = {},
+  db: Prisma.TransactionClient = prisma,
 ) {
-  const payment = await prisma.ownerInvoicePayment.findFirst({
+  const payment = await db.ownerInvoicePayment.findFirst({
     where: { id: paymentId, companyId, ...where },
     select: ownerInvoicePaymentSelect,
   });
@@ -1148,8 +1235,12 @@ export async function cancelOwnerInvoicePayment(input: {
   if (!payment) throw new OwnerInvoiceError("Owner invoice payment not found", 404);
   assertInScope(input.scope, payment.ownerInvoice.lines.map((l) => l.buildingId));
   if (payment.isCancelled) throw new OwnerInvoiceError("Payment is already cancelled", 409);
+  // Decided before anything is written, as when a payment is recorded; so is the answer read before the commit.
+  const balanceGiven =
+    payment.source !== OwnerInvoicePaymentSource.OWNER_BALANCE ||
+    (await ownersWithBalanceGiven(input.companyId, [payment.ownerId], input.scope)).has(payment.ownerId);
 
-  await withCashAndBankTransaction(async (tx) => {
+  const cancelled = await withCashAndBankTransaction(async (tx) => {
     await assertBooksOpenFor(tx, input.companyId, payment.paidAt, "This payment");
     const updated = await tx.ownerInvoicePayment.updateMany({
       where: { id: payment.id, isCancelled: false },
@@ -1196,14 +1287,18 @@ export async function cancelOwnerInvoicePayment(input: {
     });
 
     await recomputeOwnerInvoice(tx, payment.ownerInvoiceId);
+    return getOwnerInvoicePayment(input.companyId, payment.id, {}, tx);
   });
-
-  return getOwnerInvoicePayment(input.companyId, payment.id);
+  return balanceGiven ? cancelled : { ...cancelled, ownerBalanceAfter: null };
 }
 
 // ------------------------------------------------------------------ owner profile totals
 
-/** Owner profile stat cards: unpaid Owner Invoices and this year's payments. */
+/**
+ * Owner profile stat cards: unpaid Owner Invoices and this year's payments. A manager's sums take only invoices with
+ * every line in his Buildings. Where one with lines outside them too would belong in a sum, the figure is left out
+ * (null), as in the Owner Invoice totals; it still counts as an open invoice.
+ */
 export async function ownerServiceChargeTotals(input: {
   companyId: string;
   ownerId: string;
@@ -1212,32 +1307,28 @@ export async function ownerServiceChargeTotals(input: {
 }) {
   const now = input.now ?? new Date();
   const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
-  const visible = ownerInvoiceVisibleWhere(input.scope);
-  const [open, paid] = await Promise.all([
-    prisma.ownerInvoice.aggregate({
-      where: {
-        companyId: input.companyId,
-        ownerId: input.ownerId,
-        status: { in: [InvoiceStatus.PENDING, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE] },
-        ...visible,
-      },
-      _sum: { balance: true },
-      _count: { _all: true },
-    }),
-    prisma.ownerInvoicePayment.aggregate({
-      where: {
-        companyId: input.companyId,
-        ownerId: input.ownerId,
-        isCancelled: false,
-        paidAt: { gte: yearStart },
-        ...(input.scope ? { ownerInvoice: visible } : {}),
-      },
-      _sum: { amount: true },
-    }),
+  const openWhere: Prisma.OwnerInvoiceWhereInput = {
+    companyId: input.companyId,
+    ownerId: input.ownerId,
+    status: { in: [InvoiceStatus.PENDING, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE] },
+  };
+  const paidWhere: Prisma.OwnerInvoicePaymentWhereInput = {
+    companyId: input.companyId,
+    ownerId: input.ownerId,
+    isCancelled: false,
+    paidAt: { gte: yearStart },
+  };
+  const whole = input.scope ? ownerInvoiceWholeWhere(input.scope) : null;
+  const inPart = input.scope && { AND: [ownerInvoiceVisibleWhere(input.scope), { lines: { some: lineOutside(input.scope) } }] };
+  const [open, paid, openInPart, paidInPart] = await Promise.all([
+    prisma.ownerInvoice.aggregate({ where: { ...openWhere, ...whole }, _sum: { balance: true }, _count: { _all: true } }),
+    prisma.ownerInvoicePayment.aggregate({ where: { ...paidWhere, ...(whole && { ownerInvoice: whole }) }, _sum: { amount: true } }),
+    inPart ? prisma.ownerInvoice.count({ where: { ...openWhere, ...inPart } }) : 0,
+    inPart ? prisma.ownerInvoicePayment.count({ where: { ...paidWhere, ownerInvoice: inPart } }) : 0,
   ]);
   return {
-    outstanding: roundMoney(open._sum.balance ?? 0),
-    openInvoices: open._count._all,
-    paidThisYear: roundMoney(paid._sum.amount ?? 0),
+    outstanding: openInPart ? null : roundMoney(open._sum.balance ?? 0),
+    openInvoices: open._count._all + openInPart,
+    paidThisYear: paidInPart ? null : roundMoney(paid._sum.amount ?? 0),
   };
 }

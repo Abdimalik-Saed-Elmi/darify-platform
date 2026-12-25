@@ -7,7 +7,8 @@
  *   /admin/units/:unitId/fee-settings (PUT)      the admin mount's guards, then requirePmForWrites("/units/:unitId/fee-settings")
  *   /admin/units/:unitId/owners/bootstrap (POST) the admin mount's guards
  *   /admin/owners/:ownerId/ownerships/bulk (POST) the admin mount's guards (/owners has no write gate: it writes User)
- *   /manager/... (all four)                      the manager mount's guards (requireManagerScope included), no gate
+ *   /manager/... (all four)                      the manager mount's guards (requireManagerScope included), then the same gate on
+ *                                                assignment and fee-settings; bootstrap and bulk have none, as on the admin mount
  *
  * (UnitOwnerExtras.Routes.ts, OwnerBootstrap.Routes.ts and Owner.Routes.ts, src/routes/admin/index.ts and
  * Manager.Routes.ts before #207.) ADR-060 moved the reads beside them, GET /units/:unitId/assignment,

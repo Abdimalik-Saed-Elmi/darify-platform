@@ -41,5 +41,7 @@ export const companySettingsBinder: AreaBinder = {
   bind(ctx) {
     ctx.gateway.use(undecodableParamOf(ctx.chains.admin, [R.EMAIL_TEMPLATE_BY_ID_ROUTE, R.EMAIL_TEMPLATE_ACTIVATE_ROUTE, R.EMAIL_TEMPLATE_RESTORE_ROUTE]));
     ctx.consumer.apply(ctx.chains.admin).forRoutes(...companySettingsRoutes());
+    // 25 December 2026: the look of the documents a manager prints, behind the manager mount's guards.
+    ctx.consumer.apply(ctx.chains.manager).forRoutes({ path: R.MANAGER_DOCUMENT_CONTEXT_ROUTE, method: RequestMethod.GET });
   },
 };

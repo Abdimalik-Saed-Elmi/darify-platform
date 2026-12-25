@@ -2,19 +2,20 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import crypto from "crypto";
 import net from "net";
 import type express from "express";
+import jwt from "jsonwebtoken";
 
 /**
- * P2-03: THE NESTJS GATEWAY CHANGES NOTHING FOR A REQUEST IT DOES NOT ROUTE - AND TODAY IT ROUTES NONE.
+ * THE GATEWAY CHANGES NOTHING FOR A REQUEST IT DOES NOT ROUTE.
  *
- * Every scenario is sent to two servers built from the SAME factory (src/legacy-express-app.ts):
- * BEFORE serves the legacy app as `http.createServer(app)` - src/index.ts before P2-03 - and AFTER
- * serves it through createGateway() - src/index.ts now. The two raw answers must be identical: status,
- * status message, every raw header in wire order (only `Date` masked), and the body byte for byte.
+ * Such a request goes to the gateway's last step (src/platform/last-step.ts), an Express 4 app, through hand-back.ts. Every
+ * scenario is sent to two servers, each with a last step of its own from the same factory (src/routes/gateway-input.ts):
+ * BEFORE serves the last step alone, as `http.createServer(lastStep)`; AFTER serves the gateway, as src/index.ts does. The two
+ * raw answers must be identical: status, status message, every raw header in wire order (only `Date` masked), and the body
+ * byte for byte.
  *
- * The legacy app's whole middleware chain is the real one: helmet, CORS (whitelist and its error), the
- * rate limiter, morgan, the 50 MB JSON parser with the WaafiPay raw-body capture, the 50 MB urlencoded
- * parser, cookie-parser, sanitizeAll, apiLogger, fileUploadErrorHandler, the routers with their own
- * authenticate / requireWritableCompany / authorize, multer, the 404 handler and the error handler.
+ * The last step's middleware is the real one: helmet, CORS (whitelist and its error), the rate limiter, morgan, the 50 MB
+ * JSON parser with the WaafiPay raw-body capture, the 50 MB urlencoded parser, cookie-parser, sanitizeAll, apiLogger,
+ * fileUploadErrorHandler, the 404 handler and the error handler.
  *
  * What is harness, declared:
  *   - the database is the in-memory client (src/test-support/fake-prisma.ts), fresh and identically
@@ -27,6 +28,12 @@ import type express from "express";
  *     it saw; the real controller would first look the secret up per company, which is not the claim;
  *   - the storage upload (`uploadFile`) records the bytes it was handed instead of calling Spaces: the
  *     bytes it was handed ARE the stored file;
+ *   - the read, the write and the upload that fall through are THIS FILE'S OWN ROUTES (harnessRoutes, below), put on the
+ *     last step of both arms just before its 404 handler, behind the real authenticate, requireWritableCompany and
+ *     authorize. NestJS has never heard of them, so they are reached only if the gateway hands them over (ADR-060);
+ *   - the guards of the admin mount (adminGuards, below) stand on the last step of both arms, in front of /api/v1/admin and
+ *     just before its 404 handler. The product's own are in front of the routes NestJS serves (src/routes/nest): with them here, BEFORE still says what those guards answer, and what NestJS
+ *     answers on /api/v1/admin/buildings is held to it, byte for byte;
  *   - Date is frozen and process.uptime() is constant, so /health answers the same twice.
  */
 const h = vi.hoisted(() => {
@@ -104,14 +111,64 @@ import { movedAsStackRoutes } from "./moved-routes";
 
 const C = "665f0000000000000000c001";
 const BUILDING = "665f0000000000000000b001";
+const UNIT = "665f0000000000000000b002";
+const DEAL = "665f0000000000000000d001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
-const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
+const HARNESS = "/api/v1/gateway-fall-through"; // served by harnessRoutes, below, and by nothing else
+const ORIGIN = "http://localhost:3000"; // on the whitelist unconditionally
 
 function fresh() {
   h.db = new FakePrisma({ schema: true });
   h.db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   h.db.seed("user", { ...ADMIN, isDeleted: false, isActive: true });
   h.db.seed("building", { id: BUILDING, companyId: C, name: "Waberi Heights", isDeleted: false, isActive: true });
+  h.db.seed("unit", { id: UNIT, companyId: C, buildingId: BUILDING, unitNumber: "12A", floorNumber: 1, isDeleted: false });
+  h.db.seed("deal", { id: DEAL, companyId: C, unitId: UNIT, listingId: "665f0000000000000000d002", buyerPersonId: "665f0000000000000000d003", state: "RESERVATION", depositMinor: 500_000, offerPriceMinor: 12_000_000 });
+}
+
+/** The three routes that fall through: a read, a write and an upload, behind the guards and the multer the product uses. */
+async function harnessRoutes(): Promise<express.Router> {
+  const { Router } = await import("express");
+  const { authenticate, authorize } = await import("@/middlewares/auth");
+  const { requireWritableCompany } = await import("@/middlewares/company-access");
+  const { singleFileUpload } = await import("@/middlewares/uploadMiddleware");
+  const { uploadFile } = await import("@/lib/digitalocean-spaces");
+  const router = Router();
+  router.use(authenticate as express.RequestHandler, requireWritableCompany as express.RequestHandler, authorize("ADMIN") as express.RequestHandler);
+  const caller = (req: express.Request) => (req as unknown as { user: { id: string; companyId: string } }).user;
+  router.get("/who", async (req, res) => {
+    const user = await h.db.asGlobalClient.user.findFirst({ where: { id: caller(req).id } });
+    res.json({ authenticated: true, userId: user?.id, role: user?.role });
+  });
+  router.post("/deals/:dealId/start-closing", async (req, res) => {
+    const { companyId } = caller(req);
+    const deal = await h.db.asGlobalClient.deal.findFirst({ where: { id: req.params.dealId, companyId } });
+    const moved = await h.db.asGlobalClient.deal.update({ where: { id: req.params.dealId }, data: { state: "CLOSING" } });
+    await h.db.asGlobalClient.dealEvent.create({ data: { companyId, dealId: req.params.dealId, kind: "TRANSITION", fromState: deal!.state, toState: moved.state, note: req.body.note, occurredAt: new Date(), byUserId: caller(req).id } });
+    res.json({ success: true, data: { id: moved.id, state: moved.state } });
+  });
+  router.post("/upload", singleFileUpload as express.RequestHandler, async (req, res) => {
+    const stored = await uploadFile(req.file!, caller(req).companyId, "OTHER");
+    res.status(201).json({ success: true, data: { kind: req.body.kind, url: stored.document?.fileUrl } });
+  });
+  return router;
+}
+
+/** The admin mount's guards, the real ones in the product's order (src/routes/nest/ported-routes.ts, adminChain), and no route. */
+async function adminGuards(): Promise<express.RequestHandler[]> {
+  const { authenticate, authorize } = await import("@/middlewares/auth");
+  const { requireWritableCompany } = await import("@/middlewares/company-access");
+  return [authenticate, requireWritableCompany, authorize("ADMIN")] as express.RequestHandler[];
+}
+
+/** The last step as it ships, with this file's guards and routes behind its whole middleware and just before its 404 handler. */
+function withHarnessRoutes(app: express.Express, harness: express.Router): void {
+  app.use(harness);
+  const { stack } = (app as unknown as { _router: { stack: Array<{ regexp: { fast_star?: boolean } }> } })._router;
+  const [mounted] = stack.splice(-1);
+  const notFound = stack.findIndex((layer) => layer.regexp.fast_star); // app.use("*")
+  if (notFound < 0) throw new Error("the last step has no 404 handler to stand before");
+  stack.splice(notFound, 0, mounted);
 }
 
 let arms: Arms;
@@ -132,9 +189,15 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  const { createGatewayInput } = await import("@/routes/gateway-input");
+  const harness = (await import("express")).Router();
+  harness.use("/api/v1/admin", ...(await adminGuards()));
+  harness.use(HARNESS, await harnessRoutes());
+  arms = await startArms(() => {
+    const input = createGatewayInput();
+    withHarnessRoutes(input.lastStep, harness);
+    return input;
+  });
 }, 180_000);
 
 afterAll(async () => {
@@ -175,8 +238,8 @@ function signed(body: Buffer, secret = h.webhookSecret) {
   };
 }
 
-describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
-  it("the gateway registers only the routes the legacy app handed over (#103, #104, #105, #106, #107, #108, #109, #110, #153): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, POST /buildings on both mounts, the ten no-money business-door routes, the company overrides and the bill on the global mount, nothing else", () => {
+describe("every fall-through answer is the last step's own, byte for byte", () => {
+  it("the gateway registers only the routes it was given (#103, #104, #105, #106, #107, #108, #109, #110, #153): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, POST /buildings on both mounts, the ten no-money business-door routes, the company overrides and the bill on the global mount, nothing else", () => {
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = new Set(stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`));
     // Each path appears as its legacy-chain middleware layer and its controller layer; the set holds each once.
@@ -491,10 +554,9 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     ].concat(movedAsStackRoutes()).sort());
   });
 
-  it("the legacy app receives the request as Node made it: same own keys, Express 4 prototypes, extended query parsing", async () => {
+  it("the last step receives the request as Node made it: same own keys, Express 4 prototypes, extended query parsing", async () => {
     // A bare Express 4 probe app, so the request object itself can be read out from inside a handler.
     const { default: expressFactory } = await import("express");
-    const { createGateway } = await import("@/gateway/create-gateway");
     const probe = () => {
       const app = expressFactory();
       app.get("/probe", (req, res) => {
@@ -513,9 +575,10 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
           originalUrl: req.originalUrl,
         });
       });
-      return app as never;
+      const errorHandler: express.ErrorRequestHandler = (err, _req, _res, next) => next(err);
+      return { modules: [], lastStep: app, errorHandler };
     };
-    const p = await startArms(probe, (legacy) => createGateway(legacy, { logger: false }));
+    const p = await startArms(probe);
     try {
       const r = { method: "GET", path: "/probe?filter[status]=ACTIVE&page=2&tags=a&tags=b" };
       const before = await send(p.before, r);
@@ -527,7 +590,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     }
   });
 
-  it("404: an unknown path answers the legacy 404 handler's body and CORS headers", async () => {
+  it("404: an unknown path answers the 404 handler's body and CORS headers", async () => {
     const a = await identical({ method: "GET", path: "/api/v1/no-such-route?x=1", headers: { origin: ORIGIN } });
     expect(a.status).toBe(404);
     expect(json(a)).toEqual({ error: "Route not found", path: "/api/v1/no-such-route?x=1" });
@@ -543,7 +606,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(json(bad).code).toBe("INVALID_TOKEN");
   });
 
-  it("CORS: a whitelisted preflight, and a blocked origin answered by the legacy error middleware", async () => {
+  it("CORS: a whitelisted preflight, and a blocked origin answered by the error middleware", async () => {
     const pre = await identical({ method: "OPTIONS", path: "/api/v1/admin/buildings", headers: { origin: ORIGIN, "access-control-request-method": "POST" } });
     expect(pre.status).toBe(204);
     const blocked = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { origin: "https://not-allowed.example" } });
@@ -551,15 +614,19 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(json(blocked)).toEqual({ success: false, error: "Not allowed by CORS" }); // fileUploadErrorHandler answers it first
   });
 
-  it("role and scope: an authenticated non-admin is refused by the admin router's own authorize", async () => {
+  it("role and scope: an authenticated non-admin is refused by the admin mount's own authorize", async () => {
     const a = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "TENANT" }) } });
     expect(a.status).toBe(403);
   });
 
-  it("a read through the real routers answers identically (and is a 200)", async () => {
-    // Re-aimed by ADR-060: GET /admin/buildings and GET /admin/leases are NestJS's now, and so is /admin/audit-logs and /admin/messages; the platform's list of Companies is still on Express.
-    const a = await identical({ method: "GET", path: "/api/v1/global/company/get", headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) } });
+  it("a read answers identically (and is a 200)", async () => {
+    // This file's own read (ADR-060): the real authenticate reads the login the token names, and the route reads its row.
+    const path = `${HARNESS}/who`;
+    const a = await identical({ method: "GET", path, headers: { authorization: `Bearer ${jwt.sign({ id: ADMIN.id, email: ADMIN.email, role: ADMIN.role, companyId: C, sv: 0 }, process.env.JWT_SECRET_KEY!, { expiresIn: "1h" })}` } });
     expect(a.status).toBe(200);
+    expect(json(a)).toMatchObject({ authenticated: true, userId: ADMIN.id, role: "ADMIN" });
+    const none = await identical({ method: "GET", path });
+    expect([none.status, json(none).code]).toEqual([401, "NO_TOKEN"]);
     const health = await identical({ method: "GET", path: "/health" });
     expect(json(health)).toEqual({ status: "OK", timestamp: "2026-12-06T09:00:00.000Z", uptime: 42 });
   });
@@ -597,43 +664,37 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(comparable(refusedByNest)).toEqual(comparable(refused)); // the same parser refuses it
   }, 120_000);
 
-  // Re-aimed by #107 (B2/B3): the building cover upload is NestJS's now (building-pictures-handover.test.ts); again by
-  // #108 (C2/C3): the unit cover upload is NestJS's too (units-handover.test.ts); again by #233: the Company's own logo is
-  // NestJS's (company-settings-b-handover.test.ts). The fall-through multipart write is the logo platform staff upload, POST
-  // /global/company/upload/:id/logo, still Express's, behind the same multer (companyDocumentsUpload) and content check.
+  // The product's uploads are NestJS's, each proved by its own test; this one is the file's own (ADR-060), behind the product's
+  // multer (singleFileUpload) and this file's storage stand-in: a body the gateway does not route reaches the last step whole.
   it("multipart: an uploaded image reaches storage byte-identical on both arms", async () => {
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.createHash("sha512").update("gateway").digest(), Buffer.alloc(300 * 1024, 7)]);
     const boundary = "----gateway-fall-through-boundary";
     const multipart = Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="logo"; filename="logo.png"\r\nContent-Type: image/png\r\n\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="kind"\r\n\r\nTRANSFER_DEED\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="deed.png"\r\nContent-Type: image/png\r\n\r\n`),
       png,
       Buffer.from(`\r\n--${boundary}--\r\n`),
     ]);
     h.stored = [];
     const a = await identical({
       method: "POST",
-      path: `/api/v1/global/company/upload/${C}/logo`,
-      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) },
+      path: `${HARNESS}/upload`,
+      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
       body: multipart,
     });
-    expect(a.status).toBe(200);
+    expect(a.status).toBe(201);
     expect(h.stored).toEqual([
-      { sha256: sha256(png), size: png.length, originalname: "logo.png", mimetype: "image/png" },
-      { sha256: sha256(png), size: png.length, originalname: "logo.png", mimetype: "image/png" },
+      { sha256: sha256(png), size: png.length, originalname: "deed.png", mimetype: "image/png" },
+      { sha256: sha256(png), size: png.length, originalname: "deed.png", mimetype: "image/png" },
     ]);
   });
 
-  // Re-aimed by #103 (P2-04 decisions.json): POST /admin/facilities is NestJS's now (post-facilities-handover.test.ts);
-  // again by #104 part 1 (POST /admin/facilities/bulk), and by #104's rest: every facility route is NestJS's
-  // (facilities-rest-handover.test.ts). #105: every unit-type route is NestJS's too (unit-types-handover.test.ts).
-  // #108: and every unit route, POST /units/bulk-assign-type among them (units-handover.test.ts), so the
-  // fall-through write was the stock router's PATCH /units-of-measure/:unitId; #189 moved every reference-list route to
-  // NestJS (reference-lists-handover.test.ts), so it was HRM's DELETE /hrm/designations/:designationId; #214 moved HRM's
-  // designations and staff to NestJS (hr-people-handover.test.ts), so it was HRM's DELETE /hrm/allowances/:allowanceId;
-  // ADR-060 moved every route of /hrm, so it is the platform's PATCH /global/company/toggle-status/:id, still on Express.
-  it("a write: PATCH /global/company/toggle-status/:id answers identically and leaves identical rows", async () => {
-    const r = { method: "PATCH", path: `/api/v1/global/company/toggle-status/${C}`, headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) } };
-    const rows = async () => ({ companies: await h.db.asGlobalClient.company.findMany({}) });
+  // Every write this case once used is NestJS's now, so the write is the file's own (ADR-060): it moves a sale and leaves its event.
+  it("a write answers identically and leaves identical rows", async () => {
+    const body = Buffer.from(JSON.stringify({ note: "Papers are with the notary" }));
+    const r = { method: "POST", path: `${HARNESS}/deals/${DEAL}/start-closing`, headers: { "content-type": "application/json", "content-length": body.length, "x-test-user": JSON.stringify(ADMIN) }, body };
+    const noIds = (list: Array<Record<string, unknown>>) => list.map(({ id: _id, ...row }) => row);
+    const rows = async () => ({ deals: noIds(await h.db.asGlobalClient.deal.findMany({})), events: noIds(await h.db.asGlobalClient.dealEvent.findMany({})) });
     fresh();
     const before = await send(arms.before, r);
     const rowsBefore = await rows();
@@ -642,8 +703,13 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     const rowsAfter = await rows();
     expect(comparable(after)).toEqual(comparable(before));
     expect(before.status).toBe(200);
-    expect(rowsBefore.companies[0]).toMatchObject({ id: C, isActive: false });
+    expect([rowsBefore.deals.length, rowsBefore.events.length]).toEqual([1, 1]);
+    expect(rowsBefore.deals[0]).toMatchObject({ state: "CLOSING" });
+    expect(rowsBefore.events[0]).toMatchObject({ fromState: "RESERVATION", toState: "CLOSING", note: "Papers are with the notary" });
     expect(rowsAfter).toEqual(rowsBefore);
+    const refused = await identical({ ...r, headers: { ...r.headers, "x-test-user": JSON.stringify({ ...ADMIN, role: "TENANT" }) } });
+    expect(refused.status).toBe(403); // the guards in front of it run too, and nothing is saved
+    expect(noIds(await h.db.asGlobalClient.deal.findMany({}))[0]).toMatchObject({ state: "RESERVATION" });
   });
 
   it("the rate limiter: both arms refuse the same request number with the same 429", async () => {

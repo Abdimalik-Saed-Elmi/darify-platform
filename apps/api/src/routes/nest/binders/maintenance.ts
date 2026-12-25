@@ -51,6 +51,16 @@ export function maintenanceAdminChains(
   return { maintenanceAdmin, maintenanceBuildings, maintenanceBranches };
 }
 
+/** The manager mount's, behind the same gates; it has no /branches alias. */
+export function maintenanceManagerChains(
+  front: readonly express.RequestHandler[],
+  managerChain: readonly express.RequestHandler[],
+): { managerMaintenance: NodeMiddleware; managerMaintenanceBuildings: NodeMiddleware } {
+  const managerMaintenance = legacyChain(front, [...managerChain, requirePmForWrites("/maintenance-requests") as express.RequestHandler]);
+  const managerMaintenanceBuildings = legacyChain(front, [...managerChain, requirePmForWrites("/buildings/:buildingId/maintenance-requests") as express.RequestHandler]);
+  return { managerMaintenance, managerMaintenanceBuildings };
+}
+
 /**
  * #163: WHICH CHAIN AN UNDECODABLE :param MET on /admin/{buildings,branches}/:x/maintenance-requests/:maintenanceId.
  * The mount's own layer (adminRoutes.use("/buildings/:buildingId/maintenance-requests", requirePmForWrites(...), router))
@@ -72,7 +82,7 @@ export function byUndecodableSegment(segment: number, mountChain: NodeMiddleware
   };
 }
 
-/** #163: the maintenance :param templates (the manager mount's are guarded by its chain alone). */
+/** #163: the maintenance :param templates. */
 export const maintenanceCompanyParamTemplatesOf = (mount: "admin" | "manager"): string[] => [MAINTENANCE_COMPANY_BY_ID_ROUTES[mount], MAINTENANCE_COSTS_ROUTES[mount]];
 export const maintenanceBuildingListTemplateOf = (mount: "admin" | "branches" | "manager"): string => MAINTENANCE_BUILDING_ROUTES[mount];
 export const maintenanceBuildingByIdTemplateOf = (mount: "admin" | "branches" | "manager"): string => MAINTENANCE_BUILDING_BY_ID_ROUTES[mount];

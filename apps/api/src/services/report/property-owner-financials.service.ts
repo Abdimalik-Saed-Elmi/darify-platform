@@ -1,7 +1,11 @@
-import { FinancialPaymentStatus, LeaseStatus } from "@prisma/client";
-import { chargeSplitsForPayments } from "@/services/financial/payment-allocation.service";
+import { LeaseStatus, OwnerLedgerType, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { unitPlaceNamer } from "@/utils/unit-place";
+import {
+  PAYMENT_OWNER_LEDGER_REFERENCE,
+  PAYMENT_REFUND_KEPT_OWNER_LEDGER_REFERENCE,
+} from "@/services/financial/rent-postings.service";
+import { compareUnitNumbers } from "@/utils/unit-order";
+import { compareUnitPlaces, unitPlaceNamer } from "@/utils/unit-place";
 import { computeOutstandingBulk } from "./outstanding.service";
 import { getOverdueSchedules } from "./overdue.service";
 import type { ReportScope } from "./types";
@@ -14,7 +18,10 @@ export type PropertyOwnerFinancialsResult = {
     activeLeaseId: string | null;
     rentCollectedYTD: number;
     outstanding: number;
+    /** The latest `paidAt` of the Payments in `rentCollectedYTD`. */
     lastPaymentAt: string | null;
+    /** Set on a Unit the Owner no longer owns, or that was deleted, listed for its rent of this year. */
+    formerUnit?: true;
   }>;
   totals: {
     rentYTD: number;
@@ -23,125 +30,116 @@ export type PropertyOwnerFinancialsResult = {
   };
 };
 
+/**
+ * The Owner's rent receivables, for the owner portal. `rentCollectedYTD` and `rentYTD` are what the Owner's ledger was
+ * credited: the rent (gross; the fees are entries of their own) of the Payments paid this year, so the card and the ledger
+ * agree whatever the dates of the Ownership, and whether or not the Lease has ended. A Unit the Owner no longer owns
+ * (or that was deleted), with rent of this year, has a row of its own (`formerUnit`), so that the rows add up to the total.
+ * The other figures are of the Units owned now (`unitIds`).
+ */
 export async function getPropertyOwnerFinancials(input: {
   companyId: string;
+  ownerId: string;
   unitIds: string[];
 }): Promise<PropertyOwnerFinancialsResult> {
-  if (!input.unitIds.length) {
-    return {
-      perUnit: [],
-      totals: { rentYTD: 0, outstanding: 0, overdueCount: 0 },
-    };
-  }
-
+  const { companyId, ownerId, unitIds } = input;
   const now = new Date();
   const ytdStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
 
-  const units = await prisma.unit.findMany({
+  // The Owner's entries for the rent of a Payment: what it collected, or what was kept of it when it was refunded in part.
+  const rentEntries: Prisma.OwnerLedgerTransactionWhereInput = {
+    companyId,
+    ownerId,
+    type: OwnerLedgerType.RENT_INCOME,
+    isDeleted: false,
+    unitId: { not: null },
+    referenceType: { in: [PAYMENT_OWNER_LEDGER_REFERENCE, PAYMENT_REFUND_KEPT_OWNER_LEDGER_REFERENCE] },
+  };
+  // This year's Payments of the Units he was ever credited for, then their entries: so the database reads one year. An entry
+  // carries its Payment's Unit; a Payment with none of its own was posted to its Invoice's. The entry's own date cannot
+  // bound the year, because a Payment may be recorded before the day it is dated.
+  const creditedUnits = await prisma.ownerLedgerTransaction.groupBy({ by: ["unitId"], where: rentEntries });
+  const paymentsYtd = await prisma.financialPayment.findMany({
     where: {
-      id: { in: input.unitIds },
-      companyId: input.companyId,
-      isDeleted: false,
+      companyId,
+      paidAt: { gte: ytdStart, lte: now },
+      OR: [{ unitId: { in: creditedUnits.map((u) => u.unitId!) } }, { unitId: null }],
+    },
+    select: { id: true, paidAt: true },
+  });
+  const credited = await prisma.ownerLedgerTransaction.findMany({
+    where: { ...rentEntries, referenceId: { in: paymentsYtd.map((p) => p.id) } },
+    select: { unitId: true, amount: true, referenceId: true },
+  });
+  const paidAt = new Map(paymentsYtd.map((p) => [p.id, p.paidAt]));
+  const rentByUnit = new Map<string, { rent: number; last: Date }>();
+  for (const e of credited) {
+    const paid = paidAt.get(e.referenceId!)!;
+    const of = rentByUnit.get(e.unitId!);
+    rentByUnit.set(e.unitId!, { rent: (of?.rent ?? 0) + e.amount, last: of && of.last > paid ? of.last : paid });
+  }
+
+  const rows = await prisma.unit.findMany({
+    where: {
+      companyId,
+      OR: [{ id: { in: unitIds }, isDeleted: false }, { id: { in: [...rentByUnit.keys()] } }],
     },
     select: {
       id: true,
+      isDeleted: true,
       unitNumber: true,
       propertyId: true,
       building: { select: { name: true } },
     },
   });
-  const place = await unitPlaceNamer(prisma, units);
+  const place = await unitPlaceNamer(prisma, rows);
+  // The Units owned now first, then the former ones; each by Building, Unit number and id.
+  const units = rows
+    .map((u) => ({ ...u, former: u.isDeleted || !unitIds.includes(u.id) }))
+    .sort(
+      (a, b) =>
+        Number(a.former) - Number(b.former) ||
+        compareUnitPlaces(a, b) ||
+        place(a).localeCompare(place(b)) ||
+        compareUnitNumbers(a.unitNumber, b.unitNumber) ||
+        (a.id < b.id ? -1 : 1),
+    );
 
   const activeLeases = await prisma.lease.findMany({
     where: {
-      companyId: input.companyId,
+      companyId,
       isDeleted: false,
       status: LeaseStatus.ACTIVE,
-      unitId: { in: input.unitIds },
+      unitId: { in: unitIds },
     },
     select: { id: true, unitId: true },
   });
+  const leaseByUnit = new Map(activeLeases.map((l) => [l.unitId, l.id]));
+  const outstandingMap = await computeOutstandingBulk(activeLeases.map((l) => l.id));
 
-  const leaseByUnit = new Map<string, string>();
-  for (const l of activeLeases) {
-    leaseByUnit.set(l.unitId, l.id);
-  }
-
-  const leaseIds = activeLeases.map((l) => l.id);
-  const outstandingMap = await computeOutstandingBulk(leaseIds);
-
-  const paymentsYtd = await prisma.financialPayment.findMany({
-    where: {
-      companyId: input.companyId,
-      isDeleted: false,
-      status: { not: FinancialPaymentStatus.REFUNDED },
-      paidAt: { gte: ytdStart, lte: now },
-      leaseId: { not: null },
-      unitId: { in: input.unitIds },
-    },
-    select: {
-      id: true,
-      amount: true,
-      paidAt: true,
-      leaseId: true,
-      invoiceId: true,
-      allocatedRent: true,
-      allocatedDeposit: true,
-      allocatedWater: true,
-      allocatedElectricity: true,
-      allocatedWaste: true,
-      invoice: {
-        select: {
-          id: true,
-          includesSecurityDeposit: true,
-          rentAmount: true,
-          securityDepositAmount: true,
-          waterAmount: true,
-          electricityAmount: true,
-          wasteAmount: true,
-          totalAmount: true,
-        },
-      },
-    },
-  });
-  // Owners earn only the rent share of each Payment.
-  const splits = await chargeSplitsForPayments(input.companyId, paymentsYtd);
-
-  const ytdByLease = new Map<string, number>();
-  const lastPaidByLease = new Map<string, Date>();
-  for (const p of paymentsYtd) {
-    if (!p.leaseId) continue;
-    const rent = splits.get(p.id)?.RENT ?? 0;
-    ytdByLease.set(p.leaseId, (ytdByLease.get(p.leaseId) ?? 0) + rent);
-    const prev = lastPaidByLease.get(p.leaseId);
-    if (!prev || p.paidAt > prev) lastPaidByLease.set(p.leaseId, p.paidAt);
-  }
-
-  const scope: ReportScope = {
-    companyId: input.companyId,
-    unitIds: input.unitIds,
-  };
-  const overdue = await getOverdueSchedules(scope, now);
+  // A scope with no Unit in it is the whole Company's: not asked for an Owner who owns none now.
+  const scope: ReportScope = { companyId, unitIds };
+  const overdueCount = unitIds.length ? (await getOverdueSchedules(scope, now)).rows.length : 0;
 
   const perUnit: PropertyOwnerFinancialsResult["perUnit"] = [];
   let rentYTD = 0;
   let outstanding = 0;
 
   for (const u of units) {
-    const lid = leaseByUnit.get(u.id) ?? null;
-    const ry = lid ? ytdByLease.get(lid) ?? 0 : 0;
+    const lid = u.former ? null : leaseByUnit.get(u.id) ?? null;
+    const of = rentByUnit.get(u.id);
     const out = lid ? outstandingMap.get(lid) ?? 0 : 0;
-    rentYTD += ry;
+    rentYTD += of?.rent ?? 0;
     outstanding += out;
-    const last = lid ? lastPaidByLease.get(lid) : undefined;
     perUnit.push({
       unitId: u.id,
       unitNumber: u.unitNumber,
       buildingName: place(u),
       activeLeaseId: lid,
-      rentCollectedYTD: round2(ry),
+      rentCollectedYTD: round2(of?.rent ?? 0),
       outstanding: round2(out),
-      lastPaymentAt: last ? last.toISOString() : null,
+      lastPaymentAt: of ? of.last.toISOString() : null,
+      ...(u.former && { formerUnit: true as const }),
     });
   }
 
@@ -150,7 +148,7 @@ export async function getPropertyOwnerFinancials(input: {
     totals: {
       rentYTD: round2(rentYTD),
       outstanding: round2(outstanding),
-      overdueCount: overdue.rows.length,
+      overdueCount,
     },
   };
 }

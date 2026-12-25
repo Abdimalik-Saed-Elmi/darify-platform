@@ -80,8 +80,9 @@ export interface UnitRepository {
   listInCompany(filter: UnitListFilter): Promise<UnitRow[]>;
   /** denyIfManagerUnitDenied's read: ANY live Unit with this id (no Company filter, as the guard read it) - its Building. */
   buildingOfLiveUnit(unitId: string): Promise<{ buildingId: string | null } | null>;
-  /** getCompanyUnitById's read: the live Unit of the Company with its Building (address rebuilt), facility, type, documents and counts. */
-  findCompanyUnitDetail(companyId: string, unitId: string): Promise<UnitRow | null>;
+  /** getCompanyUnitById's read: the live Unit of the Company with its Building (address rebuilt), facility, type, documents and counts.
+   *  With a manager's Buildings, only the documents he is given (pm's unitDocumentIdsInBuildings). */
+  findCompanyUnitDetail(companyId: string, unitId: string, managerBuildingIds?: string[]): Promise<UnitRow | null>;
   /** The Unit's documents with private URLs signed and visibility dropped (brief 9 AC). */
   signedDocuments(documents: unknown): Promise<unknown[]>;
   /** The live Units of the Company among these ids (bulkAssignUnitType). */
@@ -139,6 +140,8 @@ export interface UnitPmFacts {
   withDerivedOccupancy(unit: UnitRow): UnitRow;
   /** managerUnitIdsOutsidePm / leaseUnitIdsOutsidePm: the Units with no PM role in force in a Building that has a PM period. */
   unitIdsOutsidePm(companyId: string, buildingIds: readonly string[] | null): Promise<string[]>;
+  /** documentIdsInBuildings: the Unit's live documents a manager of these Buildings is given (a document may name a Lease). */
+  unitDocumentIdsInBuildings(companyId: string, unitId: string, buildingIds: string[]): Promise<string[]>;
   /** The `_count` select fragment of the Unit's live maintenance requests (pm's model). */
   readonly maintenanceCountSelect: QueryFragment;
   /** Live maintenance requests on the Unit (deleteUnit's dependency count). */

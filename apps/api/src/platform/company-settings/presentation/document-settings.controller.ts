@@ -1,9 +1,9 @@
 import { Controller, Get, Inject, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { documentFieldsSent, publicDocumentSettings } from "@/platform/document-look";
+import { documentFieldsSent, documentContextForManager, publicDocumentSettings, type PrintedContext } from "@/platform/document-look";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { DOCUMENT_SETTINGS, type DocumentSettingsPort } from "../application/company-settings-b";
-import { DOCUMENT_CONTEXT_ROUTE, DOCUMENT_SETTINGS_ROUTE } from "./company-settings.routes";
+import { DOCUMENT_CONTEXT_ROUTE, DOCUMENT_SETTINGS_ROUTE, MANAGER_DOCUMENT_CONTEXT_ROUTE } from "./company-settings.routes";
 
 /**
  * THE LOOK OF A COMPANY'S DOCUMENTS ON NESTJS (issue #233, P2-19), which PdfSettingsController.ts served on Express: each
@@ -54,14 +54,15 @@ export class DocumentSettingsController {
     }
   }
 
-  /** GET /settings/pdf/context: only what the documents are drawn from, for the frontend's templates. */
-  @Get(DOCUMENT_CONTEXT_ROUTE)
+  /** GET /settings/pdf/context: only what the documents are drawn from, for the frontend's templates. A manager is not told what the documents do not print. */
+  @Get([DOCUMENT_CONTEXT_ROUTE, MANAGER_DOCUMENT_CONTEXT_ROUTE])
   async context(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
       const companyId = getCompanyIdOrRespond(req, res);
       if (!companyId) return;
 
-      const data = await this.settings.effective(companyId);
+      const effective = await this.settings.effective(companyId);
+      const data = req.managerScope ? documentContextForManager(effective as PrintedContext) : effective;
       res.status(200).json({ success: true, data });
     } catch (error) {
       console.error("Error fetching PDF context:", error);

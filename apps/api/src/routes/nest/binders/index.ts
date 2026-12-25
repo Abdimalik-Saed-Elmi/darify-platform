@@ -41,7 +41,7 @@ import { LANE_6_BINDERS } from "./lane-6-utility-associations-sales";
  * The root runs every appended binder after its own bindings, so nothing bound before can move.
  */
 export type BinderContext = {
-  /** The legacy app's front middleware instances, in its order. */
+  /** The request front's instances, in its order (src/platform/request-front.ts). */
   front: readonly express.RequestHandler[];
   /** The authentication step at the head of each mount's guards (the real authenticate unless a harness passes one). */
   authn: express.RequestHandler;

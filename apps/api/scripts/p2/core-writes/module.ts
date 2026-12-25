@@ -2,9 +2,9 @@
  * P2-01 (issue #99) - WHICH WRITE REGISTRATIONS ARE THE buildings/core MODULE'S, TAKEN FROM THE
  * REAL ROUTER, NOT FROM A PATH GUESS.
  *
- * The app below mounts THE APPLICATION'S OWN admin and manager routers at the prefixes
- * src/index.ts mounts them at (`/api/v1/admin`, `/api/v1/manager`), so the outer guard chain and
- * every `adminRoutes.use(...)` / `router.use(...)` mount is the real one. It is walked with the A/B
+ * The app below is THE GATEWAY'S LAST STEP (src/platform/last-step.ts), the only Express app that answers beside NestJS:
+ * the admin, manager, global and utility routers are deleted (ADR-060, NestJS serves every route of them), so a write that
+ * comes back on Express under one of the prefixes below, on any router, is found here and reddens the gate. It is walked with the A/B
  * comparator's own walker (scripts/ab-comparator/route-table.ts `walkRouteLayers`, the walk
  * `enumerateRouteTable` is made of) - NOT its GET filter, because what is wanted here is the writes.
  *
@@ -20,15 +20,8 @@
  * that no longer matches a registration is itself a failure (a stale exclusion hides nothing, but
  * it says something false).
  */
-import express from "express";
-import adminRoutes from "@/routes/admin";
-import managerRoutes from "@/routes/manager/Manager.Routes";
-import globalRoutes from "@/routes/global";
-import associationRoutes from "@/routes/admin/association/Association.Routes";
-import salesRoutes from "@/routes/admin/sales/Sales.Routes";
-import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
-import financialRoutes from "@/routes/admin/financial/Financial.Routes";
-import utilityRoutes from "@/routes/utility";
+import type express from "express";
+import { createGatewayInput } from "@/routes/gateway-input";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global", utility: "/api/v1/utility" } as const;
@@ -49,13 +42,15 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #104: the facility router is deleted - every facility route is served by NestJS (src/business/core/facility).
   // #153 (P3-1): the Company overrides' router on the GLOBAL mount (`/selling`) was walked here at the pin, so the write
   // comparator could read the two writes' declared models; it is deleted - every /selling route is served by NestJS
-  // (src/platform/billing/overrides). The global mount stays walked for the neighbour net: a write that comes back under
-  // /global/selling on Express reddens the gate.
+  // (src/platform/billing/overrides). A write that comes back under
+  // /global/selling on Express reddens the gate (the neighbour net).
   // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
   // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
-  // other write on the two shared routers are carved out below, each with its reason.
-  ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
-  ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
+  // other write on the two shared routers were carved out below, each with its reason. ADR-060: Sales.Routes.ts is deleted, its
+  // writes are served by NestJS (src/business/sales/listings); sales-save-routes.postgres.test.ts proves them.
+  // ADR-060: Association.Routes.ts is deleted - every association route is served by NestJS (src/business/assoc/associations and
+  // levies). Its six other writes (attach, end, create, amend, membership and the quota preview) were carved out below while
+  // it was walked; assoc-save-routes.postgres.test.ts and assoc-title-save-routes.postgres.test.ts prove them.
   // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
   // are deleted - every maintenance-request route is served by NestJS (src/business/pm/maintenance). Their fifteen writes
   // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
@@ -71,19 +66,18 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #194 (P2-15, plan 03 slice 4): sales' title chain router (/sales/title). Its four no-money writes (a Unit's chain,
   // its location, an owner, a piece of evidence) and the inventory-item attach and detach on Sales.Routes.ts were walked
   // here at the pin, and observations.json keeps what each was observed to change (SI1, SI2, ST1-ST4); all six are
-  // served by NestJS now (src/business/sales/title-chain). The router stays walked: the two holds that decide whether a sale
-  // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
-  ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
+  // served by NestJS now (src/business/sales/title-chain). ADR-060: Title.Routes.ts is deleted too, the double-sale check and
+  // the holds that decide whether a sale may close are served by NestJS (src/business/sales/title-holds).
   // #205 (P3 M01, cash and bank core): the /financial router, on both mounts (src/routes/admin/index.ts `/financial`,
   // Manager.Routes.ts `/financial`). Books', not core's - walked here at the pin because the write comparator takes every
   // route's declared model set from this inventory (run.ts INVENTORY), as #153 walked `/selling`. Its nine Cash & Bank
   // writes (/accounts 4, /payment-methods 3, /bank-deposits 2) were walked here at the pin, and observations.json keeps
   // what each was observed to change (CB1-CB9); all eighteen registrations are served by NestJS now
-  // (src/business/books/cash-and-bank). The router stays walked: of its 26 Property Management writes, #222 (P3 M02) walked three
+  // (src/business/books/cash-and-bank). Of its 26 Property Management writes, #222 (P3 M02) walked three
   // (an Invoice's send-reminder, cancel and DELETE, IV1-IV3) at its pin, and NestJS serves them now (src/business/pm/invoices); the other 23 were carved out below while they were walked,
   // and NestJS serves them now (ADR-060: src/business/pm - payments, invoices, owner-invoices, utility-charges; the expense-, payment- and
-  // utility-save-routes.postgres.test.ts files prove them). A write that comes back on this router on Express reddens the gate.
-  ["routes/admin/financial/Financial.Routes.ts#default", financialRoutes],
+  // utility-save-routes.postgres.test.ts files prove them). Financial.Routes.ts is deleted; a write that comes back under /financial on
+  // Express is a neighbour, and reddens the gate.
   // #204 (P3 M25, platform billing A - the catalogue): the plans and promo-codes routers of the GLOBAL mount
   // (src/routes/global/plansRoutes.ts, promoCodesRoutes.ts) were walked here at the pin, and observations.json keeps
   // what each of their fourteen writes was observed to change (PL1-PL10, PC1-PC4); both routers are deleted - every
@@ -115,53 +109,19 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #233 (P2-19, plan 03 slice 8): the notification, document (PDF) and job-demo settings routers of the admin mount and the
   // utility portal's settings routers were walked here at the pin. Their writes, the logo upload and the portal's active
   // provider are served by NestJS now (src/platform/company-settings, src/business/utility/portal-settings);
-  // observations.json keeps what each was observed to change (SB1-SB16, observe.ts set "settings-b"). The portal's
-  // router below keeps money writes, carved out.
+  // observations.json keeps what each was observed to change (SB1-SB16, observe.ts set "settings-b"). ADR-060: the
+  // portal's eight money writes, carved out below while its router was walked, are served by NestJS too
+  // (src/business/utility/portal-bills); utility-save-routes.postgres.test.ts proves them.
   // ADR-060: company-profile.Routes.ts is deleted - every /settings route of the admin mount is served by NestJS. Its PUT (the
   // Company's currency and time zone) was carved out below while it was walked; platform-save-routes.postgres.test.ts proves it.
-  ["routes/utility/index.ts#default", utilityRoutes],
 ];
 
-const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
-const NOT_A_DOOR = "on a door's router but not a building door: the business's own write, outside plan slice 12's glob";
-
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
-/** #233 (P2-19): the writes beside the slice's own on the utility portal's router. */
-const UTILITY_BILLS = "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills";
-const U = MOUNTS.utility;
-const SETTINGS_B_CARVED: Record<string, string> = {
-  [`POST ${U}/bills/bulk`]: `${UTILITY_BILLS}: bills many Units)`,
-  [`POST ${U}/bills`]: `${UTILITY_BILLS}: bills a Unit)`,
-  [`PUT ${U}/bills/:billId`]: `${UTILITY_BILLS}: amends a bill)`,
-  [`POST ${U}/bills/:billId/send`]: `${UTILITY_BILLS}: sends a bill)`,
-  [`POST ${U}/bills/:billId/mark-paid`]: `${UTILITY_BILLS}: marks a bill paid)`,
-  [`POST ${U}/bills/:billId/send-reminder`]: `${UTILITY_BILLS}: reminds about a bill)`,
-  [`DELETE ${U}/bills/:billId`]: `${UTILITY_BILLS}: voids or deletes a bill)`,
-  [`POST ${U}/units/:unitId/send-pending-statement`]: `${UTILITY_BILLS}: sends a Unit's statement of unpaid bills)`,
-};
 export const CARVED_OUT: Record<string, string> = {
-  ...SETTINGS_B_CARVED,
   // ADR-060: the owner login and pm's four building-period writes were carved out here; NestJS serves them, and a carve-out
   // that matches no registration is a failure of the gate.
-  // #110: the doors' money writes that stay on Express (classification.md rows 8, 12, 14-15).
-  "POST /api/v1/admin/associations/buildings/:buildingId/attachment": `${DOOR_MONEY} row 8: writes the Participation Quota schedule levies are apportioned by)`,
-  "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end": `${DOOR_MONEY} row 12: closes the quota schedule)`,
-  "POST /api/v1/admin/sales/buildings/:buildingId/attachment": `${DOOR_MONEY} row 14, TERM: writes costMinor, askingPriceMinor and currency)`,
-  "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment": `${DOOR_MONEY} row 15, TERM: amends costMinor and askingPriceMinor)`,
-  // #110: the other writes on the two shared routers (Association.Routes.ts, Sales.Routes.ts).
-  "POST /api/v1/admin/associations": `${NOT_A_DOOR} (Association.Routes.ts: create an Association)`,
-  "POST /api/v1/admin/associations/quota-preview": `${NOT_A_DOOR} (Association.Routes.ts: the quota tool's preview)`,
-  "PATCH /api/v1/admin/associations/:associationId": `${NOT_A_DOOR} (Association.Routes.ts: amend an Association)`,
-  "POST /api/v1/admin/associations/:associationId/membership": `${NOT_A_DOOR} (Association.Routes.ts: the membership and quota schedule, money)`,
-  "POST /api/v1/admin/sales/listings": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing, with its price)`,
-  "PATCH /api/v1/admin/sales/listings/:listingId": `${NOT_A_DOOR} (Sales.Routes.ts: amend a Listing)`,
-  "POST /api/v1/admin/sales/listings/:listingId/state": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing's state)`,
-  // #194 (P2-15): the two title holds decide whether a sale may close: doubtful, so money (plan 03 section 2, "Sales,
-  // outside the doors"). Phase 3.
-  "POST /api/v1/admin/sales/title/deals/:dealId/double-sale":
-    "money, Phase 3 (plan 03 section 2): a Deal's closing check, which raises the hold that decides whether the sale may close (Title.Routes.ts)",
-  "POST /api/v1/admin/sales/title/holds/:holdId/resolve":
-    "money, Phase 3 (plan 03 section 2): clears or upholds the hold that decides whether a sale may close (Title.Routes.ts)",
+  // #110: the doors' money writes (classification.md rows 8, 12, 14, 15) and the other writes on the two shared routers were
+  // carved out here while Association.Routes.ts and Sales.Routes.ts were walked; NestJS serves them all now (ADR-060).
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
@@ -170,20 +130,13 @@ export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownersh
 /** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];
 
-/** A path under one of the module's mount prefixes, on any mount; the whole utility portal (#233), whose every write is a setting or a carved-out bill. */
+/** A path under one of the module's mount prefixes, on any mount; the whole utility portal (#233), every write of which NestJS serves. */
 export const MODULE_PREFIX_RE = new RegExp(
   `^((${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})|${MOUNTS.global}/(${GLOBAL_MOUNT_SEGMENTS.join("|")})|${MOUNTS.utility})(/|$)`,
 );
 
 export function buildApp(): express.Express {
-  const app = express();
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ extended: true, limit: "50mb" }));
-  app.use(MOUNTS.admin, adminRoutes);
-  app.use(MOUNTS.manager, managerRoutes);
-  app.use(MOUNTS.global, globalRoutes);
-  app.use(MOUNTS.utility, utilityRoutes);
-  return app;
+  return createGatewayInput().lastStep;
 }
 
 export type ModuleWrite = {

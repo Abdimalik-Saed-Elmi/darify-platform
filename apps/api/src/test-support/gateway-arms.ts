@@ -1,18 +1,21 @@
 /**
- * Test-only (P2-03): the two arms every gateway fall-through proof compares.
+ * Test-only: the gateway served on a port of its own, and raw answers read from it: status code, status message, every raw
+ * header in order (only `Date` is masked), and the body as bytes.
  *
- *   BEFORE - `http.createServer(legacyApp)`: exactly how src/index.ts served the app before P2-03.
- *   AFTER  - `http.createServer(gateway)`, the NestJS gateway with ANOTHER instance of the same legacy
- *            app as its fallback: how src/index.ts serves it now.
+ * `startGateway` serves the product's own gateway, as src/index.ts does. A recorded answer is compared with what it answers.
+ *
+ * `startArms` serves two, for what the gateway hands to its last step (src/platform/last-step.ts):
+ *
+ *   BEFORE - `http.createServer(lastStep)`: the last step alone, with no gateway in front of it.
+ *   AFTER  - `http.createServer(gateway)`, the gateway with ANOTHER instance of the same last step.
  *
  * Two instances, built by the same factory, so per-app state (the rate limiter's memory store) is the
- * same on both sides when both receive the same request sequence. A request is sent to BEFORE and then
- * to AFTER, and the two raw answers are compared: status code, status message, every raw header in
- * order (only `Date` is masked), and the body as bytes.
+ * same on both sides when both receive the same request sequence.
  */
 import http from "http";
 import net, { type AddressInfo } from "net";
 import type { INestApplication } from "@nestjs/common";
+import type { GatewayInput } from "@/gateway/gateway.module";
 
 export interface RawAnswer {
   status: number;
@@ -20,6 +23,12 @@ export interface RawAnswer {
   /** Raw header name/value pairs in wire order, `Date` masked. */
   headers: Array<[string, string]>;
   body: Buffer;
+}
+
+export interface Served {
+  base: string;
+  gateway: INestApplication;
+  close(): Promise<void>;
 }
 
 export interface Arms {
@@ -32,8 +41,8 @@ export interface Arms {
 type Handler = (req: http.IncomingMessage, res: http.ServerResponse) => void;
 
 /**
- * ISSUE #154: an arm that answers BEFORE it has read the request body (the legacy app alone answers its 404 to a moved
- * upload route with 2 MB of picture still unread) must not reset the connection. Node closes a `Connection: close`
+ * ISSUE #154: an arm that answers BEFORE it has read the request body (the 404 of an address nobody serves, with 2 MB of
+ * picture still unread) must not reset the connection. Node closes a `Connection: close`
  * socket with `destroySoon()`: FIN, then destroy as soon as the answer is flushed. Destroying a socket whose receive
  * buffer still holds unread body sends an RST instead of a clean close, and on Windows an RST discards any answer the
  * client has not read yet, so `send()` failed with `read ECONNRESET` under load.
@@ -65,21 +74,36 @@ export async function listen(handler: Handler): Promise<{ server: http.Server; b
   return { server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 }
 
-export async function startArms(build: () => Handler, createGateway: (legacy: Handler) => Promise<INestApplication>): Promise<Arms> {
+/** The product's gateway (src/routes/gateway-input.ts), or one built from `input`, on a port of its own. */
+export async function startGateway(input?: GatewayInput): Promise<Served> {
   // The recordings were made when every request was counted by address, and they hold its headers. What they prove is
-  // that a moved route answers the same bytes; who a request is counted for has its own test (lib/request-limit.test.ts).
+  // that a route answers the same bytes; who a request is counted for has its own test (lib/request-limit.test.ts).
   process.env.API_REQUESTS_PER_USER = "0";
-  const before = await listen(build());
-  const gateway = await createGateway(build());
-  const after = await listen(gateway.getHttpAdapter().getInstance());
+  // Loaded here and not above: a test sets its clock and its environment first.
+  const { createGateway } = await import("@/gateway/create-gateway");
+  const gateway = await createGateway(input ?? (await import("@/routes/gateway-input")).createGatewayInput(), { logger: false });
+  const { server, base } = await listen(gateway.getHttpAdapter().getInstance());
   return {
-    before: before.base,
-    after: after.base,
+    base,
     gateway,
     async close() {
-      await new Promise<void>((r) => before.server.close(() => r()));
-      await new Promise<void>((r) => after.server.close(() => r()));
+      await new Promise<void>((r) => server.close(() => r()));
       await gateway.close();
+    },
+  };
+}
+
+export async function startArms(build: () => GatewayInput): Promise<Arms> {
+  process.env.API_REQUESTS_PER_USER = "0";
+  const alone = await listen(build().lastStep);
+  const served = await startGateway(build());
+  return {
+    before: alone.base,
+    after: served.base,
+    gateway: served.gateway,
+    async close() {
+      await new Promise<void>((r) => alone.server.close(() => r()));
+      await served.close();
     },
   };
 }

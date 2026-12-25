@@ -13602,7 +13602,7 @@
       }
     },
     {
-      "name": "neighbour: POST /facilities/:facilityId without a token answers 401 (the mount's guards run first)",
+      "name": "neighbour: POST /facilities/:facilityId without a token",
       "request": {
         "method": "POST",
         "path": "/api/v1/admin/facilities/665f0000000000000000f001"

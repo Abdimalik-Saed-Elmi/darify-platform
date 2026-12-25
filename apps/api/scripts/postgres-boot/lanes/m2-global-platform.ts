@@ -10,9 +10,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { authorize } from "@/middlewares/auth";
-import globalEntitlementRoutes from "@/routes/global/entitlementRoutes";
-import { getAllUsers, getUserById } from "@/controller/global/user/UserController";
-import paymentsRoutes from "@/routes/global/paymentsRoutes";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 /**
@@ -45,6 +42,14 @@ export const ported = [
   "GET /api/v1/tenant/dashboard",
   // ADR-060: the Owner's portal (src/routes/nest/binders/owner-portal.ts).
   "GET /api/v1/property-owner/dashboard",
+  // ADR-060: platform staff's logins and a Company's Module switches (src/platform/platform-users, src/platform/entitlements).
+  "GET /api/v1/global/user/get",
+  "GET /api/v1/global/user/get-by-id/:id",
+  "GET /api/v1/global/entitlements/companies/:companyId",
+  // ADR-060: what Companies have paid the platform (src/platform/billing/company-billing).
+  "GET /api/v1/global/payments",
+  "GET /api/v1/global/payments/export",
+  "GET /api/v1/global/payments/:id",
 ] as const;
 
 export function mount(app: Express): void {
@@ -55,8 +60,7 @@ export function mount(app: Express): void {
    * and property-owner dashboards.
    *
    * The APPLICATION'S OWN ROUTERS are imported whole where they do not call the real `authenticate`
-   * themselves (plansRoutes, overridesRoutes, paymentsRoutes,
-   * promoCodesRoutes, entitlementRoutes); their write
+   * themselves (plansRoutes, overridesRoutes, promoCodesRoutes; all are NestJS's now, see `ported`); their write
    * registrations are mounted too and the comparator issues and enumerates GETs only. The two
    * dashboard routers that DO call `authenticate` on their own router (global dashboardRoutes.ts,
    * admin DashboardRoutes.ts) are BUILT HERE as m2-settings built settingsRoutes: the application's
@@ -74,13 +78,11 @@ export function mount(app: Express): void {
   // registrations in that file's own order.
   const global = Router();
   global.use(authorize(UserRole.GLOBAL_ADMIN));
-  global.get("/user/get", getAllUsers);
-  global.get("/user/get-by-id/:id", getUserById);
+  // ADR-060: /user and /entitlements are served by NestJS; see `ported`.
   // ADR-060: /dashboard and /reports are served by NestJS; see `ported`.
   // ADR-060: /alarms is NestJS's now (`ported` above).
   // #153: /selling is NestJS's now (`ported` above); #204: and /plans and /promo-codes.
-  global.use("/payments", paymentsRoutes);
-  global.use("/entitlements", globalEntitlementRoutes);
+  // ADR-060: /payments is served by NestJS; see `ported`.
   app.use("/api/v1/global", global);
 
   // routes/admin/index.ts:98-104 - authenticate (harness), requireWritableCompany, authorize(ADMIN);

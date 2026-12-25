@@ -25,6 +25,8 @@ export type ReadAsk = {
   /** Who asks. Not given: the mount's usual sender. null: nobody is signed in. */
   actor?: Actor | null;
   params?: Record<string, string>;
+  /** The path as it is sent, below the mount, where its spelling is what is asked (a trailing slash). Default: the route's own. Only its case and a trailing slash may differ. */
+  path?: string;
   query?: string;
   /** The mounts this ask is sent on, where it is not every mount of its route. */
   mounts?: Mount[];
@@ -38,6 +40,12 @@ export type ReadRouteCase = {
   asks: ReadAsk[];
   /** Every table the asks change, as "+added ~changed -gone". Not given: a read changes nothing. */
   writes?: Record<string, string>;
+  /**
+   * Lists of the body that the route gives in no order of its own (its query has no ORDER BY), as dotted paths below the
+   * body: "data.openInvoices". PostgreSQL may give such rows in any order, so they are recorded and compared in the order
+   * of their text. Which rows they are, and every value of each, is still compared.
+   */
+  unordered?: string[];
 };
 
 export type ReadRoutes = {
@@ -74,6 +82,19 @@ export function recordable(answer: Answer, since: number): Recorded {
   return { status: answer.status, body: /^\s*[[{]/.test(text) ? JSON.parse(text) : text };
 }
 
+/** The answer with each list named in `paths` put in the order of its rows' text; a path that names no list is left alone. */
+export function withListsInTextOrder(answer: Recorded, paths: string[] = []): Recorded {
+  for (const path of paths) {
+    const keys = path.split(".");
+    let at = answer.body as Record<string, unknown> | undefined;
+    for (const key of keys.slice(0, -1)) at = at?.[key] as Record<string, unknown> | undefined;
+    const last = keys[keys.length - 1];
+    const list = at?.[last];
+    if (at && Array.isArray(list)) at[last] = list.map((row) => [JSON.stringify(row), row] as const).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, row]) => row);
+  }
+  return answer;
+}
+
 export const readKey = (mount: Mount, route: string, why: string) => `${mount} | ${route} | ${why}`;
 
 export function loadRecording(file: string): Record<string, Recorded> {
@@ -108,11 +129,16 @@ export function readCoverageProblems(group: RegExp, asked: string[], named: Reco
   return problems;
 }
 
-/** What a route's asks must hold at least, by the words of their `why`. */
+/** What is wrong with a route's asks: none, two of one `why`, or a `path` that is more than another spelling of the route's. */
 export function askProblems(c: ReadRouteCase): string[] {
   const whys = c.asks.map((a) => a.why);
   const problems: string[] = [];
   if (new Set(whys).size !== whys.length) problems.push(`${c.route}: two asks share a "why"`);
   if (!c.asks.length) problems.push(`${c.route}: no ask`);
+  // Its :params stay as they are written in the route: a value there could be the path of another route.
+  const own = c.route.split(" ")[1].toLowerCase();
+  for (const { why, path: sent } of c.asks) {
+    if (sent !== undefined && sent.toLowerCase().replace(/\/$/, "") !== own) problems.push(`${c.route}: "${why}" is sent to ${sent}, which is not the route's path`);
+  }
   return problems;
 }

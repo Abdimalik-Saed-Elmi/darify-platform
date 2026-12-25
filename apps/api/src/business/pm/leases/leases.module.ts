@@ -49,8 +49,8 @@ export const leaseHandlers: LeaseHandlers = {
 } as unknown as LeaseHandlers;
 
 /**
- * PM'S LEASES MODULE (ADR-060). It registers the routes and nothing in front of them: the guard chains (each mount's, and
- * the admin mount's pm write gates) are the composition root's, exactly as the Express router files owned them.
+ * PM'S LEASES MODULE (ADR-060). It registers the routes and nothing in front of them: the guard chains (each mount's, then
+ * the pm write gates) are the composition root's, exactly as the Express router files owned them.
  */
 @Module({})
 export class LeasesModule {

@@ -46,7 +46,8 @@ export interface OwnerDetail {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-  balance?: number;
+  /** null for a manager when the owner has units outside his buildings. */
+  balance?: number | null;
   ownerships: OwnerDetailOwnership[];
 }
 

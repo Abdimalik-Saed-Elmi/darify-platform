@@ -273,22 +273,20 @@ export default function UnitAssignmentDetailPage() {
                     )}
                   </div>
                 </div>
-                {ownerBalance != null && (
-                  <div className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
-                    <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
-                      <Wallet className="h-3.5 w-3.5" />
-                      Balance
-                    </span>
-                    <span
-                      className={cn(
-                        "text-sm font-bold tabular-nums",
-                        ownerBalance >= 0 ? "text-slate-900" : "text-red-600",
-                      )}
-                    >
-                      {formatMoney(ownerBalance)}
-                    </span>
-                  </div>
-                )}
+                <div className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
+                  <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
+                    <Wallet className="h-3.5 w-3.5" />
+                    Balance
+                  </span>
+                  <span
+                    className={cn(
+                      "text-sm font-bold tabular-nums",
+                      (ownerBalance ?? 0) >= 0 ? "text-slate-900" : "text-red-600",
+                    )}
+                  >
+                    {ownerBalance == null ? "—" : formatMoney(ownerBalance)}
+                  </span>
+                </div>
                 <Button asChild variant="outline" size="sm" className="w-full border-slate-200">
                   <Link href={`/dashboard/admin/owners/${assignment.owner.id}`}>
                     View owner profile

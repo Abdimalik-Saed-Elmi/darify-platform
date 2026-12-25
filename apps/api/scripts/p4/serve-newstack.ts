@@ -1,6 +1,6 @@
 /*
- * M3 (Phase 4 started) - THE NEW STACK, SERVED FOR A BROWSER: the NestJS gateway over the legacy app,
- * both on PostgreSQL, on one port the web app is pointed at.
+ * M3 (Phase 4 started) - THE NEW STACK, SERVED FOR A BROWSER: the NestJS gateway
+ * on PostgreSQL, on one port the web app is pointed at.
  *
  *   SUKAAN_DB=postgres DATABASE_URL_POSTGRES=postgresql://.../p202_m3 NEWSTACK_PORT=4000 \
  *     node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/p4/serve-newstack.ts
@@ -8,11 +8,8 @@
  * Started by scripts/dev-newstack.mjs at the repository root (`pnpm dev:newstack`); not run on its own.
  *
  * WHAT IT SERVES is what src/index.ts serves and what the write comparator's PostgreSQL arm serves
- * (scripts/p2/write-comparator/serve-arm.ts): `createLegacyExpressApp()` behind `createGateway()`. The
- * routes handed over to NestJS (src/gateway/handover.ts - every facility route on both mounts since #104:
- * GET/POST /facilities, POST /facilities/bulk, GET/PUT/DELETE /facilities/:facilityId; the Persons reads and
- * POST /persons since #106; every unit-type route on both mounts since #105; every unit route of the three building-unit registrations and of /units on both mounts since #108) answer from NestJS; every other request falls through to the legacy app, which reads and
- * writes PostgreSQL through the same Prisma client.
+ * (scripts/p2/write-comparator/serve-arm.ts): `createGateway(createGatewayInput())`. NestJS answers every route
+ * (ADR-060), reading and writing PostgreSQL through the same Prisma client.
  *
  * WHAT DIFFERS FROM src/index.ts, each for a reason:
  *   - no socket.io, no Redis, no scheduler: none is on the facilities screen's path.
@@ -24,7 +21,7 @@
 import http from "http";
 import https from "https";
 import prisma from "@/lib/prisma";
-import { createLegacyExpressApp } from "@/legacy-express-app";
+import { createGatewayInput } from "@/routes/gateway-input";
 import { createGateway } from "@/gateway/create-gateway";
 import { readLiveDatabaseIdentity, identityLine } from "../postgres-boot/live-database-identity";
 
@@ -85,8 +82,7 @@ async function main() {
     refuse(`the live connection answered ${identity.provider}`);
   log(identityLine(identity, "live database identity"));
 
-  const { app } = createLegacyExpressApp();
-  const gateway = await createGateway(app);
+  const gateway = await createGateway(createGatewayInput());
   const express = gateway.getHttpAdapter().getInstance() as unknown as {
     router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> };
   } & http.RequestListener;
@@ -97,7 +93,7 @@ async function main() {
       Object.keys(l.route!.methods).map((m) => ({ method: m.toUpperCase(), path: l.route!.path })),
     );
   // A parameterised route (/buildings/:buildingId) matches any one path segment in the parameter's place.
-  // An exact string compare called every parameterised NestJS route "legacy" (found driving the buildings
+  // An exact string compare missed every parameterised NestJS route (found driving the buildings
   // screens, P4); only this log line changes, never a response.
   const nestMatchers = nestRoutes.map((r) => ({
     method: r.method,
@@ -111,10 +107,10 @@ async function main() {
   const servedBy = (method: string, url: string) =>
     nestMatchers.some((r) => r.method === method && r.re.test(url.replace(/\?.*$/, "")))
       ? "NestJS"
-      : "legacy";
-  // One line per request, so the terminal shows which stack answered each click. It changes no response.
+      : "no route";
+  // One line per request, so the terminal shows whether a route answered each click. It changes no response.
   const server = http.createServer((req, res) => {
-    // Read before the legacy app's routers rewrite req.url to their own mount-relative path.
+    // Read before anything behind the gateway can rewrite req.url.
     const line = `${req.method} ${req.url}`;
     const by = servedBy(req.method || "", req.url || "");
     res.on("finish", () => log(`${line} -> ${res.statusCode} (${by})`));
@@ -124,7 +120,7 @@ async function main() {
     log(
       `NestJS answers: ${[...new Set(nestRoutes.map((r) => `${r.method} ${r.path}`))].join(", ") || "(none)"}`,
     );
-    log("everything else: the legacy Express app, on the same PostgreSQL database");
+    log("everything else: /health, or the 404");
     log(`listening on http://localhost:${PORT}`);
   });
 }

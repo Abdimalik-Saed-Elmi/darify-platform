@@ -38,11 +38,10 @@ import { BuildingController } from "./presentation/building.controller";
 import { BuildingReadsController } from "./presentation/building-reads.controller";
 import { BUILDING_READ_HANDLERS, type BuildingReadHandlers } from "./application/building-reads";
 import { getAllBuildings, getBuildingById, getBuildingLocation, getBuildingReport } from "@/controller/admin/building/BuildingController";
-import { makeBuildingBusinessesHandler } from "@/controller/admin/building/BuildingBusinessesController";
-import type { BuildingBusinessesDeps } from "@/business/core/building-businesses";
+import { makeBuildingBusinessesHandler, type BuildingBusinessesPorts } from "@/controller/admin/building/BuildingBusinessesController";
 
 /** ADR-060: the reads' handlers, bound to their port by token. The three businesses' period readers are the composition root's. */
-export const buildingReadHandlers = (businesses: BuildingBusinessesDeps): BuildingReadHandlers =>
+export const buildingReadHandlers = (businesses: BuildingBusinessesPorts): BuildingReadHandlers =>
   ({ getAllBuildings, getBuildingById, getBuildingLocation, getBuildingReport, getBuildingBusinesses: makeBuildingBusinessesHandler(businesses) }) as unknown as BuildingReadHandlers;
 
 /**
@@ -61,7 +60,7 @@ export const buildingReadHandlers = (businesses: BuildingBusinessesDeps): Buildi
  */
 @Module({})
 export class BuildingModule {
-  static register(ports: { companyWritability: BuildingCompanyWritability; pmDependents: BuildingPmDependents; planLimits: BuildingPlanLimits; businesses: BuildingBusinessesDeps }): DynamicModule {
+  static register(ports: { companyWritability: BuildingCompanyWritability; pmDependents: BuildingPmDependents; planLimits: BuildingPlanLimits; businesses: BuildingBusinessesPorts }): DynamicModule {
     return {
       module: BuildingModule,
       controllers: [BuildingController, BuildingReadsController],

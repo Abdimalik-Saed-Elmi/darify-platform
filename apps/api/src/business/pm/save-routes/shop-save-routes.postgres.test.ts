@@ -1,7 +1,7 @@
 /**
  * THE SAVE ROUTES OF THE SHOP AND STOCK STILL ON EXPRESS, ON A REAL POSTGRESQL: Supplies (made, changed, removed, Stock
- * In, used, adjusted, costed), Shop Products (the same), Shop sales (sold, voided, removed) and Supplier Bills and
- * payouts.
+ * In, used, adjusted, costed), Shop Products (the same) and their categories, Shop sales (sold, voided, removed) and
+ * Supplier Bills and payouts.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
  * mount that serves it. Every case and every run of `also` also proves the stock rules of `stockFaults`: each item holds
@@ -43,7 +43,8 @@ const buildingOf = (k: Key) => ({ h1: HODAN, h2: HODAN, b1: BAKARA, foreign: D_B
 const CASH = { bank: hexId(0x8061), till: hexId(0x8062), empty: hexId(0x8063), foreign: hexId(0x8064), safe: hexId(0x8065) };
 const METHOD = { cash: hexId(0x8161), foreign: hexId(0x8162) };
 const UOM = { pcs: hexId(0x8261), box: hexId(0x8262), litre: hexId(0x8263), foreign: hexId(0x8264) };
-const SHOP_CATEGORY = { own: hexId(0x8361), foreign: hexId(0x8362) };
+/** `empty` has no product and is switched off, so the list of what is for sale does not show it; `removed` was removed. */
+const SHOP_CATEGORY = { own: hexId(0x8361), foreign: hexId(0x8362), empty: hexId(0x8367), removed: hexId(0x8368) };
 const SUPPLY_CATEGORY = { own: hexId(0x8363), foreign: hexId(0x8364) };
 const EXPENSE_CATEGORY = { own: hexId(0x8365), foreign: hexId(0x8366) };
 /** Juba Wholesale is owed 210.60 of utility share; Hiiraan Hardware is owed nothing; Old Port Traders is switched off. */
@@ -99,6 +100,8 @@ async function seed(app: SaveRouteApp) {
   for (const [id, company_id, name] of [[UOM.pcs, C, "pcs"], [UOM.box, C, "box"], [UOM.litre, C, "litre"], [UOM.foreign, D, "pcs"]] as const) await add("unit_of_measure", { id, company_id, name, ...at });
   await add("sale_product_category", { id: SHOP_CATEGORY.own, company_id: C, name: "Drinks", ...at });
   await add("sale_product_category", { id: SHOP_CATEGORY.foreign, company_id: D, name: "Drinks", ...at });
+  await add("sale_product_category", { id: SHOP_CATEGORY.empty, company_id: C, name: "Stationery", is_active: false, ...at });
+  await add("sale_product_category", { id: SHOP_CATEGORY.removed, company_id: C, name: "Phone cards", is_active: false, is_deleted: true, ...at });
   await add("inventory_category", { id: SUPPLY_CATEGORY.own, company_id: C, name: "Cleaning", ...at });
   await add("inventory_category", { id: SUPPLY_CATEGORY.foreign, company_id: D, name: "Cleaning", ...at });
   await add("expense_category", { id: EXPENSE_CATEGORY.own, company_id: C, name: "Shop fittings", ...at });
@@ -164,15 +167,16 @@ async function seed(app: SaveRouteApp) {
   const { recordShopSale } = await import("@/services/shop/shop-sale.service");
   const shop = await import("@/services/shop/shop-account.service");
   for (const company of [C, D]) await ensureSaleCounter(prisma, company);
-  const sell = async (key: Key, lines: Array<{ productId: string; quantity: number }>, paid: boolean, date: string) =>
+  const sell = async (key: Key, lines: Array<{ productId: string; quantity: number }>, paid: boolean, date: string, time = "00:00") =>
     (await withCashAndBankTransaction((tx) =>
       recordShopSale(tx, {
-        companyId: companyOf(key), tenantId: TENANT[key], unitId: UNIT[key], cashierId: key === "foreign" ? D_ADMIN.id : ADMIN.id, soldAt: day(date), canDiscount: false,
+        companyId: companyOf(key), tenantId: TENANT[key], unitId: UNIT[key], cashierId: key === "foreign" ? D_ADMIN.id : ADMIN.id, soldAt: new Date(`${date}T${time}:00.000Z`), canDiscount: false,
         sale: paid ? { lines, paymentStatus: "PAID", paidIntoAccountId: key === "foreign" ? CASH.foreign : CASH.bank, paymentMethodId: key === "foreign" ? METHOD.foreign : METHOD.cash } : { lines, paymentStatus: "CUSTOMER_ACCOUNT" },
       }),
     )).sale.id;
   made.salePaid = await sell("h1", [{ productId: PRODUCT.water, quantity: 2 }], true, "2026-12-04");
-  made.saleCredit = await sell("h1", [{ productId: PRODUCT.water, quantity: 1 }], false, "2026-12-05");
+  // Not at the same moment as the next one: the lists are sorted by this time alone, and PostgreSQL gives a tie in any order.
+  made.saleCredit = await sell("h1", [{ productId: PRODUCT.water, quantity: 1 }], false, "2026-12-05", "00:30");
   made.saleSettled = await sell("h2", [{ productId: PRODUCT.legacy, quantity: 2 }], false, "2026-12-05");
   made.saleVoided = await sell("h2", [{ productId: PRODUCT.water, quantity: 1 }], true, "2026-12-06");
   made.saleForeign = await sell("foreign", [{ productId: PRODUCT.foreign, quantity: 1 }], true, "2026-12-04");
@@ -258,6 +262,11 @@ const PAYOUT = { amount: 50.6, accountId: CASH.bank, paymentMethodId: METHOD.cas
 /** Shared by Supplies and Shop Products: the stock routes take the same body. */
 const WRITE_DOWN = { kind: "COST_WRITE_DOWN", newCostPerUnit: 0.5, reason: "EXPIRED", adjustedAt: "2026-12-07" };
 const LOSS = { kind: "QUANTITY_LOSS", quantity: 4, reason: "DAMAGED", adjustedAt: "2026-12-07" };
+/** A category's row as the routes answer it. */
+const categoryShown = (row: Row) => ({
+  id: row.id, name: row.name, description: row.description, isActive: row.is_active, isDeleted: row.is_deleted, companyId: row.company_id,
+  createdAt: expect.stringMatching(/Z$/), updatedAt: expect.stringMatching(/Z$/),
+});
 /** A body that names a record the seed made: read when it is sent. */
 const later = (body: () => object) => ({ toJSON: body });
 
@@ -494,6 +503,68 @@ const cases: SaveRouteCase[] = [
       expect(changes.sale_product.changed[0].after).toMatchObject({ id: PRODUCT.spare, is_deleted: true, is_active: false });
     },
     refuses: [{ why: "another Company's Product", params: { productId: PRODUCT.foreign }, status: 404, error: "Product not found" }],
+  },
+  {
+    route: "POST /pos/products/categories",
+    body: { name: "  Snacks ", description: " Crisps and biscuits " },
+    status: 201,
+    audit: [],
+    writes: { sale_product_category: "+1" },
+    // It names no record: each Company makes one of its own (asked in `also`).
+    strangers: { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, ...COMPANY_WIDE },
+    saved({ changes, answer }) {
+      const [category] = changes.sale_product_category.added;
+      expect(category).toMatchObject({ company_id: C, name: "Snacks", description: "Crisps and biscuits", is_active: true, is_deleted: false });
+      expect(answer.body).toEqual({ success: true, data: categoryShown(category), message: "Product category created successfully" });
+    },
+    refuses: [
+      { why: "no name", body: { description: "Crisps" }, status: 400, error: "Category name is required" },
+      { why: "a name of spaces", body: { name: "  " }, status: 400, error: "Category name is required" },
+      { why: "a name over 200 characters", body: { name: "x".repeat(201) }, status: 400, error: "Name must be 200 characters or fewer" },
+      { why: "a name taken", body: { name: "Drinks" }, status: 400, error: "A category with this name already exists" },
+      { why: "the name of a category that is switched off", body: { name: "Stationery" }, status: 400, error: "A category with this name already exists" },
+    ],
+  },
+  {
+    route: "PUT /pos/products/categories/:categoryId",
+    params: { categoryId: SHOP_CATEGORY.own },
+    body: { name: " Cold drinks ", description: " From the fridge ", isActive: false },
+    status: 200,
+    audit: [],
+    writes: { sale_product_category: "~1" },
+    strangers: { ...foreignSays(404, "Product category not found"), ...COMPANY_WIDE },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.sale_product_category.changed;
+      expect(after).toEqual({ ...before, id: SHOP_CATEGORY.own, name: "Cold drinks", name_folded: "cold drinks", description: "From the fridge", is_active: false, updated_at: after.updated_at });
+      expect(answer.body).toEqual({ success: true, data: categoryShown(after), message: "Product category updated successfully" });
+    },
+    refuses: [
+      { why: "a name of spaces", body: { name: " " }, status: 400, error: "Category name cannot be empty" },
+      { why: "a name over 200 characters", body: { name: "x".repeat(201) }, status: 400, error: "Name must be 200 characters or fewer" },
+      { why: "a name taken", body: { name: "Stationery" }, status: 400, error: "A category with this name already exists" },
+      { why: "another Company's category", params: { categoryId: SHOP_CATEGORY.foreign }, status: 404, error: "Product category not found" },
+      { why: "a category that was removed", params: { categoryId: SHOP_CATEGORY.removed }, status: 404, error: "Product category not found" },
+      { why: "an id that is not an id", params: { categoryId: "not-an-id" }, status: 404, error: "Product category not found" },
+    ],
+  },
+  {
+    route: "DELETE /pos/products/categories/:categoryId",
+    params: { categoryId: SHOP_CATEGORY.empty },
+    status: 200,
+    audit: [],
+    writes: { sale_product_category: "~1" },
+    strangers: { ...foreignSays(404, "Product category not found"), ...COMPANY_WIDE },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.sale_product_category.changed;
+      expect(after).toEqual({ ...before, id: SHOP_CATEGORY.empty, is_deleted: true, is_active: false, updated_at: after.updated_at });
+      expect(answer.body).toEqual({ success: true, message: "Product category deleted successfully" });
+    },
+    refuses: [
+      { why: "a category with products", params: { categoryId: SHOP_CATEGORY.own }, status: 400, error: "Cannot delete category that has products. Reassign or remove products first." },
+      { why: "another Company's category", params: { categoryId: SHOP_CATEGORY.foreign }, status: 404, error: "Product category not found" },
+      { why: "a category that was removed already", params: { categoryId: SHOP_CATEGORY.removed }, status: 404, error: "Product category not found" },
+      { why: "an id that is not an id", params: { categoryId: "not-an-id" }, status: 404, error: "Product category not found" },
+    ],
   },
   {
     route: "POST /pos/products/:productId/stock-in",
@@ -770,7 +841,142 @@ async function reversals(app: SaveRouteApp, changes: Changes) {
 }
 const TIN = { tenantId: TENANT.h1, unitId: UNIT.h1, paymentStatus: "PAID", ...PAID_INTO, lineItems: [{ productId: PRODUCT.last, quantity: 1 }] };
 
+const AT_B1 = { ...NEW_SALE, unitId: UNIT.b1 };
+const ACCOUNT = `/pos/ledger/${TENANT.h1}`;
+const payFor = (unitId: string | undefined, amount: number) => ({ amount, ...PAID_INTO, unitId, paidAt: "2026-12-09" });
+/**
+ * h1's tenant also leases b1, in BAKARA, which MANAGER (of HODAN) does not manage. Bought at b1: 4.50, 2.50 of it on the Shop
+ * Account. Paid since: 1 for b1, 0.50 for h1, and 0.25 that names no Unit. The id of the sale at b1.
+ */
+async function buysInBothBuildings(app: SaveRouteApp): Promise<string> {
+  await app.insert("lease_tenant", { id: hexId(0x4699), company_id: C, lease_id: LEASE.b1, tenant_id: TENANT.h1, role: "CO_TENANT", updated_at: day("2026-11-20") });
+  const sale = await ok(app.request(ADMIN, "POST", "/admin/pos/sales", AT_B1), 201);
+  for (const [unit, amount] of [[UNIT.b1, 1], [UNIT.h1, 0.5], [undefined, 0.25]] as const) {
+    await ok(app.request(ADMIN, "POST", `/admin${ACCOUNT}/payments`, payFor(unit, amount)), 201);
+  }
+  return (sale.body!.data as { id: string }).id;
+}
+
 const also = [
+  {
+    title: "a Product category of a name another Company has: made for the sender's own Company, on both mounts",
+    async run(app: SaveRouteApp) {
+      for (const [who, mount, name] of [[D_ADMIN, "admin", "Stationery"], [D_MANAGER, "manager", "Phone cards"]] as const) {
+        const before = await app.rows();
+        await ok(app.request(who, "POST", `/${mount}/pos/products/categories`, { name, companyId: C }), 201);
+        const changes = changesOf(before, await app.rows());
+        expect(Object.keys(changes)).toEqual(["sale_product_category"]);
+        expect(changes.sale_product_category.changed).toEqual([]);
+        expect(changes.sale_product_category.added).toEqual([expect.objectContaining({ company_id: D, name, description: null })]);
+      }
+    },
+  },
+  {
+    title: "a Product category of the name of one that was removed: a new row, and the removed one stays as it was",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const { body } = await ok(app.request(ADMIN, "POST", "/admin/pos/products/categories", { name: "Phone cards" }), 201);
+      const { sale_product_category, ...others } = changesOf(before, await app.rows());
+      expect([others, sale_product_category.changed, sale_product_category.removed]).toEqual([{}, [], []]);
+      expect(sale_product_category.added).toEqual([expect.objectContaining({ id: (body!.data as { id: string }).id, company_id: C, name: "Phone cards", is_active: true, is_deleted: false })]);
+    },
+  },
+  {
+    title: "a Product category whose name or description is not text: 500, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const failed = "Failed to create product category";
+      expect((await ok(app.request(ADMIN, "POST", "/admin/pos/products/categories", { name: 5 }), 500)).body).toEqual({ success: false, error: failed });
+      expect((await ok(app.request(ADMIN, "POST", "/admin/pos/products/categories", { name: "Snacks", description: 5 }), 500)).body).toEqual({ success: false, error: failed });
+      expect((await ok(app.request(ADMIN, "PUT", `/admin/pos/products/categories/${SHOP_CATEGORY.own}`, { description: 5 }), 500)).body).toEqual({ success: false, error: "Failed to update product category" });
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "the sales of one day: from midnight UTC to the last moment of that date by the server's own clock",
+    async run(app: SaveRouteApp) {
+      const start = day("2026-12-05").getTime();
+      const end = new Date(start).setHours(23, 59, 59, 999);
+      const listed: boolean[] = [];
+      for (const at of [start - 1, start, end, end + 1]) {
+        await app.raw.$executeRawUnsafe(`UPDATE pos_sale SET sold_at = '${new Date(at).toISOString().slice(0, -1)}' WHERE id = '${made.saleCredit}'`);
+        const { sales } = (await ok(app.request(ADMIN, "GET", "/admin/pos/sales?dateFrom=2026-12-05&dateTo=2026-12-05"))).body!.data as { sales: { id: string }[] };
+        listed.push(sales.some((s) => s.id === made.saleCredit));
+      }
+      expect(listed).toEqual([false, true, true, false]);
+    },
+  },
+  {
+    title: "a tenant who buys in two Buildings, read: a manager is given his own Buildings' Units and sales, and the tenant's whole Shop Account",
+    async run(app: SaveRouteApp) {
+      const sale = await buysInBothBuildings(app);
+      const [units, sales, byId, accounts, listed]: [Record<string, string[]>, Record<string, string[]>, Record<string, unknown>, unknown[], unknown[]] = [{}, {}, {}, [], []];
+      for (const [who, mount, whose] of [[MANAGER, "manager", "HODAN"], [OTHER_MANAGER, "manager", "BAKARA"], [ADMIN, "admin", "all"]] as const) {
+        const get = async (of: string) => (await ok(app.request(who, "GET", `/${mount}${of}`))).body!.data;
+        units[whose] = ((await get(`/pos/tenant-units/${TENANT.h1}`)) as { unit: { id: string } }[]).map((u) => u.unit.id).sort();
+        sales[whose] = ((await get(`/pos/sales?tenantId=${TENANT.h1}`)) as { sales: { unit: { id: string } }[] }).sales.map((s) => s.unit.id).sort();
+        const one = await app.request(who, "GET", `/${mount}/pos/sales/${sale}`);
+        byId[whose] = one.status === 200 ? 200 : [one.status, said(one)];
+        accounts.push(await get(ACCOUNT));
+        listed.push(((await get("/pos/ledger")) as { tenant: { id: string } }[]).filter((row) => row.tenant.id === TENANT.h1));
+      }
+      expect(units).toEqual({ HODAN: [UNIT.h1], BAKARA: [UNIT.b1], all: [UNIT.h1, UNIT.b1].sort() });
+      expect(sales).toEqual({ HODAN: [UNIT.h1, UNIT.h1], BAKARA: [UNIT.b1], all: [UNIT.h1, UNIT.h1, UNIT.b1].sort() });
+      // The sale at b1 is on the Shop Account HODAN's manager is given, and is refused to him by its id.
+      expect(byId).toEqual({ HODAN: [403, "Building not in your assignments"], BAKARA: 200, all: 200 });
+      // The Shop Account is one: the same for both managers and the admin.
+      const whole = accounts[2] as { outstandingBalance: number; summary: object; sales: { id: string }[]; payments: { amount: number; balanceAfter: number }[] };
+      expect([whole.sales.length, whole.summary, whole.outstandingBalance]).toEqual([3, { totalSales: 3, totalOwedOnSales: 4, totalPayments: 1.75 }, 2.25]);
+      expect(whole.sales.map((s) => s.id)).toContain(sale);
+      expect(whole.payments.map((p) => [p.amount, p.balanceAfter]).sort()).toEqual([[0.25, 2.25], [0.5, 2.5], [1, 3]]);
+      expect([accounts[0], accounts[1]]).toEqual([whole, whole]);
+      expect(listed[2]).toHaveLength(1);
+      expect([listed[0], listed[1]]).toEqual([listed[2], listed[2]]);
+    },
+  },
+  {
+    title: "a tenant who leases in two Buildings: a manager's sale at a Unit of the other Building is refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      await buysInBothBuildings(app);
+      const changes = await changesOfRun(app, async () => {
+        expect(said(await ok(app.request(MANAGER, "POST", "/manager/pos/sales", AT_B1), 403))).toBe("Building not in your assignments");
+      });
+      expect(changes).toEqual({});
+      await ok(app.request(OTHER_MANAGER, "POST", "/manager/pos/sales", AT_B1), 201);
+    },
+  },
+  {
+    title: "a tenant who leases in two Buildings: a manager's payment that names a Unit of the other Building is refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      await buysInBothBuildings(app);
+      const changes = await changesOfRun(app, async () => {
+        expect(said(await ok(app.request(MANAGER, "POST", `/manager${ACCOUNT}/payments`, payFor(UNIT.b1, 0.1)), 403))).toBe("Building not in your assignments");
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "a Shop Account payment that names another Company's Unit is refused on both mounts, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        for (const [who, mount] of [[MANAGER, "manager"], [ADMIN, "admin"]] as const) {
+          expect(said(await ok(app.request(who, "POST", `/${mount}${ACCOUNT}/payments`, payFor(UNIT.foreign, 0.1)), 400))).toBe("Invalid unit");
+        }
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "a tenant who buys in two Buildings: a manager takes a payment for his own Building's Unit or for none named, up to what the whole Shop Account owes",
+    async run(app: SaveRouteApp) {
+      await buysInBothBuildings(app);
+      const pay = (unitId: string | undefined, amount: number, status: number) => ok(app.request(MANAGER, "POST", `/manager${ACCOUNT}/payments`, payFor(unitId, amount)), status);
+      await pay(UNIT.h1, 0.1, 201);
+      await pay(undefined, 0.1, 201);
+      await pay(undefined, 2.06, 400);
+      await pay(undefined, 2.05, 201);
+    },
+  },
   {
     title: "the last tin sold twice at once: one sale, none left, and the second is refused",
     async run(app: SaveRouteApp) {
@@ -847,6 +1053,26 @@ const also = [
       const changes = await changesOfRun(app, async () => {
         expect(said(await ok(app.request(MANAGER, "POST", `/manager/pos/sales/${made.salePaid}/void`, REASON), 403))).toBe("Only an admin can void a sale");
         expect(said(await ok(app.request(MANAGER, "DELETE", `/manager/pos/sales/${made.salePaid}`, REASON), 403))).toBe("Only an admin can remove a sale");
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "the shop's saves, asked by a tenant and with nobody signed in: each is refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const saves = [
+        ["POST", "/pos/sales", NEW_SALE],
+        ["POST", `/pos/sales/${made.salePaid}/void`, REASON],
+        ["DELETE", `/pos/sales/${made.salePaid}`, REASON],
+        ["POST", `/pos/ledger/${TENANT.h1}/payments`, { amount: 0.5, ...PAID_INTO, paidAt: "2026-12-09" }],
+      ] as const;
+      const changes = await changesOfRun(app, async () => {
+        for (const mount of ["admin", "manager"]) {
+          for (const [method, to, body] of saves) {
+            expect(said(await ok(app.request(TENANT_USER, method, `/${mount}${to}`, body), 403))).toBe("Access denied. Insufficient permissions.");
+            expect(said(await ok(app.request(null, method, `/${mount}${to}`, body), 401))).toBe("Access denied. No token provided.");
+          }
+        }
       });
       expect(changes).toEqual({});
     },
@@ -958,6 +1184,7 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/(inventory/items|pos/products|pos/sales)(/|$)",
+  "(admin|manager)/pos/(catalog|tenant-units/:tenantId|ledger|ledger/:tenantId)$",
   "admin/supplier-accounts(/:supplierId)?$",
   "admin/supplier-accounts/(:supplierId/(bills|payouts)|bills/:billId/cancel)$",
 ].join("|")})`);
@@ -981,6 +1208,33 @@ const oneProduct = (): ReadAsk[] => [
   { why: "another Company's manager", actor: D_MANAGER, params: { productId: PRODUCT.water }, mounts: ["manager"] },
   { ...WRONG_ROLE, params: { productId: PRODUCT.water } },
   { ...NOBODY, params: { productId: PRODUCT.water } },
+];
+/** The asks every shop read of one Tenant shares: h1 and h2 are of HODAN, b1 of BAKARA. */
+const oneTenant = (): ReadAsk[] => [
+  { why: "a tenant who buys", params: { tenantId: TENANT.h1 } },
+  { why: "a tenant who paid off his account, one of his sales voided", params: { tenantId: TENANT.h2 } },
+  { why: "a tenant of the other Building, who has bought nothing", params: { tenantId: TENANT.b1 } },
+  { why: "the manager of the other Building", actor: OTHER_MANAGER, params: { tenantId: TENANT.h1 }, mounts: ["manager"] },
+  { why: "the manager of the other Building, his own tenant", actor: OTHER_MANAGER, params: { tenantId: TENANT.b1 }, mounts: ["manager"] },
+  { why: "another Company's tenant is not found", params: { tenantId: TENANT.foreign } },
+  { why: "an id nobody has", params: { tenantId: hexId(0x26ff) } },
+  { why: "bad input: an id that is not an id", params: { tenantId: "not-an-id" } },
+  { why: "bad input: an id that cannot be decoded", params: { tenantId: UNDECODABLE } },
+  { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { tenantId: UNDECODABLE } },
+  { why: "another Company's admin", actor: D_ADMIN, params: { tenantId: TENANT.h1 }, mounts: ["admin"] },
+  { why: "another Company's manager", actor: D_MANAGER, params: { tenantId: TENANT.h1 }, mounts: ["manager"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, params: { tenantId: TENANT.h1 }, mounts: ["admin"] },
+  { ...WRONG_ROLE, params: { tenantId: TENANT.h1 } },
+  { ...NOBODY, params: { tenantId: TENANT.h1 } },
+];
+/** Who else asks a list of the shop. */
+const listAskers = (what: string): ReadAsk[] => [
+  { why: `the manager of the other Building: ${what}`, actor: OTHER_MANAGER, mounts: ["manager"] },
+  { why: "another Company's admin sees its own only", actor: D_ADMIN, mounts: ["admin"] },
+  { why: "another Company's manager sees its own only", actor: D_MANAGER, mounts: ["manager"] },
+  { why: "a manager is refused the admin mount", actor: MANAGER, mounts: ["admin"] },
+  WRONG_ROLE,
+  NOBODY,
 ];
 const reads: ReadRouteCase[] = [
   { route: "GET /inventory/items/low-stock", asks: [{ why: "the items at or under their minimum" }, WRONG_ROLE, NOBODY] },
@@ -1053,6 +1307,78 @@ const reads: ReadRouteCase[] = [
   { route: "GET /pos/products/:productId/batches", asks: oneProduct() },
   { route: "GET /pos/products/:productId/history", asks: oneProduct() },
   { route: "GET /pos/products/:productId", asks: oneProduct() },
+  // The till, its sales and the Shop Accounts.
+  {
+    route: "GET /pos/catalog",
+    asks: [
+      { why: "every category with something to sell" },
+      { why: "searched by name", query: "search=WATER" },
+      { why: "searched by a name nothing has", query: "search=nothing" },
+      { why: "of one category", query: `categoryId=${SHOP_CATEGORY.own}` },
+      { why: "bad input: another Company's category", query: `categoryId=${SHOP_CATEGORY.foreign}` },
+      ...listAskers("the Company's stock is the same"),
+    ],
+  },
+  { route: "GET /pos/tenant-units/:tenantId", asks: oneTenant() },
+  {
+    route: "GET /pos/sales",
+    asks: [
+      { why: "the first page" },
+      { why: "searched by an item's name", query: "search=WATER" },
+      { why: "searched by a tenant's name", query: "search=tenant%20of%20h2" },
+      { why: "of one tenant", query: `tenantId=${TENANT.h1}` },
+      { why: "of one Unit", query: `unitId=${UNIT.h2}` },
+      { why: "of a Unit of the other Building, where nothing was sold", query: `unitId=${UNIT.b1}` },
+      { why: "the voided ones", query: "status=VOIDED" },
+      { why: "the ones not voided", query: "status=COMPLETED" },
+      { why: "on the Shop Account", query: "paymentStatus=CUSTOMER_ACCOUNT" },
+      { why: "of one category", query: `categoryId=${SHOP_CATEGORY.own}` },
+      { why: "of one day", query: "dateFrom=2026-12-05&dateTo=2026-12-05" },
+      { why: "sorted by total, least first", query: "status=COMPLETED&sortBy=grandTotal&sortOrder=asc" },
+      { why: "one a page, the second page", query: "skip=1&take=1" },
+      { why: "bad input: a status and a payment status that are none", query: "status=nonsense&paymentStatus=nonsense" },
+      { why: "bad input: a date that is not a date", query: "dateFrom=nonsense" },
+      { why: "bad input: a page size that is not a number", query: "take=abc" },
+      ...listAskers("no sale was made there"),
+    ],
+  },
+  {
+    route: "GET /pos/sales/:saleId",
+    asks: [
+      { why: "a sale paid in full", params: madeId("saleId", "salePaid") },
+      { why: "a sale on the Shop Account", params: madeId("saleId", "saleCredit") },
+      { why: "a voided sale", params: madeId("saleId", "saleVoided") },
+      { why: "the manager of the other Building", actor: OTHER_MANAGER, params: madeId("saleId", "salePaid"), mounts: ["manager"] },
+      { why: "another Company's sale is not found", params: madeId("saleId", "saleForeign") },
+      { why: "an id nobody has", params: { saleId: hexId(0x66ff) } },
+      { why: "bad input: an id that is not an id", params: { saleId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { saleId: UNDECODABLE } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { saleId: UNDECODABLE } },
+      { why: "another Company's admin", actor: D_ADMIN, params: madeId("saleId", "salePaid"), mounts: ["admin"] },
+      { why: "another Company's manager", actor: D_MANAGER, params: madeId("saleId", "salePaid"), mounts: ["manager"] },
+      { why: "a manager is refused the admin mount", actor: MANAGER, params: madeId("saleId", "salePaid"), mounts: ["admin"] },
+      { ...WRONG_ROLE, params: madeId("saleId", "salePaid") },
+      { ...NOBODY, params: madeId("saleId", "salePaid") },
+    ],
+  },
+  {
+    route: "GET /pos/ledger",
+    asks: [
+      { why: "every tenant who has bought" },
+      { why: "searched by name", query: "search=OF%20H2" },
+      { why: "the ones who owe", query: "hasBalance=true" },
+      { why: "bad input: hasBalance that is neither", query: "hasBalance=yes" },
+      ...listAskers("none of his tenants has bought"),
+    ],
+  },
+  {
+    route: "GET /pos/ledger/:tenantId",
+    asks: [
+      ...oneTenant(),
+      { why: "the manager of the other Building, a trailing slash", actor: OTHER_MANAGER, params: { tenantId: TENANT.h1 }, path: "/pos/ledger/:tenantId/", mounts: ["manager"] },
+      { why: "the manager of the other Building, in upper case", actor: OTHER_MANAGER, params: { tenantId: TENANT.h1 }, path: "/POS/LEDGER/:tenantId", mounts: ["manager"] },
+    ],
+  },
   // Supplier accounts, on the admin mount only.
   {
     route: "GET /supplier-accounts",

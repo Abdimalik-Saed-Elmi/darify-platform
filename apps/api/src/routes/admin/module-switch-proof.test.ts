@@ -7,12 +7,13 @@ import express from "express";
  * Brief 9 E, the proof (section SW): a Company whose Current Use of assoc (or sales) is NONE reaches no
  * association (or sales) data by any route of the admin API.
  *
- * It drives the REAL admin router (src/routes/admin/index.ts), with the real authorize, writable-Company
- * and module gates; only `authenticate` is replaced by a stub that sets req.user from a header, and the
+ * It drives the routes as the REAL binders bind them (src/routes/nest/binders), behind the admin mount's guards, with the real
+ * authorize, writable-Company and module gates; only `authenticate` is replaced by a stub that sets req.user from a header, and the
  * in-memory client stands in for prisma. Every client access is recorded, so "reaches no data" is
  * measured: a refused request touches no assoc or sales model at all.
  *
- * The routes are not a hand-kept list: they are read from the router itself (test-support/express-routes).
+ * The routes are not a hand-kept list: they are read from the binders, and from the gateway's last step for any it
+ * answers under /api/v1/admin (test-support/express-routes).
  * Lives under src/routes/** (the composition root), the one place that may import every area.
  */
 
@@ -54,12 +55,13 @@ vi.mock("@/middlewares/auth", async (importActual) => {
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
+import { boundRouter } from "@/test-support/bound-chain";
+import { fillPath, listRoutes, listRoutesUnder, type ListedRoute } from "@/test-support/express-routes";
 import { AREA_REGISTER } from "@/architecture/area-register";
 import { readSourceFiles } from "@/architecture/load-repo";
 import { RecordNotInScope, requireInScope, accessRefusalBody } from "@/platform/access/access-refusal";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
-import { RequestMethod } from "@nestjs/common";
+import { RequestMethod, type DynamicModule } from "@nestjs/common";
 
 // The books read the modules through their ports (P2-1); plug them in as src/index.ts does: the Ledger Account
 // history names Suppliers and Tenants through them (slice 7a).
@@ -84,40 +86,95 @@ const MODELS = {
 let base = "";
 let server: http.Server;
 let allRoutes: ListedRoute[] = [];
+let onExpress: ListedRoute[] = [];
 let switchedRouters: { module: "assoc" | "sales"; file: string; router: unknown }[] = [];
 let handoverRouter: unknown;
 let historyRouter: unknown;
 let moduleAccessRouter: unknown;
 
+/**
+ * ADR-060: the routes of Real Estate that NestJS serves, as a router: each route the real binder binds, behind the guards that
+ * binder puts in front of it, then its controller's method with the handlers its module gives it. So what this file proves of
+ * the switch is still proved of the routes that serve sales, and a route the binder adds is proved with them.
+ */
+async function salesAsBound(): Promise<express.Router> {
+  const { salesBinder } = await import("@/routes/nest/binders/sales");
+  type Method = "get" | "post" | "patch";
+  const nameOf = (r: { path: string; method: number }) => `${RequestMethod[r.method].toLowerCase()} /${r.path.replace(/^api\/v1\/admin\//, "")}`;
+  const handlers: Record<string, express.RequestHandler> = {};
+  for (const module of salesBinder.modules() as DynamicModule[]) {
+    const [provider] = module.providers as { useValue: unknown }[];
+    for (const Controller of module.controllers as (new (handlers: unknown) => Record<string, express.RequestHandler>)[]) {
+      const controller = new Controller(provider.useValue);
+      for (const name of Object.getOwnPropertyNames(Controller.prototype).filter((n) => n !== "constructor")) {
+        const path = Reflect.getMetadata("path", Controller.prototype[name]) as string;
+        handlers[nameOf({ path, method: Reflect.getMetadata("method", Controller.prototype[name]) as number })] = (req, res, next) => controller[name](req, res, next);
+      }
+    }
+  }
+  const router = express.Router();
+  salesBinder.bind({
+    adminChain: [],
+    legacyChain: (guards: express.RequestHandler[]) => guards,
+    gateway: { use: () => undefined },
+    consumer: {
+      apply: (guards: express.RequestHandler[]) => ({
+        forRoutes: (...routes: { path: string; method: number }[]) => {
+          for (const r of routes) {
+            const [method, path] = nameOf(r).split(" ") as [Method, string];
+            router[method](path, ...guards, handlers[nameOf(r)]);
+            delete handlers[nameOf(r)];
+          }
+        },
+      }),
+    },
+  } as never);
+  // A route a controller serves and the binder leaves out would have no switch in front of it.
+  if (Object.keys(handlers).length > 0) throw new Error(`binders/sales.ts binds no guards for ${Object.keys(handlers).join(", ")}`);
+  return router;
+}
+
 beforeAll(async () => {
-  const { default: adminRoutes } = await import("@/routes/admin");
+  // ADR-060: the Express admin router is gone. What it still held, the admin mount's guards, is this router's, in the product's
+  // order (src/routes/nest/ported-routes.ts, adminChain); the routes below are mounted behind them.
+  const { authenticate: authn, authorize: authz } = await import("@/middlewares/auth");
+  const { requireWritableCompany: writable } = await import("@/middlewares/company-access");
+  const { UserRole } = await import("@prisma/client");
+  const guards = [authn, writable, authz(UserRole.ADMIN)];
+  const adminRoutes = express.Router();
+  adminRoutes.use(...guards);
+  // ADR-060: the association routes are NestJS's (src/routes/nest/binders/associations.ts); their four Express routers are gone.
+  // They are mounted here as the binder binds them: behind the admin mount's guards, then the guards the REAL binder puts in
+  // front of each, then the NestJS controllers built as their modules build them.
+  const { associationsBinder } = await import("@/routes/nest/binders/associations");
+  const { associationsHandlers } = await import("@/business/assoc/associations/associations.module");
+  const { AssociationsController } = await import("@/business/assoc/associations/presentation/associations.controller");
+  const { leviesHandlers } = await import("@/business/assoc/levies/levies.module");
+  const { LeviesController } = await import("@/business/assoc/levies/presentation/levies.controller");
+  const associationsAsBound = boundRouter(associationsBinder, [new AssociationsController(associationsHandlers), new LeviesController(leviesHandlers)], "api/v1/admin");
+  adminRoutes.use(associationsAsBound);
   const imp = async (file: string) => (await import(/* @vite-ignore */ file)).default as unknown;
   switchedRouters = [
-    { module: "assoc", file: "src/routes/admin/association/Association.Routes.ts", router: await imp("@/routes/admin/association/Association.Routes") },
-    { module: "assoc", file: "src/routes/admin/association/AssociationStatement.Routes.ts", router: await imp("@/routes/admin/association/AssociationStatement.Routes") },
-    { module: "assoc", file: "src/routes/admin/assoc/Levy.Routes.ts", router: await imp("@/routes/admin/assoc/Levy.Routes") },
-    { module: "assoc", file: "src/routes/admin/assoc/LevyPayment.Routes.ts", router: await imp("@/routes/admin/assoc/LevyPayment.Routes") },
-    { module: "sales", file: "src/routes/admin/sales/Sales.Routes.ts", router: await imp("@/routes/admin/sales/Sales.Routes") },
-    { module: "sales", file: "src/routes/admin/sales/Deal.Routes.ts", router: await imp("@/routes/admin/sales/Deal.Routes") },
-    { module: "sales", file: "src/routes/admin/sales/Title.Routes.ts", router: await imp("@/routes/admin/sales/Title.Routes") },
+    { module: "assoc", file: "src/routes/nest/binders/associations.ts", router: associationsAsBound },
+    { module: "sales", file: "src/routes/nest/binders/sales.ts", router: await salesAsBound() },
   ];
-  const handover = await import("@/routes/admin/unit/UnitHandover.Routes");
+  const handover = await import("@/routes/unit-handover-ports");
   // #207 (P3 M05): POST /units/:unitId/handover is NestJS's (src/routes/nest/binders/ownership.ts). Its Express router is
   // gone; the handover is mounted here as the binder chains it - behind the admin mount's guards, the SAME Module switch
-  // (UnitHandover.Routes.ts unitHandoverSwitch), then the NestJS controller built as its module builds it - so what this file proves of the
+  // (src/routes/unit-handover-ports.ts, unitHandoverSwitch), then the NestJS controller built as its module builds it - so what this file proves of the
   // switch is still proved of the route that serves it.
   const { ownershipWriteHandlers } = await import("@/business/core/ownership-writes/ownership-writes.module");
   const { OwnershipWritesController } = await import("@/business/core/ownership-writes/presentation/ownership-writes.controller");
   const nestHandover = new OwnershipWritesController(ownershipWriteHandlers(handover.UNIT_HANDOVER_PORTS));
   const handoverAsBound = express.Router({ mergeParams: true });
   handoverAsBound.post("/", handover.unitHandoverSwitch(), (req, res) => nestHandover.handover(req as never, res as never));
-  (adminRoutes as unknown as express.Router).use("/units/:unitId/handover", handoverAsBound);
+  adminRoutes.use("/units/:unitId/handover", handoverAsBound);
   handoverRouter = handoverAsBound;
   // ADR-060: so is GET /units/:unitId/history, behind the admin mount's guards alone, with no switch
   // (src/routes/nest/binders/property.ts).
   const historyAsBound = express.Router({ mergeParams: true });
   historyAsBound.get("/", (req, res) => nestHandover.history(req as never, res as never));
-  (adminRoutes as unknown as express.Router).use("/units/:unitId/history", historyAsBound);
+  adminRoutes.use("/units/:unitId/history", historyAsBound);
   historyRouter = historyAsBound;
   // ADR-060: so are both routes of /module-access, behind the admin mount's guards alone (src/routes/nest/binders/module-access.ts).
   const { moduleAccessHandlers } = await import("@/platform/entitlements/module-access.module");
@@ -126,22 +183,22 @@ beforeAll(async () => {
   const moduleAccessAsBound = express.Router();
   moduleAccessAsBound.get("/", (req, res) => void nestModuleAccess.get(req, res));
   moduleAccessAsBound.put("/users/:userId/:capability", (req, res) => void nestModuleAccess.setForUser(req, res));
-  (adminRoutes as unknown as express.Router).use("/module-access", moduleAccessAsBound);
+  adminRoutes.use("/module-access", moduleAccessAsBound);
   moduleAccessRouter = moduleAccessAsBound;
 
-  allRoutes = listRoutes(adminRoutes as never);
+  const boundSales = switchedRouters.find((s) => s.file.endsWith("binders/sales.ts"))!.router;
+  // What the gateway's last step answers under this mount: nothing, which the enumeration below holds.
+  const { createGatewayInput } = await import("@/routes/gateway-input");
+  onExpress = listRoutesUnder(createGatewayInput().lastStep, "/api/v1/admin");
+  allRoutes = [...onExpress, ...listRoutes(adminRoutes as never), ...listRoutes(boundSales as never)];
   const app = express();
   app.use(express.json());
   // #205: the Cash & Bank reads are NestJS's (src/business/books/cash-and-bank); the composition root serves them ahead of
   // the legacy router behind the admin mount's guards. Mounted here the same way - the same three guards, then the
   // controller as its module builds it - so "the surfaces teams forget" still reach the account by id and the list.
-  const { authenticate: authn, authorize: authz } = await import("@/middlewares/auth");
-  const { requireWritableCompany: writable } = await import("@/middlewares/company-access");
-  const { UserRole } = await import("@prisma/client");
   const { CashAndBankController } = await import("@/business/books/cash-and-bank/presentation/cash-and-bank.controller");
   const { ServiceCashAndBankBooks } = await import("@/business/books/cash-and-bank/infrastructure/service.cash-and-bank-books");
   const cashAndBank = new CashAndBankController(new ServiceCashAndBankBooks());
-  const guards = [authn, writable, authz(UserRole.ADMIN)];
   app.get("/api/v1/admin/financial/accounts", ...guards, (req, res) => void cashAndBank.listAccounts(req, res));
   app.get("/api/v1/admin/financial/accounts/:accountId", ...guards, (req, res) => void cashAndBank.getAccountById(req, res));
   // ADR-060: so are the reads of the books (src/business/books/accounting), behind the admin mount's guards alone
@@ -168,6 +225,8 @@ beforeAll(async () => {
   const messages = new MessagingController(messagingHandlers);
   app.get("/api/v1/admin/messages", ...guards, (req, res) => void messages.listOutboundMessages(req, res));
   app.get("/api/v1/admin/sms/messages", ...guards, (req, res) => void messages.listSmsMessages(req, res));
+  // ADR-060: and Real Estate, behind the same guards.
+  app.use("/api/v1/admin", ...guards, boundSales as express.Router);
   app.use("/api/v1/admin", adminRoutes);
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: String(err) }));
   server = app.listen(0);
@@ -277,14 +336,6 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // src/services/books/association-accounts.ts is called BY assoc (it imports none); src/business/core/unit-handover.ts
     // imports only a sales TYPE; everything else is a route file gated below.
     expect([...importers].sort()).toEqual([
-      "src/routes/admin/assoc/Levy.Routes.ts",
-      "src/routes/admin/assoc/LevyPayment.Routes.ts",
-      "src/routes/admin/association/Association.Routes.ts",
-      "src/routes/admin/association/AssociationStatement.Routes.ts",
-      "src/routes/admin/sales/Deal.Routes.ts",
-      "src/routes/admin/sales/Sales.Routes.ts",
-      "src/routes/admin/sales/Title.Routes.ts",
-      "src/routes/admin/unit/UnitHandover.Routes.ts",
       // The composition root of the ports registers Association Management's and Sales' answers to "what still names
       // this Company?" (src/platform/ports/company-records.ts). A count serves no route and no Module's records:
       // it is asked by the platform's Company delete, which refuses while any remain, whether the Module is on or off.
@@ -295,9 +346,14 @@ describe("the enumeration: every route, report and export that touches an assoc 
       // them: the doors, and #194's sales title chain (asserted by src/gateway/sales-title-handover.test.ts).
       // ADR-060: the building page's "Businesses" read is handed the assoc and sales period readers there (it was
       // BuildingBusinesses.Routes.ts); the read answers a business at use none with no periods and never calls its reader.
+      // ADR-060: and the association routes' own, each behind the switch (the route table below reads it off the real binder).
+      "src/routes/nest/binders/associations.ts",
       "src/routes/nest/binders/building-businesses.ts",
       "src/routes/nest/binders/business-doors.ts",
       "src/routes/nest/binders/sales-title.ts",
+      // ADR-060: the listings, the deals and the holds, each behind the switch (listed and asked below, as the binder binds them).
+      "src/routes/nest/binders/sales.ts",
+      "src/routes/unit-handover-ports.ts",
     ]);
   });
 
@@ -311,13 +367,23 @@ describe("the enumeration: every route, report and export that touches an assoc 
     expect(hits).toEqual([]);
   });
 
+  const timesAsked = (path: string) => {
+    if (path.startsWith("/assoc/")) return 1; // the budgets, runs, levies, exclusions and notices
+    if (/^\/associations\/:associationId\/(owners\/|statement$|reconciliations(\/|$))/.test(path)) return 1;
+    return /^\/associations\/:associationId\/(levy-payments|arrears)(\/|$)/.test(path) ? 3 : 2;
+  };
+
   it("lists every assoc and sales route from the real router, each behind its own Module's gate (54 routes)", () => {
     const listed = switchedRoutes();
     const table = listed.map((r) => `${ownerOf(r)!.module} ${r.method} ${r.path}`);
     console.info(`[module-switch proof] switched routes (${table.length}):\n  ${table.join("\n  ")}`);
     for (const r of listed) {
       const gates = r.chain.flatMap((fn) => ((fn as { moduleGate?: unknown }).moduleGate ? [(fn as { moduleGate: unknown }).moduleGate] : []));
-      expect(gates, `${r.method} ${r.path}`).toEqual([[ownerOf(r)!.module]]);
+      const module = ownerOf(r)!.module;
+      // /sales/deals and /sales/title ask it twice: the switch of /sales, then their own (src/routes/nest/binders/sales.ts).
+      if (module === "sales") expect(gates, `${r.method} ${r.path}`).toEqual(/^\/sales\/(deals|title)(\/|$)/.test(r.path) ? [[module], [module]] : [[module]]);
+      // An association route asks the switch as often as its Express mounts did: one time for each router it passed.
+      else expect(gates, `${r.method} ${r.path}`).toEqual(Array.from({ length: timesAsked(r.path) }, () => ["assoc"]));
     }
     // Every route each switched file defines is mounted (nothing in those files is unreachable or unlisted).
     for (const s of switchedRouters) expect(listed.filter((r) => ownerOf(r) === s).length, s.file).toBe(listRoutes(s.router as never).length);
@@ -330,6 +396,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // #194 (P2-15) moved 11 to NestJS, each behind the same switch in ported-routes.ts: sales' inventory periods read, attach and
     // detach (Sales.Routes.ts), and the title rules, a Unit's chain (read and create), a chain (read and PATCH), its owners,
     // evidence and completeness (Title.Routes.ts).
+    // ADR-060 moved the other 24 of sales to NestJS. They are counted here still: listed from the binder that serves them.
     expect(listed.length).toBe(54) /* 65 until #194; 73 until #110; 72 until 18 November 2026, when item C added POST /admin/associations/quota-preview. Checked before the number moved: Association.Routes.ts line 25 is router.use(requireModule("assoc")) and the route is declared after it, so it is behind the gate like every other one counted here. */;
   });
 
@@ -347,13 +414,14 @@ describe("the enumeration: every route, report and export that touches an assoc 
    * gate added to the real one; and pm's write gate lets every GET pass, so no request can show it either. This runs
    * the real binder and reads the guards it puts in front of each route it binds, in both directions.
    */
-  it("the routes #319 moved: the real binder gates pm's on the admin mount, and never history, buildings, ownerships or the owner login", async () => {
+  it("the routes #319 moved: the real binder gates pm's on both mounts, and never history, buildings, ownerships or the owner login", async () => {
     const { propertyBinder } = await import("@/routes/nest/binders/property");
     type Guards = readonly { moduleGate?: unknown; pmWriteGate?: string }[];
     const mountGuards: Guards = [];
     const bound: Record<string, string[]> = {};
     propertyBinder.bind({
       adminChain: mountGuards,
+      managerChain: mountGuards,
       chains: { admin: mountGuards, manager: mountGuards },
       legacyChain: (guards: Guards) => guards,
       gateway: { use: () => undefined },
@@ -381,13 +449,23 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "GET /admin/units/:unitId/ownerships",
       "POST /admin/persons/:personId/owner-login",
     ]);
-    // Each gated route carries one gate, made for the mount it is under. The manager mount has none, as on Express.
+    expect(ungated.filter((r) => r.includes(" /manager/")).sort()).toEqual([
+      "GET /manager/buildings",
+      "GET /manager/buildings/:buildingId",
+      "GET /manager/buildings/:buildingId/businesses",
+      "GET /manager/buildings/:buildingId/location",
+      "GET /manager/buildings/:buildingId/report",
+      "GET /manager/units/:unitId/ownerships",
+    ]);
+    // Each gated route carries one gate, made for the mount it is under, on the admin mount and the manager's.
     for (const [route, gates] of Object.entries(bound).filter(([, g]) => g.length > 0)) {
       expect(gates, route).toHaveLength(1);
-      expect(route.split(" ")[1].startsWith(`/admin${gates[0]}`), `${route} behind ${gates[0]}`).toBe(true);
+      expect(["/admin", "/manager"].some((mount) => route.split(" ")[1].startsWith(`${mount}${gates[0]}`)), `${route} behind ${gates[0]}`).toBe(true);
     }
-    expect(Object.keys(bound).filter((r) => r.includes(" /manager/") && bound[r].length > 0)).toEqual([]);
-    expect(Object.keys(bound)).toHaveLength(38);
+    // A manager's route has the gate of the administrator's.
+    for (const route of Object.keys(bound).filter((r) => r.includes(" /manager/"))) expect(bound[route], route).toEqual(bound[route.replace(" /manager/", " /admin/")]);
+    // 39 since 25 December 2026: GET /manager/buildings/:buildingId/businesses joined the 38 of #319.
+    expect(Object.keys(bound)).toHaveLength(39);
   });
 
   /*
@@ -421,6 +499,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // outside assoc, sales and the handover carries a gate at all; one that comes back fails here, gated or not. The gate
     // in front of the moved routes is checked on the binders above and by the save-route groups on a real PostgreSQL.
     expect(gated.map((r) => `${r.method} ${r.path}`)).toEqual([]);
+    expect(onExpress.map((r) => `${r.method} ${r.path}`)).toEqual([]);
     // The Company admin's layer-2 API is ungated by design: it must work while a Module is off, to see why.
     expect(allRoutes.filter((r) => r.routers.includes(moduleAccessRouter as never)).map((r) => `${r.method} ${r.path}`)).toEqual(["GET /module-access", "PUT /module-access/users/:userId/:capability"]);
   });

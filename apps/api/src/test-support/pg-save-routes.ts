@@ -12,7 +12,7 @@
  *            audit entries; the route's own checks on the rows; and the money rules of `ledgerFaults`;
  *   ALSO     what takes more than one request (paid and cancelled, the same request twice): `also`.
  *
- * What a request meets is what it meets in production: the NestJS gateway in front of the whole Express app, the
+ * What a request meets is what it meets in production: the NestJS gateway as src/index.ts builds it, the
  * mount's own chain (sign-in, role, manager scope, module gate), the process's real client (src/lib/prisma.ts with
  * SUKAAN_DB=postgres) and every table, index, CHECK and FOREIGN KEY of migrations-postgres.
  *
@@ -36,7 +36,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listRoutes } from "./express-routes";
 import { listen, send } from "./gateway-arms";
 import { dropScratchSchema, insertRow, makeScratchSchema, PG_URL, sqlStatements, type Raw } from "./pg-race";
-import { askProblems, loadRecording, readCoverageProblems, readKey, realNow, recordable, RECORDING_READS, saveRecording, type ReadRouteCase, type ReadRoutes, type Recorded } from "./pg-read-routes";
+import { askProblems, loadRecording, readCoverageProblems, readKey, realNow, recordable, RECORDING_READS, saveRecording, withListsInTextOrder, type ReadRouteCase, type ReadRoutes, type Recorded } from "./pg-read-routes";
 
 const API = path.resolve(__dirname, "..", "..");
 /** How long a snapshot waits for the app to end what it began, and a case for the rows it names. */
@@ -58,20 +58,22 @@ export const said = (a: Answer): string => (a.body === null ? a.text : typeof a.
 
 // ------------------------------------------------------------------ the gate
 
-type Inventory = { writesExcluded: string[]; nestServed: Array<{ route: string }> };
+type Inventory = { nestServed: Array<{ route: string }> };
 const inventory = (): Inventory => JSON.parse(fs.readFileSync(path.join(API, "scripts/m2/route-inventory.json"), "utf8"));
 
+const isSaveRoute = (route: string) => !route.startsWith("GET ");
+
 /**
- * Why the group is not covered; empty when it is. `group` picks the group's routes out of the inventory's save routes
- * still on Express, so a route added there is a problem until it is tested or named. A route that has moved to NestJS
- * may stay tested. A group may be wholly on NestJS: its pattern is a problem only when it matches neither a save route on
- * Express nor one NestJS serves.
+ * Why the group is not covered; empty when it is. `group` picks the group's routes out of the save routes NestJS serves
+ * (every route of the inventory's `nestServed` but a GET), so a route added there is a problem until it is tested or named.
+ * A pattern that matches none is a problem too.
  */
 export function coverageProblems(group: RegExp, tested: string[], named: Record<string, string>, inv: Inventory = inventory()): string[] {
-  const routes = inv.writesExcluded.filter((r) => group.test(r));
-  const known = new Set([...inv.writesExcluded, ...inv.nestServed.map((r) => r.route)]);
+  const served = inv.nestServed.map((r) => r.route);
+  const routes = served.filter((r) => isSaveRoute(r) && group.test(r));
+  const known = new Set(served);
   const problems: string[] = [];
-  if (!routes.length && !inv.nestServed.some((r) => !r.route.startsWith("GET ") && group.test(r.route))) problems.push(`no save route of the inventory matches ${group}`);
+  if (!routes.length) problems.push(`no save route of the inventory matches ${group}`);
   for (const r of routes) if (!tested.includes(r) && !(r in named)) problems.push(`${r} is neither tested nor named`);
   for (const r of tested) {
     if (r in named) problems.push(`${r} is both tested and named`);
@@ -247,7 +249,7 @@ export class Upload {
   }
 }
 
-type Started = SaveRouteApp & { restore(): Promise<void>; expressWrites(): string[]; close(): Promise<void> };
+type Started = SaveRouteApp & { restore(): Promise<void>; lastStepWrites(): string[]; gatewayWrites(): string[]; close(): Promise<void> };
 
 async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): Promise<Started> {
   const schema = `save_${name}_${process.pid}`;
@@ -364,8 +366,8 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
     (prisma as unknown as { _middlewares: { use(m: (call: Call, next: (call: Call) => Promise<unknown>) => Promise<unknown>): void } })._middlewares.use((call, next) => track(`${call.model ?? ""}.${call.action}`, next(call)));
     undo.push(() => prisma.$disconnect());
     (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-    const express = (await import("@/legacy-express-app")).createLegacyExpressApp().app;
-    const gateway: INestApplication = await (await import("@/gateway/create-gateway")).createGateway(express as never, { logger: false });
+    const input = (await import("@/routes/gateway-input")).createGatewayInput();
+    const gateway: INestApplication = await (await import("@/gateway/create-gateway")).createGateway(input, { logger: false });
     undo.push(() => gateway.close());
     const served = await listen(gateway.getHttpAdapter().getInstance());
     undo.push(() => shut(served.server));
@@ -421,7 +423,11 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
     return {
       ...app,
       close,
-      expressWrites: () => listRoutes((express as unknown as { _router: never })._router).filter((r) => r.method.toUpperCase() !== "GET").map((r) => `${r.method.toUpperCase()} ${r.path}`),
+      gatewayWrites: () => {
+        const { stack } = (gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router;
+        return [...new Set(stack.flatMap(({ route }) => (route ? Object.keys(route.methods).map((m) => `${m.toUpperCase()} ${route.path}`) : [])))].filter(isSaveRoute);
+      },
+      lastStepWrites: () => listRoutes((input.lastStep as unknown as { _router: never })._router).filter((r) => r.method.toUpperCase() !== "GET").map((r) => `${r.method.toUpperCase()} ${r.path}`),
       async restore() {
         stored.length = 0;
         fake.reset();
@@ -514,7 +520,7 @@ export type SaveRouteGroup = {
   mounts: Partial<Record<Mount, { actor: Actor | null; strangers: Array<{ who: string; actor: Actor | null; status: number; error: string }> }>>;
   seed(app: SaveRouteApp): Promise<void>;
   cases: SaveRouteCase[];
-  /** What takes more than one request. Each starts from the seeded rows, and must leave no money rule broken. */
+  /** What takes more than one request. Each starts from the seeded rows. In proveSaveRoutes it must leave no money rule broken; proveReadRoutes does not check that. */
   also?: Array<{ title: string; run(app: SaveRouteApp): Promise<void> }>;
   /** Full route -> why it is not tested. */
   named: Record<string, string>;
@@ -557,9 +563,12 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
     }, 180_000);
     afterAll(() => app?.close());
 
-    it("the inventory holds exactly the save routes of the group that Express serves", () => {
-      const ofGroup = (routes: string[]) => [...new Set(routes.filter((r) => g.group.test(r)))].sort();
-      expect(ofGroup(inventory().writesExcluded)).toEqual(ofGroup(app.expressWrites()));
+    it("the gateway serves exactly the save routes of the group that the inventory lists, and its last step serves none", () => {
+      const ofGroup = (routes: string[]) => routes.filter((r) => isSaveRoute(r) && g.group.test(r)).sort();
+      const listed = ofGroup(inventory().nestServed.map((r) => r.route));
+      expect(listed).not.toEqual([]);
+      expect(ofGroup(app.gatewayWrites())).toEqual(listed);
+      expect(app.lastStepWrites()).toEqual([]);
     });
 
     it("the rows the routes start from break no money rule", async () => expect(ledgerFaults(await app.rows())).toEqual([]));
@@ -662,8 +671,8 @@ function readTests(group: RegExp, senders: Senders, reads: ReadRoutes, app: () =
       const before = await app().rows();
       for (const ask of c.asks.filter((a) => !a.mounts || a.mounts.includes(mount))) {
         const who = "actor" in ask ? (ask.actor ?? null) : (senders[mount]?.actor ?? null);
-        const to = pathOf(c).replace(/:(\w+)/g, (m, p: string) => ask.params?.[p] ?? m);
-        const answer = recordable(await app().request(who, "GET", `/${mount}${to}${ask.query ? `?${ask.query}` : ""}`), since);
+        const to = (ask.path ?? pathOf(c)).replace(/:(\w+)/g, (m, p: string) => ask.params?.[p] ?? m);
+        const answer = withListsInTextOrder(recordable(await app().request(who, "GET", `/${mount}${to}${ask.query ? `?${ask.query}` : ""}`), since), c.unordered);
         const key = readKey(mount, c.route, ask.why);
         answers[key] = answer;
         if (!RECORDING_READS) expect(answer, key).toEqual(recorded[key] ?? "not recorded: record it on Express first (pg-read-routes.ts)");
@@ -678,9 +687,9 @@ function readTests(group: RegExp, senders: Senders, reads: ReadRoutes, app: () =
   });
 }
 
-export type ReadRouteGroup = Pick<SaveRouteGroup, "name" | "group" | "seed" | "reset"> & { mounts: Senders; reads: ReadRoutes };
+export type ReadRouteGroup = Pick<SaveRouteGroup, "name" | "group" | "seed" | "reset" | "also"> & { mounts: Senders; reads: ReadRoutes };
 
-/** A group that has reads only (reports, dashboards): the same app and schema as proveSaveRoutes, and the read tests alone. */
+/** A group that has reads only (reports, dashboards): the same app and schema as proveSaveRoutes, with the read tests and the group's `also` entries. */
 export function proveReadRoutes(g: ReadRouteGroup): void {
   describe.skipIf(!PG_URL)(`read routes on a real PostgreSQL: ${g.name}`, { timeout: 60_000 }, () => {
     let app: Started;
@@ -694,6 +703,12 @@ export function proveReadRoutes(g: ReadRouteGroup): void {
       await reset?.();
     }, 180_000);
     afterAll(() => app?.close());
+    for (const { title, run } of g.also ?? []) {
+      it(title, async () => {
+        await app.restore();
+        await run(app);
+      });
+    }
     readTests(g.group, g.mounts, g.reads, () => app);
   });
 }

@@ -8,6 +8,7 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import type { ReportScope } from "@/services/report/types";
 import { unitIdsOutsidePm } from "@/business/pm/pm-unit-scope";
 import { answerRequestFault } from "@/lib/request-fault";
+import { normalizeFileUrl } from "@/utils/tenant-identity-files";
 
 /**
  * Manager scope: company + one or more buildings from StaffAssignment.
@@ -316,13 +317,27 @@ function documentInBuildings(d: Prisma.DocumentGetPayload<{ select: typeof docum
   return (!d.buildingId || inside(d.buildingId)) && (!d.unitId || inside(d.unit?.buildingId)) && (!d.leaseId || inside(d.lease?.unit?.buildingId));
 }
 
-/** The files of the Company's live Documents tied to a Lease, a Unit or a Building outside these Buildings. */
-export async function fileUrlsOutsideBuildings(companyId: string, buildingIds: string[]): Promise<string[]> {
+/**
+ * Whether a file is not given to a manager of these Buildings as this Tenant's picture: it is the file of a live Document
+ * tied to a Lease, a Unit or a Building outside them, and not also of a Document he is given - one tied inside them, or one
+ * of this Tenant's own that is tied to none. For the Tenants named only.
+ */
+export async function pictureWithheldFrom(companyId: string, tenantIds: string[], buildingIds: string[]): Promise<(tenantId: string, url: string) => boolean> {
   const documents = await prisma.document.findMany({
-    where: { companyId, isDeleted: false, OR: [{ leaseId: { not: null } }, { unitId: { not: null } }, { buildingId: { not: null } }] },
-    select: { url: true, ...documentPlaceSelect },
+    where: { companyId, isDeleted: false, OR: [{ tenantId: { in: tenantIds } }, { leaseId: { not: null } }, { unitId: { not: null } }, { buildingId: { not: null } }] },
+    select: { url: true, tenantId: true, ...documentPlaceSelect },
   });
-  return documents.filter((d) => !documentInBuildings(d, buildingIds)).map((d) => d.url);
+  const [outside, inside, own] = [new Set<string>(), new Set<string>(), new Set<string>()];
+  for (const d of documents) {
+    const key = normalizeFileUrl(d.url);
+    if (!documentInBuildings(d, buildingIds)) outside.add(key);
+    else if (d.leaseId || d.unitId || d.buildingId) inside.add(key);
+    else own.add(`${d.tenantId} ${key}`);
+  }
+  return (tenantId, url) => {
+    const key = normalizeFileUrl(url);
+    return outside.has(key) && !inside.has(key) && !own.has(`${tenantId} ${key}`);
+  };
 }
 
 /**
@@ -334,8 +349,13 @@ export async function tenantDocumentIdsInBuildings(
   tenantIds: string[],
   buildingIds: string[],
 ): Promise<string[]> {
+  return documentIdsInBuildings({ companyId, tenantId: { in: tenantIds } }, buildingIds);
+}
+
+/** The ids of the live Documents of this `where` that a manager of these Buildings is given, by the same rule. */
+export async function documentIdsInBuildings(where: Prisma.DocumentWhereInput, buildingIds: string[]): Promise<string[]> {
   const documents = await prisma.document.findMany({
-    where: { companyId, tenantId: { in: tenantIds }, isDeleted: false },
+    where: { ...where, isDeleted: false },
     select: { id: true, ...documentPlaceSelect },
   });
   return documents.filter((d) => documentInBuildings(d, buildingIds)).map((d) => d.id);
@@ -550,7 +570,7 @@ export async function denyIfManagerTenantDenied(
  * SECURITY #26 (the owner's ruling of 6 December 2026): `denyIfManagerTenantDenied` as a ROUTE GUARD,
  * for handlers whose area may not import this module - the shop's POS handlers
  * (src/controller/admin/pos/**; "shop may not read pm", src/architecture/code-area-map.ts). Mounted on
- * the manager mount only (routes/manager/Manager.Routes.ts, a composition root), so an administrator
+ * the manager mount only (routes/nest/binders/till.ts, a composition root), so an administrator
  * never meets it. The placement is the in-handler one: a tenant that is not a live Tenant of the
  * Company is left to the handler, which answers its own 404 / 400 exactly as before; a tenant that is
  * one, but not in the manager's buildings, gets the siblings' 403.

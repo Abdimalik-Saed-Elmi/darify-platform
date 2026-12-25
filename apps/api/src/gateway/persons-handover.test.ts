@@ -11,11 +11,10 @@ import jwt from "jsonwebtoken";
  * The shape of facilities-rest-handover.test.ts (#104). The reference is a RECORDING (ADR-057):
  * `__recordings__/persons.json` was written by THIS file at the pinned ref - the last commit with these three
  * registrations on Express - from the legacy app served directly, after checking that the gateway's
- * fall-through answered the same bytes:
+ * fall-through answered the same bytes. The Express
+ * app is gone, so it is never taken again.
  *
- *   P2_RECORD_PERSONS=1 npx vitest run src/gateway/persons-handover.test.ts
- *
- * Without the variable the gateway's answer to every scenario must equal its recording: status, status
+ * The gateway's answer to every scenario must equal its recording: status, status
  * message, every raw header IN WIRE ORDER (only `Date` masked) and the body byte for byte - helmet, CORS on a
  * real request and a preflight, the shared rate limiter's headers and its 429, authenticate's 401s, the
  * writable-company 403 on a write and its pass-through on a read, the role 403s, the zod 400s, the rule 400 and
@@ -52,10 +51,9 @@ vi.mock("child_process", async (importActual) => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 
 const RECORDING = path.join(__dirname, "__recordings__", "persons.json");
-const RECORD = process.env.P2_RECORD_PERSONS === "1";
 
 const C = "665f0000000000000000c001";
 const C_OFF = "665f0000000000000000c002";
@@ -206,7 +204,7 @@ const SCENARIOS: Scenario[] = [
   { name: "preflight OPTIONS on /persons, allowed Origin", actor: null, method: "OPTIONS", path: A, headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "content-type,authorization" } },
   { name: "preflight OPTIONS on /persons/:personId, allowed Origin", actor: null, method: "OPTIONS", path: `${A}/${P_SAHRA}`, headers: { origin: ORIGIN, "access-control-request-method": "GET", "access-control-request-headers": "authorization" } },
   { name: "neighbour: PUT /persons/:personId answers the legacy 404 after the guards", actor: "admin", method: "PUT", path: `${A}/${P_SAHRA}`, json: { name: "x" } },
-  { name: "neighbour: PUT /persons/:personId without a token answers 401 (the mount's guards run first)", actor: null, method: "PUT", path: `${A}/${P_SAHRA}`, json: { name: "x" } },
+  { name: "neighbour: PUT /persons/:personId without a token", actor: null, method: "PUT", path: `${A}/${P_SAHRA}`, json: { name: "x" } },
   { name: "neighbour: DELETE /persons/:personId answers the legacy 404", actor: "admin", method: "DELETE", path: `${A}/${P_SAHRA}` },
   { name: "neighbour: POST /persons/:personId with a malformed escape: the path decoder's error", actor: "admin", method: "POST", path: `${A}/%E0%A4%A`, json: { name: "x" } },
   { name: "neighbour still on Express: POST /persons/:personId/owner-login", actor: "admin", method: "POST", path: `${A}/${P_NONE}/owner-login`, json: {} },
@@ -242,10 +240,9 @@ async function run(base: string, s: Scenario): Promise<{ answer: RawAnswer; rows
   return { answer, rows: await rowsOf() };
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Array<{ answer: RawAnswer; rows: unknown }> = [];
-const legacyAnswers: Array<{ answer: RawAnswer; rows: unknown }> = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-07T09:00:00.000Z") });
@@ -262,16 +259,13 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  served = await startGateway();
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw.
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
 }, 240_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -290,27 +284,27 @@ const personsAfter = (name: string) => (gatewayAnswers[at(name)].rows as { perso
 const auditsAfter = (name: string) => (gatewayAnswers[at(name)].rows as { auditLogs: Array<{ action: string; entityType: string; ipAddress?: string; metadata?: unknown }> }).auditLogs;
 
 describe("#106: POST /persons, GET /persons and GET /persons/:personId through the gateway answer their Express recording, byte for byte", () => {
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(comparable(gatewayAnswers[i].answer), SCENARIOS[i].name).toEqual(comparable(legacyAnswers[i].answer));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-    }
-    const recorded: Recorded[] = SCENARIOS.map((s, i) => {
-      const r = request(s);
-      return { name: s.name, request: { method: r.method, path: r.path }, answer: comparable(legacyAnswers[i].answer), rows: JSON.parse(JSON.stringify(legacyAnswers[i].rows)) };
-    });
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(
-      RECORDING,
-      JSON.stringify({ $comment: "Written by persons-handover.test.ts with P2_RECORD_PERSONS=1 at the pinned ref (the last commit with POST /persons, GET /persons and GET /persons/:personId on Express). Raw answers of the legacy app served directly; Date masked; bodies base64.", scenarios: recorded }, null, 2) + "\n",
-    );
-  });
+  /**
+   * ADR-060: no route serves this address, and the Express router whose guards refused it first is gone. Without a token it
+   * answers, byte for byte, what the same request was recorded to answer an administrator: the legacy 404. What the general limit
+   * has left (RateLimit-Remaining) counts every request, so that one header stays this scenario's own recorded one.
+   */
+  const UNKNOWN_WITHOUT_TOKEN = "neighbour: PUT /persons/:personId without a token";
+  const UNKNOWN_AS_ADMIN = "neighbour: PUT /persons/:personId answers the legacy 404 after the guards";
 
-  it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
+  it("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
+    const recordedAs = (name: string) => recording.scenarios.find((r) => r.name === name)!;
+    expect([recordedAs(UNKNOWN_WITHOUT_TOKEN).answer.status, recordedAs(UNKNOWN_AS_ADMIN).answer.status]).toEqual([401, 404]);
+    const unknownAnswer = (own: Recorded): Recorded["answer"] => {
+      const asAdmin = recordedAs(UNKNOWN_AS_ADMIN).answer;
+      const left = own.answer.headers.find(([k]) => k === "RateLimit-Remaining")!;
+      return { ...asAdmin, headers: asAdmin.headers.map((h) => (h[0] === "RateLimit-Remaining" ? left : h)) };
+    };
     for (let i = 0; i < SCENARIOS.length; i++) {
-      const rec = recording.scenarios[i];
+      const own = recording.scenarios[i];
+      const rec = own.name === UNKNOWN_WITHOUT_TOKEN ? { ...own, answer: unknownAnswer(own) } : own;
       const got = comparable(gatewayAnswers[i].answer);
       expect({ name: rec.name, status: got.status, headers: got.headers, body: Buffer.from(got.body, "base64").toString("utf8") }).toEqual({
         name: rec.name,
@@ -388,23 +382,18 @@ describe("#106: POST /persons, GET /persons and GET /persons/:personId through t
     expect(personsAfter("query string on POST is ignored").find((p) => p.name === "Query Person")).toMatchObject({ companyId: C });
     expect(status("preflight OPTIONS on /persons, allowed Origin")).toBe(204);
     expect(body("neighbour: PUT /persons/:personId answers the legacy 404 after the guards").error).toBe("Route not found");
-    expect(status("neighbour: PUT /persons/:personId without a token answers 401 (the mount's guards run first)")).toBe(401);
+    expect(status(UNKNOWN_WITHOUT_TOKEN)).toBe(404);
+    expect(body(UNKNOWN_WITHOUT_TOKEN)).toEqual(body(UNKNOWN_AS_ADMIN));
     expect(status("neighbour still on Express: GET /unit-types")).toBe(200);
   });
 });
 
 describe("#106: the routes left Express - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route; the gateway's router holds the Nest routes", () => {
-    for (const name of ["GET list 200, allowed Origin: helmet + CORS on the real request", "GET one 200, with a login", "POST 201 phone only, allowed Origin"]) {
-      expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
-      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
-    }
+  it("the gateway's router holds the Nest routes", () => {
     // Moved by #319 (ADR-060): the owner login is platform's and was left on Express here. Now Nest has it.
     const ownerLogin = "neighbour still on Express: POST /persons/:personId/owner-login";
     expect(gatewayAnswers[at(ownerLogin)].answer.status).toBe(400);
-    expect(legacyAnswers[at(ownerLogin)].answer.status).toBe(404);
-    expect(JSON.parse(legacyAnswers[at(ownerLogin)].answer.body.toString("utf8")).error).toBe("Route not found");
-    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+    const stack = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     expect(routes).toEqual(expect.arrayContaining(["get /api/v1/admin/persons", "post /api/v1/admin/persons", "get /api/v1/admin/persons/:personId", "post /api/v1/admin/persons/:personId/owner-login"]));
   });
@@ -417,16 +406,12 @@ describe("#106: the rate limiter counts Nest-routed and legacy requests in one w
     for (;;) {
       n++;
       fresh();
-      last = await send(arms.after, request({ name: "rate", actor: "admin", method: "GET", path: A }));
+      last = await send(served.base, request({ name: "rate", actor: "admin", method: "GET", path: A }));
       if (last.status === 429) break;
       expect(n).toBeLessThan(150);
     }
     const answer = comparable(last);
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; rateLimit?: { refusedAtRequest: number; answer: ReturnType<typeof comparable> } };
-    if (RECORD) {
-      recording.rateLimit = { refusedAtRequest: n, answer };
-      fs.writeFileSync(RECORDING, JSON.stringify(recording, null, 2) + "\n");
-    }
     expect({ refusedAtRequest: n, answer }).toEqual(recording.rateLimit);
     expect(last.body.toString("utf8")).toBe("Too many requests from this IP, please try again later.");
   }, 120_000);

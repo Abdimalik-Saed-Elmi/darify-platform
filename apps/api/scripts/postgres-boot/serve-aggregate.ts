@@ -45,8 +45,7 @@ import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } fro
 import { mountLane } from "./lane-mounts";
 import { measureServingTree, servingTreeLine, type ServingTree } from "./serving-tree";
 import { enumerateRouteTable, type RouteRegistration } from "../ab-comparator/route-table";
-import { registerHandover, type LegacyErrorHandler } from "@/gateway/handover";
-import { createLegacyGlobalErrorHandler } from "@/legacy-global-error-handler";
+import { createGlobalErrorHandler } from "@/gateway/error-handler";
 import { PortedRoutesModule } from "@/routes/nest/ported-routes";
 import { routeTableWithPorted } from "./ported-claims";
 
@@ -142,23 +141,35 @@ async function main() {
   app.use(servedFromLine);
 
   /*
-   * #134: THE ROUTES NESTJS SERVES, THROUGH THE PRODUCTION COMPOSITION ROOT. src/legacy-express-app.ts hands
-   * PortedRoutesModule to the gateway against the app it builds (src/gateway/handover.ts); this hands the
-   * SAME module against this harness's app, so a route that moved to NestJS is served here by the same
-   * controller, service and guard chain as in production - on both sides, as a read moves with its writes.
+   * #134: THE ROUTES NESTJS SERVES, THROUGH THE PRODUCTION COMPOSITION ROOT. src/routes/gateway-input.ts gives
+   * PortedRoutesModule to the gateway; this gives its own gateway the SAME module, so a route is served here
+   * by the same controller, service and guard chain as in production - on both sides.
    * Two inputs differ, each the substitution this harness already makes for the Express routers:
-   *   - `front` is this harness's front (the JSON body parser and the served-from line), not the legacy
-   *     app's (helmet, CORS, the rate limiter ...), which this harness has never mounted;
+   *   - `front` is this harness's front (the JSON body parser, the header authentication, an address for
+   *     each read and the served-from line), not the product's (helmet, CORS, the rate limiter ...),
+   *     which this harness has never mounted. The header authentication is in it because it stands before
+   *     every route of the Express app above: a read that asks nobody to sign in but says who is
+   *     (GET /auth/check) has the same req.user here;
    *   - `authenticate` is the header authentication above, not the JWT check.
    * Every other guard (requireWritableCompany, authorize / checkRole, requireManagerScope) is the module's
-   * own. #104 (the #135 review): an error a Nest route lets escape is answered by THE LEGACY GLOBAL ERROR
-   * HANDLER (src/legacy-global-error-handler.ts), the one production hands the gateway - not by Express's
-   * default HTML handler - now that reads have moved. Its CORS whitelist is empty: this harness mounts no CORS.
+   * own. #104 (the #135 review): an error a Nest route lets escape is answered by THE GLOBAL ERROR
+   * HANDLER (src/gateway/error-handler.ts), the one production gives the gateway - not by Express's
+   * default HTML handler. Its CORS whitelist is empty: this harness mounts no CORS.
    */
-  registerHandover(app, {
-    modules: [PortedRoutesModule.register({ front: [jsonBody, servedFromLine], authenticate: harnessAuthenticate })],
-    errorHandler: createLegacyGlobalErrorHandler([]) as unknown as LegacyErrorHandler,
-  });
+  /*
+   * A route's own limiter (sign-in, the profile, the reservation link) comes with it from the composition root, and counts by
+   * address. Every read here comes from this machine, so each is given an address of its own: how many reads a run makes, and
+   * how soon after the run before it, decides no answer. A write keeps its address: an audit row holds it.
+   */
+  let reads = 0;
+  const anAddressForEachRead = (req: Request, _res: Response, next: NextFunction) => {
+    if (req.method === "GET") {
+      reads = (reads + 1) % 0xffffff;
+      req.headers["x-forwarded-for"] = `10.${reads >> 16}.${(reads >> 8) & 255}.${reads & 255}`;
+    }
+    next();
+  };
+  const portedRoutes = PortedRoutesModule.register({ front: [jsonBody, harnessAuthenticate, anAddressForEachRead, servedFromLine], authenticate: harnessAuthenticate });
 
   // ---- the application's own routers, at the application's own paths -------------------------
   let portedClaims: readonly string[] = [];
@@ -209,13 +220,11 @@ async function main() {
   });
 
   /*
-   * P2-03: THE HARNESS SERVES THROUGH THE NESTJS GATEWAY, as src/index.ts does. Nest routes nothing, so
-   * every request - the compared routes and `/__harness/*` alike - falls through to this Express app
-   * unchanged. Before P2-03 this line was `app.listen(PORT, ...)`, i.e. http.createServer(app); the
-   * gateway's handler now stands where `app` stood, and the boot line below says which one is serving,
-   * read from the server itself rather than assumed.
+   * P2-03: THE HARNESS SERVES THROUGH THE NESTJS GATEWAY, as src/index.ts does. Its last step is this Express
+   * app: `/__harness/*`, the plant and whatever router a lane mounts. The boot line below says which handler
+   * is serving, read from the server itself rather than assumed.
    */
-  const gateway = await createGateway(app);
+  const gateway = await createGateway({ modules: [portedRoutes], lastStep: app, errorHandler: createGlobalErrorHandler([]) });
   const gatewayHandler = gateway.getHttpAdapter().getInstance();
   // #134: what NestJS registered, read from the gateway's own router - never from a list.
   // Distinct METHOD + path: Express 5's router holds some of Nest's registrations twice over.
@@ -234,7 +243,7 @@ async function main() {
   server.listen(PORT, () => {
     const requestListener = server.listeners("request")[0];
     log(
-      `GATEWAY: the request handler is ${requestListener === gatewayHandler ? "the NestJS gateway (legacy app as its fallback)" : requestListener === app ? "THE BARE EXPRESS APP" : "UNKNOWN"}; ` +
+      `GATEWAY: the request handler is ${requestListener === gatewayHandler ? "the NestJS gateway (this harness's Express app as its last step)" : requestListener === app ? "THE BARE EXPRESS APP" : "UNKNOWN"}; ` +
         `@nestjs/core ${require("@nestjs/core/package.json").version}`,
     );
     const table = routeTable;

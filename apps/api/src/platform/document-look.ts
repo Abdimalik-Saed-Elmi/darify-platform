@@ -109,3 +109,14 @@ export function documentFieldsSent(body: Record<string, unknown>): { ok: true; d
 export function publicDocumentSettings<T extends { pdfHeaderLogoUrl?: string | null }>(settings: T): T {
   return { ...settings, pdfHeaderLogoUrl: decodeStoredUrl(settings.pdfHeaderLogoUrl) };
 }
+
+/** The parts of a document's context that the Company may switch off on its documents, with their switches. */
+export type PrintedContext = { bankDetails: string | null; taxId: string | null; show: { bankDetails: boolean; taxId: boolean } };
+
+/**
+ * The context as a manager is given it: bank details and a tax number only where the Company prints them on its documents.
+ * The registration number has no switch: every document prints it, so he is given it.
+ */
+export function documentContextForManager<T extends PrintedContext>(context: T): T {
+  return { ...context, bankDetails: context.show.bankDetails ? context.bankDetails : null, taxId: context.show.taxId ? context.taxId : null };
+}

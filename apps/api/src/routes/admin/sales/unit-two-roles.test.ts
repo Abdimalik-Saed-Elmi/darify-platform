@@ -5,7 +5,7 @@ import type { Request, Response } from "express";
  * Brief 8 F, the hard part: ONE Unit, rented and for sale at once.
  *
  * Lives at the composition root (src/routes/**), the one place the code map lets pm and sales meet
- * (code-area-map.ts CODE_UNCHECKED_GLOBS; contracts §3). It drives the real wiring of Sales.Routes:
+ * (code-area-map.ts CODE_UNCHECKED_GLOBS; contracts §3). It drives the real wiring of binders/sales.ts:
  * the sales handlers with pm's tenancy reader handed in. It proves:
  *   - the Unit holds an active pm RentalUnit and an active sales SalesInventoryItem at the same time;
  *   - the tenant keeps the Lease: listing the Unit changes no Lease, Lease Tenant or Unit field;
@@ -20,7 +20,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { salesController } from "./Sales.Routes";
+import { salesController } from "@/routes/nest/binders/sales";
 // #194 (P2-15): a Unit's inventory attach, detach and periods are NestJS's; its controller is built as its module builds it.
 import { SalesTitle } from "@/business/sales/title-chain/application/sales-title";
 import { PrismaSalesTitle } from "@/business/sales/title-chain/infrastructure/prisma-sales-title";

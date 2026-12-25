@@ -103,7 +103,7 @@ async function main() {
     const as = (method, path, body, expected) => call(method, path, { token: company.token, body, expected });
 
     // Associations and sales: closed for the new Company, and its administrator cannot reach the platform.
-    for (const path of ["/admin/associations", "/admin/sales/inventory"]) {
+    for (const path of ["/admin/associations", "/admin/sales/listings"]) {
       const closed = await as("GET", path, undefined, 403);
       assert.equal(closed.code, "MODULE_DISABLED", path);
     }

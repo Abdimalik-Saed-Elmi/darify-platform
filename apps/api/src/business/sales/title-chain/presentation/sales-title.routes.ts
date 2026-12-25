@@ -4,8 +4,8 @@
  * and the sales Module switch in front of exactly these paths - once for the inventory items (Sales.Routes.ts), twice
  * for the title chain (Express ran Sales.Routes.ts's switch, then Title.Routes.ts's), and the evidence's multer last.
  *
- * Only the no-money routes left Express. The listings and the two title holds (the double-sale check and its
- * resolution, with the holds' reads) stay there until Phase 3 (plan 03 section 2).
+ * These are the no-money ones. The listings are src/business/sales/listings' and the title holds (the double-sale check
+ * and its resolution, with the holds' reads) src/business/sales/title-holds' (ADR-060).
  */
 export const SALES_TITLE_RULES_ROUTE = "api/v1/admin/sales/title/rules";
 

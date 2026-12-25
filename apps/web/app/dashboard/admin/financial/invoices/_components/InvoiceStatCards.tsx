@@ -18,8 +18,10 @@ export type BreakdownCardProps = {
   title: string;
   icon: LucideIcon;
   billed: number;
-  paid: number;
-  outstanding: number;
+  /** null: not known for every row of the card (a manager's part of an Owner Invoice). Shown as a dash, never as 0. */
+  paid: number | null;
+  /** null as `paid` is. */
+  outstanding: number | null;
   accent: "blue" | "violet" | "emerald" | "sky";
   /** Optional per-charge lines (e.g. each Utility Charge). */
   details?: Array<{ label: string; paid: number; outstanding: number }>;
@@ -102,7 +104,7 @@ export function BreakdownCard({
   details,
 }: BreakdownCardProps) {
   const a = ACCENT[accent];
-  const paidPct = billed > 0 ? Math.min(100, (paid / billed) * 100) : 0;
+  const paidPct = paid != null && billed > 0 ? Math.min(100, (paid / billed) * 100) : 0;
 
   return (
     <div
@@ -150,17 +152,17 @@ export function BreakdownCard({
           />
         </div>
         <p className="mt-1 text-right text-[10px] tabular-nums text-slate-400">
-          {paidPct.toFixed(0)}% collected
+          {paid == null ? "—" : `${paidPct.toFixed(0)}% collected`}
         </p>
       </div>
 
       {/* Metrics */}
       <div className="space-y-2 px-4 pb-4">
         <MetricRow label="Billed" value={formatMoney(billed)} variant="neutral" />
-        <MetricRow label="Paid" value={formatMoney(paid)} variant="paid" />
+        <MetricRow label="Paid" value={paid == null ? "—" : formatMoney(paid)} variant="paid" />
         <MetricRow
           label="Outstanding"
-          value={formatMoney(outstanding)}
+          value={outstanding == null ? "—" : formatMoney(outstanding)}
           variant="outstanding"
         />
         {details && details.length > 0 && (

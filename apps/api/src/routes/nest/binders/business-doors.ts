@@ -29,7 +29,7 @@ export const salesBuildingDoorModule = () => SalesBuildingDoorModule.register();
  * #110: the no-money routes of the three businesses' building doors, admin mount only (Manager.Routes.ts mounts none
  * of them). Each pair bound EXACTLY ONCE, HEAD not of its own - as facilityRoutesOf says. Each door has its own chain
  * (businessDoorChains): the admin mount's guards, then what the door's router mount ran. Their money routes - pm
- * attach, units, end and start; assoc attach and end; sales attach and PATCH - are not bound here and stay on Express.
+ * attach, units, end and start (property.ts); assoc attach and end (associations.ts); sales attach and PATCH, still on Express - are not bound here.
  */
 export const PM_DOOR_ROUTES: BoundRoute[] = [
   { path: PM_BUILDING_ATTACHMENTS_ROUTE, method: RequestMethod.GET },

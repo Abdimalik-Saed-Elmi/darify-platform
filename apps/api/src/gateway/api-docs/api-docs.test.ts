@@ -10,7 +10,6 @@ import { DiscoveryService, MetadataScanner, NestFactory } from "@nestjs/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createGateway } from "../create-gateway";
-import { registerHandover } from "../handover";
 import { ApiDocsModule } from "./api-docs.module";
 import { documentedRoutes } from "./api-docs.controller";
 import { Input } from "./input";
@@ -106,16 +105,15 @@ describe("the document", () => {
 });
 
 describe("GET /docs through the gateway", () => {
-  const legacy = Object.assign((_req: IncomingMessage, res: ServerResponse) => {
+  const lastStep = Object.assign((_req: IncomingMessage, res: ServerResponse) => {
     res.statusCode = 404;
     res.setHeader("content-type", "application/json");
-    res.end('{"from":"the legacy app"}');
+    res.end('{"from":"the last step"}');
   }, {});
 
   async function serve(env: Record<string, string>) {
     for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
-    registerHandover(legacy, { modules: [RoomsModule], errorHandler: (_e, _q, _s, next) => next() });
-    const gateway = await createGateway(legacy, { logger: false });
+    const gateway = await createGateway({ modules: [RoomsModule], lastStep, errorHandler: (_e, _q, _s, next) => next() }, { logger: false });
     await gateway.listen(0, "127.0.0.1");
     const base = `http://127.0.0.1:${(gateway.getHttpServer().address() as AddressInfo).port}`;
     return { gateway, get: (p: string) => fetch(base + p) };
@@ -128,7 +126,7 @@ describe("GET /docs through the gateway", () => {
     try {
       for (const p of ["/docs", "/docs/openapi.json", "/docs/assets/swagger-ui.css"]) {
         const answer = await get(p);
-        expect([p, answer.status, await answer.text()]).toEqual([p, 404, '{"from":"the legacy app"}']);
+        expect([p, answer.status, await answer.text()]).toEqual([p, 404, '{"from":"the last step"}']);
       }
     } finally {
       await gateway.close();

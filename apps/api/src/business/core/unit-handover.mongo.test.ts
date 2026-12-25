@@ -14,7 +14,7 @@ import { fixPaymentSplit } from "@/services/financial/payment-split.service";
 import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { getOwnerBalance, postOwnerRentCollection } from "@/services/owner-ledger.service";
-import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
+import { UNIT_HANDOVER_PORTS } from "@/routes/unit-handover-ports";
 import { runBooksCatchUp } from "@/services/books/books-catch-up.service";
 import { syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { syncExpenseOwnerCharge } from "@/services/owner-charge.service";
@@ -820,7 +820,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
     await booksFrom(x.C, "2025-01-01");
     const late = await invoice(x.C, x.U, x.L, "2025-03", 500); // raised after the handover, for the seller's month
-    const pay = (invoiceId: string) => initiateInvoiceWaafiPayment({ companyId: x.C, invoiceId, tenantId: x.L.tenantId, phone: "612345678", fromTenantPortal: true });
+    const pay = (invoiceId: string) => initiateInvoiceWaafiPayment({ companyId: x.C, invoiceId, tenantId: x.L.tenantId, phone: "612345678" });
     waafi.providerCalls = 0;
     await expect(pay(late.id)).rejects.toMatchObject({ code: "PERIOD_BEFORE_HANDOVER", message: expect.stringMatching(/before the Unit was sold/) });
     expect(waafi.providerCalls).toBe(0);
@@ -873,7 +873,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     expect(opened.status).toBe(200);
     expect((opened.body.data as { invoiceNumber: string }).invoiceNumber).toBe(aprilNumber);
     // The refusal itself stays as built (N3): the hidden Invoice still cannot be paid.
-    await expect(initiateInvoiceWaafiPayment({ companyId: x.C, invoiceId: late.id, tenantId: x.L.tenantId, phone: "612345678", fromTenantPortal: true })).rejects.toMatchObject({ code: "PERIOD_BEFORE_HANDOVER" });
+    await expect(initiateInvoiceWaafiPayment({ companyId: x.C, invoiceId: late.id, tenantId: x.L.tenantId, phone: "612345678" })).rejects.toMatchObject({ code: "PERIOD_BEFORE_HANDOVER" });
   });
   // ----- end brief 11 S11 -----
 

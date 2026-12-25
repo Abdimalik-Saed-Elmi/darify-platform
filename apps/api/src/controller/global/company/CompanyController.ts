@@ -6,6 +6,7 @@ import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
 import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
 import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/platform/company-time-zone";
 import { colourPairWarnings } from "@/platform/company-colours";
+import { answeredNoAdministrator, mustHaveAnAdministrator } from "@/platform/access/last-administrator";
 import { BuildingKind, UserRole, type Prisma } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
@@ -460,8 +461,8 @@ export const createCompany = async (req: Request, res: Response) => {
   }
 };
 
-/** A Company's logins, whole but for the password field, which is not part of an answer (prisma-client-options.ts hides it too). */
-const COMPANY_LOGINS = { omit: { password: true } } satisfies Prisma.Company$usersArgs;
+/** A Company's logins, oldest first, whole but for the password field, which is not part of an answer (prisma-client-options.ts hides it too). */
+const COMPANY_LOGINS = { omit: { password: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] } satisfies Prisma.Company$usersArgs;
 
 export const getAllCompanies = async (_req: Request, res: Response) => {
   try {
@@ -567,6 +568,15 @@ const COMPANY_UPDATE_PRISMA_KEYS = [
   "secondaryColor",
 ] as const;
 
+/** Platform staff's write of a Company. One that switches it on is refused while the Company has no active administrator. */
+const writeCompany = (id: string, data: Prisma.CompanyUpdateInput) => {
+  if (data.isActive !== true) return prisma.company.update({ where: { id }, data });
+  return prisma.$transaction(async (tx) => {
+    await mustHaveAnAdministrator(tx, id);
+    return tx.company.update({ where: { id }, data });
+  });
+};
+
 /**
  * PUT /company/update/:id (platform staff). Brief 15 A: the time zone is one of the list, and locked
  * from the Company's first posting (R10-R9(a)): the same guard as the company admin's profile.
@@ -593,7 +603,7 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
        * was written. An edit that changed only a company's name, or its colours, or its tax number
        * DEACTIVATED THE COMPANY, cutting its tenant off from every record while the records stayed.
        *
-       * Absent now means absent: `prismaPayload` already drops undefined, so the column is not
+       * Absent now means absent: `prismaPayload` holds only what was sent, so the column is not
        * touched unless somebody actually sent a value for it.
        */
       ...(req.body.isActive !== undefined
@@ -601,6 +611,8 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
         : {}),
     };
 
+    // The schema's defaults are a new Company's: here a field that was not sent is not written.
+    const sent = (key: string) => (processedBody as Record<string, unknown>)[key] !== undefined;
     const validation = companySchema.partial().safeParse(processedBody);
     if (!validation.success) {
       return res.status(400).json({
@@ -611,7 +623,7 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
     }
 
     try {
-      await assertCompanyTimeZoneWritable(prisma, ports, { companyId: company.id, current: company.timezone, next: validation.data.timezone });
+      await assertCompanyTimeZoneWritable(prisma, ports, { companyId: company.id, current: company.timezone, next: sent("timezone") ? validation.data.timezone : undefined });
     } catch (zoneError) {
       if (!(zoneError instanceof CompanyTimeZoneError)) throw zoneError;
       return res.status(zoneError.code === TIMEZONE_LOCKED ? 409 : 400).json({ success: false, error: zoneError.message, code: zoneError.code });
@@ -621,7 +633,7 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
       COMPANY_UPDATE_PRISMA_KEYS.map((key) => {
         const value = validation.data[key as keyof typeof validation.data];
         return [key, value];
-      }).filter(([, value]) => value !== undefined)
+      }).filter(([key, value]) => sent(String(key)) && value !== undefined)
     );
 
     if (typeof prismaPayload.email === "string" && prismaPayload.email !== company.email) {
@@ -631,11 +643,9 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
 
     let updatedCompany;
     try {
-      updatedCompany = await prisma.company.update({
-        where: { id: req.params.id },
-        data: prismaPayload,
-      });
+      updatedCompany = await writeCompany(req.params.id, prismaPayload);
     } catch (writeError) {
+      if (answeredNoAdministrator(writeError, res)) return;
       // Another Company took the address between the check above and this write.
       if (uniqueViolationTarget(writeError)) return res.status(400).json({ success: false, error: EMAIL_TAKEN_BY_ANOTHER_COMPANY, code: "EMAIL_TAKEN" });
       throw writeError;
@@ -780,10 +790,7 @@ export const toggleCompanyActiveStatus = async (req: Request, res: Response) => 
       return res.status(404).json({ success: false, error: "Company not found" });
     }
 
-    const updatedCompany = await prisma.company.update({
-      where: { id: req.params.id },
-      data: { isActive: !company.isActive },
-    });
+    const updatedCompany = await writeCompany(req.params.id, { isActive: !company.isActive });
 
     await createAuditLog({
       action: "UPDATE",
@@ -804,6 +811,7 @@ export const toggleCompanyActiveStatus = async (req: Request, res: Response) => 
 
     return res.status(200).json({ success: true, data: updatedCompany });
   } catch (error) {
+    if (answeredNoAdministrator(error, res)) return;
     console.error("Error toggling company active status:", error);
     return res.status(500).json({ success: false, error: "Failed to toggle company active status" });
   }

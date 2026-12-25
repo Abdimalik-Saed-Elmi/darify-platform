@@ -58,15 +58,11 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // allowlisted, because an undeclared kernel file is a map gap and not a tolerated violation.
     "src/lib/case-fold.ts",
     // P2-03: the NestJS gateway shell (create-gateway.ts, gateway.module.ts). Kernel by the same test as
-    // prisma.ts: HTTP machinery with no business meaning - it puts Nest in front of the legacy app and
-    // imports no area. Mapped, not a composition root, so the kernel rule keeps checking it: the day a
+    // prisma.ts: HTTP machinery with no business meaning - it runs the routes and the last step it is given
+    // (src/routes/gateway-input.ts) and imports no area. Mapped, not a composition root, so the kernel rule keeps checking it: the day a
     // file under src/gateway/ imports an area's module, the area check fails here, and that wiring has to
     // be declared as a composition root deliberately (architecture.test.ts COMPOSITION_ROOT_CEILING).
     "src/gateway/**",
-    // #104: the legacy global error handler, extracted verbatim from legacy-express-app.ts so the gateway's
-    // read harness answers a NestJS route's error with it too. Kernel by the same test: an Express error
-    // handler with no business meaning, importing only the logger.
-    "src/legacy-global-error-handler.ts",
     "src/lib/logger.ts",
     "src/utils/logger.ts",
     "src/utils/errors.ts",
@@ -107,7 +103,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
 
   // ----- brief 8 section I -----
   // Contract A2: each new file outside the areas' own folders has its own line. The handover's HTTP layer is core
-  // (it imports no Module); the Modules' ports are wired in src/routes/admin/unit/UnitHandover.Routes.ts.
+  // (it imports no Module); the Modules' ports are wired in src/routes/unit-handover-ports.ts.
   ...r("core", "src/controller/admin/unit/UnitHandoverController.ts", "src/validation/admin/unit/UnitHandoverValidation.ts"),
   // ----- end brief 8 section I -----
   // ----- brief 8 section H -----
@@ -140,7 +136,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
 
   // ----- the named reservation link (the owner, 18 November 2026, 15:25 section 1) -----
   // Its service and delivery are src/business/pm/reservation/** (the first rules); its staff controller is
-  // under src/controller/admin/lease/** (pm); its public route is in src/routes/authRoutes.ts, a composition root that already existed. The
+  // under src/controller/admin/lease/** (pm); its public route is bound in src/routes/nest/binders/reservations.ts, a composition root. The
   // public page's controller is the one file outside those, so it has its own line.
   ...r("pm", "src/controller/public/ReservationLinkPageController.ts"),
   // ----- end the named reservation link -----
@@ -344,12 +340,8 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
  */
 export const CODE_UNCHECKED_GLOBS: readonly string[] = [
   "src/index.ts",
-  // ----- P2-03 ----- the legacy Express app's factory: the statements src/index.ts held, moved unchanged
-  // so a test or harness can build the app without listening. It mounts every area's routes, which is
-  // what a composition root is for, so it is one - and stays under R1: no checked file may import it.
-  // (The NestJS gateway itself is NOT a root: it imports no area, so it is mapped, to kernel, above.)
-  "src/legacy-express-app.ts",
-  // ----- end P2-03 -----
+  // src/routes/gateway-input.ts, among them, is what the gateway is built from. (The gateway itself is NOT a root: it
+  // imports no area, so it is mapped, to kernel, above.)
   "src/routes/**",
   // ----- brief 9 GU ----- the seed, purge and backfill scripts: run by hand, they touch every area by
   // purpose (decided before counting, GU-report.md). Unchecked as before, but now under the root

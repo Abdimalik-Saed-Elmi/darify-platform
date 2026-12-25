@@ -1,9 +1,10 @@
-import type { BuildingBusinessesDeps } from "@/business/core/building-businesses";
+import type { BuildingBusinessesPorts } from "@/controller/admin/building/BuildingBusinessesController";
 import { readSalesBuildingPeriods } from "@/business/sales/building-attachment.service";
 import { readAssocBuildingPeriods } from "@/business/assoc/building-attachment.service";
 import { readPmBuildingPeriods } from "@/business/pm/building-attachment.service";
 import { MODULE_CATALOGUE } from "@/platform/entitlements/catalogue";
 import { moduleUseFor } from "@/platform/access/module-use";
+import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 
 /**
  * What the building page's "Businesses" read is handed (Brief 16 item 6; BRIEF-16-contracts.md section 3.4), as
@@ -17,7 +18,7 @@ import { moduleUseFor } from "@/platform/access/module-use";
  * business INSIDE the core read: at use `none` the entry is answered with no periods and that Module's reader is never
  * called (ADR-008 as amended).
  */
-export const BUILDING_BUSINESSES_DEPS: BuildingBusinessesDeps = {
+export const BUILDING_BUSINESSES_DEPS: BuildingBusinessesPorts = {
   sources: [
     { business: "sales", name: MODULE_CATALOGUE.sales.name, switched: true, periods: (db, companyId, buildingId) => readSalesBuildingPeriods(db, companyId, buildingId) },
     { business: "assoc", name: MODULE_CATALOGUE.assoc.name, switched: true, periods: (db, companyId, buildingId) => readAssocBuildingPeriods(db, companyId, buildingId) },
@@ -26,4 +27,6 @@ export const BUILDING_BUSINESSES_DEPS: BuildingBusinessesDeps = {
   // A switched Module's use for THIS user: the check a GET on the Module's own routes gets (released
   // on the deployment, the Company's Current Use, the user's own grant, the role). Any refusal is none.
   moduleUse: (actor, capability) => moduleUseFor(actor, capability),
+  // The refusal the other manager Building routes give; an administrator is never refused by it.
+  refuseManager: denyIfManagerBuildingDenied,
 };

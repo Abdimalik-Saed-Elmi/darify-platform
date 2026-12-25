@@ -80,7 +80,8 @@ export interface StaffPort {
   createLogin(data: { companyId: string; email: string; name: string; password: string; role: StaffRole; isActive: boolean }): Promise<string>;
   /** The address the login signs in with, or null when there is no such User. */
   loginEmail(userId: string): Promise<string | null>;
-  /** user.update of an existing login: name, role, isActive, isDeleted false, and a new bcrypt hash when a password is given. Never its email. */
+  /** user.update of an existing login: name, role, isActive, isDeleted false, and a new bcrypt hash when a password is given. Never its email.
+   *  Throws LastAdministratorRefused when its Company would have no active administrator left; so does retireLogin. */
   updateLogin(userId: string, data: { name: string; role: StaffRole; isActive: boolean }, password?: string): Promise<void>;
   /** user.update: isActive false, isDeleted true. The login is never removed. */
   retireLogin(userId: string): Promise<void>;

@@ -35,6 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiFetch } from "@/lib/api-client";
+import { usePortal } from "@/lib/portal";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { invalidateBuildingRelatedCaches } from "@/lib/admin-query-invalidation";
@@ -174,7 +175,10 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
   const [savedBuildingId, setSavedBuildingId] = useState<string | null>(
     building?.id ?? null,
   );
-  const businesses = useBusinessesStep({ mode, buildingId: savedBuildingId, door: mode === "create" ? door : undefined });
+  // Which businesses a building is in is the administrator's to read and to change: a manager's form has no such step.
+  const isAdmin = usePortal().kind === "admin";
+  const steps = isAdmin ? STEPS : STEPS.filter((s) => s.id !== "businesses");
+  const businesses = useBusinessesStep({ mode, buildingId: savedBuildingId, door: mode === "create" ? door : undefined, enabled: isAdmin });
   const [form, setForm] = useState<BuildingFormData>(() =>
     building ? buildingToFormData(building) : INITIAL_BUILDING_FORM,
   );
@@ -231,7 +235,7 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
     }));
   }, [locationQuery.data]);
 
-  const stepIndex = STEPS.findIndex((s) => s.id === activeStep);
+  const stepIndex = steps.findIndex((s) => s.id === activeStep);
   const isCreate = mode === "create";
   const hasExistingUnits = (building?.units?.length ?? 0) > 0;
 
@@ -516,7 +520,8 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
 
   const handleSave = (redirectAfter: boolean) => {
     if (!validateForSave()) return;
-    const businessProblem = businesses.problem();
+    // A manager's form has no "businesses" step to be sent to.
+    const businessProblem = isAdmin ? businesses.problem() : null;
     if (businessProblem) {
       setActiveStep("businesses");
       adminToast({ title: "Complete this step", description: businessProblem, variant: "destructive" });
@@ -527,12 +532,12 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
 
   const goNext = () => {
     if (!validateStep(activeStep)) return;
-    const next = STEPS[stepIndex + 1];
+    const next = steps[stepIndex + 1];
     if (next) setActiveStep(next.id);
   };
 
   const goPrev = () => {
-    const prev = STEPS[stepIndex - 1];
+    const prev = steps[stepIndex - 1];
     if (prev) setActiveStep(prev.id);
   };
 
@@ -607,7 +612,7 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
                 {pageTitle}
               </h1>
               <p className="mt-0.5 text-xs text-slate-500">
-                Step {stepIndex + 1} of {STEPS.length} · {STEPS[stepIndex].title}
+                Step {stepIndex + 1} of {steps.length} · {steps[stepIndex].title}
               </p>
             </div>
           </div>
@@ -630,7 +635,7 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
           <aside className="lg:sticky lg:top-8 lg:self-start">
             <nav aria-label="Form steps" className="space-y-1">
-              {STEPS.map((step, idx) => {
+              {steps.map((step, idx) => {
                 const isActive = step.id === activeStep;
                 const isComplete = idx < stepIndex;
                 const hasErrors = stepHasErrors(step.id);
@@ -1378,7 +1383,7 @@ export function BuildingFormWizard({ mode, building, existingGallery = [], door 
                     {saveMutation.isPending ? "Saving..." : "Save Building"}
                   </Button>
 
-                  {stepIndex < STEPS.length - 1 ? (
+                  {stepIndex < steps.length - 1 ? (
                     <Button
                       type="button"
                       onClick={goNext}

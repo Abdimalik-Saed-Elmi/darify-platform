@@ -676,7 +676,7 @@
     },
     "src/controller/manager/manager-tenant-scope.i26.test.ts": {
       "decision": "stays",
-      "reason": "SECURITY #26 (PR #123) unit tests of manager tenant scope. Drives tenant-document, payment-context, POS, company-user and report handlers directly on a FakePrisma; it imports Manager.Routes.ts only to find the four POS route-guard layers that router registers.",
+      "reason": "SECURITY #26 (PR #123) unit tests of manager tenant scope. Drives tenant-document, payment-context, POS, company-user and report handlers directly on a FakePrisma; it runs src/routes/nest/binders/till.ts only for the guards that binder binds on the four POS routes.",
       "whyNotACall": "No buildings/core module route is called: the only routes it touches are the four /pos guard layers (requireManagerTenantVisible), which are shop code, not the buildings/core surface; deleting a buildings/core Express route leaves every assertion here intact."
     },
     "src/controller/manager/manager-owner-money.test.ts": {
@@ -685,7 +685,7 @@
     },
     "src/controller/manager/manager-pos-reads-scope.i150.test.ts": {
       "decision": "stays",
-      "reason": "SECURITY #150 item 3 unit tests of the manager scope of the POS reads. Drives listPosSales, getPosSaleById and listPosLedgers directly on a FakePrisma; it imports Manager.Routes.ts only to find the GET /pos/ledger route-guard layer (requireManagerVisibleTenantIds) that router registers.",
+      "reason": "SECURITY #150 item 3 unit tests of the manager scope of the POS reads. Drives listPosSales, getPosSaleById and listPosLedgers directly on a FakePrisma; it runs src/routes/nest/binders/till.ts only for the guard that binder binds on GET /pos/ledger (requireManagerVisibleTenantIds).",
       "whyNotACall": "No buildings/core module route is called: the only route it touches is the /pos/ledger guard layer, which is shop code, not the buildings/core surface; deleting a buildings/core Express route leaves every assertion here intact."
     },
     "scripts/p2/write-comparator/path-params.test.ts": {

@@ -28,6 +28,7 @@ import {
   PASSWORD_RESET_REFUSED,
   passwordResetRefusal,
 } from "@/platform/access/password-reset-roles";
+import { answeredLastAdministrator, keepAnAdministrator } from "@/platform/access/last-administrator";
 import { passwordProblem } from "@/lib/password-rules";
 import { isLocked } from "@/lib/sign-in-lock";
 import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/platform/authenticator-app/app-reset";
@@ -188,6 +189,17 @@ function mapCompanyUser<T extends CompanyUserRecord>(user: T) {
   };
 }
 
+/**
+ * A login as the list and the one read answer it. To a manager, another login's Buildings are only those he manages himself; his
+ * own are all there, and an administrator gets every one.
+ */
+function companyUserFor<T extends CompanyUserRecord & { id: string; staffAssignments: Array<{ buildingId: string }> }>(req: Request, user: T) {
+  const answer = mapCompanyUser(user);
+  const his = req.managerScope?.buildingIds;
+  if (!his || user.id === req.user?.id) return answer;
+  return { ...answer, staffAssignments: user.staffAssignments.filter((a) => his.includes(a.buildingId)) };
+}
+
 async function assertTenantLinkable(
   tenantId: string,
   companyId: string,
@@ -322,7 +334,7 @@ export const getCompanyUsers = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: users.map(mapCompanyUser),
+      data: users.map((user) => companyUserFor(req, user)),
     });
   } catch (error) {
     logger.error("Error fetching company users:", error);
@@ -349,7 +361,7 @@ export const getCompanyUserById = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "User not found" });
     }
 
-    return res.status(200).json({ success: true, data: mapCompanyUser(user) });
+    return res.status(200).json({ success: true, data: companyUserFor(req, user) });
   } catch (error) {
     logger.error("Error fetching company user:", error);
     return res.status(500).json({
@@ -622,6 +634,15 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     if (role !== undefined && rejectManagerAdminRole(req, res, role)) return;
 
+    // Only a real true or false switches a login on or off.
+    if (isActive !== undefined && typeof isActive !== "boolean") {
+      return res.status(400).json({ success: false, error: "isActive must be true or false" });
+    }
+    // And only a real true or false switches its second sign-in step on or off.
+    if (twoFactorEnabled !== undefined && typeof twoFactorEnabled !== "boolean") {
+      return res.status(400).json({ success: false, error: "twoFactorEnabled must be true or false" });
+    }
+
     if (role !== undefined && !rolesForRequest(req).includes(role as UserRole)) {
       return res.status(400).json({
         success: false,
@@ -818,6 +839,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
     }
 
     await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { role: role as string | undefined, isActive });
       await tx.user.update({
         // Only while the role is still the one read above, which decides below whether the sessions end.
         where: { id: userId, role: user.role },
@@ -827,17 +849,15 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
             phone: phone === null ? null : String(phone),
           }),
           ...(role !== undefined && { role: role as UserRole }),
-          ...(isActive !== undefined && { isActive: Boolean(isActive) }),
-          ...(twoFactorEnabled !== undefined && {
-            twoFactorEnabled: Boolean(twoFactorEnabled),
-          }),
+          ...(isActive !== undefined && { isActive }),
+          ...(twoFactorEnabled !== undefined && { twoFactorEnabled }),
           // No `email`. The refusal above means a changed address never reaches this point, and an
           // unchanged one has nothing to write. Writing it anyway would tell the next reader the
           // address is editable here, which is how this route stayed open while I reported it shut.
           ...(hashedPassword && { password: hashedPassword, failedSignIns: 0, signInLockedUntil: null }),
           // A new password, the login switched off, or a role taken on or left that must use the authenticator app,
           // ends every session it had, in this same write.
-          ...((hashedPassword || (isActive !== undefined && !isActive) || roleChangeEndsSessions(user.role, role === undefined ? undefined : String(role))) && {
+          ...((hashedPassword || isActive === false || roleChangeEndsSessions(user.role, role === undefined ? undefined : String(role))) && {
             sessionVersion: await nextSession(tx, userId),
           }),
         },
@@ -912,6 +932,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
       message: "User updated successfully",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error updating company user:", error);
     return res.status(500).json({
       success: false,
@@ -1069,11 +1090,14 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
     if (denyIfManagerOwnerLogin(req, res, user.role)) return;
     if (denyIfManagerStaffLogin(req, res, user.role)) return;
 
-    const updated = await prisma.user.update({
-      where: { id: userId },
-      // Switched off, the login's sessions end: switching it on again does not bring them back.
-      data: { isActive: parsed.data.isActive, ...(!parsed.data.isActive && { sessionVersion: await nextSession(prisma, userId) }) },
-      select: companyUserSelect(companyId),
+    const updated = await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { isActive: parsed.data.isActive });
+      return tx.user.update({
+        where: { id: userId },
+        // Switched off, the login's sessions end: switching it on again does not bring them back.
+        data: { isActive: parsed.data.isActive, ...(!parsed.data.isActive && { sessionVersion: await nextSession(tx, userId) }) },
+        select: companyUserSelect(companyId),
+      });
     });
 
     await createAuditLog({
@@ -1099,6 +1123,7 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
       message: parsed.data.isActive ? "User activated" : "User deactivated",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error toggling user status:", error);
     return res.status(500).json({
       success: false,
@@ -1213,6 +1238,7 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
 
     // The login and the Buildings it was given end together: a deleted login holds no live staff assignment.
     await prisma.$transaction(async (tx) => {
+      await keepAnAdministrator(tx, userId, { isDeleted: true });
       await tx.user.update({
         where: { id: userId },
         data: { isDeleted: true },
@@ -1244,6 +1270,7 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
       message: "User deleted successfully",
     });
   } catch (error) {
+    if (answeredLastAdministrator(error, res)) return;
     logger.error("Error deleting company user:", error);
     return res.status(500).json({
       success: false,

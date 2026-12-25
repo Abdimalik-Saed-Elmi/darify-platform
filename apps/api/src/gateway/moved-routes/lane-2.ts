@@ -25,6 +25,7 @@ export const LANE_2_MOVED: readonly string[] = [
   "POST /api/v1/admin/units/:unitId/reservations/links",
   "GET /api/v1/manager/buildings",
   "GET /api/v1/manager/buildings/:buildingId",
+  "GET /api/v1/manager/buildings/:buildingId/businesses", // new on 25 December 2026: Express never had it
   "GET /api/v1/manager/buildings/:buildingId/location",
   "GET /api/v1/manager/buildings/:buildingId/report",
   "GET /api/v1/manager/tenants/:tenantId/leases",

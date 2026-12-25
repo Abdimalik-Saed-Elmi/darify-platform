@@ -1,5 +1,5 @@
 /**
- * THE SAVE ROUTES OF THE PLATFORM AND SETTINGS STILL ON EXPRESS, ON A REAL POSTGRESQL: the Company's own profile and lease
+ * THE SAVE ROUTES OF THE PLATFORM AND SETTINGS, ON A REAL POSTGRESQL: the Company's own profile and lease
  * terms (admin), platform staff's Companies (changed, switched off and on, a logo and a document, deleted when empty), a
  * Company's plan and membership, the platform's billing settings, a Company's Module switches, the platform's e-mail
  * templates and system settings, an audit row hidden, and a login's own password (the /settings mount).
@@ -36,6 +36,7 @@ import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { codeAt } from "@/platform/authenticator-app/app-code";
+import { SIGN_IN_REFUSED } from "@/lib/sign-in-lock";
 import { sealAppSecret } from "@/platform/authenticator-app/app-secret-crypto";
 import { changesOf, day, NOW, proveSaveRoutes, said, Upload, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
@@ -119,8 +120,9 @@ async function seed(app: SaveRouteApp) {
     await add("subscription_plan", { id, name, monthly_price: price, setup_price: 0, max_buildings: id === PLAN.growth ? 10 : -1, max_staff_users: 50, retired_at: id === PLAN.retired ? day("2026-06-01") : null, ...at });
     if (version) await add("subscription_plan_version", { id: version, plan_id: id, version: 1, monthly_price: price, setup_price: 0, price_per_extra_building: 0, max_buildings: 10, max_staff_users: 50, effective_from: day("2026-01-01"), reason: "First prices" });
   }
-  for (const [id, name, plan] of [[C, "Hamar Homes", PLAN.fifty], [D, "Banadir Homes", null], [E, "Jubba Homes", null]] as const) {
-    await add("company", { id, name, email: `office.${name.split(" ")[0].toLowerCase()}@example.test`, phone: "+252615550800", country: "Somalia", city: "Mogadishu", timezone: "Africa/Mogadishu", currency: "USD", is_active: true, current_plan_id: plan, ...at });
+  // Each on a day of its own: the list of Companies is sorted by it alone, and two with the same time have no fixed order.
+  for (const [id, name, plan, created] of [[C, "Hamar Homes", PLAN.fifty, "2026-11-01"], [D, "Banadir Homes", null, "2026-11-02"], [E, "Jubba Homes", null, "2026-11-03"]] as const) {
+    await add("company", { id, name, email: `office.${name.split(" ")[0].toLowerCase()}@example.test`, phone: "+252615550800", country: "Somalia", city: "Mogadishu", timezone: "Africa/Mogadishu", currency: "USD", is_active: true, current_plan_id: plan, created_at: day(created), ...at });
   }
   await add("company_membership", { id: MEMBERSHIP, company_id: C, plan_id: PLAN.fifty, plan_version_id: VERSION.fifty, start_date: day("2026-12-01"), end_date: day("2027-01-01"), status: "ACTIVE", ...at });
   await app.raw.$executeRawUnsafe(`UPDATE company SET current_membership_id = '${MEMBERSHIP}' WHERE id = '${C}'`);
@@ -163,9 +165,10 @@ async function seed(app: SaveRouteApp) {
 
 /**
  * What the app keeps in its own process, put back after every restore: no token is revoked, and SELF has one code for a
- * new password waiting, none of its tries spent. The codes are dropped by reading the store a day on, when each has expired.
+ * new password waiting, none of its tries spent and none of its twenty password requests counted. The codes are dropped by reading the store a day on, when each has expired.
  */
 async function reset() {
+  (await import("@/lib/route-limiters")).passwordOtpLimiter.resetKey(`user:${SELF.id}`);
   const { tokenBlacklist } = await import("@/lib/token-blacklist");
   const { cleanupExpiredOTPs, createOTP } = await import("@/services/otpService");
   await tokenBlacklist.clear();
@@ -661,8 +664,6 @@ const cases: SaveRouteCase[] = [
       { why: "a code of five digits", body: { otp: "12345", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }, status: 400, error: "OTP must be 6 digits" },
       { why: "a password the rules refuse", get body() { return { otp: otp.code, newPassword: "no-capitals-1!", confirmPassword: "no-capitals-1!" }; }, status: 400, error: "Password must contain at least one uppercase letter" },
       { why: "two passwords that differ", get body() { return { otp: otp.code, newPassword: NEW_PASSWORD, confirmPassword: "Another-pass-3!" }; }, status: 400, error: "New passwords do not match" },
-      { why: "a wrong code", get body() { return { otp: otp.code === "111111" ? "222222" : "111111", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }; }, status: 401, error: /^Invalid OTP/ },
-      { why: "the password it has", get body() { return { otp: otp.code, newPassword: PASSWORD, confirmPassword: PASSWORD }; }, status: 400, error: "New password must be different from current password" },
     ],
   },
   {
@@ -703,6 +704,13 @@ const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Pr
 const nothingChanged = (changes: Changes) =>
   expect(Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table]) => table)).toEqual([]);
 const RUNS = 10;
+/** The login's count of wrong tries, and the lock they set. */
+const lockOf = async (app: SaveRouteApp, id: string) =>
+  (await app.raw.$queryRawUnsafe<Array<{ n: number; until: Date | null }>>(`SELECT failed_sign_ins AS n, sign_in_locked_until AS until FROM "user" WHERE id = $1`, id))[0];
+const MINUTE = 60_000;
+/** SELF asks for a new password with a code. */
+const confirmWith = (app: SaveRouteApp, code: string, newPassword = NEW_PASSWORD) => app.request(SELF, "POST", "/settings/password/confirm", { otp: code, newPassword, confirmPassword: newPassword });
+const wrongCode = () => (otp.code === "111111" ? "222222" : "111111");
 /** Exactly one of two answers is the winner's status; the other is refused with a 4xx, never a 5xx, and says why. */
 const oneWins = (answers: Answer[], status: number, refused?: [number, string | RegExp]) => {
   expect(answers.filter((a) => a.status === status), "one winner").toHaveLength(1);
@@ -735,6 +743,66 @@ const oneActive = async (app: SaveRouteApp, answers: Answer[]) => {
 };
 
 const also = [
+  {
+    title: "PUT /global/company/branches/:id is not built yet: 501 for platform staff, 403 for every other role, 401 for nobody, and no row changes",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const answer = await ok(app.request(PLATFORM, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 501);
+        expect(answer.body).toEqual({ success: false, error: "Company branch limits is not implemented in Sukaan yet" });
+        for (const who of [ADMIN, MANAGER, TENANT_USER, OWNER_USER]) {
+          const refused = await ok(app.request(who, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 403);
+          expect(refused.body).toMatchObject({ success: false, error: WRONG_ROLE });
+        }
+        await ok(app.request(null, "PUT", `/global/company/branches/${C}`, { maxBuildings: 9 }), 401);
+      });
+      expect(changes).toEqual({});
+    },
+  },
+  {
+    title: "a write of platform staff's with an id that cannot be decoded: 500 for them, 403 for a wrong role, 401 for nobody, and no row or file changes",
+    async run(app: SaveRouteApp) {
+      const bad = "%E0%A4%A";
+      const logo = () => new Upload({}, { field: "logo", name: "logo.png", type: "image/png", bytes: PNG });
+      const writes: Array<[string, string, (() => unknown)?]> = [
+        ["PUT", `/global/company/update/${bad}`, () => ({ name: "Renamed" })],
+        ["PATCH", `/global/company/toggle-status/${bad}`],
+        ["DELETE", `/global/company/delete/${bad}`],
+        ["POST", `/global/company/upload/${bad}/logo`, logo],
+        ["PUT", `/global/user/update/${bad}`, () => ({ name: "Renamed" })],
+        ["DELETE", `/global/user/delete/${bad}`],
+        ["POST", `/global/user/unlock/${bad}`],
+        ["POST", `/global/user/reset-app/${bad}`],
+        ["POST", `/global/user/invite/${bad}`],
+        ["PUT", `/global/entitlements/companies/${bad}/assoc`, () => ({ status: "active", reason: "Sold" })],
+        ["PUT", `/global/settings/email-templates/${bad}`, () => ({ name: "Renamed" })],
+        ["POST", `/global/settings/email-templates/${bad}/activate`],
+        ["POST", `/global/settings/email-templates/${bad}/restore-default`],
+        ["DELETE", `/global/settings/email-templates/${bad}`],
+        ["POST", `/global/companies/${bad}/assign-plan`, () => ({ planId: PLAN.growth })],
+        ["POST", `/global/companies/${bad}/extend-membership`],
+      ];
+      const changes = await changesOfRun(app, async () => {
+        for (const [method, url, body] of writes) {
+          expect((await ok(app.request(PLATFORM, method, url, body?.()), 500)).body, url).toEqual({ error: "Something went wrong!", message: "Internal server error" });
+          for (const who of [ADMIN, MANAGER, TENANT_USER, OWNER_USER]) expect((await ok(app.request(who, method, url, body?.()), 403)).body, url).toMatchObject({ error: WRONG_ROLE });
+          expect((await ok(app.request(null, method, url, body?.()), 401)).body, url).toMatchObject({ code: "NO_TOKEN" });
+        }
+      });
+      expect(changes).toEqual({});
+      expect(app.stored).toEqual([]);
+    },
+  },
+  {
+    title: "POST /global/company/upload/:id/logo with a kind of file the upload refuses: 500 in its own words, and nothing is stored",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const answer = await ok(app.request(PLATFORM, "POST", `/global/company/upload/${C}/logo`, new Upload({}, { field: "logo", name: "logo.pdf", type: "application/pdf", bytes: PDF })), 500);
+        expect(answer.body).toEqual({ error: "Something went wrong!", message: "Internal server error" });
+      });
+      expect(changes).toEqual({});
+      expect(app.stored).toEqual([]);
+    },
+  },
   {
     title: "GET /global/company/get and /get-by-id/:id: a Company's logins are listed, and a login's password field is not part of the answer",
     async run(app: SaveRouteApp) {
@@ -794,6 +862,81 @@ const also = [
     },
   },
   {
+    title: "a new password by code: a wrong code, a code that is not waiting and the password it has are each refused, and each adds one to the login's count of wrong tries",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        expect((await ok(confirmWith(app, wrongCode()), 401)).body).toEqual({ success: false, error: "Invalid OTP. 4 attempts remaining.", code: "INVALID_OTP" });
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 1, until: null });
+        expect((await ok(confirmWith(app, otp.code, PASSWORD), 400)).body).toEqual({ success: false, error: "New password must be different from current password", code: "SAME_PASSWORD" });
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 2, until: null });
+        // The code has run out.
+        vi.setSystemTime(new Date(NOW.getTime() + 11 * MINUTE));
+        expect((await ok(confirmWith(app, otp.code), 401)).body).toEqual({ success: false, error: "OTP not found or already used", code: "INVALID_OTP" });
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 3, until: null });
+        // What the body's own rules refuse is no try.
+        await ok(app.request(SELF, "POST", "/settings/password/confirm", { otp: "12345", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }), 400);
+        expect(await lockOf(app, SELF.id)).toEqual({ n: 3, until: null });
+      });
+      // The count, and nothing else of the login.
+      expect(Object.keys(changes)).toEqual(["user"]);
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toEqual({ ...before, failed_sign_ins: 3 });
+    },
+  },
+  {
+    title: "a new password by code: five refused tries lock the login for fifteen minutes; while it is locked nothing is compared and no code is used; then a right code sets the password",
+    async run(app: SaveRouteApp) {
+      const until = new Date(NOW.getTime() + 15 * MINUTE);
+      for (const [say, tries] of [
+        ["wrong codes", Array.from({ length: 5 }, () => () => [wrongCode(), NEW_PASSWORD, 401] as const)],
+        ["the password it has", Array.from({ length: 5 }, () => () => [otp.code, PASSWORD, 400] as const)],
+        ["both, in turn", Array.from({ length: 5 }, (_, i) => () => (i % 2 ? ([otp.code, PASSWORD, 400] as const) : ([wrongCode(), NEW_PASSWORD, 401] as const)))],
+      ] as const) {
+        await app.restore();
+        for (const [i, made] of tries.entries()) {
+          const [code, password, status] = made();
+          await ok(confirmWith(app, code, password), status);
+          expect(await lockOf(app, SELF.id), `${say}, try ${i + 1}`).toEqual({ n: i + 1, until: i === 4 ? until : null });
+        }
+        const changes = await changesOfRun(app, async () => {
+          // The same answer to the password it has, to another, to a wrong code and to the right one.
+          for (const [code, password] of [[otp.code, PASSWORD], [wrongCode(), PASSWORD], [wrongCode(), NEW_PASSWORD], [otp.code, NEW_PASSWORD]]) {
+            expect((await ok(confirmWith(app, code, password), 423)).body, say).toEqual({ success: false, error: SIGN_IN_REFUSED, code: "LOGIN_LOCKED" });
+          }
+          // It is the lock of the sign-in.
+          expect(said(await ok(app.request(null, "POST", "/auth/login", { email: SELF.email, password: PASSWORD, appCode: codeAt(SELF_APP_KEY, Date.now()) }), 401))).toBe(SIGN_IN_REFUSED);
+          expect(said(await ok(app.request(SELF, "POST", "/settings/reset-password", { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }), 423))).toBe(SIGN_IN_REFUSED);
+        });
+        expect(changes.user?.changed ?? []).toEqual([]);
+      }
+      vi.setSystemTime(new Date(until.getTime() - 1000));
+      const code = (await (await import("@/services/otpService")).createOTP(SELF.email, SELF.id, "password_reset")).otp;
+      await ok(confirmWith(app, code), 423);
+      vi.setSystemTime(until);
+      await ok(confirmWith(app, code));
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 0, until: null });
+    },
+  },
+  {
+    title: "a new password by code: a right code after four refused tries sets the password and clears the count",
+    async run(app: SaveRouteApp) {
+      for (let i = 0; i < 4; i++) await ok(confirmWith(app, wrongCode()), 401);
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 4, until: null });
+      await ok(confirmWith(app, otp.code));
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 0, until: null });
+      const [row] = await app.raw.$queryRawUnsafe<Array<{ password: string }>>(`SELECT password FROM "user" WHERE id = $1`, SELF.id);
+      expect(await bcrypt.compare(NEW_PASSWORD, row.password)).toBe(true);
+    },
+  },
+  {
+    title: "a new password by code: of twenty refused tries at once, five are compared and the rest are answered that the login is locked",
+    async run(app: SaveRouteApp) {
+      const answers = await Promise.all(Array.from({ length: 20 }, () => confirmWith(app, otp.code, PASSWORD)));
+      expect(answers.map((a) => a.status).sort()).toEqual([...Array(5).fill(400), ...Array(15).fill(423)]);
+      expect(await lockOf(app, SELF.id)).toEqual({ n: 5, until: new Date(NOW.getTime() + 15 * MINUTE) });
+    },
+  },
+  {
     title: "a code for a new password, asked by a login whose Company has no e-mail: 503, nothing is sent, and no row is made",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -815,7 +958,10 @@ const also = [
         const again = await ok(app.request(null, "POST", "/settings/password/confirm", body, () => ({ authorization: `Bearer ${token}` })), 401);
         expect(again.body).toMatchObject({ code: "INVALID_OTP" });
       });
-      nothingChanged(changes);
+      // The refused try is counted, and nothing else changes.
+      expect(Object.keys(changes)).toEqual(["user"]);
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toEqual({ ...before, failed_sign_ins: 1 });
     },
   },
   {
@@ -845,6 +991,19 @@ const also = [
     },
   },
   {
+    title: "GET /global/entitlements/companies/:companyId: a Module sold to one Company is on its list, and not on another's",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(PLATFORM, "PUT", `/global/entitlements/companies/${C}/assoc`, { status: "active", reason: "Sold" }));
+      const listOf = async (companyId: string) => {
+        const answer = await app.request(PLATFORM, "GET", `/global/entitlements/companies/${companyId}`);
+        expect(answer.status).toBe(200);
+        return answer.body.data.map((m: any) => [m.capability, m.entitlement?.status ?? null, m.changes.map((c: any) => c.reason)]);
+      };
+      expect(await listOf(C)).toEqual([["assoc", "active", ["Sold"]], ["sales", null, []]]);
+      expect(await listOf(E)).toEqual([["assoc", null, []], ["sales", null, []]]);
+    },
+  },
+  {
     title: "a Module switched off and on: each change is one row of its log, with who and why",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -863,6 +1022,25 @@ const also = [
         const changes = await changesOfRun(app, () => ok(app.request(PLATFORM, "POST", "/global/company/setup", { ...NEW_COMPANY, isActive: sent }), 201));
         expect(changes.company.added.map((c) => c.is_active), String(sent)).toEqual([stored]);
       }
+    },
+  },
+  {
+    title: "a Company's logins are listed oldest first, and by id when two are of one time, in the list of Companies and in the one Company; an edit moves none",
+    async run(app: SaveRouteApp) {
+      const [oldest, tiedFirst, tiedSecond, newest] = [0xa8e9, 0xa8e5, 0xa8e6, 0xa8e4].map(hexId);
+      const created = { [newest]: "2026-11-09", [tiedSecond]: "2026-11-08", [oldest]: "2026-11-07", [tiedFirst]: "2026-11-08" };
+      for (const [id, on] of Object.entries(created)) {
+        await app.insert("user", { id, company_id: E, email: `${id}@jubba.example.test`, name: "Deeqa", role: "MANAGER", password: "x", is_active: true, is_deleted: false, created_at: day(on) });
+      }
+      const listed = async () => {
+        const all = (await ok(app.request(PLATFORM, "GET", "/global/company/get"))).body.data.find((c: { id: string }) => c.id === E);
+        const one = (await ok(app.request(PLATFORM, "GET", `/global/company/get-by-id/${E}`))).body.data;
+        return [all, one].map((c) => c.users.map((u: { id: string }) => u.id));
+      };
+      const inOrder = [oldest, tiedFirst, tiedSecond, newest];
+      expect(await listed()).toEqual([inOrder, inOrder]);
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET name = 'Deeqa Ali' WHERE id = '${oldest}'`);
+      expect(await listed()).toEqual([inOrder, inOrder]);
     },
   },
   {
@@ -885,6 +1063,20 @@ const also = [
         expect(said(await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409))).toBe("This company cannot be deleted: it still has 1 entitlement(s). Switch the company off instead.");
       });
       nothingChanged(kept);
+    },
+  },
+  {
+    title: "a Company is switched off, its last administrator's login deleted, and the Company then deleted, all by platform staff; while it is switched on that login stays",
+    async run(app: SaveRouteApp) {
+      const login = hexId(0xa8e3);
+      await app.insert("user", { id: login, company_id: E, email: "deeqa@jubba.example.test", name: "Deeqa", role: "ADMIN", password: "x", is_active: true, is_deleted: false });
+      expect((await ok(app.request(PLATFORM, "DELETE", `/global/user/delete/${login}`), 409)).body?.code).toBe("LAST_ADMINISTRATOR");
+      await ok(app.request(PLATFORM, "PATCH", `/global/company/toggle-status/${E}`));
+      expect((await ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`), 409)).body?.code).toBe("COMPANY_NOT_EMPTY");
+      await ok(app.request(PLATFORM, "DELETE", `/global/user/delete/${login}`));
+      const changes = await changesOfRun(app, () => ok(app.request(PLATFORM, "DELETE", `/global/company/delete/${E}`)));
+      expect(changes.company.removed.map((c) => c.id)).toEqual([E]);
+      expect(changes.user.changed.map((c) => [c.after.id, c.after.company_id, c.after.is_deleted])).toEqual([[login, null, true]]);
     },
   },
   {
@@ -1080,6 +1272,28 @@ const also = [
     },
   },
   {
+    title: "GET /global/settings/health: the rows are counted, and the answer holds the process's uptime and memory and nothing else",
+    async run(app: SaveRouteApp) {
+      const answer = await app.request(PLATFORM, "GET", "/global/settings/health");
+      expect(answer.status).toBe(200);
+      const { uptime, memory, ...rest } = answer.body?.data;
+      expect(rest).toEqual({ status: "healthy", database: "connected", stats: { companies: 3, users: 7, ownerships: 0 }, timestamp: NOW.toISOString() });
+      expect(typeof uptime).toBe("number");
+      expect(Object.keys(memory).sort()).toEqual(["arrayBuffers", "external", "heapTotal", "heapUsed", "rss"]);
+    },
+  },
+  {
+    title: "GET /global/companies/billing/settings where no settings row exists: the read makes one, with the defaults, once",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`DELETE FROM platform_integration_settings`);
+      const changes = await changesOfRun(app, async () => {
+        for (let read = 0; read < 2; read++) expect((await ok(app.request(PLATFORM, "GET", "/global/companies/billing/settings"))).body).toEqual({ success: true, data: { autoDisableOnExpiry: false, expiringSoonDays: 5 } });
+      });
+      expect(Object.keys(changes)).toEqual(["platform_integration_settings"]);
+      expect(changes.platform_integration_settings.added).toEqual([expect.objectContaining({ auto_disable_on_expiry: false, expiring_soon_days: 5, resend_api_key_encrypted: null })]);
+    },
+  },
+  {
     title: "GET /admin/settings/company-profile/timezones: every Company's admin is given the one list, whatever the query says",
     async run(app: SaveRouteApp) {
       const { companyTimeZoneOptions } = await import("@/platform/company-time-zone");
@@ -1215,6 +1429,61 @@ const reads: ReadRouteCase[] = [
       ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: AUDIT.login } })),
     ],
   },
+  // Platform staff's Companies: the list, one of them, and what is counted of it.
+  { route: "GET /company/timezones", mounts: ["global"], asks: [{ why: "the list" }, ...PLATFORM_REFUSED] },
+  { route: "GET /company/get", mounts: ["global"], asks: [{ why: "every Company" }, { why: "bad input: a query it does not read", query: `companyId=${C}` }, ...PLATFORM_REFUSED] },
+  { route: "GET /company/analytics", mounts: ["global"], asks: [{ why: "not built yet: 501" }, ...PLATFORM_REFUSED] },
+  ...["get-by-id", "report", "branches", "analytics"].map((read) => ({
+    route: `GET /company/${read}/:id`,
+    mounts: ["global" as const],
+    asks: [
+      { why: "a Company with Buildings", params: { id: C } },
+      { why: "a Company with none", params: { id: E } },
+      { why: "a Company nobody has", params: { id: hexId(0xcff) } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: C } })),
+    ],
+  })),
+  // A Company's Module switches, the platform's e-mail templates, and its system settings, which are fixed values.
+  {
+    route: "GET /entitlements/companies/:companyId",
+    mounts: ["global"],
+    asks: [
+      { why: "one Company's switches", params: { companyId: C } },
+      { why: "a Company with none", params: { companyId: E } },
+      { why: "a Company nobody has", params: { companyId: hexId(0xf08) } },
+      { why: "bad input: an id that is not an id", params: { companyId: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { companyId: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { companyId: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { companyId: C } })),
+    ],
+  },
+  {
+    route: "GET /settings/email-templates",
+    mounts: ["global"],
+    asks: [{ why: "every template" }, { why: "of one type", query: "type=CREDENTIALS" }, { why: "bad input: a type that is none", query: "type=NONE" }, ...PLATFORM_REFUSED],
+  },
+  {
+    route: "GET /settings/email-templates/:id",
+    mounts: ["global"],
+    asks: [
+      { why: "one in use", params: { id: TEMPLATE.on } },
+      { why: "one switched off", params: { id: TEMPLATE.off } },
+      { why: "one nobody has", params: { id: hexId(0x68fe) } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((a) => ({ ...a, params: { id: TEMPLATE.on } })),
+    ],
+  },
+  { route: "GET /settings/system", mounts: ["global"], asks: [{ why: "the fixed settings" }, { why: "bad input: a section that is none changes nothing", query: "section=none" }, ...PLATFORM_REFUSED] },
+  { route: "GET /settings/export", mounts: ["global"], asks: [{ why: "the fixed settings, as a file" }, ...PLATFORM_REFUSED] },
+  // The platform's billing settings. Where no settings row exists yet the read makes it: `also` asks it.
+  { route: "GET /companies/billing/settings", mounts: ["global"], asks: [{ why: "as they are saved" }, { why: "bad input: a query it does not read", query: "expiringSoonDays=none" }, ...PLATFORM_REFUSED] },
+  // Its answer holds the process's own uptime and memory: `also` asks it.
+  { route: "GET /settings/health", mounts: ["global"], asks: PLATFORM_REFUSED },
   {
     route: "GET /settings/company-profile",
     mounts: ["admin"],
@@ -1233,7 +1502,7 @@ const reads: ReadRouteCase[] = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "admin/(audit-logs(/stats)?|settings/(company-profile(/timezones)?|lease-terms))$",
-  "global/(audit-logs(/|$)|company/(setup|update/|toggle-status/|delete/|upload/)|entitlements/|settings/(email-templates|system)(/|$))",
+  "global/(audit-logs(/|$)|company/|entitlements/|settings/(email-templates|export|health|system)(/|$))",
   "global/companies/(:id/(assign-plan|extend-membership)|billing/settings)$",
   "settings/",
 ].join("|")})`);
@@ -1256,5 +1525,5 @@ proveSaveRoutes({
   cases,
   also,
   reads: { recording: path.join(__dirname, "__recordings__", "platform-reads.json"), cases: reads },
-  named: {},
+  named: { "PUT /api/v1/global/company/branches/:id": "not built yet: it answers 501 and saves nothing (asked in `also`)" },
 });

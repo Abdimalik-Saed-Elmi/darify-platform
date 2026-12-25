@@ -15,13 +15,13 @@ import {
   managerBuildingIdFilter,
 } from "@/utils/manager-scope";
 import { deriveOccupancy, type Occupancy } from "@/utils/occupancy";
-import { getOwnerBalance } from "@/services/owner-ledger.service";
 import {
   resolveServiceChargeRate,
   serviceChargeRateUnitSelect,
   withServiceChargeOverride,
 } from "@/services/service-charge-rate.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
+import { ownerBalanceForScope } from "@/services/owner-ledger.service";
 import { ownerServiceChargeTotals } from "@/services/owner-invoice/owner-invoice.service";
 import {
   ownerProfileUnitsQuerySchema,
@@ -148,7 +148,7 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
           },
         },
       }),
-      getOwnerBalance(owner.id, companyId),
+      ownerBalanceForScope(owner.id, companyId, req.managerScope?.buildingIds ?? null),
       ownerServiceChargeTotals({
         companyId,
         ownerId: owner.id,

@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { managerScopedSmsBatchWhere, managerScopedSmsWhere } from "@/services/sms/sms-manager-scope";
+import { visibleSmsWhere } from "@/services/sms/sms-visible-messages";
 
 export type SmsTimelineBucket = {
   date: string;
@@ -123,13 +124,16 @@ export async function getSmsAnalyticsPayload(
   const until = new Date();
   until.setHours(23, 59, 59, 999);
 
+  const visible = await visibleSmsWhere(companyId);
+  const messageWhere: Prisma.SmsMessageWhereInput = { AND: [extraWhere, visible.messages] };
+
   const [counts, recentMessages, recentBatches] = await Promise.all([
-    getSmsCountsForRange(companyId, since, until, extraWhere),
+    getSmsCountsForRange(companyId, since, until, messageWhere),
     prisma.smsMessage.findMany({
       where: {
         companyId,
         createdAt: { gte: since, lte: until },
-        ...extraWhere,
+        ...messageWhere,
       },
       select: { createdAt: true, status: true },
       orderBy: { createdAt: "asc" },
@@ -138,7 +142,7 @@ export async function getSmsAnalyticsPayload(
       where: {
         companyId,
         createdAt: { gte: since, lte: until },
-        AND: [batchWhere],
+        AND: [batchWhere, visible.batches],
       },
       orderBy: { createdAt: "desc" },
       take: 10,
@@ -195,11 +199,13 @@ export async function getDashboardCommunicationSnapshot(
   }>;
 }> {
   const mgrRaw = opts?.managerBuildingIds?.filter(Boolean) ?? [];
-  const mgrExtra =
-    mgrRaw.length > 0 ? managerScopedSmsWhere(mgrRaw) : ({} as const);
-
-  const batchWhere: Prisma.SmsBatchWhereInput =
-    mgrRaw.length > 0 ? managerScopedSmsBatchWhere(companyId, mgrRaw) : { companyId };
+  const visible = await visibleSmsWhere(companyId);
+  const messageWhere: Prisma.SmsMessageWhereInput = {
+    AND: [mgrRaw.length > 0 ? managerScopedSmsWhere(mgrRaw) : {}, visible.messages],
+  };
+  const batchWhere: Prisma.SmsBatchWhereInput = {
+    AND: [mgrRaw.length > 0 ? managerScopedSmsBatchWhere(companyId, mgrRaw) : {}, visible.batches],
+  };
 
   const now = new Date();
   const todayStart = new Date(now);
@@ -225,7 +231,7 @@ export async function getDashboardCommunicationSnapshot(
   const scopedFailureWhere: Prisma.SmsMessageWhereInput = {
     companyId,
     status: "FAILED",
-    ...(mgrRaw.length ? { AND: [mgrExtra] } : {}),
+    ...messageWhere,
   };
 
   const [todayCounts, mtdCounts, recentBatches, recentFailures] =
@@ -234,13 +240,13 @@ export async function getDashboardCommunicationSnapshot(
         companyId,
         todayStart,
         todayEnd,
-        mgrRaw.length ? mgrExtra : {},
+        messageWhere,
       ),
       getSmsCountsForRange(
         companyId,
         monthStart,
         monthEnd,
-        mgrRaw.length ? mgrExtra : {},
+        messageWhere,
       ),
       prisma.smsBatch.findMany({
         where: batchWhere,

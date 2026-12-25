@@ -9,24 +9,24 @@ import jwt from "jsonwebtoken";
  * EXPRESS ANSWERED, RAW BYTES.
  *
  *   /admin/maintenance-requests                       requirePmForWrites, MaintenanceCompany.Routes.ts
- *   /manager/maintenance-requests                     (no pm gate), the same router
+ *   /manager/maintenance-requests                     requirePmForWrites, the same router
  *   /admin/buildings/:buildingId/maintenance-requests requirePmForWrites, BuildingMaintenance.Routes.ts
  *   /admin/branches/:branchId/maintenance-requests    requirePmForWrites, the same router (the legacy alias)
- *   /manager/buildings/:buildingId/maintenance-requests (no pm gate), the same router
+ *   /manager/buildings/:buildingId/maintenance-requests requirePmForWrites, the same router
  *
  * The shape of facilities-rest-handover.test.ts (#104). The reference is a RECORDING (ADR-057):
  * `__recordings__/maintenance.json` was written by THIS file at the pinned ref - the last commit with these
  * registrations on Express - from the legacy app served directly, after checking that the gateway's
- * fall-through answered the same bytes:
+ * fall-through answered the same bytes. The Express
+ * app is gone, so it is never taken again. Two answers in it are not Express's: a manager's POST while pm is suspended,
+ * to the company and to a Building, is refused as the admin's is.
  *
- *   P2_RECORD_MAINTENANCE=1 npx vitest run src/gateway/maintenance-handover.test.ts
- *
- * Without the variable the gateway's answer to every scenario must equal its recording: status, status message,
+ * The gateway's answer to every scenario must equal its recording: status, status message,
  * every raw header IN WIRE ORDER (only `Date` masked) and the body byte for byte - and leave the same rows, audit
  * rows included. It holds what the write comparator cannot: every READ (the lists, the single reads, and the
  * costs read with its PR #16 ruling - a cancelled Expense is not a cost), the ids in a body (a Unit of another
- * Building, an assignee of another Company, a real assignee), the pm write gate on each admin mount and its
- * absence on the manager mount, the manager scope, the undecodable :param on each mount, HEAD, a preflight and
+ * Building, an assignee of another Company, a real assignee), the pm write gate on each admin mount and on the
+ * manager mount, the manager scope, the undecodable :param on each mount, HEAD, a preflight and
  * the shared rate limiter's 429. Date is frozen; a real JWT is minted per actor, so the REAL authenticate runs.
  */
 const h = vi.hoisted(() => {
@@ -58,7 +58,7 @@ vi.mock("child_process", async (importActual) => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 import { auditRowForResponse } from "@/lib/audit-redaction";
 
 /** The recording predates the audit redaction rule: the same rule is applied to its audit rows, and to nothing else. */
@@ -68,7 +68,6 @@ const withHiddenSecrets = (rows: unknown) => {
 };
 
 const RECORDING = path.join(__dirname, "__recordings__", "maintenance.json");
-const RECORD = process.env.P2_RECORD_MAINTENANCE === "1";
 
 const C = "665f0000000000000000c001";
 const C_OFF = "665f0000000000000000c002";
@@ -236,7 +235,7 @@ const SCENARIOS: Scenario[] = [
   { name: "admin POST company 500, the audit write fails after the row", actor: "admin", method: "POST", path: AC, json: { buildingId: B1, title: "Half written" }, faultOn: "auditLog" },
   { name: "manager POST company 201, his building", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Hall light" } },
   { name: "manager POST company 403, not his building (after the building is read)", actor: "manager", method: "POST", path: MC, json: { buildingId: B2, title: "Refused" } },
-  { name: "manager POST company 201 with pm suspended: no gate on the manager mount", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Still allowed" }, pm: "suspended" },
+  { name: "manager POST company 403 pm suspended", actor: "manager", method: "POST", path: MC, json: { buildingId: B1, title: "Refused" }, pm: "suspended" },
   // ---- POST a Building's request
   { name: "admin POST building 201", actor: "admin", method: "POST", path: AB(B1), json: { title: "Roof", description: "   ", priority: "URGENT" } },
   { name: "admin POST branch 201", actor: "admin", method: "POST", path: ABR(B2), json: { title: "Gate", unitId: U2 } },
@@ -246,7 +245,7 @@ const SCENARIOS: Scenario[] = [
   { name: "admin POST branch 403 pm suspended", actor: "admin", method: "POST", path: ABR(B1), json: { title: "Refused" }, pm: "suspended" },
   { name: "manager POST building 201", actor: "manager", method: "POST", path: MB(B1), json: { title: "Stairs" } },
   { name: "manager POST building 403 before the building is read", actor: "manager", method: "POST", path: MB(B2), json: { title: 5 } },
-  { name: "manager POST building 201 with pm suspended", actor: "manager", method: "POST", path: MB(B1), json: { title: "Stairs again" }, pm: "suspended" },
+  { name: "manager POST building 403 pm suspended", actor: "manager", method: "POST", path: MB(B1), json: { title: "Refused" }, pm: "suspended" },
   // ---- PUT
   { name: "admin PUT company 200, assign a staff member and start", actor: "admin", method: "PUT", path: `${AC}/${R1}`, json: { status: "IN_PROGRESS", assignedToId: users.staff.id } },
   { name: "admin PUT company 200, clear unit and assignee", actor: "admin", method: "PUT", path: `${AC}/${R5}`, json: { unitId: null, assignedToId: null, description: "Fixed" } },
@@ -344,10 +343,9 @@ async function run(base: string, s: Scenario): Promise<{ answer: RawAnswer; rows
   return { answer, rows: await rowsOf() };
 }
 
-let arms: Arms;
+let served: Served;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Array<{ answer: RawAnswer; rows: unknown }> = [];
-const legacyAnswers: Array<{ answer: RawAnswer; rows: unknown }> = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-08T09:00:00.000Z") });
@@ -364,16 +362,13 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
-  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+  served = await startGateway();
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw.
-  for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
-  for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  for (const s of SCENARIOS) gatewayAnswers.push(await run(served.base, s));
 }, 300_000);
 
 afterAll(async () => {
-  await arms?.close();
+  await served?.close();
   net.Socket.prototype.connect = realConnect;
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -392,31 +387,7 @@ const requestsAfter = (name: string) => (gatewayAnswers[at(name)].rows as { main
 const auditsAfter = (name: string) => (gatewayAnswers[at(name)].rows as { auditLogs: Array<{ action: string; entityId: string }> }).auditLogs;
 
 describe("#163: every maintenance-request route through the gateway answers its Express recording, byte for byte", () => {
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(comparable(gatewayAnswers[i].answer), SCENARIOS[i].name).toEqual(comparable(legacyAnswers[i].answer));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-    }
-    const recorded: Recorded[] = SCENARIOS.map((s, i) => {
-      const r = request(s);
-      return { name: s.name, request: { method: r.method, path: r.path }, answer: comparable(legacyAnswers[i].answer), rows: JSON.parse(JSON.stringify(legacyAnswers[i].rows)) };
-    });
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(
-      RECORDING,
-      JSON.stringify(
-        {
-          $comment:
-            "Written by maintenance-handover.test.ts with P2_RECORD_MAINTENANCE=1 at the pinned ref (the last commit with the five maintenance-request registrations on Express). Raw answers of the legacy app served directly; Date masked; bodies base64.",
-          scenarios: recorded,
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  });
-
-  it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
+  it("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {
@@ -474,13 +445,13 @@ describe("#163: every maintenance-request route through the gateway answers its 
     expect(body("admin POST company 500, the audit write fails after the row")).toEqual({ success: false, error: "Failed to create maintenance request" });
     expect(requestsAfter("admin POST company 500, the audit write fails after the row").map((r) => r.title)).toContain("Half written");
     expect(body("manager POST company 403, not his building (after the building is read)").code).toBe("BUILDING_ACCESS_DENIED");
-    expect(status("manager POST company 201 with pm suspended: no gate on the manager mount")).toBe(201);
+    expect(body("manager POST company 403 pm suspended")).toEqual(body("admin POST company 403 pm suspended"));
     expect(body("admin POST building 201").data).toMatchObject({ title: "Roof", description: null, priority: "URGENT", buildingId: B1 });
     expect(status("admin POST branch 201")).toBe(201);
     expect(body("admin POST building 404 before the body is read")).toEqual({ success: false, error: "Building not found" });
     expect(body("admin POST branch 403 pm suspended").code).toBe("MODULE_DISABLED");
     expect(body("manager POST building 403 before the building is read").code).toBe("BUILDING_ACCESS_DENIED");
-    expect(status("manager POST building 201 with pm suspended")).toBe(201);
+    expect(body("manager POST building 403 pm suspended")).toEqual(body("admin POST building 403 pm suspended"));
     expect(requestsAfter("admin PUT company 200, assign a staff member and start").find((r) => r.id === R1)).toMatchObject({ status: "IN_PROGRESS", assignedToId: users.staff.id });
     expect(requestsAfter("admin PUT company 200, clear unit and assignee").find((r) => r.id === R5)).toMatchObject({ unitId: null, assignedToId: null, description: "Fixed" });
     expect(body("admin PUT company 400, an assignee of another company")).toEqual({ success: false, error: "Assignee must be a user in your company." });
@@ -512,33 +483,8 @@ describe("#163: every maintenance-request route through the gateway answers its 
 });
 
 describe("#163: the routes left Express - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route on the five registrations; the gateway's router holds the Nest routes", () => {
-    for (const name of [
-      "admin GET company list 200, allowed Origin",
-      "admin GET one 200",
-      "admin GET costs 200: a cancelled expense is not a cost",
-      "admin POST company 201, title only",
-      "admin PUT company 200, assign a staff member and start",
-      "admin DELETE company 200, a request with costs",
-      "manager GET company list 200: his buildings only",
-      "manager GET costs 200",
-      "admin GET building list 200",
-      "admin GET branch list 200 (the legacy alias)",
-      "manager GET building list 200",
-      "admin POST building 201",
-      "admin POST branch 201",
-      "manager POST building 201",
-      "admin PUT building 200",
-      "admin PUT branch 200",
-      "manager PUT building 200",
-      "admin DELETE building 200",
-      "admin DELETE branch 200",
-      "manager DELETE building 200",
-    ]) {
-      expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
-      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
-    }
-    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+  it("the gateway's router holds the Nest routes", () => {
+    const stack = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     const want: string[] = [];
     for (const m of ["admin", "manager"]) {
@@ -563,16 +509,12 @@ describe("#163: the rate limiter counts Nest-routed and legacy requests in one w
     for (;;) {
       n++;
       fresh({ name: "rate", method: "GET", path: AC });
-      last = await send(arms.after, request({ name: "rate", actor: "admin", method: "GET", path: AC }));
+      last = await send(served.base, request({ name: "rate", actor: "admin", method: "GET", path: AC }));
       if (last.status === 429) break;
       expect(n).toBeLessThan(200);
     }
     const answer = comparable(last);
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[]; rateLimit?: { refusedAtRequest: number; answer: ReturnType<typeof comparable> } };
-    if (RECORD) {
-      recording.rateLimit = { refusedAtRequest: n, answer };
-      fs.writeFileSync(RECORDING, JSON.stringify(recording, null, 2) + "\n");
-    }
     expect({ refusedAtRequest: n, answer }).toEqual(recording.rateLimit);
     expect(last.body.toString("utf8")).toBe("Too many requests from this IP, please try again later.");
   }, 120_000);

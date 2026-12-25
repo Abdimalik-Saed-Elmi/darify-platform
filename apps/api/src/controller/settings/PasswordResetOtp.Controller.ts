@@ -8,6 +8,7 @@ import { auditOwnPasswordChange } from "./password-change-audit";
 import { createOTP, validateOTP, markOTPAsUsed } from "@/services/otpService";
 import { sendOtpCode } from "@/services/otp-delivery.service";
 import { nextSession } from "@/lib/token-blacklist";
+import { SIGN_IN_REFUSED, spendTry } from "@/lib/sign-in-lock";
 // Phase 6: the five password rules now live in one place, because the invitation applies the same
 // five and two copies of a security rule are two rules that drift.
 import { newPasswordSchema } from "@/lib/password-rules";
@@ -125,7 +126,7 @@ export const requestPasswordResetOtp = async (req: AuthRequest, res: Response) =
 
 /**
  * POST /api/v1/settings/password/confirm
- * Verify OTP and set new password.
+ * Verify OTP and set new password. A refused try counts toward the login's lock.
  */
 export const confirmPasswordResetWithOtp = async (
   req: AuthRequest,
@@ -170,6 +171,17 @@ export const confirmPasswordResetWithOtp = async (
         success: false,
         error: "User account is inactive",
         code: "USER_INACTIVE",
+      });
+    }
+
+    // A try of the login like a sign-in's: spent before anything is compared, and nothing is compared while the login is
+    // locked (src/lib/sign-in-lock.ts). Every refusal below leaves it spent; the new password clears the count.
+    const spent = await spendTry(prisma, userId);
+    if (!spent) {
+      return res.status(423).json({
+        success: false,
+        error: SIGN_IN_REFUSED,
+        code: "LOGIN_LOCKED",
       });
     }
 

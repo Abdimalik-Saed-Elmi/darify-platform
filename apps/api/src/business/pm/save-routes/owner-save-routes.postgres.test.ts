@@ -48,7 +48,7 @@ const TENANT_OF_W2 = hexId(0x3201);
 async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
-  // P does not hold Property Management: its Entitlement is suspended, so the admin mount's pm write gate refuses its saves.
+  // P does not hold Property Management: its Entitlement is suspended, so the pm write gate refuses its saves.
   await add("company", { id: P, name: "Kaaraan Homes", email: `${P}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
   await add("company_settings", { id: P, company_id: P, ...at });
   await add("platform_entitlements", { id: P, company_id: P, capability: "pm", source: "plan", status: "suspended", starts_on: day("2026-01-01"), ...at });
@@ -110,7 +110,7 @@ async function seed(app: SaveRouteApp) {
 // ------------------------------------------------------------------ the requests
 
 const NO_PM = "the admin of a Company whose Property Management is suspended";
-/** The pm write gate's own answer (src/platform/access/pm-write-gate.ts), on the admin mount; the manager mount has no gate. */
+/** The pm write gate's own answer (src/platform/access/pm-write-gate.ts), the same on both mounts; asked here as the admin. */
 const NO_PM_ADMIN = { who: NO_PM, actor: P_ADMIN, status: 403, error: "This needs the Property Management module." };
 const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";

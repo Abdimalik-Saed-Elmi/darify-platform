@@ -7,6 +7,7 @@ import { useRouter } from "@/lib/portal-nav";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "@/lib/portal-link";
 import { apiFetch } from "@/lib/api-client";
+import { usePortal } from "@/lib/portal";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { invalidateMaintenanceRelatedCaches } from "@/lib/admin-query-invalidation";
@@ -95,6 +96,7 @@ export default function EditMaintenancePage() {
   });
 
   const buildingId = reqRow?.building.id ?? "";
+  const isManager = usePortal().kind === "manager";
 
   const { data: units } = useQuery({
     queryKey: ["units", "maintenance-edit", buildingId],
@@ -115,8 +117,19 @@ export default function EditMaintenancePage() {
   });
 
   const { data: branchUsers } = useQuery({
-    queryKey: ["branch-users", buildingId],
+    queryKey: ["branch-users", buildingId, isManager],
     queryFn: async () => {
+      if (isManager) {
+        // A manager has no /branches address: the same people are the staff of the Building he already reads.
+        const res = await apiFetch<{ staffAssignments: Array<{ user: MaintenanceUserRef }> }>(
+          `/api/v1/admin/buildings/${buildingId}`,
+        );
+        if (!res.success) {
+          throw new Error(formatApiError(res.error) || "Failed to load staff");
+        }
+        const staff = (res.data?.staffAssignments ?? []).map((a) => a.user);
+        return [...new Map(staff.map((u) => [u.id, u])).values()];
+      }
       const res = await apiFetch<{
         branch: { id: string; name: string };
         users: MaintenanceUserRef[];

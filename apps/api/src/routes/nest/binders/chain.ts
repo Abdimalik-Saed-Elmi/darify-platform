@@ -15,17 +15,17 @@ export type BoundRoute = { path: string; method: number };
  * the chain in front of its handler makes (helmet's headers, CORS on a real request and a preflight, the
  * rate limiter's headers and 429, the body parsers' and CORS's errors, authenticate's 401s, the writable-
  * company, role and manager-scope 403/404s). So nothing in that chain is re-implemented: each ported path
- * runs THE SAME middleware instances the legacy app runs (`front`, collected by createLegacyExpressApp in
- * its own order - one rate limiter, one window, counting legacy and Nest requests together), then the
- * upload error middleware the legacy app has after them, then the mount's own guards as its router file
- * applies them (src/routes/admin/index.ts lines 97-101; Manager.Routes.ts lines 56-59).
+ * runs THE SAME middleware instances (`front`, built once by
+ * src/platform/request-front.ts, in its order - one rate limiter, one window, counting the requests no route takes too), then the
+ * upload error middleware the Express app had after them, then the mount's own guards, in the order
+ * its Express router applied them (they are written out in src/routes/nest/ported-routes.ts; the routers are gone, ADR-060).
  *
- * They run inside a small Express 4 app with the legacy app's one setting that changes an answer (trust
+ * They run inside a small Express 4 app with the one setting that changes an answer (trust
  * proxy 1, which decides req.ip for the limiter and the audit row), after handBackAsNodeMadeIt, so they
- * see Express 4's request and response exactly as in the legacy app, and the Nest handler that follows
+ * see Express 4's request and response exactly as in the Express app, and the Nest handler that follows
  * answers through Express 4's res.json - the same bytes, ETag included. A guard that answers ends the
  * request there, as it did; one that calls next(err) reaches the gateway's LegacyErrorFilter, which is the
- * legacy global error handler.
+ * global error handler (src/gateway/error-handler.ts).
  */
 export function legacyChain(front: readonly express.RequestHandler[], guards: readonly express.RequestHandler[]): NodeMiddleware {
   const chain = express();

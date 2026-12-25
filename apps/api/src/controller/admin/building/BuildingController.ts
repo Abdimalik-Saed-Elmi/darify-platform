@@ -13,7 +13,7 @@ import {
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { resolveBuildingId } from "@/utils/building-access";
-import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, documentIdsInBuildings, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import { buildingListQuerySchema } from "@/validation/admin/building/BuildingValidation";
 import { getDashboardFinancials } from "@/services/report/dashboard-financials.service";
 // ----- brief 17 -----
@@ -191,6 +191,7 @@ export const getBuildingById = async (req: Request, res: Response) => {
     // Brief 17: for a manager, the Building's Units are the ones in Property Management (see getAllBuildings).
     const outsidePm = await managerUnitIdsOutsidePm(req);
     const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
+    const managed = req.managerScope && (await documentIdsInBuildings({ buildingId }, req.managerScope.buildingIds));
 
     const building = await prisma.building.findFirst({
       where: {
@@ -201,7 +202,8 @@ export const getBuildingById = async (req: Request, res: Response) => {
       omit: BUILDING_ADDRESS_ID_OMIT,
       include: {
         staffAssignments: {
-          where: { isDeleted: false, isActive: true },
+          // A manager picks a request's assignee from these: the people GET /branches/:branchId/users gives an administrator.
+          where: { isDeleted: false, isActive: true, ...(managed && { user: { companyId, isDeleted: false } }) },
           select: {
             id: true,
             role: true,
@@ -219,7 +221,7 @@ export const getBuildingById = async (req: Request, res: Response) => {
         },
         units: { where: { isDeleted: false, ...inPmOnly }, select: { id: true } },
         documents: {
-          where: { isDeleted: false },
+          where: { isDeleted: false, ...(managed && { id: { in: managed } }) },
           select: {
             id: true,
             name: true,

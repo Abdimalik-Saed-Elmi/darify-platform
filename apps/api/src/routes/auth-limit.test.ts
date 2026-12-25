@@ -1,9 +1,13 @@
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import express, { type Request, type Response } from "express";
 import http from "http";
 import type { AddressInfo } from "net";
+import type { INestApplication } from "@nestjs/common";
 
-/** The sign-in limit through the real auth router; only the sign-in itself is played: `right` answers 200, else 401. */
+/**
+ * The sign-in limit on the route NestJS serves (ADR-060), through the production composition root; only the sign-in itself is
+ * played: `right` answers 200, else 401. What NestJS does not serve would answer 299.
+ */
 vi.hoisted(() => {
   process.env.JWT_SECRET_KEY ||= "auth-limit-test-secret-of-32-characters";
 });
@@ -12,19 +16,27 @@ vi.mock("../controller/auth/AuthController", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   login: (req: Request, res: Response) => void res.status(req.body.right ? 200 : 401).json({}),
 }));
-import authRouter from "./authRoutes";
+import { createGateway } from "@/gateway/create-gateway";
+import { PortedRoutesModule } from "./nest/ported-routes";
 import { REFUSED_SIGN_INS_PER_ADDRESS as MAX } from "../lib/request-limit";
 
-const app = express();
-app.set("trust proxy", 1);
-app.use(express.json());
-app.use("/auth", authRouter);
-const server = http.createServer(app).listen(0);
-afterAll(() => void server.close());
+let gateway: INestApplication;
+let server: http.Server;
+beforeAll(async () => {
+  const lastStep = express();
+  lastStep.use((_req, res) => void res.status(299).json({ fellThrough: true }));
+  gateway = await createGateway({ modules: [PortedRoutesModule.register({ front: [express.json()] })], lastStep, errorHandler: (err, _req, _res, next) => next(err) }, { logger: false });
+  server = http.createServer(gateway.getHttpAdapter().getInstance());
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+}, 60_000);
+afterAll(async () => {
+  await new Promise<void>((r) => server.close(() => r()));
+  await gateway.close();
+});
 
 /** From this machine, as the web app calls; `visitor` is the address it passes on, `from` one Caddy saw elsewhere. */
 const signIn = async (right: boolean, { visitor, from }: { visitor?: string; from?: string } = {}) => {
-  const res = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/auth/login`, {
+  const res = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json", ...(visitor && { "X-Visitor-Address": visitor }), ...(from && { "x-forwarded-for": from }) },
     body: JSON.stringify({ right }),

@@ -22,4 +22,5 @@ export interface PaymentHandlers {
   getPaymentReceiptContextHandler: PaymentHandler;
   sendPaymentReceiptHandler: PaymentHandler;
   refundWaafiPayment: PaymentHandler;
+  getTenantPaymentContext: PaymentHandler;
 }

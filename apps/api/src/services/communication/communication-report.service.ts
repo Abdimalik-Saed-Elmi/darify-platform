@@ -9,9 +9,11 @@ import {
   buildSmsTimelineBuckets,
   type SmsCounts,
 } from "@/services/sms/sms-analytics.service";
+import { visibleSmsWhere } from "@/services/sms/sms-visible-messages";
 
 export type CommunicationSmsFilters = {
-  buildingId?: string;
+  /** The one Building asked for, or a manager's Buildings; not given, the whole Company. */
+  buildingIds?: string[];
   status?: SmsOutboundStatus;
   batchId?: string;
 };
@@ -21,21 +23,21 @@ function terminalDeliveryRate(delivered: number, failed: number): number | null 
   return t > 0 ? Math.round((delivered / t) * 1000) / 10 : null;
 }
 
-export function smsCommunicationWhere(
+export async function smsCommunicationWhere(
   companyId: string,
   from: Date,
   to: Date,
   filters: CommunicationSmsFilters,
-): Prisma.SmsMessageWhereInput {
+): Promise<Prisma.SmsMessageWhereInput> {
   const parts: Prisma.SmsMessageWhereInput[] = [
-    { companyId },
+    (await visibleSmsWhere(companyId)).messages,
     { createdAt: { gte: from, lte: to } },
   ];
-  if (filters.buildingId) {
+  if (filters.buildingIds) {
     parts.push({
       OR: [
-        { buildingId: filters.buildingId },
-        { batch: { buildingId: filters.buildingId } },
+        { buildingId: { in: filters.buildingIds } },
+        { batch: { buildingId: { in: filters.buildingIds } } },
       ],
     });
   }
@@ -72,7 +74,7 @@ export async function getSmsDeliveryOverviewReport(
   range: { from: Date; to: Date },
   filters: CommunicationSmsFilters,
 ) {
-  const where = smsCommunicationWhere(companyId, range.from, range.to, filters);
+  const where = await smsCommunicationWhere(companyId, range.from, range.to, filters);
   const [counts, rows] = await Promise.all([
     smsCountsForWhere(where),
     prisma.smsMessage.findMany({
@@ -113,7 +115,7 @@ export async function listFailedSmsReportPage(input: {
   page: number;
   limit: number;
 }) {
-  const where = smsCommunicationWhere(
+  const where = await smsCommunicationWhere(
     input.companyId,
     input.range.from,
     input.range.to,
@@ -165,7 +167,7 @@ export async function getSmsByBuildingReport(
   range: { from: Date; to: Date },
   filters: CommunicationSmsFilters,
 ) {
-  const where = smsCommunicationWhere(
+  const where = await smsCommunicationWhere(
     companyId,
     range.from,
     range.to,
@@ -246,7 +248,7 @@ export async function getRentReminderSmsEffectivenessReport(input: {
   companyId: string;
   range: { from: Date; to: Date };
   windowDays: number;
-  buildingId?: string;
+  buildingIds?: string[];
 }) {
   const windowMs = input.windowDays * 86400000;
 
@@ -276,11 +278,11 @@ export async function getRentReminderSmsEffectivenessReport(input: {
           select: { invoiceId: true, paidAt: true },
         })
       : [];
-  const inScopeInvoices = input.buildingId
+  const inScopeInvoices = input.buildingIds
     ? new Set(
         (
           await prisma.invoice.findMany({
-            where: { id: { in: invoiceIds }, buildingId: input.buildingId },
+            where: { id: { in: invoiceIds }, buildingId: { in: input.buildingIds } },
             select: { id: true },
           })
         ).map((i) => i.id),
@@ -369,7 +371,7 @@ export async function* streamSmsExportRows(input: {
   filters: CommunicationSmsFilters;
   batchSize?: number;
 }): AsyncGenerator<SmsExportRow, void, unknown> {
-  const where = smsCommunicationWhere(
+  const where = await smsCommunicationWhere(
     input.companyId,
     input.range.from,
     input.range.to,

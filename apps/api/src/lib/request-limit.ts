@@ -8,7 +8,7 @@ import logger from "./logger";
 /**
  * WHO A REQUEST IS COUNTED FOR. An office shares one internet address, and the web app's own server calls the API from
  * one address for everybody, so a limit by address alone stops people for what others did. A signed-in user is counted
- * alone, with a wider limit; everybody else is counted by address, as before. Sign-in has its own limits (authRoutes.ts).
+ * alone, with a wider limit; everybody else is counted by address, as before. Sign-in has its own limits (route-limiters.ts).
  *
  * This runs before `authenticate`, so the token's signature is checked here: a made-up token must not get a count of
  * its own. Nothing else is decided here - a signed-out or switched-off user is still refused by `authenticate`.

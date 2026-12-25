@@ -1,6 +1,7 @@
 /**
- * THE SAVE ROUTES OF UTILITIES STILL ON EXPRESS, ON A REAL POSTGRESQL: the meter readings billed on Invoices, the Service
- * Providers and their logins, the Bulk Bills of in-house providers, and the bills of the service provider portal.
+ * THE SAVE ROUTES AND THE READS OF UTILITIES, ON A REAL POSTGRESQL: the meter readings billed on Invoices, the Service
+ * Providers and their logins, the Bulk Bills of in-house providers, and the bills and the settings of the service provider
+ * portal.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
  * mount that serves it. After the cases, `also` proves what takes more than one request: the same request twice, and a
@@ -9,11 +10,25 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
+import { createRequire } from "node:module";
 import path from "node:path";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
-import type { ReadRouteCase } from "@/test-support/pg-read-routes";
+import { realNow, type ReadAsk, type ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+
+/**
+ * The outside providers' stand-ins, which the app of these tests is started with (pg-save-routes.ts): SMS and e-mail are
+ * answered in this process. The WhatsApp session is theirs too, whole: no browser, no session folder, nothing linked.
+ */
+const fakes = createRequire(__filename)(path.resolve(__dirname, "../../../../scripts/p2/fake-providers/fake-providers.cjs")) as {
+  FAKE: Record<"resendKey" | "resendKeyRefused" | "smsPassword" | "smsPasswordRefused" | "dlrSecret" | "whatsappVerifyToken", string>;
+  maskSecrets(v: unknown): unknown;
+  control: { nextStart: string };
+  whatsappService: Record<string, unknown>;
+};
+const { FAKE } = fakes;
+vi.mock("@/services/integration/whatsapp-web.service", () => fakes.whatsappService);
 
 const C = hexId(0xc0c); // Hamar Homes
 const D = hexId(0xd0c); // another Company
@@ -75,6 +90,7 @@ async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
   const at = { updated_at: day("2026-11-20") };
   const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
+  vi.stubEnv("API_PUBLIC_URL", "https://api.example.test"); // of the delivery-report address; put back with the app's own
   for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"], [S, "Jazeera Homes"]]) {
     await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
     await add("company_settings", { id, company_id: id, ...at });
@@ -123,6 +139,9 @@ async function seed(app: SaveRouteApp) {
   for (const [id, company_id, p] of [[hexId(0x5501), C, PROVIDER.waterCo], [hexId(0x5502), D, PROVIDER.foreignCo]]) {
     await add("utility_company_sms_settings", { id, company_id, utility_company_id: p, username: "water", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "WATER", ...at });
   }
+  // The waste company has its e-mail set up and its WhatsApp phone linked; the water and the power company have neither.
+  await add("utility_company_integration_settings", { id: hexId(0x5503), company_id: C, utility_company_id: PROVIDER.oldCo, email_address: "waste@example.test", from_name: "Old Waste", resend_api_key_encrypted: encryptSmsSecret(FAKE.resendKey), ...at });
+  await add("utility_company_whats_app_settings", { id: hexId(0x5504), company_id: C, utility_company_id: PROVIDER.oldCo, connection_mode: "web", enabled: true, web_status: "ready", linked_phone: "252615550188", linked_push_name: "Old Waste", web_client_id: `utility_${PROVIDER.oldCo}`, webhook_verify_token: FAKE.whatsappVerifyToken, last_connected_at: day("2026-12-01"), ...at });
   await add("account", { id: CASH.bank, company_id: C, name: "Main bank", type: "BANK", balance: 0, ...at });
 
   // HODAN, BAKARA and D's Building are in Property Management from the start of the year.
@@ -142,14 +161,17 @@ async function seed(app: SaveRouteApp) {
       total_amount: 300 + water, balance: 300 + water, status: "PENDING", invoice_date: day("2026-12-01"), due_date: day("2026-12-20"), period_start_date: day("2026-12-01"), period_end_date: day("2026-12-31"), ...at,
     });
   }
-  const charge = (id: string, key: Key, type: string, month: string, amount: number, extra: object = {}) =>
-    add("utility_charge", { id, company_id: companyOf(key), unit_id: UNIT[key], lease_id: LEASE[key], tenant_id: TENANT[key], type, period_start: day(`2026-${month}-01`), period_end: day(`2026-${month}-28`), amount, ...extra, ...at });
-  await charge(CHARGE.h1Reading, "h1", "ELECTRICITY", "10", 0, { utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1000, units_used: 0, rate_per_unit: 0.4, reading_date: day("2026-10-28") });
-  await charge(CHARGE.h1Billed, "h1", "WATER", "11", 9, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 6, units_used: 6, rate_per_unit: 1.5, invoice_id: INVOICE.h1Dec });
-  await charge(CHARGE.h2Water, "h2", "WATER", "10", 12.5, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 8.33, units_used: 8.33, rate_per_unit: 1.5 });
-  await charge(CHARGE.h2Waste, "h2", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
-  await charge(CHARGE.b1, "b1", "WASTE", "10", 5.25, { utility_company_id: PROVIDER.waste });
-  await charge(CHARGE.foreign, "foreign", "WASTE", "10", 4, {});
+  // The list of charges is sorted by the period's end, then by the time a charge was made, newest first. Each charge is made
+  // at its own second, so that the charges of one month have one order and a page of them holds the same rows on every run.
+  const seededAt = realNow();
+  const charge = (id: string, key: Key, type: string, month: string, amount: number, secondsAgo: number, extra: object = {}) =>
+    add("utility_charge", { id, company_id: companyOf(key), unit_id: UNIT[key], lease_id: LEASE[key], tenant_id: TENANT[key], type, period_start: day(`2026-${month}-01`), period_end: day(`2026-${month}-28`), amount, created_at: new Date(seededAt - secondsAgo * 1000), ...extra, ...at });
+  await charge(CHARGE.h1Reading, "h1", "ELECTRICITY", "10", 0, 1, { utility_company_id: PROVIDER.power, previous_reading: 1000, current_reading: 1000, units_used: 0, rate_per_unit: 0.4, reading_date: day("2026-10-28") });
+  await charge(CHARGE.h1Billed, "h1", "WATER", "11", 9, 4, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 6, units_used: 6, rate_per_unit: 1.5, invoice_id: INVOICE.h1Dec });
+  await charge(CHARGE.h2Water, "h2", "WATER", "10", 12.5, 2, { utility_company_id: PROVIDER.water, previous_reading: 0, current_reading: 8.33, units_used: 8.33, rate_per_unit: 1.5 });
+  await charge(CHARGE.h2Waste, "h2", "WASTE", "10", 5.25, 3, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.b1, "b1", "WASTE", "10", 5.25, 0, { utility_company_id: PROVIDER.waste });
+  await charge(CHARGE.foreign, "foreign", "WASTE", "10", 4, 5, {});
 
   // The water company's bills for h1: a draft for December, one sent for November, one paid and one cancelled.
   await add("utility_customer", { id: CUSTOMER.h1, company_id: C, utility_company_id: PROVIDER.waterCo, unit_id: UNIT.h1, building_id: HODAN, tenant_id: TENANT.h1, house_no: "H1", customer_name: "Tenant of h1", area: "Hodan Towers", ...at });
@@ -237,6 +259,33 @@ const oneSms = (changes: Changes, app: SaveRouteApp, says: RegExp) => {
   expect(app.sent[0].message).toMatch(says);
   expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, to_phone: expect.stringMatching(/615550101$/), status: "SENT", body: app.sent[0].message });
 };
+
+// ------------------------------------------------------------------ the portal's settings
+
+/** A request for one of the sender's providers; without it the request is for his active one. */
+const forProvider = (id: string) => () => ({ "x-utility-company-id": id });
+const NOT_ASSIGNED_SAYS = "You are not assigned to that service provider";
+const NO_REVERT_SAYS = "This service manages its own integrations and cannot revert to property company defaults";
+const NOT_LINKED_SAYS = "Link WhatsApp Web with the QR code before enabling messaging.";
+const NOT_CONNECTED_SAYS = "WhatsApp Web is not connected. Link your device first.";
+const NO_EMAIL_SAYS = "Set up your own e-mail settings first";
+const NO_SMS_SAYS = "Set up your own SMS settings first";
+const OWN_EMAIL = { fromEmail: "water@example.test", fromName: "Hodan Water", apiKey: ` ${FAKE.resendKey} ` };
+const OWN_SMS = { username: "hodan-water", apiPassword: FAKE.smsPassword, senderId: "HODANWATER" };
+/** What every settings answer says of an outside provider of C with settings of its own. */
+const OWN_SETTINGS = { useCompanyDefaults: false, isOwnCompanyUtility: false, isPersisted: true, parentCompanyId: C, parentCompanyName: "Hamar Homes", inheritedFrom: null };
+const ISO_NOW = "2026-12-10T09:00:00.000Z";
+const AT_NOW = expect.stringMatching(/^2026-12-10T09:00:00(\.0+)?$/);
+const DLR_URL = "https://api.example.test/api/v1/webhooks/hormuud/dlr?token=";
+const smsShown = (username: string, senderId: string) => ({ configured: true, cryptoConfigured: true, username, senderId, hasPassword: true, lastVerifiedAt: ISO_NOW });
+/** The waste company's seeded WhatsApp settings as they are answered. */
+const WASTE_WHATSAPP = {
+  connectionMode: "web", configured: true, enabled: true, webStatus: "ready", linkedPhone: "252615550188", linkedPushName: "Old Waste", lastConnectedAt: "2026-12-01T00:00:00.000Z",
+  phoneNumberId: null, businessAccountId: null, hasAccessToken: false, webhookVerifyToken: "<masked>", lastVerifiedAt: null,
+};
+/** An answer with each secret it holds masked (the rule of the recordings). */
+const masked = (answer: Answer) => fakes.maskSecrets(answer.body) as Record<string, any>;
+const decrypted = async (stored: unknown) => (await import("@/utils/sms-credentials-crypto")).decryptSmsSecret(String(stored));
 
 const cases: SaveRouteCase[] = [
   // ------------------------------------------------------------------ meter readings billed on Invoices
@@ -689,6 +738,256 @@ const cases: SaveRouteCase[] = [
       { why: "another Company's Unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
     ],
   },
+  // ------------------------------------------------------------------ the portal's settings: each provider its own
+  {
+    route: "PUT /active-company",
+    mounts: ["utility"],
+    actor: UTIL_BOTH,
+    body: { utilityCompanyId: PROVIDER.powerCo },
+    status: 200,
+    audit: [],
+    writes: { user: "~1" },
+    strangers: { [FOREIGN_UTILITY]: [403, NOT_ASSIGNED_SAYS], [OTHER_PROVIDER]: null },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.user.changed;
+      expect(before).toMatchObject({ id: UTIL_BOTH.id, utility_company_id: PROVIDER.waterCo });
+      expect(after).toEqual({ ...before, utility_company_id: PROVIDER.powerCo, updated_at: after.updated_at });
+      expect(answer.body).toEqual({
+        success: true,
+        data: [
+          { id: PROVIDER.powerCo, name: "Banadir Power", type: "ELECTRICITY", ratePerUnit: 0.5, fixedAmount: null, unitLabel: "KW", isActiveContext: true },
+          { id: PROVIDER.waterCo, name: "Hodan Water", type: "WATER", ratePerUnit: 2, fixedAmount: null, unitLabel: "m³", isActiveContext: false },
+        ],
+        message: "Active service provider updated",
+      });
+    },
+    refuses: [
+      { why: "no provider", body: {}, status: 400, error: "Validation failed" },
+      { why: "a provider of the Company he is not assigned to", body: { utilityCompanyId: PROVIDER.oldCo }, status: 403, error: NOT_ASSIGNED_SAYS },
+      { why: "another Company's provider", body: { utilityCompanyId: PROVIDER.foreignCo }, status: 403, error: NOT_ASSIGNED_SAYS },
+      { why: "a provider that was removed", body: { utilityCompanyId: PROVIDER.gone }, status: 403, error: NOT_ASSIGNED_SAYS },
+      { why: "an id that is not an id", body: { utilityCompanyId: "not-an-id" }, status: 403, error: NOT_ASSIGNED_SAYS },
+    ],
+  },
+  {
+    route: "PUT /settings",
+    mounts: ["utility"],
+    // The fixed fee is a waste provider's: a water provider's is ignored.
+    body: { ratePerUnit: "2.25", fixedAmount: 9, unitLabel: "cubic metre", paymentInstructions: "EVC 5550199", isOwnCompanyUtility: true, companyId: D },
+    status: 200,
+    audit: [],
+    writes: { utility_company: "~1" },
+    strangers: OWN_RECORD,
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.utility_company.changed;
+      expect(before.id).toBe(PROVIDER.waterCo);
+      expect(after).toEqual({ ...before, rate_per_unit: 2.25, unit_label: "cubic metre", payment_instructions: "EVC 5550199", updated_at: after.updated_at });
+      expect(answer.body).toEqual({ success: true, data: { id: PROVIDER.waterCo, name: "Hodan Water", type: "WATER", ratePerUnit: 2.25, fixedAmount: null, unitLabel: "cubic metre", paymentInstructions: "EVC 5550199", isOwnCompanyUtility: false } });
+    },
+    refuses: [
+      { why: "a negative rate", body: { ratePerUnit: -1 }, status: 400, error: "Validation failed" },
+      { why: "a rate that is not a number", body: { ratePerUnit: "two" }, status: 400, error: "Validation failed" },
+      { why: "no unit label", body: { unitLabel: "" }, status: 400, error: "Validation failed" },
+      { why: "a unit label over 20 characters", body: { unitLabel: "x".repeat(21) }, status: 400, error: "Validation failed" },
+      { why: "payment instructions over 2000 characters", body: { paymentInstructions: "x".repeat(2001) }, status: 400, error: "Validation failed" },
+    ],
+  },
+  {
+    route: "PUT /settings/email",
+    mounts: ["utility"],
+    body: OWN_EMAIL,
+    status: 200,
+    audit: [],
+    writes: { utility_company_integration_settings: "+1" },
+    strangers: OWN_RECORD,
+    async saved({ changes, answer }) {
+      const [row] = changes.utility_company_integration_settings.added;
+      expect(row).toMatchObject({ company_id: C, utility_company_id: PROVIDER.waterCo, from_name: "Hodan Water", email_address: "water@example.test", email_password: null, email_last_verified_at: AT_NOW });
+      expect(await decrypted(row.resend_api_key_encrypted)).toBe(FAKE.resendKey);
+      expect(answer.body).toEqual({
+        success: true,
+        data: { ...OWN_SETTINGS, id: row.id, provider: "resend", configured: true, fromEmail: "water@example.test", fromName: "Hodan Water", hasApiKey: true, emailLastVerifiedAt: ISO_NOW, domainHint: expect.any(String), readOnly: false },
+      });
+    },
+    refuses: [
+      { why: "an address that is not one", body: { ...OWN_EMAIL, fromEmail: "water" }, status: 400, error: /^\{"fromEmail":/ },
+      { why: "a key that is not text", body: { ...OWN_EMAIL, apiKey: 5 }, status: 400, error: /^\{"apiKey":/ },
+      { why: "back to the Company's settings, which are not an outside provider's", body: { useCompanyDefaults: true }, status: 400, error: NO_REVERT_SAYS },
+    ],
+  },
+  {
+    // The waste company has its own e-mail settings; the message goes from the address stored, not from the one sent.
+    route: "POST /settings/email/test",
+    mounts: ["utility"],
+    actor: UTIL_OLD,
+    body: { to: "someone@example.test", message: "Hello", fromEmail: "sent@example.test" },
+    status: 200,
+    audit: [],
+    writes: { utility_company_integration_settings: "~1" },
+    strangers: { [FOREIGN_UTILITY]: [400, NO_EMAIL_SAYS], [OTHER_PROVIDER]: [400, NO_EMAIL_SAYS] },
+    saved({ changes, answer, app }) {
+      const [{ before, after }] = changes.utility_company_integration_settings.changed;
+      expect(before).toMatchObject({ utility_company_id: PROVIDER.oldCo, email_last_verified_at: null });
+      expect(after).toEqual({ ...before, email_last_verified_at: AT_NOW, updated_at: after.updated_at });
+      expect(app.sent).toEqual([{ provider: "resend", from: "Old Waste <waste@example.test>", to: ["someone@example.test"], subject: "Sukaan test email" }]);
+      expect(answer.body).toEqual({ success: true, message: "Test email sent successfully", data: { messageId: "fake-email-1", accepted: ["someone@example.test"], rejected: [] } });
+    },
+    refuses: [
+      { why: "an address that is not one", body: { to: "someone", message: "Hello" }, status: 400, error: /^\{"to":/ },
+      { why: "no message", body: { to: "someone@example.test" }, status: 400, error: /^\{"message":/ },
+      { why: "the mail provider refuses it", body: { to: "someone@example.test", message: "Hello", subject: "REFUSED" }, status: 400, error: "The fake provider refused this e-mail" },
+    ],
+  },
+  {
+    route: "PUT /settings/pdf",
+    mounts: ["utility"],
+    body: { pdfSubtitle: " Clean water ", pdfAccentColor: "#0F766E", pdfLogoWidth: "900", pdfShowLogo: false, pdfTaxId: "", utilityCompanyId: PROVIDER.powerCo },
+    status: 200,
+    audit: [],
+    writes: { utility_company_pdf_settings: "+1" },
+    strangers: OWN_RECORD,
+    saved({ changes, answer }) {
+      const [row] = changes.utility_company_pdf_settings.added;
+      expect(row).toMatchObject({ company_id: C, utility_company_id: PROVIDER.waterCo, pdf_subtitle: "Clean water", pdf_accent_color: "#0f766e", pdf_brand_color: "#2563eb", pdf_logo_width: 180, pdf_logo_height: 56, pdf_show_logo: false, pdf_tax_id: null });
+      expect(answer.body).toMatchObject({ success: true, data: { settings: { id: row.id, utilityCompanyId: PROVIDER.waterCo, pdfSubtitle: "Clean water", pdfAccentColor: "#0f766e", pdfLogoWidth: 180, pdfShowLogo: false, pdfTaxId: null }, isPersisted: true, isOwnCompanyUtility: false, usesParentDefaults: false } });
+    },
+    refuses: [
+      { why: "a subtitle that is not text", body: { pdfSubtitle: 5 }, status: 400, error: "pdfSubtitle must be a string" },
+      { why: "a subtitle over 240 characters", body: { pdfSubtitle: "x".repeat(241) }, status: 400, error: "pdfSubtitle must be 240 characters or fewer" },
+      { why: "a yes or no that is neither", body: { pdfShowLogo: "yes" }, status: 400, error: "pdfShowLogo must be a boolean" },
+      { why: "a width that is not a number", body: { pdfLogoWidth: "wide" }, status: 400, error: "pdfLogoWidth must be a number" },
+      { why: "a colour no text reads on", body: { pdfBrandColor: "#facc15" }, status: 400, error: /^pdfBrandColor: / },
+    ],
+  },
+  {
+    route: "PUT /settings/sms",
+    mounts: ["utility"],
+    body: { ...OWN_SMS, dlrWebhookSecret: FAKE.dlrSecret },
+    status: 200,
+    audit: [],
+    writes: { utility_company_sms_settings: "~1" },
+    strangers: OWN_RECORD,
+    async saved({ changes, answer }) {
+      const [{ before, after }] = changes.utility_company_sms_settings.changed;
+      expect(before.utility_company_id).toBe(PROVIDER.waterCo);
+      expect(after).toEqual({ ...before, username: "hodan-water", sender_id: "HODANWATER", api_password_encrypted: expect.any(String), dlr_webhook_secret: FAKE.dlrSecret, last_verified_at: AT_NOW, updated_at: after.updated_at });
+      expect(await decrypted(after.api_password_encrypted)).toBe(FAKE.smsPassword);
+      expect(masked(answer)).toEqual({ success: true, data: { ...OWN_SETTINGS, ...smsShown("hodan-water", "HODANWATER"), dlrWebhookSecretSet: true, dlrWebhookUrlHint: `${DLR_URL}<masked>`, readOnly: false } });
+    },
+    refuses: [
+      { why: "a username that is not text", body: { username: 5 }, status: 400, error: /^\{"username":/ },
+      { why: "a sender id of spaces", body: { senderId: " " }, status: 400, error: /^\{"senderId":/ },
+      { why: "back to the Company's settings, which are not an outside provider's", body: { useCompanyDefaults: true }, status: 400, error: NO_REVERT_SAYS },
+    ],
+  },
+  {
+    // It asks the SMS provider for a token with the password stored, and writes nothing.
+    route: "POST /settings/sms/test",
+    mounts: ["utility"],
+    body: {},
+    status: 200,
+    audit: [],
+    writes: {},
+    strangers: { [FOREIGN_UTILITY]: null, [OTHER_PROVIDER]: [400, NO_SMS_SAYS] },
+    saved({ answer, app }) {
+      expect(app.sent).toEqual([]);
+      expect(answer.body).toEqual({ success: true, message: "Connection OK — Hormuud token issued successfully.", data: { provider: "hormuud", expiresInSec: 3600 } });
+    },
+    refuses: [
+      { why: "a password that is not text", body: { username: "hodan-water", apiPassword: 5 }, status: 400, error: /^\{"apiPassword":/ },
+      { why: "a password the SMS provider refuses", body: { username: "hodan-water", apiPassword: FAKE.smsPasswordRefused }, status: 400, error: "Hormuud auth failed: invalid_grant" },
+    ],
+  },
+  {
+    route: "POST /settings/sms/send-test",
+    mounts: ["utility"],
+    body: { toPhone: "+252615550199", message: "Hello" },
+    status: 200,
+    audit: [],
+    writes: {},
+    strangers: { [FOREIGN_UTILITY]: null, [OTHER_PROVIDER]: [400, NO_SMS_SAYS] },
+    saved({ answer, app }) {
+      expect(app.sent).toEqual([{ provider: "hormuud", to: "615550199", senderid: "WATER", message: "Hello" }]);
+      expect(answer.body).toEqual({ success: true, message: "Test SMS submitted to Hormuud API" });
+    },
+    refuses: [
+      { why: "no number", body: { message: "Hello" }, status: 400, error: /^\{"toPhone":/ },
+      { why: "no message", body: { toPhone: "+252615550199", message: " " }, status: 400, error: /^\{"message":/ },
+      { why: "a number that is not one", body: { toPhone: "nobody", message: "Hello" }, status: 400, error: "Invalid phone number" },
+      { why: "the SMS provider refuses it", body: { toPhone: "+252615550199", message: "REFUSED" }, status: 400, error: "Invalid Sender ID." },
+    ],
+  },
+  {
+    // The waste company's phone is linked; the others' are not.
+    route: "PUT /settings/whatsapp",
+    mounts: ["utility"],
+    actor: UTIL_OLD,
+    body: { enabled: false },
+    status: 200,
+    audit: [],
+    writes: { utility_company_whats_app_settings: "~1" },
+    strangers: { [FOREIGN_UTILITY]: [400, NOT_LINKED_SAYS], [OTHER_PROVIDER]: [400, NOT_LINKED_SAYS] },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.utility_company_whats_app_settings.changed;
+      expect(before).toMatchObject({ utility_company_id: PROVIDER.oldCo, enabled: true });
+      expect(after).toEqual({ ...before, enabled: false, updated_at: after.updated_at });
+      expect(masked(answer)).toEqual({ success: true, data: { ...OWN_SETTINGS, ...WASTE_WHATSAPP, enabled: false, readOnly: false } });
+    },
+    refuses: [
+      { why: "neither on nor off", body: { enabled: "yes" }, status: 400, error: /^\{"enabled":/ },
+      { why: "back to the Company's settings, which are not an outside provider's", body: { enabled: true, useCompanyDefaults: true }, status: 400, error: NO_REVERT_SAYS },
+    ],
+  },
+  {
+    // It reads no body, so there is no bad input to refuse.
+    route: "POST /settings/whatsapp/web/connect",
+    mounts: ["utility"],
+    status: 200,
+    audit: [],
+    writes: { utility_company_whats_app_settings: "+1" },
+    strangers: OWN_RECORD,
+    saved({ changes, answer }) {
+      expect(changes.utility_company_whats_app_settings.added[0]).toMatchObject({ company_id: C, utility_company_id: PROVIDER.waterCo, connection_mode: "web", enabled: false, web_status: "initializing", web_client_id: `utility_${PROVIDER.waterCo}`, linked_phone: null });
+      expect(masked(answer)).toMatchObject({ success: true, message: "Scan the QR code with WhatsApp on your phone", data: { ...OWN_SETTINGS, webStatus: "qr", qrCode: "<masked>", configured: false, enabled: false, linkedPhone: null, readOnly: false } });
+    },
+    refuses: [],
+  },
+  {
+    // It reads no body, so there is no bad input to refuse.
+    route: "POST /settings/whatsapp/web/disconnect",
+    mounts: ["utility"],
+    actor: UTIL_OLD,
+    status: 200,
+    audit: [],
+    writes: { utility_company_whats_app_settings: "~1" },
+    strangers: OWN_RECORD,
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.utility_company_whats_app_settings.changed;
+      expect(before).toMatchObject({ utility_company_id: PROVIDER.oldCo, web_status: "ready", linked_phone: "252615550188" });
+      expect(after).toEqual({ ...before, web_status: "disconnected", linked_phone: null, linked_push_name: null, enabled: false, last_connected_at: null, updated_at: after.updated_at });
+      expect(answer.body).toEqual({ success: true, message: "WhatsApp Web disconnected", data: { ...OWN_SETTINGS, isPersisted: false, connectionMode: "web", configured: false, enabled: false, webStatus: "disconnected", linkedPhone: null, linkedPushName: null, readOnly: false } });
+    },
+    refuses: [],
+  },
+  {
+    route: "POST /settings/whatsapp/send-test",
+    mounts: ["utility"],
+    actor: UTIL_OLD,
+    body: { toPhone: "0615550199", message: "Hello" },
+    status: 200,
+    audit: [],
+    writes: {},
+    strangers: { [FOREIGN_UTILITY]: [400, NOT_CONNECTED_SAYS], [OTHER_PROVIDER]: [400, NOT_CONNECTED_SAYS] },
+    saved({ answer, app }) {
+      expect(app.sent).toEqual([{ provider: "whatsapp", to: "252615550199@c.us", message: "Hello" }]);
+      expect(answer.body).toEqual({ success: true, message: "Test WhatsApp message sent successfully" });
+    },
+    refuses: [
+      { why: "no number", body: { message: "Hello" }, status: 400, error: /^\{"toPhone":/ },
+      { why: "no message", body: { toPhone: "0615550199" }, status: 400, error: /^\{"message":/ },
+      { why: "a number that is not one", body: { toPhone: "nobody", message: "Hello" }, status: 400, error: "Invalid phone number" },
+    ],
+  },
 ];
 
 // ------------------------------------------------------------------ more than one request
@@ -708,7 +1007,213 @@ const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Pr
 const nothingChanged = (changes: Changes) =>
   expect(Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table]) => table)).toEqual([]);
 
+/** Every settings request, each one saving or sending; in this order each finds what it needs. */
+const EVERY_SETTING: Array<[method: string, path: string, body?: object]> = [
+  ["PUT", "/settings", { unitLabel: "litre" }],
+  ["PUT", "/settings/email", OWN_EMAIL],
+  ["POST", "/settings/email/test", { to: "someone@example.test", message: "Hello" }],
+  ["PUT", "/settings/pdf", { pdfSubtitle: "Clean water" }],
+  ["PUT", "/settings/sms", OWN_SMS],
+  ["POST", "/settings/sms/test", {}],
+  ["POST", "/settings/sms/send-test", { toPhone: "0615550199", message: "Hello" }],
+  ["POST", "/settings/whatsapp/web/connect"],
+  ["PUT", "/settings/whatsapp", { enabled: false }],
+  ["POST", "/settings/whatsapp/send-test", { toPhone: "0615550199", message: "Hello" }],
+  ["POST", "/settings/whatsapp/web/disconnect"],
+];
+
 const also = [
+  {
+    title: "a settings request that names a provider the sender is not assigned to, of his Company or of another: only his own provider's settings are read and changed",
+    async run(app: SaveRouteApp) {
+      const seen = new Set<string>();
+      for (const other of [PROVIDER.oldCo, PROVIDER.foreignCo]) {
+        for (const way of ["header", "query"] as const) {
+          for (const [method, to, body] of EVERY_SETTING) {
+            if (to.endsWith("/web/connect")) fakes.control.nextStart = "ready";
+            app.sent.length = 0;
+            const why = `${method} ${to}, ${other} named in the body and the ${way}`;
+            let answer!: Answer;
+            const changes = await changesOfRun(app, async () => {
+              answer = await app.request(UTIL, method, `/utility${to}${way === "query" ? `?utilityCompanyId=${other}` : ""}`, { ...body, utilityCompanyId: other }, way === "header" ? forProvider(other) : undefined);
+            });
+            expect(answer.status, `${why}: ${answer.text}`).toBe(200);
+            for (const [table, { added, changed, removed }] of Object.entries(changes)) {
+              seen.add(table);
+              for (const row of [...added, ...removed, ...changed.map((c) => c.after)]) expect(table === "utility_company" ? row.id : row.utility_company_id, `${why}: ${table}`).toBe(PROVIDER.waterCo);
+            }
+            for (const theirs of [other, "Old Waste", "waste@example.test", "252615550188", "Lido Water"]) expect(answer.text, why).not.toContain(theirs);
+            if (to.endsWith("/email/test")) expect(app.sent, why).toMatchObject([{ from: "Hodan Water <water@example.test>" }]);
+            if (to.endsWith("/sms/send-test")) expect(app.sent, why).toMatchObject([{ senderid: "HODANWATER" }]);
+          }
+        }
+      }
+      expect([...seen].sort()).toEqual(["utility_company", "utility_company_integration_settings", "utility_company_pdf_settings", "utility_company_sms_settings", "utility_company_whats_app_settings"]);
+    },
+  },
+  {
+    title: "a settings request of a login whose provider is switched off, or who has none, or whose Company is switched off: 403, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const all = [["PUT", "/active-company", { utilityCompanyId: PROVIDER.waterCo }] as const, ...EVERY_SETTING];
+      const refused = async (error: string, active = error) => {
+        const changes = await changesOfRun(app, async () => {
+          for (const [method, to, body] of all) expect(said(await ok(app.request(UTIL, method, `/utility${to}`, body), 403)), `${method} ${to}`).toBe(to === "/active-company" ? active : error);
+        });
+        nothingChanged(changes);
+        expect(app.sent).toEqual([]);
+      };
+      await app.raw.$executeRawUnsafe(`UPDATE company SET is_active = false WHERE id = '${C}'`);
+      await refused("Your company account is in read-only mode. Contact your administrator to renew or reactivate.");
+      await app.raw.$executeRawUnsafe(`UPDATE company SET is_active = true WHERE id = '${C}'`);
+      await app.raw.$executeRawUnsafe(`UPDATE utility_company SET is_active = false WHERE id = '${PROVIDER.waterCo}'`);
+      await refused("Service provider is inactive", NOT_ASSIGNED_SAYS);
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET utility_company_id = NULL WHERE id = '${UTIL.id}'`);
+      await app.raw.$executeRawUnsafe(`DELETE FROM user_utility_company WHERE user_id = '${UTIL.id}'`);
+      await refused("Service provider account not configured", NOT_ASSIGNED_SAYS);
+    },
+  },
+  {
+    title: "PUT /utility/settings: another of the sender's providers named in the body or the header, and a waste provider's fee",
+    async run(app: SaveRouteApp) {
+      const power = await changesOfRun(app, () => ok(app.request(UTIL_BOTH, "PUT", "/utility/settings", { utilityCompanyId: PROVIDER.powerCo, ratePerUnit: 0.75 })));
+      expect(Object.keys(power)).toEqual(["utility_company"]);
+      expect(power.utility_company.changed).toEqual([{ before: expect.objectContaining({ rate_per_unit: 0.5 }), after: expect.objectContaining({ id: PROVIDER.powerCo, rate_per_unit: 0.75 }) }]);
+      const byHeader = await changesOfRun(app, () => ok(app.request(UTIL_BOTH, "PUT", "/utility/settings", { ratePerUnit: 0.8 }, forProvider(PROVIDER.powerCo))));
+      expect(byHeader.utility_company.changed).toEqual([{ before: expect.objectContaining({ rate_per_unit: 0.75 }), after: expect.objectContaining({ id: PROVIDER.powerCo, rate_per_unit: 0.8 }) }]);
+      const waste = await changesOfRun(app, () => ok(app.request(UTIL_OLD, "PUT", "/utility/settings", { fixedAmount: 7.5, ratePerUnit: 9 })));
+      expect(waste.utility_company.changed).toEqual([{ before: expect.objectContaining({ fixed_amount: 3 }), after: expect.objectContaining({ id: PROVIDER.oldCo, fixed_amount: 7.5, rate_per_unit: null }) }]);
+    },
+  },
+  {
+    title: "PUT /utility/settings/email: a save that is refused for its key has changed the row already; a name alone keeps the key",
+    async run(app: SaveRouteApp) {
+      const put = async (who: Actor, body: object, status: number) => {
+        let answer!: Answer;
+        const changes = await changesOfRun(app, async () => void (answer = await ok(app.request(who, "PUT", "/utility/settings/email", body), status)));
+        expect(Object.keys(changes)).toEqual(["utility_company_integration_settings"]);
+        return { answer, ...changes.utility_company_integration_settings };
+      };
+      const noKey = await put(UTIL, { fromName: "Saved" }, 400);
+      expect(noKey.answer.body).toEqual({ success: false, error: "Resend API key is required for custom service email settings" });
+      expect(noKey.added).toEqual([expect.objectContaining({ company_id: C, utility_company_id: PROVIDER.waterCo, from_name: "Saved", email_address: null, resend_api_key_encrypted: null })]);
+      const refused = await put(UTIL_OLD, { fromName: "Saved too", apiKey: FAKE.resendKeyRefused }, 400);
+      expect(refused.answer.body).toEqual({ success: false, error: "API key is invalid" });
+      expect(refused.changed).toHaveLength(1);
+      expect(refused.changed[0].after).toMatchObject({ utility_company_id: PROVIDER.oldCo, from_name: "Saved too", email_last_verified_at: null });
+      expect(await decrypted(refused.changed[0].after.resend_api_key_encrypted)).toBe(FAKE.resendKeyRefused);
+      await put(UTIL_OLD, { apiKey: FAKE.resendKey }, 200);
+      const [{ before, after }] = (await put(UTIL_OLD, { fromName: "Old Waste Ltd" }, 200)).changed;
+      expect(after).toEqual({ ...before, from_name: "Old Waste Ltd", updated_at: after.updated_at });
+    },
+  },
+  {
+    title: "PUT /utility/settings/sms: the first save needs all three and makes a webhook secret; a password the provider refuses is 500 and changes nothing",
+    async run(app: SaveRouteApp) {
+      const put = (body: object, status: number) => ok(app.request(UTIL_OTHER, "PUT", "/utility/settings/sms", body), status);
+      const { username, apiPassword, senderId } = OWN_SMS;
+      nothingChanged(
+        await changesOfRun(app, async () => {
+          expect(said(await put({ apiPassword, senderId }, 400))).toBe("username is required");
+          expect(said(await put({ username, apiPassword }, 400))).toBe("senderId is required");
+          expect(said(await put({ username, senderId }, 400))).toBe("apiPassword is required for initial setup");
+          expect(said(await ok(app.request(UTIL_OTHER, "POST", "/utility/settings/sms/send-test", { toPhone: "0615550199", message: "Hello", ...OWN_SMS }), 400))).toBe(NO_SMS_SAYS);
+          expect(said(await put({ ...OWN_SMS, apiPassword: FAKE.smsPasswordRefused }, 500))).toBe("Hormuud auth failed: invalid_grant");
+        }),
+      );
+      let answer!: Answer;
+      const first = await changesOfRun(app, async () => void (answer = await put(OWN_SMS, 200)));
+      expect(Object.keys(first)).toEqual(["utility_company_sms_settings"]);
+      const [row] = first.utility_company_sms_settings.added;
+      expect(row).toMatchObject({ company_id: C, utility_company_id: PROVIDER.powerCo, username, sender_id: senderId, dlr_webhook_secret: expect.stringMatching(/^[0-9a-f]{48}$/), last_verified_at: AT_NOW });
+      expect(await decrypted(row.api_password_encrypted)).toBe(apiPassword);
+      expect(masked(answer).data).toMatchObject({ dlrWebhookSecretSet: true, dlrWebhookUrlHint: `${DLR_URL}<masked>` });
+      const second = await changesOfRun(app, async () => void (answer = await put({ senderId: "BANADIR", dlrWebhookSecret: "" }, 200)));
+      const { after } = second.utility_company_sms_settings.changed[0];
+      expect(after).toMatchObject({ id: row.id, username, sender_id: "BANADIR", dlr_webhook_secret: null });
+      expect(await decrypted(after.api_password_encrypted)).toBe(apiPassword);
+      expect(answer.body!.data).toMatchObject({ dlrWebhookSecretSet: false, dlrWebhookUrlHint: `${DLR_URL}<set_secret_in_portal>` });
+    },
+  },
+  {
+    title: "a key or a password saved while the server has no key to encrypt it with: 503, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const key = process.env.SMS_CREDENTIALS_KEY;
+      delete process.env.SMS_CREDENTIALS_KEY;
+      try {
+        nothingChanged(
+          await changesOfRun(app, async () => {
+            expect(said(await ok(app.request(UTIL, "PUT", "/utility/settings/email", OWN_EMAIL), 503))).toBe("SMS_CREDENTIALS_KEY is not configured for encrypting secrets.");
+            expect(said(await ok(app.request(UTIL, "PUT", "/utility/settings/sms", OWN_SMS), 503))).toBe("SMS_CREDENTIALS_KEY is not set on the server; cannot store Hormuud credentials securely.");
+          }),
+        );
+      } finally {
+        process.env.SMS_CREDENTIALS_KEY = key;
+      }
+    },
+  },
+  {
+    title: "a WhatsApp phone linked at once, linked already, restored, failed, recovered, and unlinked where none is",
+    async run(app: SaveRouteApp) {
+      const post = async (who: Actor, act: "connect" | "disconnect", status = 200) => {
+        let answer!: Answer;
+        const changes = await changesOfRun(app, async () => void (answer = await ok(app.request(who, "POST", `/utility/settings/whatsapp/web/${act}`), status)));
+        expect(Object.keys(changes).filter((t) => t !== "utility_company_whats_app_settings")).toEqual([]);
+        return { answer: masked(answer), rows: changes.utility_company_whats_app_settings };
+      };
+      // None to unlink: nothing is written.
+      expect(await post(UTIL, "disconnect")).toMatchObject({ answer: { success: true, message: "WhatsApp Web disconnected" }, rows: undefined });
+      // It does not start: 400, and the row made for it stays, waiting.
+      fakes.control.nextStart = "fail";
+      const failed = await post(UTIL, "connect", 400);
+      expect(failed.answer).toEqual({ success: false, error: "The fake WhatsApp session did not start" });
+      expect(failed.rows.added).toEqual([expect.objectContaining({ company_id: C, utility_company_id: PROVIDER.waterCo, web_status: "initializing", enabled: false })]);
+      // An error after its QR code: the code is answered all the same.
+      fakes.control.nextStart = "qr-then-throws";
+      expect((await post(UTIL, "connect")).answer).toMatchObject({ success: true, message: "Scan the QR code with WhatsApp on your phone", data: { ...OWN_SETTINGS, webStatus: "qr", qrCode: "<masked>" } });
+      fakes.control.nextStart = "ready";
+      const linked = await post(UTIL, "connect");
+      expect(linked.answer).toMatchObject({ message: "WhatsApp Web is connected", data: { webStatus: "ready", configured: true, enabled: true, linkedPhone: "252610000221" } });
+      expect(linked.rows.changed[0].after).toMatchObject({ utility_company_id: PROVIDER.waterCo, web_status: "ready", enabled: true, linked_phone: "252610000221", linked_push_name: "Fake Phone", last_connected_at: AT_NOW });
+      expect(await post(UTIL, "connect")).toMatchObject({ answer: { message: "WhatsApp Web is already connected" }, rows: undefined });
+      // The waste company's phone was linked before the server started: its row stays as it is while the link is restored.
+      expect(await post(UTIL_OLD, "connect")).toMatchObject({ answer: { message: "Restoring WhatsApp Web session…" }, rows: undefined });
+      expect(app.sent).toEqual([]);
+    },
+  },
+  {
+    title: "an in-house provider: settings of its own are saved, then removed for the Company's; it shows no secret of the Company's, and its documents and phone are the Company's",
+    async run(app: SaveRouteApp) {
+      const at = { updated_at: day("2026-11-20") };
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET utility_company_id = '${PROVIDER.water}' WHERE id = '${UTIL_OLD.id}'`);
+      await app.raw.$executeRawUnsafe(`UPDATE user_utility_company SET utility_company_id = '${PROVIDER.water}' WHERE user_id = '${UTIL_OLD.id}'`);
+      const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
+      await app.insert("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret(FAKE.smsPassword), sender_id: "HAMAR", dlr_webhook_secret: FAKE.dlrSecret, ...at });
+      await app.insert("company_whats_app_settings", { id: C, company_id: C, web_status: "ready", enabled: true, linked_phone: "252615550177", webhook_verify_token: FAKE.whatsappVerifyToken, ...at });
+      await app.raw.$executeRawUnsafe(`UPDATE company_settings SET email_address = 'office@example.test', from_name = 'Hamar Homes', resend_api_key_encrypted = '${encryptSmsSecret(FAKE.resendKey)}' WHERE company_id = '${C}'`);
+      const ask = async (method: string, to: string, body: object | undefined, status: number, writes: Record<string, [added: number, removed: number]>) => {
+        let answer!: Answer;
+        const changes = await changesOfRun(app, async () => void (answer = await ok(app.request(UTIL_OLD, method, `/utility/settings${to}`, body), status)));
+        expect(Object.fromEntries(Object.entries(changes).map(([t, c]) => [t, [c.added.length, c.removed.length]])), `${method} ${to}`).toEqual(writes);
+        for (const secret of [FAKE.dlrSecret, FAKE.whatsappVerifyToken]) expect(answer.text).not.toContain(secret);
+        return answer.body as Record<string, any>;
+      };
+      expect((await ask("PUT", "/pdf", { pdfSubtitle: "Own" }, 400, {})).error).toBe('PDF branding inherits from your property company. Uncheck "Own service (our company)" in admin settings to customize PDF branding here.');
+      expect((await ask("POST", "/whatsapp/web/disconnect", undefined, 400, {})).error).toBe("Using Hamar Homes WhatsApp settings. Switch to custom settings before disconnecting.");
+      // With no settings of its own, a test goes out as the Company, and nothing of the Company's is written.
+      await ask("POST", "/email/test", { to: "someone@example.test", message: "Hello" }, 200, {});
+      await ask("POST", "/sms/test", {}, 200, {});
+      await ask("POST", "/sms/send-test", { toPhone: "0615550199", message: "Hello" }, 200, {});
+      await ask("POST", "/whatsapp/send-test", { toPhone: "0615550199", message: "Hello" }, 200, {});
+      expect(app.sent).toMatchObject([{ provider: "resend", from: "Hamar Homes <office@example.test>" }, { provider: "hormuud", senderid: "HAMAR" }, { provider: "whatsapp" }]);
+      const COMPANYS = { useCompanyDefaults: true, isOwnCompanyUtility: true, isPersisted: false, inheritedFrom: "Hamar Homes", readOnly: true };
+      await ask("PUT", "/email", OWN_EMAIL, 200, { utility_company_integration_settings: [1, 0] });
+      expect(await ask("PUT", "/email", { useCompanyDefaults: true }, 200, { utility_company_integration_settings: [0, 1] })).toMatchObject({ message: "Reverted to property company email settings", data: { ...COMPANYS, fromEmail: "office@example.test", hasApiKey: true } });
+      await ask("PUT", "/sms", OWN_SMS, 200, { utility_company_sms_settings: [1, 0] });
+      expect(await ask("PUT", "/sms", { useCompanyDefaults: true }, 200, { utility_company_sms_settings: [0, 1] })).toMatchObject({ message: "Reverted to property company SMS settings", data: { ...COMPANYS, username: "hamar", dlrWebhookUrlHint: `${DLR_URL}<set_secret_in_portal>` } });
+      await ask("POST", "/whatsapp/web/connect", undefined, 200, { utility_company_whats_app_settings: [1, 0] });
+      expect(await ask("PUT", "/whatsapp", { enabled: true, useCompanyDefaults: true }, 200, { utility_company_whats_app_settings: [0, 1] })).toMatchObject({ message: "Reverted to property company WhatsApp settings", data: { ...COMPANYS, linkedPhone: "252615550177", webhookVerifyToken: null } });
+    },
+  },
   {
     title: "a reading for days before the Unit was in Property Management: 409, with its code, and nothing changes",
     async run(app: SaveRouteApp) {
@@ -874,7 +1379,7 @@ const also = [
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/financial/utility-charges(/|$)",
   "admin/utility-companies(/|$)",
-  "admin/bulk-utility-bills(/:billId/cancel)?$",
+  "admin/bulk-utility-bills(/context|/:billId(/cancel)?)?$",
   "utility/",
 ].join("|")})`);
 
@@ -947,6 +1452,123 @@ const reads: ReadRouteCase[] = [
     ],
   },
 ];
+// ------------------------------------------------------------------ the reads of the service providers, their portal and the Bulk Bills
+
+/** Every portal read is asked as the water company, the power company and both of one Company, another Company's provider, an admin and nobody. */
+const PORTAL_ASKERS: ReadAsk[] = [
+  { why: "another service provider of the Company", actor: UTIL_OTHER },
+  { why: "a login of two service providers", actor: UTIL_BOTH },
+  { why: "a login of two service providers, for the second of them", actor: UTIL_BOTH, query: `utilityCompanyId=${PROVIDER.powerCo}` },
+  { why: "another Company's service provider", actor: UTIL_D },
+  { why: "an admin is refused", actor: ADMIN },
+  NOBODY,
+];
+/** What a request may name of a provider that is not the sender's. */
+const OTHERS_PROVIDER: ReadAsk[] = [
+  { why: "another service provider named in the query", query: `utilityCompanyId=${PROVIDER.powerCo}` },
+  { why: "another Company's service provider named in the query", query: `utilityCompanyId=${PROVIDER.foreignCo}` },
+];
+const portal = (route: string, more: ReadAsk[] = [], params?: Record<string, string>): ReadRouteCase => ({
+  route: `GET ${route}`,
+  mounts: ["utility"],
+  asks: [{ why: "the service provider's own" }, ...OTHERS_PROVIDER, ...PORTAL_ASKERS].map((a) => ({ ...a, params })).concat(more as never),
+});
+const ONE_BILL: ReadAsk[] = [
+  { why: "a bill sent", params: { billId: BILL.sent } },
+  { why: "a bill paid", params: { billId: BILL.paid } },
+  { why: "a bill cancelled", params: { billId: BILL.cancelled } },
+  { why: "a bill of its own for a Building it no longer serves", params: { billId: BILL.stray } },
+  { why: "another Company's bill", params: { billId: BILL.foreign } },
+  { why: "bad input: a bill that is none", params: { billId: "nonsense" } },
+  { why: "bad input: an id that cannot be decoded", params: { billId: "%E0%A4%A" } },
+  { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { billId: "%E0%A4%A" } },
+];
+const ONE_UNIT: ReadAsk[] = [
+  { why: "a Unit with no bill", params: { unitId: UNIT.h2 } },
+  { why: "a Unit of a Building it does not serve", params: { unitId: UNIT.b1 } },
+  { why: "a Unit of a Building only the other provider of the login serves", actor: UTIL_BOTH, params: { unitId: UNIT.b1 } },
+  { why: "another Company's Unit", params: { unitId: UNIT.foreign } },
+  { why: "bad input: a Unit that is none", params: { unitId: "nonsense" } },
+  { why: "bad input: an id that cannot be decoded", params: { unitId: "%E0%A4%A" } },
+];
+/** An admin's read of the Company's own records: another Company's admin, one whose Property Management is suspended (no gate here), a manager, a provider, nobody. */
+const ADMIN_ASKERS: ReadAsk[] = [
+  { why: "another Company's admin", actor: D_ADMIN },
+  { why: "the admin of a Company whose Property Management is suspended", actor: S_ADMIN },
+  { why: "a manager is refused", actor: MANAGER },
+  { why: "a service provider is refused", actor: UTIL },
+  NOBODY,
+];
+const adminRead = (route: string, more: ReadAsk[] = [], params?: Record<string, string>): ReadRouteCase => ({
+  route: `GET ${route}`,
+  mounts: ["admin"],
+  asks: [...[{ why: "the Company's own" }, ...ADMIN_ASKERS].map((a) => ({ ...a, params })), ...more],
+});
+const madeBill = (of: keyof typeof made) => madeId("billId", of);
+const ONE_PROVIDER: ReadAsk[] = [
+  { why: "one with a login", params: { utilityCompanyId: PROVIDER.waterCo } },
+  { why: "one removed", params: { utilityCompanyId: PROVIDER.gone } },
+  { why: "another Company's", params: { utilityCompanyId: PROVIDER.foreign } },
+  { why: "bad input: a provider that is none", params: { utilityCompanyId: "nonsense" } },
+  { why: "bad input: an id that cannot be decoded", params: { utilityCompanyId: "%E0%A4%A" } },
+];
+/** The service provider portal and the admin's service providers and Bulk Bills (ADR-060, lane 6). */
+const providerReads: ReadRouteCase[] = [
+  portal("/property/buildings"),
+  portal("/occupied-units", [
+    { why: "of one Building", query: `buildingId=${HODAN}` },
+    { why: "of a Building it does not serve", query: `buildingId=${BAKARA}` },
+    { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+    { why: "of every provider of the login", actor: UTIL_BOTH, query: "scope=all-assigned" },
+    { why: "of every provider of a login that has one", query: "scope=all-assigned" },
+    { why: "bad input: a Building that is none", query: "buildingId=nonsense" },
+  ]),
+  portal("/units/:unitId/billing-context", ONE_UNIT, { unitId: UNIT.h1 }),
+  portal("/units/:unitId/pending-bills", ONE_UNIT, { unitId: UNIT.h1 }),
+  portal("/units/:unitId/statement-reminder-context", ONE_UNIT, { unitId: UNIT.h1 }),
+  portal("/bills", [
+    { why: "one status", query: "status=paid" },
+    { why: "not paid", query: "status=unpaid" },
+    { why: "one kind of service", query: "type=water" },
+    { why: "a kind it does not sell", query: "type=ELECTRICITY" },
+    { why: "of one customer", query: `customerId=${CUSTOMER.h1}` },
+    { why: "of another Company's customer", query: `customerId=${CUSTOMER.foreign}` },
+    { why: "bad input: a status that is none is left out", query: "status=nonsense" },
+  ]),
+  portal("/bills/:billId", ONE_BILL, { billId: BILL.draft }),
+  portal("/bills/:billId/send-context", ONE_BILL, { billId: BILL.draft }),
+  portal("/bills/:billId/reminder-context", ONE_BILL, { billId: BILL.draft }),
+  adminRead("/utility-companies", [
+    { why: "one kind of service", query: "type=WATER" },
+    { why: "searched", query: "search=HODAN" },
+    { why: "another Company's searched", query: "search=Lido" },
+    { why: "one a page, the second page", query: "page=2&limit=1" },
+    { why: "bad input: a kind that is none", query: "type=GAS" },
+    { why: "bad input: a page that is none", query: "page=none" },
+  ]),
+  adminRead("/utility-companies/assignable-users", [{ why: "searched", query: "search=ubah" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }]),
+  adminRead("/utility-companies/:utilityCompanyId", ONE_PROVIDER, { utilityCompanyId: PROVIDER.power }),
+  adminRead("/utility-companies/:utilityCompanyId/users", ONE_PROVIDER, { utilityCompanyId: PROVIDER.powerCo }),
+  adminRead("/bulk-utility-bills/context", [{ why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }]),
+  adminRead("/bulk-utility-bills", [
+    { why: "of one Building", query: `buildingId=${HODAN}` },
+    { why: "another Company's Building", query: `buildingId=${D_BUILDING}` },
+    { why: "of one provider", query: `utilityCompanyId=${PROVIDER.power}` },
+    { why: "one status", query: "status=CANCELLED" },
+    { why: "from a month to a month", query: "fromMonth=2026-10&toMonth=2026-10" },
+    { why: "searched", query: "search=power" },
+    { why: "bad input: a status that is none", query: "status=nonsense" },
+    { why: "bad input: a month that is none", query: "fromMonth=nonsense" },
+  ]),
+  adminRead("/bulk-utility-bills/:billId", [
+    { why: "one with a payment", params: madeBill("bulkOct") },
+    { why: "one cancelled", params: madeBill("bulkCancelled") },
+    { why: "another Company's", params: madeBill("foreignBulk") },
+    { why: "bad input: a bill that is none", params: { billId: "nonsense" } },
+    { why: "bad input: an id that cannot be decoded", params: { billId: "%E0%A4%A" } },
+  ], madeBill("bulkNov")),
+];
+
 /** Reads of the group that NestJS served before: the portal's own settings (#233). */
 const PORTAL_READS = Object.fromEntries(
   ["my-companies", "settings", "settings/email", "settings/pdf", "settings/pdf/context", "settings/sms", "settings/whatsapp"].map((p) => [`GET /api/v1/utility/${p}`, "Moved by issue #233: src/gateway/company-settings-b-handover.test.ts proves it."]),
@@ -973,9 +1595,13 @@ proveSaveRoutes({
   cases: asked,
   also,
   named: {},
+  // No answer of the group gives a key or a password back, stored or sent.
+  scan: (answer) => {
+    for (const secret of [FAKE.resendKey, FAKE.resendKeyRefused, FAKE.smsPassword, FAKE.smsPasswordRefused]) expect(answer.text).not.toContain(secret);
+  },
   reads: {
     recording: path.join(__dirname, "__recordings__", "utility-reads.json"),
-    cases: reads,
+    cases: [...reads, ...providerReads],
     named: {
       ...PORTAL_READS,
       // ADR-060, lane 5: the Service Provider's dashboard moved with the reports and is asked in their test file.

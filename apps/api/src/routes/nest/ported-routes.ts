@@ -48,6 +48,7 @@ import {
   maintenanceBuildingRoutesOf,
   maintenanceCompanyParamTemplatesOf,
   maintenanceCompanyRoutesOf,
+  maintenanceManagerChains,
   maintenanceModule,
 } from "./binders/maintenance";
 import {
@@ -60,7 +61,7 @@ import {
 import { APPENDED_BINDERS, type BinderContext } from "./binders";
 
 /**
- * THE COMPOSITION ROOT OF THE ROUTES NESTJS SERVES (issue #103). Why each ported path runs the legacy app's own chain,
+ * THE COMPOSITION ROOT OF THE ROUTES NESTJS SERVES (issue #103). Why each ported path runs the Express app's own chain,
  * and how: ./binders/chain.ts (legacyChain).
  *
  * Phase 3 F3 split the areas out, one binder file per area under ./binders/ - each area's route lists, :param
@@ -69,7 +70,7 @@ import { APPENDED_BINDERS, type BinderContext } from "./binders";
  * AreaBinder to ./binders/index.ts (APPENDED_BINDERS) and does not edit this file.
  */
 export type PortedRoutesInput = {
-  /** The legacy app's front middleware instances, in its order (createLegacyExpressApp). */
+  /** The request front (src/platform/request-front.ts): the instances the gateway's last step runs too, in the same order. */
   front: readonly express.RequestHandler[];
   /**
    * The authentication step at the head of each mount's guards. Production passes none and gets the real
@@ -83,7 +84,7 @@ export type PortedRoutesInput = {
 
 const PORTED_ROUTES_INPUT = Symbol("PORTED_ROUTES_INPUT");
 
-/** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
+/** Each gateway registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {
@@ -127,8 +128,8 @@ export class PortedRoutesModule implements NestModule {
     const ROUTE_UPLOAD = [companyDocumentsUpload, validateUploadedFileContent] as express.RequestHandler[];
     const adminUpload = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN), ...ROUTE_UPLOAD]);
     const managerUpload = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope, ...ROUTE_UPLOAD]);
-    // #153: the global mount's chain - authenticate, then authorize(GLOBAL_ADMIN), and nothing else
-    // (src/routes/global/index.ts lines 48-52). No requireWritableCompany: platform staff act on any Company.
+    // #153: the global mount's chain - authenticate, then authorize(GLOBAL_ADMIN), and nothing else.
+    // No requireWritableCompany: platform staff act on any Company.
     const global = legacyChain(input.front, [authn, authorize(UserRole.GLOBAL_ADMIN)]);
     // #110: the three businesses' doors, each the admin mount's guards and then what its router mount ran (./binders/business-doors.ts).
     const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)] as express.RequestHandler[];
@@ -169,19 +170,21 @@ export class PortedRoutesModule implements NestModule {
     // failed Title.Routes.ts's route layer after both switches and before the evidence's multer.
     gateway.use(undecodableParamOf(salesDoor, salesInventoryParamTemplates()));
     gateway.use(undecodableParamOf(salesTitle, salesTitleParamTemplates()));
-    // #163: the maintenance requests. The company router's "/:maintenanceId" layers decoded after the mount's pm gate
-    // (admin) or the manager guards; a Building's requests as byUndecodableSegment says (segment 5 is :buildingId /
+    // #163: the maintenance requests. The company router's "/:maintenanceId" layers decoded after the mount's pm gate,
+    // the admin's and the manager's; a Building's requests as byUndecodableSegment says (segment 5 is :buildingId /
     // :branchId in /api/v1/admin/<buildings|branches>/<id>/maintenance-requests/...).
     const { maintenanceAdmin, maintenanceBuildings, maintenanceBranches } = maintenanceAdminChains(input.front, adminChain);
+    const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope] as express.RequestHandler[];
+    const { managerMaintenance, managerMaintenanceBuildings } = maintenanceManagerChains(input.front, managerChain);
     gateway.use(undecodableParamOf(maintenanceAdmin, maintenanceCompanyParamTemplatesOf("admin")));
     gateway.use(undecodableParamOf(admin, [maintenanceBuildingListTemplateOf("admin"), maintenanceBuildingListTemplateOf("branches")]));
     gateway.use(undecodableParamOf(byUndecodableSegment(5, admin, maintenanceBuildings), [maintenanceBuildingByIdTemplateOf("admin")]));
     gateway.use(undecodableParamOf(byUndecodableSegment(5, admin, maintenanceBranches), [maintenanceBuildingByIdTemplateOf("branches")]));
+    gateway.use(undecodableParamOf(managerMaintenance, maintenanceCompanyParamTemplatesOf("manager")));
+    gateway.use(undecodableParamOf(byUndecodableSegment(5, manager, managerMaintenanceBuildings), [maintenanceBuildingByIdTemplateOf("manager")]));
     gateway.use(
       undecodableParamOf(manager, [
-        ...maintenanceCompanyParamTemplatesOf("manager"),
         maintenanceBuildingListTemplateOf("manager"),
-        maintenanceBuildingByIdTemplateOf("manager"),
         facilityParamTemplateOf("manager"),
         ...buildingParamTemplatesOf("manager"),
         unitTypeParamTemplateOf("manager"),
@@ -217,17 +220,17 @@ export class PortedRoutesModule implements NestModule {
     consumer.apply(salesDoor).forRoutes(...SALES_INVENTORY_ROUTES);
     consumer.apply(salesTitle).forRoutes(...SALES_TITLE_ROUTES);
     consumer.apply(salesTitleEvidence).forRoutes(SALES_TITLE_EVIDENCE);
-    // #163: the maintenance requests - each admin registration behind its own pm write gate, the manager's behind none.
+    // #163: the maintenance requests - each registration behind its own pm write gate, on both mounts.
     consumer.apply(maintenanceAdmin).forRoutes(...maintenanceCompanyRoutesOf("admin"));
     consumer.apply(maintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("admin"));
     consumer.apply(maintenanceBranches).forRoutes(...maintenanceBuildingRoutesOf("branches"));
-    consumer.apply(manager).forRoutes(...maintenanceCompanyRoutesOf("manager"), ...maintenanceBuildingRoutesOf("manager"));
+    consumer.apply(managerMaintenance).forRoutes(...maintenanceCompanyRoutesOf("manager"));
+    consumer.apply(managerMaintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("manager"));
     // #189: the reference lists. A raw :unitId failed the route's decode BEFORE its authorize(ADMIN) ran, so the
     // undecodable step runs the mount's chain alone (recorded in reference-lists-handover.test.ts).
     gateway.use(undecodableParamOf(admin, referenceListParamTemplatesOf("admin")));
     gateway.use(undecodableParamOf(manager, referenceListParamTemplatesOf("manager")));
     const adminOnlyAfter = (guards: express.RequestHandler[]) => legacyChain(input.front, [...guards, authorize(UserRole.ADMIN)]);
-    const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope] as express.RequestHandler[];
     consumer.apply(admin).forRoutes(...referenceListRoutesOf("admin"));
     consumer.apply(manager).forRoutes(...referenceListRoutesOf("manager"));
     consumer.apply(adminOnlyAfter(adminChain)).forRoutes(...referenceListAdminOnlyRoutesOf("admin"));

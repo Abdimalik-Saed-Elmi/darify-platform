@@ -11,9 +11,8 @@ import jwt from "jsonwebtoken";
  *
  * The shape of company-settings-a-handover.test.ts (#221). The reference is a RECORDING (ADR-057), written by THIS file at
  * the pinned ref - the last commit with these registrations on Express - from the legacy app served directly, after
- * checking that the gateway's fall-through answered the same:
- *
- *   P2_RECORD_SETTINGS_B=1 npx vitest run src/gateway/company-settings-b-handover.test.ts
+ * checking that the gateway's fall-through answered the same. The Express
+ * app is gone, so it is never taken again.
  *
  * WHAT THIS FILE CARRIES THAT THE WRITE COMPARATOR CANNOT (bindings.ts settingsBBindings says why for each):
  *   - the writes that encrypt a credential or make a webhook secret (`randomBytes` is a counter here), every connect of a
@@ -93,12 +92,12 @@ vi.mock("whatsapp-web.js", () => {
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { comparable, send, startGateway, type Served, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 import { decryptSmsSecret, encryptSmsSecret } from "@/utils/sms-credentials-crypto";
+import { LANE_6_MOVED } from "@/gateway/moved-routes/lane-6";
 
 const { FAKE, maskSecrets, sent, control, reset, setSession } = h.fakes;
 const RECORDING = path.join(__dirname, "__recordings__", "company-settings-b.json");
-const RECORD = process.env.P2_RECORD_SETTINGS_B === "1";
 
 const id = (n: string) => `665f0000000000000000${n}`;
 const C = id("c001");
@@ -353,9 +352,9 @@ const SCENARIOS: Scenario[] = [
   admin("neighbour: GET /settings/company-profile stays on Express", "GET", "/company-profile"),
   ext("neighbour: GET /utility/property/buildings stays on Express", "GET", "/property/buildings"),
 ];
-/** Counted by the rate limiter on each arm: every request outside /admin/settings/. */
+/** Counted by the rate limiter: every request outside /admin/settings/. */
 const COUNTED = SCENARIOS.filter((s) => !s.path.includes("/admin/settings/"));
-/** The arms are started again before this many counted requests, so no scenario ever meets the limiter. */
+/** The gateway is started again before this many counted requests, so no scenario ever meets the limiter. */
 const PER_WINDOW = 90;
 
 function request(s: Scenario): RawRequest {
@@ -417,11 +416,10 @@ async function run(base: string, s: Scenario): Promise<Run> {
   }
 }
 
-let arms: Arms;
-const opened: Arms[] = [];
+let served: Served;
+const opened: Served[] = [];
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Run[] = [];
-const legacyAnswers: Run[] = [];
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-18T09:00:00.000Z") });
@@ -438,18 +436,15 @@ beforeAll(async () => {
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
-  const { createLegacyExpressApp } = await import("@/legacy-express-app");
-  const { createGateway } = await import("@/gateway/create-gateway");
   const start = async () => {
-    arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
-    opened.push(arms);
+    served = await startGateway();
+    opened.push(served);
   };
-  // Each arm answers every scenario in order; both are started again before the limiter's window would fill.
+  // The gateway answers every scenario in order; it is started again before the limiter's window would fill.
   for (let i = 0; i < SCENARIOS.length; i++) {
     const nth = COUNTED.indexOf(SCENARIOS[i]);
-    if (!arms || (nth > 0 && nth % PER_WINDOW === 0)) await start();
-    gatewayAnswers.push(await run(arms.after, SCENARIOS[i]));
-    legacyAnswers.push(await run(arms.before, SCENARIOS[i]));
+    if (!served || (nth > 0 && nth % PER_WINDOW === 0)) await start();
+    gatewayAnswers.push(await run(served.base, SCENARIOS[i]));
   }
 }, 300_000);
 
@@ -539,27 +534,6 @@ const MOVED: Record<string, string> = {
 };
 
 describe("#233: every settings route of slice 8 through the gateway answers its Express recording", () => {
-  it.runIf(RECORD)("RECORDING at the pinned ref: the legacy app answers, and the gateway's fall-through answered the same bytes", () => {
-    for (let i = 0; i < SCENARIOS.length; i++) {
-      expect(comparable(gatewayAnswers[i].answer), SCENARIOS[i].name).toEqual(comparable(legacyAnswers[i].answer));
-      expect(gatewayAnswers[i].rows, SCENARIOS[i].name).toEqual(legacyAnswers[i].rows);
-      expect(gatewayAnswers[i].sent, SCENARIOS[i].name).toEqual(legacyAnswers[i].sent);
-    }
-    fs.mkdirSync(path.dirname(RECORDING), { recursive: true });
-    fs.writeFileSync(
-      RECORDING,
-      JSON.stringify(
-        {
-          $comment:
-            "Written by company-settings-b-handover.test.ts with P2_RECORD_SETTINGS_B=1 at the pinned ref (the last commit with these settings on Express). Answers of the legacy app served directly, with the rows each request wrote or removed and what it sent to the fake providers; secrets are made up AND masked by rule. The NestJS routes are replayed against it.",
-          scenarios: SCENARIOS.map((s, i) => ({ name: s.name, ...recordOf(legacyAnswers[i]) })),
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  });
-
   it("no made-up secret is in the recording: the masking rule reached every one", () => {
     const text = fs.readFileSync(RECORDING, "utf8");
     for (const secret of Object.entries(FAKE).filter(([k]) => k !== "base").map(([, v]) => v).concat(Buffer.alloc(24, 101).toString("hex"), Buffer.alloc(24, 102).toString("hex"))) {
@@ -567,13 +541,13 @@ describe("#233: every settings route of slice 8 through the gateway answers its 
     }
   });
 
-  it.skipIf(RECORD)("every scenario not in CHANGED: the gateway's answer, the rows it wrote and what it sent equal the recording", () => {
+  it("every scenario not in CHANGED: the gateway's answer, the rows it wrote and what it sent equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) if (!CHANGED[SCENARIOS[i].name]) expect({ name: SCENARIOS[i].name, ...recordOf(gatewayAnswers[i]) }).toEqual(recording.scenarios[i]);
   });
 
-  it.skipIf(RECORD)("every scenario in CHANGED: differs from the recording in exactly the way it names", () => {
+  it("every scenario in CHANGED: differs from the recording in exactly the way it names", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     for (const [name, change] of Object.entries(CHANGED)) {
       const was = recording.scenarios[at(name)];
@@ -668,29 +642,26 @@ describe("#233: every settings route of slice 8 through the gateway answers its 
 });
 
 describe("#233: the routes left Express - nothing is live twice", () => {
-  it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route; the gateway's router holds the Nest routes", () => {
-    for (const [route, name] of Object.entries(MOVED)) {
+  it("the gateway's router holds the Nest routes", () => {
+    for (const name of Object.values(MOVED)) {
       const changed = CHANGED[name];
       if (changed && "answer" in changed) expect(status(name), name).toBe(changed.answer.status);
       else expect(status(name), name).toBeLessThan(300);
-      // The portal's guards stay on the legacy mount for the bills, so a moved route there is refused or not found, never served.
-      expect(legacyAnswers[at(name)].answer.status, route).toBe(404);
-      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, route).toBe("Route not found");
     }
-    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+    const stack = (served.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     // Each route's guard chain and its handler, once each: a third layer would be a double binding.
     for (const route of Object.keys(MOVED)) expect(routes.filter((r) => r === route), route).toHaveLength(2);
-    // Nothing else of the portal left Express but its dashboard (ADR-060): the bills, buildings and units are still there.
-    expect([...new Set(routes.filter((r) => r.includes(` ${U}`)))].sort()).toEqual([...Object.keys(MOVED).filter((r) => r.includes(` ${U}`)), `get ${U}/dashboard`].sort());
+    // ADR-060: the rest of the portal left Express after them: its dashboard, and its 17 routes of bills, Buildings and Units.
+    const bills = LANE_6_MOVED.filter((r) => r.includes(` ${U}/`)).map((r) => r.replace(/^[A-Z]+/, (method) => method.toLowerCase()));
+    expect(bills).toHaveLength(17);
+    expect([...new Set(routes.filter((r) => r.includes(` ${U}`)))].sort()).toEqual([...Object.keys(MOVED).filter((r) => r.includes(` ${U}`)), `get ${U}/dashboard`, ...bills].sort());
   });
 });
 
-describe("#233: the rate limiter counts the portal's settings and not the admin mount's, on either side", () => {
+describe("#233: the rate limiter counts the portal's settings and not the admin mount's", () => {
   it("after 100 portal reads in a window the next is a 429, while an admin settings read still answers 200", async () => {
-    const { createLegacyExpressApp } = await import("@/legacy-express-app");
-    const { createGateway } = await import("@/gateway/create-gateway");
-    const own_ = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+    const own_ = await startGateway();
     opened.push(own_);
     const ask = (base: string, actor: Actor, p: string) => {
       fresh();
@@ -702,14 +673,9 @@ describe("#233: the rate limiter counts the portal's settings and not the admin 
       expect(over.status).toBe(429);
       return answerOf(over);
     };
-    const after = await limit(own_.after);
-    expect((await ask(own_.after, "admin", `${S}/notifications`)).status).toBe(200);
-    expect(after).toEqual(await limit(own_.before));
+    const after = await limit(own_.base);
+    expect((await ask(own_.base, "admin", `${S}/notifications`)).status).toBe(200);
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { overTheLimit?: ReturnType<typeof answerOf> };
-    if (RECORD) {
-      recording.overTheLimit = after;
-      fs.writeFileSync(RECORDING, JSON.stringify(recording, null, 2) + "\n");
-    }
     expect(after).toEqual(recording.overTheLimit);
   }, 120_000);
 });

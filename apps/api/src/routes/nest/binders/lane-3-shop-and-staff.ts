@@ -4,6 +4,7 @@ import { payrollBinder } from "./payroll";
 import { salarySetupBinder } from "./salary-setup";
 import { shopProductsBinder } from "./shop-products";
 import { supplierAccountsBinder } from "./supplier-accounts";
+import { tillBinder } from "./till";
 import type { AreaBinder } from "./index";
 
 /**
@@ -18,4 +19,5 @@ export const LANE_3_BINDERS: readonly AreaBinder[] = [
   shopProductsBinder,
   salarySetupBinder,
   payrollBinder,
+  tillBinder,
 ];

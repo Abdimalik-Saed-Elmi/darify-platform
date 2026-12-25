@@ -14,7 +14,7 @@
 #   ddl       the raw DDL (0002-0004) applied
 #   load      fixture-lane.ts: p202_src -> the MongoDB arm (p202_mongo) and the PostgreSQL arm,
 #             derived ids, legacy_id carried; then the source's indexes copied onto the MongoDB arm
-#   serve     the two arms (serve-arm.ts: createLegacyExpressApp behind the NestJS gateway), each node
+#   serve     the two arms (serve-arm.ts: the NestJS gateway), each node
 #             process started by Start-Process with its PID recorded, clock frozen on both
 #             (freeze-clock.cjs), each stating its live identity
 #   compare   run.ts on the fixture as loaded: report-run1.json

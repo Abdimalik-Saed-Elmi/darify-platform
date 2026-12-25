@@ -2,7 +2,7 @@ import type express from "express";
 import { RequestMethod } from "@nestjs/common";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { reservationLinkLimiter } from "@/routes/authRoutes";
+import { reservationLinkLimiter } from "@/lib/route-limiters";
 import { LEASE_TENANT_BY_ID_ROUTES } from "@/business/pm/leases/presentation/leases.routes";
 import {
   RESERVATION_BY_ID_ROUTE,
@@ -37,7 +37,7 @@ const leaseTenantRoutesOf = (mount: "admin" | "manager"): BoundRoute[] => [
  *
  *   /admin/reservations             the admin mount's guards, then requirePmForWrites("/reservations")
  *   /admin/lease-tenants            the admin mount's guards, then requirePmForWrites("/lease-tenants")
- *   /manager/lease-tenants          the manager mount's guards, no gate
+ *   /manager/lease-tenants          the manager mount's guards, then the same gate
  *   /auth/reservation-link/:token   no sign-in: reservationLinkLimiter alone, the same instance and count
  *
  * WHICH CHAIN AN UNDECODABLE :param MET: the first three have theirs in the router, so after the gate. The link's failed at
@@ -51,15 +51,16 @@ export const reservationsBinder: AreaBinder = {
     const gated = (mount: string) => ctx.legacyChain([...ctx.adminChain, requirePmForWrites(mount) as express.RequestHandler]);
     const reservations = gated("/reservations");
     const leaseTenants = gated("/lease-tenants");
+    const managerLeaseTenants = ctx.legacyChain([...ctx.managerChain, requirePmForWrites("/lease-tenants") as express.RequestHandler]);
 
     ctx.gateway.use(undecodableParamOf(reservations, RESERVATION_ROUTES.map((r) => r.path).filter((path) => path.includes(":"))));
     ctx.gateway.use(undecodableParamOf(leaseTenants, [LEASE_TENANT_BY_ID_ROUTES.admin]));
-    ctx.gateway.use(undecodableParamOf(ctx.chains.manager, [LEASE_TENANT_BY_ID_ROUTES.manager]));
+    ctx.gateway.use(undecodableParamOf(managerLeaseTenants, [LEASE_TENANT_BY_ID_ROUTES.manager]));
     ctx.gateway.use(undecodableParamOf(ctx.legacyChain([]), [RESERVATION_LINK_PAGE_ROUTE]));
 
     ctx.consumer.apply(reservations).forRoutes(...RESERVATION_ROUTES);
     ctx.consumer.apply(leaseTenants).forRoutes(...leaseTenantRoutesOf("admin"));
-    ctx.consumer.apply(ctx.chains.manager).forRoutes(...leaseTenantRoutesOf("manager"));
+    ctx.consumer.apply(managerLeaseTenants).forRoutes(...leaseTenantRoutesOf("manager"));
     ctx.consumer.apply(ctx.legacyChain([reservationLinkLimiter as express.RequestHandler])).forRoutes({ path: RESERVATION_LINK_PAGE_ROUTE, method: GET });
   },
 };

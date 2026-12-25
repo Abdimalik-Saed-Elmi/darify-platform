@@ -643,7 +643,7 @@
         "totals": {
           "rentYTD": 70,
           "outstanding": 200,
-          "overdueCount": 4
+          "overdueCount": 1
         }
       }
     }
@@ -675,7 +675,7 @@
         "totals": {
           "rentYTD": 550.5,
           "outstanding": 658.5,
-          "overdueCount": 4
+          "overdueCount": 2
         }
       }
     }

@@ -28,6 +28,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import { createRequire } from "node:module";
+import axios from "axios";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { expect, vi } from "vitest";
@@ -37,6 +38,11 @@ import { SIGN_IN_REFUSED } from "@/lib/sign-in-lock";
 import { changesOf, day, JWT_SECRET, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 import { base32Decode, base32Encode, codeAt, stepAt } from "@/platform/authenticator-app/app-code";
 import { recoveryCodeHash, sealAppSecret } from "@/platform/authenticator-app/app-secret-crypto";
+
+// src/lib/config.ts reads it once, as it loads. The provider is never called: the one test that asks it gives its answers.
+vi.hoisted(() => {
+  process.env.GEMINI_API_KEY = "an-invented-key-for-tests";
+});
 
 // The WhatsApp session is the providers' stand-in: no browser starts, and what it sends is in `app.sent`.
 const fake = createRequire(__filename)(path.resolve(__dirname, "../../../../scripts/p2/fake-providers/fake-providers.cjs")) as {
@@ -1242,13 +1248,13 @@ const STEP = 30_000;
 /**
  * The harness's atOnce, for requests whose first write is the lock's own raw statement (UPDATE "user" ... failed_sign_ins),
  * which names no schema and so is not what atOnce counts as waiting: the table is held, all are sent, and it is let go
- * only once each waits on it.
+ * only once each waits on it. `statement` is the one each must be waiting in, and `table` the one held, when it is not that one.
  */
-async function allAtOnce(app: SaveRouteApp, requests: Array<() => Promise<Answer>>) {
-  const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%failed_sign_ins%'`;
+async function allAtOnce(app: SaveRouteApp, requests: Array<() => Promise<Answer>>, statement = "failed_sign_ins", table = "user") {
+  const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%${statement}%'`;
   let [waited, answers] = [0, [] as Array<Promise<Answer>>];
   await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
-    await tx.$executeRawUnsafe(`LOCK TABLE "user" IN EXCLUSIVE MODE`);
+    await tx.$executeRawUnsafe(`LOCK TABLE "${table}" IN EXCLUSIVE MODE`);
     answers = requests.map((r) => r());
     for (let i = 0; i < 400 && waited < requests.length; i++) {
       await new Promise((r) => setTimeout(r, 10));
@@ -1543,7 +1549,385 @@ const lockAlso = [
   },
 ];
 
+// ------------------------------------------------------------------ a Company keeps one active administrator
+
+const LAST_ADMIN = "This is the Company's last active administrator. Another administrator must sign in first, then try again.";
+/** The statement src/platform/access/last-administrator.ts locks a Company's administrators with. */
+const LOCKS_ADMINISTRATORS = "FOR NO KEY UPDATE OF u";
+const EMPLOYEE = { [ADMIN.id]: hexId(0x6401), [ADMIN_TWO.id]: hexId(0x6402) };
+
+/**
+ * Hamar Homes with these active administrators only: of its others two are deleted, the rest switched off. Each is a
+ * staff member with a login, and holds HODAN, so the routes by Building and of staff reach it too.
+ */
+async function administrators(app: SaveRouteApp, ...active: Actor[]) {
+  const others = [ADMIN, ADMIN_TWO, SESSION.refresh, SESSION.logout, NO_APP_ADMIN].filter((u) => !active.includes(u)).map((u) => u.id);
+  await app.raw.$executeRawUnsafe(`UPDATE "user" SET is_deleted = true WHERE id = ANY($1::text[])`, others.slice(0, 2));
+  await app.raw.$executeRawUnsafe(`UPDATE "user" SET is_active = false WHERE id = ANY($1::text[])`, others.slice(2));
+  for (const u of active) {
+    await app.insert("staff_assignment", { id: `ad31${u.id.slice(-20)}`, company_id: C, user_id: u.id, building_id: HODAN, role: "MANAGER", is_active: true, updated_at: NOW });
+    await app.insert("employee", { id: EMPLOYEE[u.id], company_id: C, user_id: u.id, full_name: u.name, email: u.email, role: "ADMIN", login_enabled: true, is_active: true, updated_at: NOW });
+  }
+}
+const activeAdministrators = async (app: SaveRouteApp) =>
+  (await app.raw.$queryRawUnsafe<Array<{ id: string }>>(`SELECT id FROM "user" WHERE company_id = $1 AND role = 'ADMIN' AND is_active AND NOT is_deleted ORDER BY id`, C)).map((r) => r.id);
+
+/** These have signed in; the others never have (`last_login` is empty in the seed). */
+const signedIn = (app: SaveRouteApp, ...logins: Actor[]) =>
+  app.raw.$executeRawUnsafe(`UPDATE "user" SET last_login = '2026-11-01' WHERE id = ANY($1::text[])`, logins.map((u) => u.id));
+const switchedOff = (app: SaveRouteApp) => app.raw.$executeRawUnsafe(`UPDATE "company" SET is_active = false WHERE id = $1`, C);
+const companyIsOn = async (app: SaveRouteApp) => (await app.raw.$queryRawUnsafe<Array<{ is_active: boolean }>>(`SELECT is_active FROM "company" WHERE id = $1`, C))[0].is_active;
+
+const NO_ADMIN = { success: false, error: "This Company has no active administrator, so it cannot be switched on.", code: "COMPANY_HAS_NO_ADMINISTRATOR" };
+/** The two requests that switch a Company on. */
+const SWITCH_ON: Array<[what: string, method: string, path: string, body?: unknown]> = [
+  ["toggle-status", "PATCH", `/global/company/toggle-status/${C}`],
+  ["update", "PUT", `/global/company/update/${C}`, { isActive: true, name: "Hamar Homes Ltd" }],
+];
+
+/** Every request that ends a login's time as an active administrator: what it does, and the request about `u`. */
+type Removal = [what: string, ask: (u: Actor) => [method: string, path: string, body?: unknown]];
+const COMPANY_USERS: Removal[] = [
+  ["switched off by an edit", (u) => ["PUT", `/admin/users/${u.id}`, { isActive: false }]],
+  ["made a manager", (u) => ["PUT", `/admin/users/${u.id}`, { role: "MANAGER", assignments: [HODAN] }]],
+  ["switched off", (u) => ["PATCH", `/admin/users/${u.id}/status`, { isActive: false }]],
+  ["deleted", (u) => ["DELETE", `/admin/users/${u.id}`]],
+];
+const BY_BUILDING: Removal[] = [
+  ["switched off on the Building route", (u) => ["PUT", `/admin/branches/${HODAN}/users/${u.id}`, { isActive: false }]],
+  ["made a manager on the Building route", (u) => ["PUT", `/admin/branches/${HODAN}/users/${u.id}`, { role: "MANAGER" }]],
+  ["deleted on the Building route", (u) => ["DELETE", `/admin/branches/${HODAN}/users/${u.id}`]],
+];
+const AS_STAFF: Removal[] = [
+  ["switched off on the staff route", (u) => ["PUT", `/admin/hrm/staff/${EMPLOYEE[u.id]}`, { isActive: false }]],
+  ["made a manager on the staff route", (u) => ["PUT", `/admin/hrm/staff/${EMPLOYEE[u.id]}`, { role: "MANAGER" }]],
+  ["given no login on the staff route", (u) => ["PUT", `/admin/hrm/staff/${EMPLOYEE[u.id]}`, { loginEnabled: false }]],
+  ["deleted on the staff route", (u) => ["DELETE", `/admin/hrm/staff/${EMPLOYEE[u.id]}`]],
+];
+const BY_PLATFORM: Removal[] = [
+  ["switched off by platform staff", (u) => ["PUT", `/global/user/update/${u.id}`, { isActive: false }]],
+  ["deleted by platform staff", (u) => ["DELETE", `/global/user/delete/${u.id}`]],
+];
+
+const administratorsAlso = [
+  {
+    // An administrator does not switch off, delete or change the role of its own login on /admin/users, so there the last
+    // one is reached only by two requests at once: the races below.
+    title: "a Company's last active administrator is not switched off, deleted or given another role on the Building, staff and platform routes: 409, and every table stays as it was",
+    async run(app: SaveRouteApp) {
+      await administrators(app, ADMIN);
+      for (const [by, removals] of [[ADMIN, [...BY_BUILDING, ...AS_STAFF]], [PLATFORM, BY_PLATFORM]] as const) {
+        for (const [what, ask] of removals) {
+          const changes = await changesOfRun(app, async () => {
+            const answer = await app.request(by, ...ask(ADMIN));
+            expect({ status: answer.status, body: answer.body }, what).toEqual({ status: 409, body: { success: false, error: LAST_ADMIN, code: "LAST_ADMINISTRATOR" } });
+          });
+          nothingChanged(changes);
+        }
+      }
+      // What keeps the login an active administrator is saved as before.
+      await ok(app.request(ADMIN, "PUT", `/admin/users/${ADMIN.id}`, { name: "Ahmed Ali" }));
+      await ok(app.request(ADMIN, "PUT", `/admin/branches/${HODAN}/users/${ADMIN.id}`, { name: "Ahmed Ali", role: "ADMIN", isActive: true }));
+      await ok(app.request(ADMIN, "PUT", `/admin/hrm/staff/${EMPLOYEE[ADMIN.id]}`, { fullName: "Ahmed Ali" }));
+      await ok(app.request(PLATFORM, "PUT", `/global/user/update/${ADMIN.id}`, { name: "Ahmed Ali", isActive: true }));
+      expect(await activeAdministrators(app)).toEqual([ADMIN.id]);
+      // An administrator already switched off, and a login of another role, are changed as before.
+      await ok(app.request(PLATFORM, "DELETE", `/global/user/delete/${NO_APP_ADMIN.id}`));
+      await ok(app.request(ADMIN, "PATCH", `/admin/users/${STAFF.id}/status`, { isActive: false }));
+      await ok(app.request(ADMIN, "DELETE", `/admin/users/${STAFF.id}`));
+    },
+  },
+  {
+    title: "an administrator is switched off, deleted or given another role on every route while the Company has another active one",
+    async run(app: SaveRouteApp) {
+      for (const [by, removals] of [[ADMIN, [...COMPANY_USERS, ...BY_BUILDING, ...AS_STAFF]], [PLATFORM, BY_PLATFORM]] as const) {
+        for (const [what, ask] of removals) {
+          await app.restore();
+          await administrators(app, ADMIN, ADMIN_TWO);
+          const answer = await app.request(by, ...ask(ADMIN_TWO));
+          expect(answer.status, `${what}: ${answer.text}`).toBe(200);
+          expect(await activeAdministrators(app), what).toEqual([ADMIN.id]);
+        }
+      }
+    },
+  },
+  {
+    title: "an administrator who has never signed in does not stand in for the last one who has: that one stays on every route, and the one who has not is switched off, deleted or given another role",
+    async run(app: SaveRouteApp) {
+      const ROUTES = [[ADMIN, [...BY_BUILDING, ...AS_STAFF]], [ADMIN_TWO, COMPANY_USERS], [PLATFORM, BY_PLATFORM]] as const;
+      await administrators(app, ADMIN, ADMIN_TWO);
+      await signedIn(app, ADMIN);
+      for (const [by, removals] of ROUTES) {
+        for (const [what, ask] of removals) {
+          const changes = await changesOfRun(app, async () => {
+            const answer = await app.request(by, ...ask(ADMIN));
+            expect({ status: answer.status, body: answer.body }, what).toEqual({ status: 409, body: { success: false, error: LAST_ADMIN, code: "LAST_ADMINISTRATOR" } });
+          });
+          nothingChanged(changes);
+        }
+      }
+      for (const [by, removals] of [[ADMIN, [...COMPANY_USERS, ...BY_BUILDING, ...AS_STAFF]], [PLATFORM, BY_PLATFORM]] as const) {
+        for (const [what, ask] of removals) {
+          await app.restore();
+          await administrators(app, ADMIN, ADMIN_TWO);
+          await signedIn(app, ADMIN);
+          const answer = await app.request(by, ...ask(ADMIN_TWO));
+          expect(answer.status, `${what}: ${answer.text}`).toBe(200);
+          expect(await activeAdministrators(app), what).toEqual([ADMIN.id]);
+        }
+      }
+    },
+  },
+  {
+    title: "of two administrators who have both signed in, one is switched off, deleted or given another role on every route",
+    async run(app: SaveRouteApp) {
+      for (const [by, removals] of [[ADMIN, [...COMPANY_USERS, ...BY_BUILDING, ...AS_STAFF]], [PLATFORM, BY_PLATFORM]] as const) {
+        for (const [what, ask] of removals) {
+          await app.restore();
+          await administrators(app, ADMIN, ADMIN_TWO);
+          await signedIn(app, ADMIN, ADMIN_TWO);
+          const answer = await app.request(by, ...ask(ADMIN_TWO));
+          expect(answer.status, `${what}: ${answer.text}`).toBe(200);
+          expect(await activeAdministrators(app), what).toEqual([ADMIN.id]);
+        }
+      }
+    },
+  },
+  {
+    title: `two administrators who have signed in, each deleted by the other at once, with a third who never has, ${RUNS} runs: one request wins; the other is refused 409, and one who has signed in is left`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        await administrators(app, ADMIN, ADMIN_TWO);
+        await app.raw.$executeRawUnsafe(`UPDATE "user" SET is_active = true, is_deleted = false WHERE id = $1`, NO_APP_ADMIN.id);
+        await signedIn(app, ADMIN, ADMIN_TWO);
+        const race = await allAtOnce(app, [[ADMIN, ADMIN_TWO], [ADMIN_TWO, ADMIN]].map(([by, whom]) => () => app.request(by, "DELETE", `/admin/users/${whom.id}`)), LOCKS_ADMINISTRATORS);
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 409, LAST_ADMIN);
+        const left = await activeAdministrators(app);
+        expect(left).toHaveLength(2);
+        expect(left).toContain(NO_APP_ADMIN.id);
+      }
+    },
+  },
+  ...[...COMPANY_USERS, ...BY_BUILDING, ...AS_STAFF].map(([what, ask]) => ({
+    title: `two administrators, each ${what} by the other at once, ${RUNS} runs: one request wins; the other is refused 409, and one administrator is left`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        await administrators(app, ADMIN, ADMIN_TWO);
+        const race = await allAtOnce(app, [[ADMIN, ADMIN_TWO], [ADMIN_TWO, ADMIN]].map(([by, whom]) => () => app.request(by, ...ask(whom))), LOCKS_ADMINISTRATORS);
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 409, LAST_ADMIN);
+        expect(await activeAdministrators(app)).toHaveLength(1);
+      }
+    },
+  })),
+  ...([
+    ["one switched off by platform staff while it deletes the other", [[PLATFORM, "PUT", `/global/user/update/${ADMIN.id}`, { isActive: false }], [ADMIN, "DELETE", `/admin/users/${ADMIN_TWO.id}`]]],
+    ["one made a manager by the other while it deletes that one", [[ADMIN_TWO, "PUT", `/admin/users/${ADMIN.id}`, { role: "MANAGER", assignments: [HODAN] }], [ADMIN, "DELETE", `/admin/users/${ADMIN_TWO.id}`]]],
+    ["one switched off and the other deleted, both by platform staff", [[PLATFORM, "PUT", `/global/user/update/${ADMIN.id}`, { isActive: false }], [PLATFORM, "DELETE", `/global/user/delete/${ADMIN_TWO.id}`]]],
+  ] as Array<[string, Array<[Actor, string, string, unknown?]>]>).map(([what, asks]) => ({
+    title: `two administrators, ${what}, at once, ${RUNS} runs: one request wins; the other is refused 409, and one administrator is left`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        await administrators(app, ADMIN, ADMIN_TWO);
+        const race = await allAtOnce(app, asks.map((ask) => () => app.request(...ask)), LOCKS_ADMINISTRATORS);
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 409, LAST_ADMIN);
+        expect(await activeAdministrators(app)).toHaveLength(1);
+      }
+    },
+  })),
+  {
+    title: "platform staff switch off and delete the last active administrator of a Company that is switched off; its own people are still refused every save",
+    async run(app: SaveRouteApp) {
+      for (const [what, ask] of BY_PLATFORM) {
+        await app.restore();
+        await administrators(app, ADMIN);
+        await ok(app.request(PLATFORM, "PATCH", `/global/company/toggle-status/${C}`));
+        for (const [, own] of [...BY_BUILDING, ...AS_STAFF]) expect((await ok(app.request(ADMIN, ...own(ADMIN)), 403)).body?.code).toBe("COMPANY_READ_ONLY");
+        const answer = await app.request(PLATFORM, ...ask(ADMIN));
+        expect(answer.status, `${what}: ${answer.text}`).toBe(200);
+        expect(await activeAdministrators(app), what).toEqual([]);
+      }
+    },
+  },
+  {
+    title: "a Company switched on while platform staff delete its last active administrator: the delete waits for it and is refused 409",
+    async run(app: SaveRouteApp) {
+      await administrators(app, ADMIN);
+      await app.raw.$executeRawUnsafe(`UPDATE "company" SET is_active = false WHERE id = $1`, C);
+      const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FOR SHARE OF c%'`;
+      let [waited, answer] = [0, undefined as Promise<Answer> | undefined];
+      await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(`UPDATE "company" SET is_active = true WHERE id = $1`, C);
+        answer = app.request(PLATFORM, "DELETE", `/global/user/delete/${ADMIN.id}`);
+        for (const end = Date.now() + STEP / 3; waited < 1 && Date.now() < end; ) {
+          await new Promise((r) => setTimeout(r, 25));
+          [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+        }
+      }, { timeout: STEP, maxWait: STEP });
+      expect(waited).toBe(1);
+      expect(await answer).toMatchObject({ status: 409, body: { success: false, error: LAST_ADMIN, code: "LAST_ADMINISTRATOR" } });
+      expect(await activeAdministrators(app)).toEqual([ADMIN.id]);
+    },
+  },
+  {
+    title: "a Company with no active administrator is not switched on: 409, and every table stays as it was; its other changes, and switching a Company off, are saved as before",
+    async run(app: SaveRouteApp) {
+      await administrators(app);
+      await switchedOff(app);
+      for (const [what, ...ask] of SWITCH_ON) {
+        const changes = await changesOfRun(app, async () => {
+          const answer = await app.request(PLATFORM, ...ask);
+          expect({ status: answer.status, body: answer.body }, what).toEqual({ status: 409, body: NO_ADMIN });
+        });
+        nothingChanged(changes);
+      }
+      await ok(app.request(PLATFORM, "PUT", `/global/company/update/${C}`, { name: "Hamar Homes Ltd", isActive: false }));
+      await ok(app.request(PLATFORM, "PUT", `/global/company/update/${C}`, { name: "Hamar Homes" }));
+      expect(await companyIsOn(app)).toBe(false);
+      // One that is on already with no administrator is changed, and switched off, as before.
+      await app.raw.$executeRawUnsafe(`UPDATE "company" SET is_active = true WHERE id = $1`, C);
+      await ok(app.request(PLATFORM, "PUT", `/global/company/update/${C}`, { name: "Hamar Homes Ltd", isActive: true }));
+      expect(await companyIsOn(app)).toBe(true);
+      await ok(app.request(PLATFORM, "PATCH", `/global/company/toggle-status/${C}`));
+      expect(await companyIsOn(app)).toBe(false);
+    },
+  },
+  {
+    title: "a Company is switched on when it has an active administrator, one who has never signed in too, and once platform staff switch an administrator's login on",
+    async run(app: SaveRouteApp) {
+      for (const [what, ...ask] of SWITCH_ON) {
+        await app.restore();
+        await administrators(app, ADMIN);
+        await switchedOff(app);
+        await ok(app.request(PLATFORM, "PUT", `/global/user/update/${ADMIN.id}`, { isActive: false }));
+        expect((await ok(app.request(PLATFORM, ...ask), 409)).body, what).toEqual(NO_ADMIN);
+        await ok(app.request(PLATFORM, "PUT", `/global/user/update/${ADMIN.id}`, { isActive: true }));
+        await ok(app.request(PLATFORM, ...ask));
+        expect(await companyIsOn(app), what).toBe(true);
+      }
+    },
+  },
+  ...SWITCH_ON.map(([what, ...ask]) => ({
+    title: `a Company's last active administrator deleted by platform staff while the Company is switched on (${what}), at once, ${RUNS} runs: one request wins, and a Company that is on has an administrator`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        await administrators(app, ADMIN);
+        await switchedOff(app);
+        const asks = [() => app.request(PLATFORM, ...ask), () => app.request(PLATFORM, "DELETE", `/global/user/delete/${ADMIN.id}`)];
+        const race = await allAtOnce(app, run % 2 ? asks : [...asks].reverse(), " OF c", "company");
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 409, NO_ADMIN.error, LAST_ADMIN);
+        expect((await activeAdministrators(app)).length === 1).toBe(await companyIsOn(app));
+      }
+    },
+  })),
+  ...SWITCH_ON.map(([what, ...ask]) => ({
+    title: `a Company switched on (${what}) while its last active administrator is being deleted: it waits for the delete and is refused 409`,
+    async run(app: SaveRouteApp) {
+      await administrators(app, ADMIN);
+      await switchedOff(app);
+      const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FOR NO KEY UPDATE OF c%'`;
+      let [waited, answer] = [0, undefined as Promise<Answer> | undefined];
+      await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+        await tx.$queryRawUnsafe(`SELECT id FROM "company" WHERE id = $1 FOR SHARE`, C);
+        await tx.$executeRawUnsafe(`UPDATE "user" SET is_active = false, is_deleted = true WHERE id = $1`, ADMIN.id);
+        answer = app.request(PLATFORM, ...ask);
+        for (const end = Date.now() + STEP / 3; waited < 1 && Date.now() < end; ) {
+          await new Promise((r) => setTimeout(r, 25));
+          [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+        }
+      }, { timeout: STEP, maxWait: STEP });
+      expect(waited).toBe(1);
+      expect(await answer).toMatchObject({ status: 409, body: NO_ADMIN });
+      expect(await companyIsOn(app)).toBe(false);
+    },
+  })),
+];
+
 const also = [
+  ...administratorsAlso,
+  {
+    title: "PUT and PATCH /status of a Company's user: isActive is true or false; any other value answers 400 and changes no row",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        for (const isActive of ["false", "true", "", 0, 1, null, [], {}]) {
+          for (const [who, path] of [
+            [ADMIN, `/admin/users/${STAFF.id}`],
+            [ADMIN, `/admin/users/${ADMIN.id}`], // the sender's own login
+            [MANAGER, `/manager/users/${TENANT_USER.id}`],
+          ] as const) {
+            const answer = await app.request(who, "PUT", path, { name: "Another Name", isActive });
+            expect([answer.status, answer.body], `PUT ${path} ${JSON.stringify(isActive)}`).toEqual([400, { success: false, error: "isActive must be true or false" }]);
+            const status = await app.request(who, "PATCH", `${path}/status`, { isActive });
+            expect(status.status, `PATCH ${path}/status ${JSON.stringify(isActive)}`).toBe(400);
+          }
+        }
+      });
+      nothingChanged(changes);
+      // What is refused for who asks, or for whose login it is, is still said first.
+      await ok(app.request(MANAGER, "PUT", `/manager/users/${STAFF.id}`, { isActive: "false" }), 403);
+      expect(said(await ok(app.request(ADMIN, "PUT", `/admin/users/${D_STAFF.id}`, { isActive: "false" }), 404))).toBe(NOT_FOUND);
+      // A real false switches the login off and ends its sessions; a real true switches it on again.
+      const off = await changesOfRun(app, () => ok(app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { isActive: false })));
+      expect(off.user.changed.map(({ before, after }) => [after.id, after.is_active, Number(after.session_version) - Number(before.session_version)])).toEqual([[STAFF.id, false, 1]]);
+      const on = await changesOfRun(app, () => ok(app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { isActive: true })));
+      expect(on.user.changed.map(({ after }) => [after.id, after.is_active])).toEqual([[STAFF.id, true]]);
+    },
+  },
+  {
+    title: "PUT of a Company's user: twoFactorEnabled is true or false; any other value answers 400 and changes no row; left out, it stays as it was",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        for (const twoFactorEnabled of ["false", "true", "", 0, 1, null, [], {}]) {
+          for (const [who, path] of [
+            [ADMIN, `/admin/users/${STAFF.id}`], // its second step is off
+            [ADMIN, `/admin/users/${TWO_FACTOR.id}`], // its second step is on
+            [ADMIN, `/admin/users/${ADMIN.id}`], // the sender's own login
+            [MANAGER, `/manager/users/${TENANT_USER.id}`],
+          ] as const) {
+            const answer = await app.request(who, "PUT", path, { name: "Another Name", twoFactorEnabled });
+            expect([answer.status, answer.body], `PUT ${path} ${JSON.stringify(twoFactorEnabled)}`).toEqual([400, { success: false, error: "twoFactorEnabled must be true or false" }]);
+          }
+        }
+      });
+      nothingChanged(changes);
+      // What is refused for who asks, or for whose login it is, is still said first.
+      await ok(app.request(MANAGER, "PUT", `/manager/users/${STAFF.id}`, { twoFactorEnabled: "false" }), 403);
+      expect(said(await ok(app.request(ADMIN, "PUT", `/admin/users/${D_STAFF.id}`, { twoFactorEnabled: "false" }), 404))).toBe(NOT_FOUND);
+      // A real true switches it on and a real false off, on both mounts; left out, a login keeps what it had.
+      const stepAfter = async (who: Actor, path: string, body: object) =>
+        (await changesOfRun(app, () => ok(app.request(who, "PUT", path, body)))).user.changed.map(({ after }) => [after.id, after.name, after.two_factor_enabled]);
+      for (const [who, path, login] of [[ADMIN, "/admin/users", STAFF], [MANAGER, "/manager/users", TENANT_USER]] as const) {
+        expect(await stepAfter(who, `${path}/${login.id}`, { twoFactorEnabled: true })).toEqual([[login.id, login.name, true]]);
+        expect(await stepAfter(who, `${path}/${login.id}`, { name: "Another Name" })).toEqual([[login.id, "Another Name", true]]);
+        expect(await stepAfter(who, `${path}/${login.id}`, { twoFactorEnabled: false })).toEqual([[login.id, "Another Name", false]]);
+      }
+    },
+  },
+  {
+    title: "a manager reads a colleague who also manages another Building: of the colleague's Buildings, only his own; an administrator reads both",
+    async run(app: SaveRouteApp) {
+      // Mahad manages Hodan with Hassan, and now Bakara too, which Hassan does not manage.
+      await app.raw.$executeRawUnsafe(`INSERT INTO staff_assignment (id, company_id, user_id, building_id, role, is_active, is_deleted, created_at, updated_at) SELECT $1, company_id, user_id, $2, role, true, false, created_at, updated_at FROM staff_assignment WHERE user_id = $3 AND building_id = $4`, hexId(0xa5f1), BAKARA, STAFF.id, HODAN);
+      const buildingsOf = async (who: Actor, mount: string, login: Actor) => {
+        const list = await ok(app.request(who, "GET", `/${mount}/users`));
+        const one = await ok(app.request(who, "GET", `/${mount}/users/${login.id}`));
+        const listed = list.body?.data.find((u: { id: string }) => u.id === login.id);
+        expect(listed, "the list and the one read say the same").toEqual(one.body?.data);
+        return (listed.staffAssignments as Array<{ buildingId: string; building: { id: string } }>).map((a) => (expect(a.building.id).toBe(a.buildingId), a.buildingId)).sort();
+      };
+      expect(await buildingsOf(MANAGER, "manager", STAFF)).toEqual([HODAN]);
+      expect(await buildingsOf(OTHER_MANAGER, "manager", STAFF)).toEqual([BAKARA]);
+      expect(await buildingsOf(STAFF, "manager", STAFF)).toEqual([HODAN, BAKARA].sort());
+      expect(await buildingsOf(ADMIN, "admin", STAFF)).toEqual([HODAN, BAKARA].sort());
+    },
+  },
   ...appAlso,
   ...lockAlso,
   {
@@ -1840,6 +2224,36 @@ const also = [
     },
   },
   {
+    title: "the admin chat query answers what the AI provider planned and wrote, in the provider's words or, when they fail, in its own; nothing changes",
+    async run(app: SaveRouteApp) {
+      const plan = { intent: "sales_summary", timeRange: { type: "yesterday" }, filters: {}, limit: 5 };
+      const says = (text: string) => ({ data: { candidates: [{ content: { parts: [{ text }] } }] } });
+      const provider = vi.spyOn(axios, "post");
+      const query = (status: number) => ok(app.request(ADMIN, "POST", "/admin/chat/query", { message: "What did we sell yesterday?", context: { timezone: "Africa/Mogadishu", buildingId: HODAN } }), status);
+      try {
+        const changes = await changesOfRun(app, async () => {
+          provider.mockResolvedValueOnce(says(JSON.stringify(plan))).mockResolvedValueOnce(says("Nothing was sold yesterday."));
+          const answered = await query(200);
+          expect(answered.body).toMatchObject({ success: true, answer: "Nothing was sold yesterday.", intent: "sales_summary", dataPreview: { salesCount: 0, totalSales: 0 }, meta: { model: expect.any(String) } });
+          expect(provider).toHaveBeenCalledTimes(2);
+          expect(JSON.stringify(provider.mock.calls[0][1])).toContain("What did we sell yesterday?");
+          expect(answered.text).not.toContain(process.env.GEMINI_API_KEY);
+
+          provider.mockResolvedValueOnce(says(JSON.stringify(plan))).mockRejectedValue(new Error("the provider is away"));
+          expect(((await query(200)).body as { answer?: string }).answer).toMatch(/^Intent: sales_summary\nData: \{/);
+
+          expect((await query(500)).body).toMatchObject({ success: false, error: "Failed to process chat request" });
+
+          provider.mockReset().mockResolvedValueOnce(says(JSON.stringify({ ...plan, intent: "delete_everything" })));
+          expect(said(await query(400))).toBe("Invalid chat request or AI query plan");
+        });
+        nothingChanged(changes);
+      } finally {
+        provider.mockRestore();
+      }
+    },
+  },
+  {
     title: "a message by e-mail when the Company has none set up is kept as FAILED, and nothing is sent",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -1899,6 +2313,7 @@ const also = [
         return String((await ok(app.request(null, "POST", "/auth/login", loginBody(email)))).body?.data.token);
       };
       try {
+        await signedIn(app, ADMIN);
         const company = await login(ADMIN_TWO.email);
         await ok(app.request(ADMIN, "PATCH", `/admin/users/${ADMIN_TWO.id}/status`, { isActive: false }));
         await ok(app.request(ADMIN, "PATCH", `/admin/users/${ADMIN_TWO.id}/status`, { isActive: true }));
@@ -2159,10 +2574,10 @@ const also = [
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
-        const race = await app.atOnce("user", [
+        const race = await allAtOnce(app, [
           () => app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { role: "PROPERTY_OWNER" }),
           () => app.request(ADMIN, "DELETE", `/admin/users/${STAFF.id}`),
-        ]);
+        ], LOCKS_ADMINISTRATORS);
         expect(race.waited).toBe(2);
         expect(statuses(race.answers)).toEqual([200, 200]);
         const [row] = await app.raw.$queryRawUnsafe<Array<{ is_deleted: boolean }>>(`SELECT is_deleted FROM "user" WHERE id = '${STAFF.id}'`);
@@ -2266,6 +2681,35 @@ const reads: ReadRouteCase[] = [
     mounts: ["admin"],
     asks: [{ why: "the Company's own" }, { why: "bad input: another Company named in the query changes nothing", query: `companyId=${D}` }, { why: "another Company's admin sees its own", actor: D_ADMIN }, ...REFUSED_ASKS],
   },
+  // Platform staff's own list of logins, and one login of any Company. The handler reads the logins with no ORDER BY, so
+  // their order is PostgreSQL's own and is not compared.
+  {
+    route: "GET /user/get",
+    mounts: ["global"],
+    unordered: ["data"],
+    asks: [{ why: "platform staff's logins only" }, { why: "bad input: another role named in the query changes nothing", query: "role=ADMIN" }, ...PLATFORM_REFUSED],
+  },
+  {
+    route: "GET /user/get-by-id/:id",
+    mounts: ["global"],
+    asks: [
+      { why: "a platform login", params: { id: PLATFORM_OTHER.id } },
+      { why: "a Company's login, with its Company", params: { id: ADMIN.id } },
+      { why: "a login nobody has", params: { id: hexId(0xa3ff) } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...PLATFORM_REFUSED.map((ask) => ({ ...ask, params: { id: PLATFORM_OTHER.id } })),
+    ],
+  },
+  // The platform's own e-mail, SMS and WhatsApp.
+  ...["email", "sms", "whatsapp"].map(
+    (provider): ReadRouteCase => ({
+      route: `GET /settings/integrations/${provider}`,
+      mounts: ["global"],
+      asks: [{ why: "as they are saved" }, { why: "bad input: a query it does not read", query: `companyId=${C}` }, ...PLATFORM_REFUSED],
+    }),
+  ),
   // The Company's users. An admin sees every login of the Company; a manager those of its own Buildings.
   {
     route: "GET /users",
@@ -2358,7 +2802,9 @@ proveSaveRoutes({
     recording: path.join(__dirname, "__recordings__", "auth-users-reads.json"),
     cases: reads,
     named: {
+      ...Object.fromEntries(["profile", "check", "app", "invitation/:token"].map((r) => [`GET /api/v1/auth/${r}`, "asked with its headers, as everybody who may ask it: sign-in-answers.postgres.test.ts."])),
       "GET /api/v1/auth/reservation-link/:token": "pm's reservation link: lease-save-routes.postgres.test.ts asks it.",
+      "GET /api/v1/global/company/branches/:id": "one of platform staff's Company routes: platform-save-routes.postgres.test.ts asks it.",
       ...Object.fromEntries(
         ["admin/messages", "admin/messages/:id", "global/notifications/messages", "global/notifications/messages/:threadId"].map((r) => [`GET /api/v1/${r}`, "asked on rows that hold messages: messaging-read-routes.postgres.test.ts."]),
       ),
@@ -2366,6 +2812,6 @@ proveSaveRoutes({
   },
   named: {
     "PATCH /api/v1/manager/users/:userId/reset-app": "a manager resets nobody's authenticator app: refused 403 before anything is read, for every login. Proved by its refusals in also",
-    "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long. The Building in the request's context is used only after the provider answers, so it is not proved here",
+    "POST /api/v1/admin/chat/query": "asks an outside AI provider, and writes no row. Proved in also, with the provider's answers given by the test: what it answers, and its refusals (nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long)",
   },
 });

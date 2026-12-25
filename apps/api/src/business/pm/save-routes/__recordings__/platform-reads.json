@@ -2302,5 +2302,2451 @@
         "totalPages": 3
       }
     }
+  },
+  "global | GET /companies/billing/settings | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /companies/billing/settings | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /companies/billing/settings | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /companies/billing/settings | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /companies/billing/settings | as they are saved": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "autoDisableOnExpiry": false,
+        "expiringSoonDays": 5
+      }
+    }
+  },
+  "global | GET /companies/billing/settings | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "autoDisableOnExpiry": false,
+        "expiringSoonDays": 5
+      }
+    }
+  },
+  "global | GET /companies/billing/settings | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/analytics | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /company/analytics | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /company/analytics | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /company/analytics | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /company/analytics | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/analytics | not built yet: 501": {
+    "status": 501,
+    "body": {
+      "success": false,
+      "error": "All companies analytics is not implemented in Sukaan yet"
+    }
+  },
+  "global | GET /company/analytics/:id | a Company nobody has": {
+    "status": 501,
+    "body": {
+      "success": false,
+      "error": "Company analytics is not implemented in Sukaan yet"
+    }
+  },
+  "global | GET /company/analytics/:id | a Company with Buildings": {
+    "status": 501,
+    "body": {
+      "success": false,
+      "error": "Company analytics is not implemented in Sukaan yet"
+    }
+  },
+  "global | GET /company/analytics/:id | a Company with none": {
+    "status": 501,
+    "body": {
+      "success": false,
+      "error": "Company analytics is not implemented in Sukaan yet"
+    }
+  },
+  "global | GET /company/analytics/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /company/analytics/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /company/analytics/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /company/analytics/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /company/analytics/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/analytics/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /company/analytics/:id | bad input: an id that is not an id": {
+    "status": 501,
+    "body": {
+      "success": false,
+      "error": "Company analytics is not implemented in Sukaan yet"
+    }
+  },
+  "global | GET /company/analytics/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/branches/:id | a Company nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Company not found"
+    }
+  },
+  "global | GET /company/branches/:id | a Company with Buildings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "company": {
+          "id": "000000000000000000000c08",
+          "name": "Hamar Homes"
+        },
+        "buildings": [
+          {
+            "id": "000000000000000000000b81",
+            "name": "Hodan Towers",
+            "code": null,
+            "description": null,
+            "buildingKind": "MIXED_USE",
+            "location": null,
+            "address": null,
+            "streetAddress": null,
+            "city": null,
+            "state": null,
+            "postalCode": null,
+            "country": null,
+            "phone": null,
+            "email": null,
+            "imageUrl": null,
+            "floors": null,
+            "totalUnits": null,
+            "yearBuilt": null,
+            "yearRenovated": null,
+            "parkingSpaces": null,
+            "propertyManager": null,
+            "managerPhone": null,
+            "managerEmail": null,
+            "notes": null,
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "staffAssignments": [
+              {
+                "user": {
+                  "id": "00000000000000000000a803",
+                  "name": "Hassan",
+                  "email": "hassan@example.test",
+                  "role": "MANAGER",
+                  "isActive": true
+                }
+              }
+            ],
+            "units": [],
+            "metrics": {
+              "totalUsers": 1,
+              "activeUsers": 1,
+              "totalUnits": 0,
+              "propertyOwners": 0
+            }
+          }
+        ],
+        "branches": [
+          {
+            "id": "000000000000000000000b81",
+            "name": "Hodan Towers",
+            "code": null,
+            "description": null,
+            "buildingKind": "MIXED_USE",
+            "location": null,
+            "address": null,
+            "streetAddress": null,
+            "city": null,
+            "state": null,
+            "postalCode": null,
+            "country": null,
+            "phone": null,
+            "email": null,
+            "imageUrl": null,
+            "floors": null,
+            "totalUnits": null,
+            "yearBuilt": null,
+            "yearRenovated": null,
+            "parkingSpaces": null,
+            "propertyManager": null,
+            "managerPhone": null,
+            "managerEmail": null,
+            "notes": null,
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "staffAssignments": [
+              {
+                "user": {
+                  "id": "00000000000000000000a803",
+                  "name": "Hassan",
+                  "email": "hassan@example.test",
+                  "role": "MANAGER",
+                  "isActive": true
+                }
+              }
+            ],
+            "units": [],
+            "metrics": {
+              "totalUsers": 1,
+              "activeUsers": 1,
+              "totalUnits": 0,
+              "propertyOwners": 0
+            }
+          }
+        ],
+        "summary": {
+          "totalBuildings": 1,
+          "activeBuildings": 1,
+          "totalBranches": 1,
+          "activeBranches": 1
+        }
+      }
+    }
+  },
+  "global | GET /company/branches/:id | a Company with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "company": {
+          "id": "000000000000000000000e08",
+          "name": "Jubba Homes"
+        },
+        "buildings": [],
+        "branches": [],
+        "summary": {
+          "totalBuildings": 0,
+          "activeBuildings": 0,
+          "totalBranches": 0,
+          "activeBranches": 0
+        }
+      }
+    }
+  },
+  "global | GET /company/branches/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /company/branches/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /company/branches/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /company/branches/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /company/branches/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/branches/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /company/branches/:id | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Company not found"
+    }
+  },
+  "global | GET /company/branches/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/get | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /company/get | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /company/get | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /company/get | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /company/get | bad input: a query it does not read": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000000e08",
+          "name": "Jubba Homes",
+          "code": null,
+          "phone": "+252615550800",
+          "email": "office.jubba@example.test",
+          "country": "Somalia",
+          "city": "Mogadishu",
+          "address": null,
+          "taxNumber": null,
+          "registrationNumber": null,
+          "domain": null,
+          "currency": "USD",
+          "timezone": "Africa/Mogadishu",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-11-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "maxBuildings": 5,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "primaryColor": "#000000",
+          "secondaryColor": "#FFFFFF",
+          "logo": null,
+          "users": [],
+          "buildings": [],
+          "documents": [],
+          "units": [],
+          "logoUrl": null
+        },
+        {
+          "id": "000000000000000000000d08",
+          "name": "Banadir Homes",
+          "code": null,
+          "phone": "+252615550800",
+          "email": "office.banadir@example.test",
+          "country": "Somalia",
+          "city": "Mogadishu",
+          "address": null,
+          "taxNumber": null,
+          "registrationNumber": null,
+          "domain": null,
+          "currency": "USD",
+          "timezone": "Africa/Mogadishu",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-11-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "maxBuildings": 5,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "primaryColor": "#000000",
+          "secondaryColor": "#FFFFFF",
+          "logo": null,
+          "users": [
+            {
+              "id": "00000000000000000000a804",
+              "email": "farah@example.test",
+              "name": "Farah",
+              "role": "ADMIN",
+              "phone": "+252615550803",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000d08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            }
+          ],
+          "buildings": [],
+          "documents": [],
+          "units": [],
+          "logoUrl": null
+        },
+        {
+          "id": "000000000000000000000c08",
+          "name": "Hamar Homes",
+          "code": null,
+          "phone": "+252615550800",
+          "email": "office.hamar@example.test",
+          "country": "Somalia",
+          "city": "Mogadishu",
+          "address": null,
+          "taxNumber": null,
+          "registrationNumber": null,
+          "domain": null,
+          "currency": "USD",
+          "timezone": "Africa/Mogadishu",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-11-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "maxBuildings": 5,
+          "currentPlanId": "000000000000000000006801",
+          "currentMembershipId": "000000000000000000006821",
+          "primaryColor": "#000000",
+          "secondaryColor": "#FFFFFF",
+          "logo": null,
+          "users": [
+            {
+              "id": "00000000000000000000a802",
+              "email": "ahmed@example.test",
+              "name": "Ahmed",
+              "role": "ADMIN",
+              "phone": "+252615550801",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a803",
+              "email": "hassan@example.test",
+              "name": "Hassan",
+              "role": "MANAGER",
+              "phone": "+252615550802",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a805",
+              "email": "amina@example.test",
+              "name": "Amina",
+              "role": "TENANT",
+              "phone": "+252615550804",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a806",
+              "email": "ilhan@example.test",
+              "name": "Ilhan",
+              "role": "PROPERTY_OWNER",
+              "phone": "+252615550805",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a807",
+              "email": "sagal@example.test",
+              "name": "Sagal",
+              "role": "ADMIN",
+              "phone": "+252615550806",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            }
+          ],
+          "buildings": [
+            {
+              "id": "000000000000000000000b81",
+              "name": "Hodan Towers",
+              "code": null,
+              "description": null,
+              "buildingKind": "MIXED_USE",
+              "location": null,
+              "address": null,
+              "streetAddress": null,
+              "city": null,
+              "state": null,
+              "postalCode": null,
+              "country": null,
+              "phone": null,
+              "email": null,
+              "imageUrl": null,
+              "floors": null,
+              "totalUnits": null,
+              "yearBuilt": null,
+              "yearRenovated": null,
+              "parkingSpaces": null,
+              "propertyManager": null,
+              "managerPhone": null,
+              "managerEmail": null,
+              "notes": null,
+              "amenities": [],
+              "isHeadOffice": false,
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "units": []
+            }
+          ],
+          "documents": [],
+          "units": [],
+          "logoUrl": null
+        }
+      ]
+    }
+  },
+  "global | GET /company/get | every Company": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "000000000000000000000e08",
+          "name": "Jubba Homes",
+          "code": null,
+          "phone": "+252615550800",
+          "email": "office.jubba@example.test",
+          "country": "Somalia",
+          "city": "Mogadishu",
+          "address": null,
+          "taxNumber": null,
+          "registrationNumber": null,
+          "domain": null,
+          "currency": "USD",
+          "timezone": "Africa/Mogadishu",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-11-03T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "maxBuildings": 5,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "primaryColor": "#000000",
+          "secondaryColor": "#FFFFFF",
+          "logo": null,
+          "users": [],
+          "buildings": [],
+          "documents": [],
+          "units": [],
+          "logoUrl": null
+        },
+        {
+          "id": "000000000000000000000d08",
+          "name": "Banadir Homes",
+          "code": null,
+          "phone": "+252615550800",
+          "email": "office.banadir@example.test",
+          "country": "Somalia",
+          "city": "Mogadishu",
+          "address": null,
+          "taxNumber": null,
+          "registrationNumber": null,
+          "domain": null,
+          "currency": "USD",
+          "timezone": "Africa/Mogadishu",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-11-02T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "maxBuildings": 5,
+          "currentPlanId": null,
+          "currentMembershipId": null,
+          "primaryColor": "#000000",
+          "secondaryColor": "#FFFFFF",
+          "logo": null,
+          "users": [
+            {
+              "id": "00000000000000000000a804",
+              "email": "farah@example.test",
+              "name": "Farah",
+              "role": "ADMIN",
+              "phone": "+252615550803",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000d08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            }
+          ],
+          "buildings": [],
+          "documents": [],
+          "units": [],
+          "logoUrl": null
+        },
+        {
+          "id": "000000000000000000000c08",
+          "name": "Hamar Homes",
+          "code": null,
+          "phone": "+252615550800",
+          "email": "office.hamar@example.test",
+          "country": "Somalia",
+          "city": "Mogadishu",
+          "address": null,
+          "taxNumber": null,
+          "registrationNumber": null,
+          "domain": null,
+          "currency": "USD",
+          "timezone": "Africa/Mogadishu",
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-11-01T00:00:00.000Z",
+          "updatedAt": "2026-11-20T00:00:00.000Z",
+          "maxBuildings": 5,
+          "currentPlanId": "000000000000000000006801",
+          "currentMembershipId": "000000000000000000006821",
+          "primaryColor": "#000000",
+          "secondaryColor": "#FFFFFF",
+          "logo": null,
+          "users": [
+            {
+              "id": "00000000000000000000a802",
+              "email": "ahmed@example.test",
+              "name": "Ahmed",
+              "role": "ADMIN",
+              "phone": "+252615550801",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a803",
+              "email": "hassan@example.test",
+              "name": "Hassan",
+              "role": "MANAGER",
+              "phone": "+252615550802",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a805",
+              "email": "amina@example.test",
+              "name": "Amina",
+              "role": "TENANT",
+              "phone": "+252615550804",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a806",
+              "email": "ilhan@example.test",
+              "name": "Ilhan",
+              "role": "PROPERTY_OWNER",
+              "phone": "+252615550805",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            },
+            {
+              "id": "00000000000000000000a807",
+              "email": "sagal@example.test",
+              "name": "Sagal",
+              "role": "ADMIN",
+              "phone": "+252615550806",
+              "isActive": true,
+              "isDeleted": false,
+              "twoFactorEnabled": false,
+              "lastLogin": null,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "utilityCompanyId": null,
+              "utilityCompanyIds": []
+            }
+          ],
+          "buildings": [
+            {
+              "id": "000000000000000000000b81",
+              "name": "Hodan Towers",
+              "code": null,
+              "description": null,
+              "buildingKind": "MIXED_USE",
+              "location": null,
+              "address": null,
+              "streetAddress": null,
+              "city": null,
+              "state": null,
+              "postalCode": null,
+              "country": null,
+              "phone": null,
+              "email": null,
+              "imageUrl": null,
+              "floors": null,
+              "totalUnits": null,
+              "yearBuilt": null,
+              "yearRenovated": null,
+              "parkingSpaces": null,
+              "propertyManager": null,
+              "managerPhone": null,
+              "managerEmail": null,
+              "notes": null,
+              "amenities": [],
+              "isHeadOffice": false,
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "<the real clock>",
+              "updatedAt": "2026-11-20T00:00:00.000Z",
+              "companyId": "000000000000000000000c08",
+              "units": []
+            }
+          ],
+          "documents": [],
+          "units": [],
+          "logoUrl": null
+        }
+      ]
+    }
+  },
+  "global | GET /company/get | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/get-by-id/:id | a Company nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Company not found"
+    }
+  },
+  "global | GET /company/get-by-id/:id | a Company with Buildings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000c08",
+        "name": "Hamar Homes",
+        "code": null,
+        "phone": "+252615550800",
+        "email": "office.hamar@example.test",
+        "country": "Somalia",
+        "city": "Mogadishu",
+        "address": null,
+        "taxNumber": null,
+        "registrationNumber": null,
+        "domain": null,
+        "currency": "USD",
+        "timezone": "Africa/Mogadishu",
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "maxBuildings": 5,
+        "currentPlanId": "000000000000000000006801",
+        "currentMembershipId": "000000000000000000006821",
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "logo": null,
+        "users": [
+          {
+            "id": "00000000000000000000a802",
+            "email": "ahmed@example.test",
+            "name": "Ahmed",
+            "role": "ADMIN",
+            "phone": "+252615550801",
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "lastLogin": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "utilityCompanyId": null,
+            "utilityCompanyIds": []
+          },
+          {
+            "id": "00000000000000000000a803",
+            "email": "hassan@example.test",
+            "name": "Hassan",
+            "role": "MANAGER",
+            "phone": "+252615550802",
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "lastLogin": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "utilityCompanyId": null,
+            "utilityCompanyIds": []
+          },
+          {
+            "id": "00000000000000000000a805",
+            "email": "amina@example.test",
+            "name": "Amina",
+            "role": "TENANT",
+            "phone": "+252615550804",
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "lastLogin": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "utilityCompanyId": null,
+            "utilityCompanyIds": []
+          },
+          {
+            "id": "00000000000000000000a806",
+            "email": "ilhan@example.test",
+            "name": "Ilhan",
+            "role": "PROPERTY_OWNER",
+            "phone": "+252615550805",
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "lastLogin": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "utilityCompanyId": null,
+            "utilityCompanyIds": []
+          },
+          {
+            "id": "00000000000000000000a807",
+            "email": "sagal@example.test",
+            "name": "Sagal",
+            "role": "ADMIN",
+            "phone": "+252615550806",
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "lastLogin": null,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "utilityCompanyId": null,
+            "utilityCompanyIds": []
+          }
+        ],
+        "buildings": [
+          {
+            "id": "000000000000000000000b81",
+            "name": "Hodan Towers",
+            "code": null,
+            "description": null,
+            "buildingKind": "MIXED_USE",
+            "location": null,
+            "address": null,
+            "streetAddress": null,
+            "city": null,
+            "state": null,
+            "postalCode": null,
+            "country": null,
+            "phone": null,
+            "email": null,
+            "imageUrl": null,
+            "floors": null,
+            "totalUnits": null,
+            "yearBuilt": null,
+            "yearRenovated": null,
+            "parkingSpaces": null,
+            "propertyManager": null,
+            "managerPhone": null,
+            "managerEmail": null,
+            "notes": null,
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z",
+            "companyId": "000000000000000000000c08",
+            "units": []
+          }
+        ],
+        "documents": [],
+        "units": [],
+        "logoUrl": null
+      }
+    }
+  },
+  "global | GET /company/get-by-id/:id | a Company with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000e08",
+        "name": "Jubba Homes",
+        "code": null,
+        "phone": "+252615550800",
+        "email": "office.jubba@example.test",
+        "country": "Somalia",
+        "city": "Mogadishu",
+        "address": null,
+        "taxNumber": null,
+        "registrationNumber": null,
+        "domain": null,
+        "currency": "USD",
+        "timezone": "Africa/Mogadishu",
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-11-03T00:00:00.000Z",
+        "updatedAt": "2026-11-20T00:00:00.000Z",
+        "maxBuildings": 5,
+        "currentPlanId": null,
+        "currentMembershipId": null,
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "logo": null,
+        "users": [],
+        "buildings": [],
+        "documents": [],
+        "units": [],
+        "logoUrl": null
+      }
+    }
+  },
+  "global | GET /company/get-by-id/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /company/get-by-id/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /company/get-by-id/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /company/get-by-id/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /company/get-by-id/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/get-by-id/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /company/get-by-id/:id | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Company not found"
+    }
+  },
+  "global | GET /company/get-by-id/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/report/:id | a Company nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Company not found"
+    }
+  },
+  "global | GET /company/report/:id | a Company with Buildings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000c08",
+        "name": "Hamar Homes",
+        "totalUsers": 5,
+        "totalBuildings": 1,
+        "totalBranches": 1,
+        "totalUnits": 0,
+        "propertyOwners": 1,
+        "totalDocuments": 0,
+        "isActive": true
+      }
+    }
+  },
+  "global | GET /company/report/:id | a Company with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000000e08",
+        "name": "Jubba Homes",
+        "totalUsers": 0,
+        "totalBuildings": 0,
+        "totalBranches": 0,
+        "totalUnits": 0,
+        "propertyOwners": 0,
+        "totalDocuments": 0,
+        "isActive": true
+      }
+    }
+  },
+  "global | GET /company/report/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /company/report/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /company/report/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /company/report/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /company/report/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/report/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /company/report/:id | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Company not found"
+    }
+  },
+  "global | GET /company/report/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/timezones | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /company/timezones | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /company/timezones | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /company/timezones | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /company/timezones | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /company/timezones | the list": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "zones": [
+          "Africa/Abidjan",
+          "Africa/Accra",
+          "Africa/Addis_Ababa",
+          "Africa/Algiers",
+          "Africa/Asmera",
+          "Africa/Bamako",
+          "Africa/Bangui",
+          "Africa/Banjul",
+          "Africa/Bissau",
+          "Africa/Blantyre",
+          "Africa/Brazzaville",
+          "Africa/Bujumbura",
+          "Africa/Cairo",
+          "Africa/Casablanca",
+          "Africa/Ceuta",
+          "Africa/Conakry",
+          "Africa/Dakar",
+          "Africa/Dar_es_Salaam",
+          "Africa/Djibouti",
+          "Africa/Douala",
+          "Africa/El_Aaiun",
+          "Africa/Freetown",
+          "Africa/Gaborone",
+          "Africa/Harare",
+          "Africa/Johannesburg",
+          "Africa/Juba",
+          "Africa/Kampala",
+          "Africa/Khartoum",
+          "Africa/Kigali",
+          "Africa/Kinshasa",
+          "Africa/Lagos",
+          "Africa/Libreville",
+          "Africa/Lome",
+          "Africa/Luanda",
+          "Africa/Lubumbashi",
+          "Africa/Lusaka",
+          "Africa/Malabo",
+          "Africa/Maputo",
+          "Africa/Maseru",
+          "Africa/Mbabane",
+          "Africa/Mogadishu",
+          "Africa/Monrovia",
+          "Africa/Nairobi",
+          "Africa/Ndjamena",
+          "Africa/Niamey",
+          "Africa/Nouakchott",
+          "Africa/Ouagadougou",
+          "Africa/Porto-Novo",
+          "Africa/Sao_Tome",
+          "Africa/Tripoli",
+          "Africa/Tunis",
+          "Africa/Windhoek",
+          "America/Danmarkshavn",
+          "Antarctica/Casey",
+          "Antarctica/Davis",
+          "Antarctica/DumontDUrville",
+          "Antarctica/Macquarie",
+          "Antarctica/Mawson",
+          "Antarctica/McMurdo",
+          "Antarctica/Syowa",
+          "Antarctica/Troll",
+          "Antarctica/Vostok",
+          "Arctic/Longyearbyen",
+          "Asia/Aden",
+          "Asia/Almaty",
+          "Asia/Amman",
+          "Asia/Anadyr",
+          "Asia/Aqtau",
+          "Asia/Aqtobe",
+          "Asia/Ashgabat",
+          "Asia/Atyrau",
+          "Asia/Baghdad",
+          "Asia/Bahrain",
+          "Asia/Baku",
+          "Asia/Bangkok",
+          "Asia/Barnaul",
+          "Asia/Beirut",
+          "Asia/Bishkek",
+          "Asia/Brunei",
+          "Asia/Calcutta",
+          "Asia/Chita",
+          "Asia/Colombo",
+          "Asia/Damascus",
+          "Asia/Dhaka",
+          "Asia/Dili",
+          "Asia/Dubai",
+          "Asia/Dushanbe",
+          "Asia/Famagusta",
+          "Asia/Gaza",
+          "Asia/Hebron",
+          "Asia/Hong_Kong",
+          "Asia/Hovd",
+          "Asia/Irkutsk",
+          "Asia/Jakarta",
+          "Asia/Jayapura",
+          "Asia/Jerusalem",
+          "Asia/Kabul",
+          "Asia/Kamchatka",
+          "Asia/Karachi",
+          "Asia/Katmandu",
+          "Asia/Khandyga",
+          "Asia/Krasnoyarsk",
+          "Asia/Kuala_Lumpur",
+          "Asia/Kuching",
+          "Asia/Kuwait",
+          "Asia/Macau",
+          "Asia/Magadan",
+          "Asia/Makassar",
+          "Asia/Manila",
+          "Asia/Muscat",
+          "Asia/Nicosia",
+          "Asia/Novokuznetsk",
+          "Asia/Novosibirsk",
+          "Asia/Omsk",
+          "Asia/Oral",
+          "Asia/Phnom_Penh",
+          "Asia/Pontianak",
+          "Asia/Pyongyang",
+          "Asia/Qatar",
+          "Asia/Qostanay",
+          "Asia/Qyzylorda",
+          "Asia/Rangoon",
+          "Asia/Riyadh",
+          "Asia/Saigon",
+          "Asia/Sakhalin",
+          "Asia/Samarkand",
+          "Asia/Seoul",
+          "Asia/Shanghai",
+          "Asia/Singapore",
+          "Asia/Srednekolymsk",
+          "Asia/Taipei",
+          "Asia/Tashkent",
+          "Asia/Tbilisi",
+          "Asia/Tehran",
+          "Asia/Thimphu",
+          "Asia/Tokyo",
+          "Asia/Tomsk",
+          "Asia/Ulaanbaatar",
+          "Asia/Urumqi",
+          "Asia/Ust-Nera",
+          "Asia/Vientiane",
+          "Asia/Vladivostok",
+          "Asia/Yakutsk",
+          "Asia/Yekaterinburg",
+          "Asia/Yerevan",
+          "Atlantic/Canary",
+          "Atlantic/Faeroe",
+          "Atlantic/Madeira",
+          "Atlantic/Reykjavik",
+          "Atlantic/St_Helena",
+          "Australia/Adelaide",
+          "Australia/Brisbane",
+          "Australia/Broken_Hill",
+          "Australia/Darwin",
+          "Australia/Eucla",
+          "Australia/Hobart",
+          "Australia/Lindeman",
+          "Australia/Lord_Howe",
+          "Australia/Melbourne",
+          "Australia/Perth",
+          "Australia/Sydney",
+          "Europe/Amsterdam",
+          "Europe/Andorra",
+          "Europe/Astrakhan",
+          "Europe/Athens",
+          "Europe/Belgrade",
+          "Europe/Berlin",
+          "Europe/Bratislava",
+          "Europe/Brussels",
+          "Europe/Bucharest",
+          "Europe/Budapest",
+          "Europe/Busingen",
+          "Europe/Chisinau",
+          "Europe/Copenhagen",
+          "Europe/Dublin",
+          "Europe/Gibraltar",
+          "Europe/Guernsey",
+          "Europe/Helsinki",
+          "Europe/Isle_of_Man",
+          "Europe/Istanbul",
+          "Europe/Jersey",
+          "Europe/Kaliningrad",
+          "Europe/Kiev",
+          "Europe/Kirov",
+          "Europe/Lisbon",
+          "Europe/Ljubljana",
+          "Europe/London",
+          "Europe/Luxembourg",
+          "Europe/Madrid",
+          "Europe/Malta",
+          "Europe/Mariehamn",
+          "Europe/Minsk",
+          "Europe/Monaco",
+          "Europe/Moscow",
+          "Europe/Oslo",
+          "Europe/Paris",
+          "Europe/Podgorica",
+          "Europe/Prague",
+          "Europe/Riga",
+          "Europe/Rome",
+          "Europe/Samara",
+          "Europe/San_Marino",
+          "Europe/Sarajevo",
+          "Europe/Saratov",
+          "Europe/Simferopol",
+          "Europe/Skopje",
+          "Europe/Sofia",
+          "Europe/Stockholm",
+          "Europe/Tallinn",
+          "Europe/Tirane",
+          "Europe/Ulyanovsk",
+          "Europe/Vaduz",
+          "Europe/Vatican",
+          "Europe/Vienna",
+          "Europe/Vilnius",
+          "Europe/Volgograd",
+          "Europe/Warsaw",
+          "Europe/Zagreb",
+          "Europe/Zurich",
+          "Indian/Antananarivo",
+          "Indian/Chagos",
+          "Indian/Christmas",
+          "Indian/Cocos",
+          "Indian/Comoro",
+          "Indian/Kerguelen",
+          "Indian/Mahe",
+          "Indian/Maldives",
+          "Indian/Mauritius",
+          "Indian/Mayotte",
+          "Indian/Reunion",
+          "Pacific/Apia",
+          "Pacific/Auckland",
+          "Pacific/Bougainville",
+          "Pacific/Chatham",
+          "Pacific/Efate",
+          "Pacific/Enderbury",
+          "Pacific/Fakaofo",
+          "Pacific/Fiji",
+          "Pacific/Funafuti",
+          "Pacific/Guadalcanal",
+          "Pacific/Guam",
+          "Pacific/Kiritimati",
+          "Pacific/Kosrae",
+          "Pacific/Kwajalein",
+          "Pacific/Majuro",
+          "Pacific/Nauru",
+          "Pacific/Norfolk",
+          "Pacific/Noumea",
+          "Pacific/Palau",
+          "Pacific/Ponape",
+          "Pacific/Port_Moresby",
+          "Pacific/Saipan",
+          "Pacific/Tarawa",
+          "Pacific/Tongatapu",
+          "Pacific/Truk",
+          "Pacific/Wake",
+          "Pacific/Wallis",
+          "UTC"
+        ],
+        "defaultZone": "Africa/Mogadishu",
+        "countryDefaults": {
+          "Somalia": "Africa/Mogadishu",
+          "SO": "Africa/Mogadishu"
+        }
+      }
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | a Company nobody has": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "capability": "assoc",
+          "name": "Association Management",
+          "entitlement": null,
+          "currentUse": {
+            "use": "none",
+            "reason": "NO_ENTITLEMENT",
+            "warning": null
+          },
+          "changes": []
+        },
+        {
+          "capability": "sales",
+          "name": "Real Estate",
+          "entitlement": null,
+          "currentUse": {
+            "use": "none",
+            "reason": "NO_ENTITLEMENT",
+            "warning": null
+          },
+          "changes": []
+        }
+      ]
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | a Company with none": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "capability": "assoc",
+          "name": "Association Management",
+          "entitlement": null,
+          "currentUse": {
+            "use": "none",
+            "reason": "NO_ENTITLEMENT",
+            "warning": null
+          },
+          "changes": []
+        },
+        {
+          "capability": "sales",
+          "name": "Real Estate",
+          "entitlement": null,
+          "currentUse": {
+            "use": "none",
+            "reason": "NO_ENTITLEMENT",
+            "warning": null
+          },
+          "changes": []
+        }
+      ]
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | bad input: an id that is not an id": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "companyId must be an id"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /entitlements/companies/:companyId | one Company's switches": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "capability": "assoc",
+          "name": "Association Management",
+          "entitlement": null,
+          "currentUse": {
+            "use": "none",
+            "reason": "NO_ENTITLEMENT",
+            "warning": null
+          },
+          "changes": []
+        },
+        {
+          "capability": "sales",
+          "name": "Real Estate",
+          "entitlement": null,
+          "currentUse": {
+            "use": "none",
+            "reason": "NO_ENTITLEMENT",
+            "warning": null
+          },
+          "changes": []
+        }
+      ]
+    }
+  },
+  "global | GET /settings/email-templates | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/email-templates | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/email-templates | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/email-templates | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/email-templates | bad input: a type that is none": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": {
+        "type": [
+          "Invalid option: expected one of \"WELCOME\"|\"CREDENTIALS\""
+        ]
+      }
+    }
+  },
+  "global | GET /settings/email-templates | every template": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "templates": [
+          {
+            "id": "000000000000000000006842",
+            "name": "Keys, short",
+            "type": "CREDENTIALS",
+            "subject": "Your login",
+            "htmlBody": "<p>Sign in at {{loginUrl}}</p>",
+            "isDefault": false,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          },
+          {
+            "id": "<id 1>",
+            "name": "Keys",
+            "type": "CREDENTIALS",
+            "subject": "Your keys",
+            "htmlBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<!-- sukaan-platform-email-v4 -->\n<meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>\n</head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:40px 16px;\">\n<tr>\n<td align=\"center\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;\">\n\n<tr>\n<td style=\"padding:36px 40px;background:#ffffff;border-bottom:1px solid #e2e8f0;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n<tr>\n<td align=\"left\" valign=\"middle\">\n<img src=\"{{platformLogo}}\" alt=\"Sukaan\" height=\"45\" style=\"display:block;height:45px;width:auto;max-width:180px;object-fit:contain;border:0;\"/>\n</td>\n</tr>\n</table>\n<div style=\"height:3px;background:#0d9488;margin-top:28px;\"></div>\n<p style=\"margin:28px 0 8px;font-size:12px;color:#0d9488;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;\">Account Access</p>\n<h1 style=\"margin:0;font-size:28px;line-height:1.3;color:#0f172a;font-weight:700;\">Your login credentials</h1>\n<p style=\"margin:12px 0 0;font-size:15px;color:#64748b;line-height:1.6;\">Use these details to sign in to your Sukaan workspace.</p>\n</td>\n</tr>\n\n<tr>\n<td style=\"padding:40px;\">\n<h2 style=\"margin:0 0 14px;font-size:21px;color:#0f172a;font-weight:700;\">Hello {{adminName}},</h2>\n<p style=\"margin:0 0 28px;font-size:15px;color:#475569;line-height:1.7;\">\nWelcome to <strong style=\"color:#0f172a;\">Sukaan</strong>.\nYour company account has been successfully created and configured.\nBelow are your administrator sign-in credentials for <strong style=\"color:#0f172a;\">{{companyName}}</strong>.\n</p>\n\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;\">\n<tr>\n<td style=\"padding:24px;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Company</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;\">{{companyName}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Email</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;\">{{adminEmail}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Password</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700;color:#0d9488;\">{{temporaryPassword}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;font-size:14px;color:#64748b;\">Administrator</td>\n<td align=\"right\" style=\"padding:12px 0;font-size:14px;font-weight:600;color:#0f172a;\">{{adminName}}</td>\n</tr>\n</table>\n</td>\n</tr>\n</table>\n\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:28px 0 0;\">\n<tr>\n<td style=\"border-radius:8px;background:#0d9488;\">\n<a href=\"{{invitationLink}}\" style=\"display:inline-block;padding:13px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;\">Set your password</a>\n</td>\n</tr>\n</table>\n\n<p style=\"margin:22px 0 0;font-size:13px;line-height:1.6;color:#64748b;\">\nThis link is for you alone and nobody here can see the password you choose. It stops working {{invitationExpires}}; if it has, ask for another.\n</p>\n<p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a;\">\nDo not forward this email. If you did not expect this account creation, please contact our support team immediately.\n</p>\n</td>\n</tr>\n\n<tr>\n<td style=\"padding:32px 40px;background:#ffffff;border-top:1px solid #e2e8f0;text-align:center;\">\n<p style=\"margin:0;font-size:17px;font-weight:700;color:#0f172a;\">Sukaan</p>\n<p style=\"margin:8px 0 18px;font-size:13px;color:#64748b;line-height:1.6;\">\nProfessional Property Management System\n</p>\n<p style=\"margin:0;font-size:13px;color:#475569;line-height:1.8;\">\n[phone to be supplied]<br/>\n[e-mail to be supplied]<br/>\n[postal address to be supplied]\n</p>\n<div style=\"height:1px;background:#e2e8f0;margin:24px 0;\"></div>\n<p style=\"margin:0;font-size:12px;color:#94a3b8;line-height:1.6;\">\n© {{year}} Sukaan.<br/>\nThis is an official notice regarding your Sukaan account.\n</p>\n</td>\n</tr>\n\n</table>\n</td>\n</tr>\n</table>\n</body>\n</html>",
+            "isDefault": true,
+            "isActive": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>"
+          },
+          {
+            "id": "<id 2>",
+            "name": "Company welcome",
+            "type": "WELCOME",
+            "subject": "Welcome to Sukaan — {{companyName}}",
+            "htmlBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<!-- sukaan-platform-email-v4 -->\n<meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>\n</head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:40px 16px;\">\n<tr>\n<td align=\"center\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;\">\n\n<tr>\n<td style=\"padding:36px 40px;background:#ffffff;border-bottom:1px solid #e2e8f0;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n<tr>\n<td align=\"left\" valign=\"middle\">\n<img src=\"{{platformLogo}}\" alt=\"Sukaan\" height=\"45\" style=\"display:block;height:45px;width:auto;max-width:180px;object-fit:contain;border:0;\"/>\n</td>\n</tr>\n</table>\n<div style=\"height:3px;background:#0d9488;margin-top:28px;\"></div>\n<p style=\"margin:28px 0 8px;font-size:12px;color:#0d9488;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;\">Account Setup Completed</p>\n<h1 style=\"margin:0;font-size:28px;line-height:1.3;color:#0f172a;font-weight:700;\">Welcome to Sukaan</h1>\n<p style=\"margin:12px 0 0;font-size:15px;color:#64748b;line-height:1.6;\">Your property management workspace has been successfully created.</p>\n</td>\n</tr>\n\n<tr>\n<td style=\"padding:40px;\">\n<h2 style=\"margin:0 0 14px;font-size:21px;color:#0f172a;font-weight:700;\">Hello {{adminName}},</h2>\n<p style=\"margin:0 0 28px;font-size:15px;color:#475569;line-height:1.7;\">\nWelcome to <strong style=\"color:#0f172a;\">Sukaan</strong>.\nYour company account has been successfully created and configured.\nYou can now manage your properties, buildings, tenants, payments, and daily operations through your dedicated workspace.\n</p>\n\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;\">\n<tr>\n<td style=\"padding:24px;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Company</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;\">{{companyName}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Company Email</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;\">{{companyEmail}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Phone</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;\">{{companyPhone}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;font-size:14px;color:#64748b;\">Administrator</td>\n<td align=\"right\" style=\"padding:12px 0;font-size:14px;font-weight:600;color:#0f172a;\">{{adminName}}</td>\n</tr>\n</table>\n</td>\n</tr>\n</table>\n\n<p style=\"margin:32px 0 0;font-size:14px;color:#475569;line-height:1.7;\">\nYour login credentials will be delivered in a separate email.\nFor security reasons, please keep your credentials confidential and change your password after your first login.\n</p>\n<p style=\"margin:24px 0 0;font-size:14px;color:#475569;line-height:1.7;\">\nIf you need any assistance with your Sukaan setup, our support team will be happy to help you.\n</p>\n</td>\n</tr>\n\n<tr>\n<td style=\"padding:32px 40px;background:#ffffff;border-top:1px solid #e2e8f0;text-align:center;\">\n<p style=\"margin:0;font-size:17px;font-weight:700;color:#0f172a;\">Sukaan</p>\n<p style=\"margin:8px 0 18px;font-size:13px;color:#64748b;line-height:1.6;\">\nProfessional Property Management System\n</p>\n<table cellpadding=\"0\" cellspacing=\"0\" align=\"center\">\n<tr>\n<td style=\"padding:0 8px;font-size:13px;color:#475569;\">[phone to be supplied]</td>\n</tr>\n</table>\n<p style=\"margin:14px 0 0;font-size:13px;color:#475569;line-height:1.8;\">\n[e-mail to be supplied]<br/>\n[postal address to be supplied]\n</p>\n<div style=\"height:1px;background:#e2e8f0;margin:24px 0;\"></div>\n<p style=\"margin:0;font-size:12px;color:#94a3b8;\">© {{year}} Sukaan.</p>\n<p style=\"margin:8px 0 0;font-size:12px;color:#94a3b8;\">Official notification from Sukaan.</p>\n</td>\n</tr>\n\n</table>\n</td>\n</tr>\n</table>\n</body>\n</html>",
+            "isDefault": true,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>"
+          },
+          {
+            "id": "000000000000000000006841",
+            "name": "Welcome, short",
+            "type": "WELCOME",
+            "subject": "Welcome to {{companyName}}",
+            "htmlBody": "<p>Hello {{adminName}}</p>",
+            "isDefault": false,
+            "isActive": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          }
+        ],
+        "placeholders": [
+          "platformName",
+          "platformLogo",
+          "developerLogo",
+          "companyName",
+          "companyLogo",
+          "companyEmail",
+          "companyPhone",
+          "companyAddress",
+          "adminName",
+          "adminEmail",
+          "email",
+          "temporaryPassword",
+          "password",
+          "invitationLink",
+          "invitationExpires",
+          "loginUrl",
+          "year"
+        ]
+      }
+    }
+  },
+  "global | GET /settings/email-templates | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/email-templates | of one type": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "templates": [
+          {
+            "id": "000000000000000000006842",
+            "name": "Keys, short",
+            "type": "CREDENTIALS",
+            "subject": "Your login",
+            "htmlBody": "<p>Sign in at {{loginUrl}}</p>",
+            "isDefault": false,
+            "isActive": true,
+            "createdAt": "<the real clock>",
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          },
+          {
+            "id": "<id 1>",
+            "name": "Keys",
+            "type": "CREDENTIALS",
+            "subject": "Your keys",
+            "htmlBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<!-- sukaan-platform-email-v4 -->\n<meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>\n</head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:40px 16px;\">\n<tr>\n<td align=\"center\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;\">\n\n<tr>\n<td style=\"padding:36px 40px;background:#ffffff;border-bottom:1px solid #e2e8f0;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n<tr>\n<td align=\"left\" valign=\"middle\">\n<img src=\"{{platformLogo}}\" alt=\"Sukaan\" height=\"45\" style=\"display:block;height:45px;width:auto;max-width:180px;object-fit:contain;border:0;\"/>\n</td>\n</tr>\n</table>\n<div style=\"height:3px;background:#0d9488;margin-top:28px;\"></div>\n<p style=\"margin:28px 0 8px;font-size:12px;color:#0d9488;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;\">Account Access</p>\n<h1 style=\"margin:0;font-size:28px;line-height:1.3;color:#0f172a;font-weight:700;\">Your login credentials</h1>\n<p style=\"margin:12px 0 0;font-size:15px;color:#64748b;line-height:1.6;\">Use these details to sign in to your Sukaan workspace.</p>\n</td>\n</tr>\n\n<tr>\n<td style=\"padding:40px;\">\n<h2 style=\"margin:0 0 14px;font-size:21px;color:#0f172a;font-weight:700;\">Hello {{adminName}},</h2>\n<p style=\"margin:0 0 28px;font-size:15px;color:#475569;line-height:1.7;\">\nWelcome to <strong style=\"color:#0f172a;\">Sukaan</strong>.\nYour company account has been successfully created and configured.\nBelow are your administrator sign-in credentials for <strong style=\"color:#0f172a;\">{{companyName}}</strong>.\n</p>\n\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;\">\n<tr>\n<td style=\"padding:24px;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Company</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;\">{{companyName}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Email</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;\">{{adminEmail}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;\">Password</td>\n<td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700;color:#0d9488;\">{{temporaryPassword}}</td>\n</tr>\n<tr>\n<td style=\"padding:12px 0;font-size:14px;color:#64748b;\">Administrator</td>\n<td align=\"right\" style=\"padding:12px 0;font-size:14px;font-weight:600;color:#0f172a;\">{{adminName}}</td>\n</tr>\n</table>\n</td>\n</tr>\n</table>\n\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:28px 0 0;\">\n<tr>\n<td style=\"border-radius:8px;background:#0d9488;\">\n<a href=\"{{invitationLink}}\" style=\"display:inline-block;padding:13px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;\">Set your password</a>\n</td>\n</tr>\n</table>\n\n<p style=\"margin:22px 0 0;font-size:13px;line-height:1.6;color:#64748b;\">\nThis link is for you alone and nobody here can see the password you choose. It stops working {{invitationExpires}}; if it has, ask for another.\n</p>\n<p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a;\">\nDo not forward this email. If you did not expect this account creation, please contact our support team immediately.\n</p>\n</td>\n</tr>\n\n<tr>\n<td style=\"padding:32px 40px;background:#ffffff;border-top:1px solid #e2e8f0;text-align:center;\">\n<p style=\"margin:0;font-size:17px;font-weight:700;color:#0f172a;\">Sukaan</p>\n<p style=\"margin:8px 0 18px;font-size:13px;color:#64748b;line-height:1.6;\">\nProfessional Property Management System\n</p>\n<p style=\"margin:0;font-size:13px;color:#475569;line-height:1.8;\">\n[phone to be supplied]<br/>\n[e-mail to be supplied]<br/>\n[postal address to be supplied]\n</p>\n<div style=\"height:1px;background:#e2e8f0;margin:24px 0;\"></div>\n<p style=\"margin:0;font-size:12px;color:#94a3b8;line-height:1.6;\">\n© {{year}} Sukaan.<br/>\nThis is an official notice regarding your Sukaan account.\n</p>\n</td>\n</tr>\n\n</table>\n</td>\n</tr>\n</table>\n</body>\n</html>",
+            "isDefault": true,
+            "isActive": false,
+            "createdAt": "<the real clock>",
+            "updatedAt": "<the real clock>"
+          }
+        ],
+        "placeholders": [
+          "platformName",
+          "platformLogo",
+          "developerLogo",
+          "companyName",
+          "companyLogo",
+          "companyEmail",
+          "companyPhone",
+          "companyAddress",
+          "adminName",
+          "adminEmail",
+          "email",
+          "temporaryPassword",
+          "password",
+          "invitationLink",
+          "invitationExpires",
+          "loginUrl",
+          "year"
+        ]
+      }
+    }
+  },
+  "global | GET /settings/email-templates/:id | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/email-templates/:id | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/email-templates/:id | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/email-templates/:id | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/email-templates/:id | an id that cannot be decoded, nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/email-templates/:id | bad input: an id that cannot be decoded": {
+    "status": 500,
+    "body": {
+      "error": "Something went wrong!",
+      "message": "Internal server error"
+    }
+  },
+  "global | GET /settings/email-templates/:id | bad input: an id that is not an id": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Template not found"
+    }
+  },
+  "global | GET /settings/email-templates/:id | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/email-templates/:id | one in use": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000006842",
+        "name": "Keys, short",
+        "type": "CREDENTIALS",
+        "subject": "Your login",
+        "htmlBody": "<p>Sign in at {{loginUrl}}</p>",
+        "isDefault": false,
+        "isActive": true,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "global | GET /settings/email-templates/:id | one nobody has": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Template not found"
+    }
+  },
+  "global | GET /settings/email-templates/:id | one switched off": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "000000000000000000006841",
+        "name": "Welcome, short",
+        "type": "WELCOME",
+        "subject": "Welcome to {{companyName}}",
+        "htmlBody": "<p>Hello {{adminName}}</p>",
+        "isDefault": false,
+        "isActive": false,
+        "createdAt": "<the real clock>",
+        "updatedAt": "2026-11-20T00:00:00.000Z"
+      }
+    }
+  },
+  "global | GET /settings/export | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/export | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/export | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/export | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/export | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/export | the fixed settings, as a file": {
+    "status": 200,
+    "body": {
+      "general": {
+        "appName": "Sukaan",
+        "appVersion": "1.0.0",
+        "timezone": "UTC",
+        "language": "en"
+      },
+      "database": {
+        "provider": "mongodb",
+        "connection": "connected"
+      },
+      "features": {
+        "commission": true,
+        "notifications": true,
+        "analytics": true,
+        "reports": true
+      },
+      "exportDate": "2026-12-10T09:00:00.000Z"
+    }
+  },
+  "global | GET /settings/health | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/health | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/health | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/health | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/health | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/system | a Company's admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "global | GET /settings/system | a manager is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "MANAGER"
+    }
+  },
+  "global | GET /settings/system | a tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "global | GET /settings/system | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "GLOBAL_ADMIN"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "global | GET /settings/system | bad input: a section that is none changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "general": {
+          "appName": "Sukaan",
+          "appVersion": "1.0.0",
+          "timezone": "UTC",
+          "language": "en",
+          "maintenanceMode": false,
+          "debugMode": false
+        },
+        "commission": {
+          "defaultRate": 5,
+          "minRate": 1,
+          "maxRate": 15,
+          "autoCalculate": true,
+          "paymentSchedule": "monthly"
+        },
+        "notifications": {
+          "emailEnabled": true,
+          "smsEnabled": false,
+          "emailProvider": "smtp",
+          "smsProvider": "twilio"
+        },
+        "security": {
+          "sessionTimeout": 30,
+          "maxLoginAttempts": 5,
+          "twoFactorRequired": false,
+          "passwordMinLength": 10,
+          "passwordRequireSpecial": true
+        }
+      }
+    }
+  },
+  "global | GET /settings/system | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "global | GET /settings/system | the fixed settings": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "general": {
+          "appName": "Sukaan",
+          "appVersion": "1.0.0",
+          "timezone": "UTC",
+          "language": "en",
+          "maintenanceMode": false,
+          "debugMode": false
+        },
+        "commission": {
+          "defaultRate": 5,
+          "minRate": 1,
+          "maxRate": 15,
+          "autoCalculate": true,
+          "paymentSchedule": "monthly"
+        },
+        "notifications": {
+          "emailEnabled": true,
+          "smsEnabled": false,
+          "emailProvider": "smtp",
+          "smsProvider": "twilio"
+        },
+        "security": {
+          "sessionTimeout": 30,
+          "maxLoginAttempts": 5,
+          "twoFactorRequired": false,
+          "passwordMinLength": 10,
+          "passwordRequireSpecial": true
+        }
+      }
+    }
   }
 }

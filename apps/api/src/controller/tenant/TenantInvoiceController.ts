@@ -245,7 +245,6 @@ export const payTenantInvoiceWaafi = async (req: AuthRequest, res: Response) => 
       phone: parsed.data.phone,
       amount: parsed.data.amount,
       initiatedByUserId: req.user!.id,
-      fromTenantPortal: true,
     });
 
     return res.status(200).json({

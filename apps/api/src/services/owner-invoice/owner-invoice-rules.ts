@@ -288,6 +288,8 @@ export function checkPaymentAmount(input: {
   invoiceBalance: number;
   source: "OWNER_BALANCE" | "ACCOUNT";
   ownerBalance?: number;
+  /** The asker is not given the Owner's balance: a refusal for it names no figure. */
+  ownerBalanceWithheld?: boolean;
   formatMoney?: (n: number) => string;
 }): PaymentCheck {
   const fmt = input.formatMoney ?? ((n: number) => n.toFixed(2));
@@ -307,7 +309,9 @@ export function checkPaymentAmount(input: {
     if (amount > cap + 0.001) {
       return {
         ok: false,
-        error: `Only ${fmt(Math.max(0, input.ownerBalance ?? 0))} is available in the owner's balance`,
+        error: input.ownerBalanceWithheld
+          ? "The owner's balance is not enough for this payment"
+          : `Only ${fmt(Math.max(0, input.ownerBalance ?? 0))} is available in the owner's balance`,
       };
     }
   }

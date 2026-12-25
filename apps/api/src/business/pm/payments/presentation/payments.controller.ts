@@ -17,6 +17,7 @@ import {
   PAYMENT_SEND_RECEIPT_ROUTES,
   PAYMENTS_BULK_ROUTES,
   PAYMENTS_ROUTES,
+  TENANT_PAYMENT_CONTEXT_ROUTES,
 } from "./payments.routes";
 
 /**
@@ -84,5 +85,11 @@ export class PaymentsController {
   @Post([PAYMENT_REFUND_WAAFI_ROUTES.admin, PAYMENT_REFUND_WAAFI_ROUTES.manager])
   refundWaafi(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.refundWaafiPayment(req as never, res as never);
+  }
+
+  /** GET /tenants/:tenantId/payment-context: what the payment form opens with (getTenantPaymentContext). */
+  @Get([TENANT_PAYMENT_CONTEXT_ROUTES.admin, TENANT_PAYMENT_CONTEXT_ROUTES.manager])
+  tenantContext(@Req() req: Request, @Res() res: Response): Promise<unknown> {
+    return this.handlers.getTenantPaymentContext(req as never, res as never);
   }
 }

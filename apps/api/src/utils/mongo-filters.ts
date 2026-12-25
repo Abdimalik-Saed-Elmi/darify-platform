@@ -28,8 +28,7 @@
  * THIS FILE IS NOT THE WHOLE `isSet` SURFACE. A site that writes `{ isSet: false }` itself never
  * calls these helpers, so nothing here can see or refuse it; it still answers 500 on PostgreSQL.
  * scripts/m2/sweep-inline-isset.mjs finds every such site (three search shapes that must agree);
- * after M2 ticket 59 seven remain, each on a column with no source rows to measure, named in that
- * ticket's PR and its follow-up.
+ * none is left, and src/utils/inline-isset-sweep.test.ts refuses a new one.
  */
 import { usePostgres } from "@/lib/db-provider";
 
@@ -104,6 +103,13 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // An invitation not yet accepted: nullable, no default, never written when the row is made, so absent and NULL are
   // the same state (src/platform/onboarding/user-invitation.service.ts).
   ["UserInvitation.acceptedAt", "null"],
+  // Not ended yet: a Unit, a share, a shared part and a committee term of an Association, and the last link of a title
+  // chain. All five nullable with no default in both schemas, so absent and NULL are the same state. Not measured on MongoDB.
+  ["AssocUnit.effectiveTo", "null"],
+  ["ParticipationQuota.effectiveTo", "null"],
+  ["AssocSharedPart.effectiveTo", "null"],
+  ["AssocCommitteeMember.effectiveTo", "null"],
+  ["TitleLink.relinquishedOn", "null"],
 ]);
 
 function onPostgres(): boolean {

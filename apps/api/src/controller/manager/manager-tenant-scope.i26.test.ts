@@ -22,12 +22,12 @@ import type { Request, Response } from "express";
  * Written to FAIL on origin/main (db37b02c: the manager is answered for Faarax, whose only lease is
  * in Waberi Heights) and PASS after. The style is manager-pm-scope.b17.test.ts's: FakePrisma with
  * the schema, through the real handlers; only the global client, the file store and the audit log are
- * fakes; the four POS routes are driven through the guards Manager.Routes.ts registers (see viaManagerMount).
+ * fakes; the four POS routes are driven through the guards src/routes/nest/binders/till.ts binds (see viaManagerMount).
  * Hassan manages Dayax only. Every name and number is invented.
  */
 
 const h = vi.hoisted(() => {
-  // Manager.Routes.ts imports the auth middleware, whose config refuses to load without a secret.
+  // The auth middleware's config refuses to load without a secret.
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "x".repeat(48);
   return {
   db: null as unknown as import("@/test-support/fake-prisma").FakePrisma,
@@ -51,31 +51,18 @@ import { listTenantDocuments, uploadTenantDocument } from "@/business/pm/tenants
 import { getTenantPaymentContext } from "@/business/pm/payments/infrastructure/payment-handlers";
 import { createPosSale, getPosTenantLedger, getTenantUnitsForPos, recordPosTenantPayment } from "@/controller/admin/pos/PosController";
 import { createCompanyUser, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
-import managerRouter from "@/routes/manager/Manager.Routes";
+import { tillBinder } from "@/routes/nest/binders/till";
+import { behindBoundGuards } from "@/test-support/bound-chain";
 
 /**
  * The POS handlers are shop code, which may not import pm (src/architecture/code-area-map.ts), so their
- * refusal is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts). A
- * manager's POS request is therefore driven through the guards Manager.Routes.ts REALLY registers on
- * that method and path - read out of the router, so a guard that is not mounted fails here - and then
- * the handler. The admin mount has no such guard, and the admin calls the handler as he always did.
+ * refusal is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, src/routes/nest/binders/till.ts). A
+ * manager's POS request is therefore sent to its path through the chain src/routes/nest/binders/till.ts REALLY binds
+ * there (behindBoundGuards runs the binder), and then the handler: a guard that is not bound, or that is bound without a
+ * route of its own and so is given no tenantId, fails here. The admin mount has no such guard, and the admin calls the
+ * handler as he always did.
  */
-function viaManagerMount(method: "get" | "post", path: string, handler: unknown) {
-  type Layer = { route?: { path: string; methods: Record<string, boolean>; stack: Array<{ handle: (req: unknown, res: unknown, next: () => void) => unknown }> } };
-  const layers = ((managerRouter as unknown as { stack: Layer[] }).stack).filter((l) => l.route?.path === path && l.route.methods[method]);
-  if (layers.length !== 1) throw new Error(`Manager.Routes.ts registers ${layers.length} ${method.toUpperCase()} ${path} guard route(s), expected 1`);
-  const guards = layers[0].route!.stack.map((s) => s.handle);
-  return async (req: Request, res: Response) => {
-    for (const g of guards) {
-      let passed = false;
-      await g(req, res, () => {
-        passed = true;
-      });
-      if (!passed) return;
-    }
-    return (handler as (req: Request, res: Response) => unknown)(req, res);
-  };
-}
+const viaManagerMount = (method: "get" | "post", path: string, handler: unknown) => behindBoundGuards(tillBinder, method, `api/v1/manager${path}`, handler);
 const posMounted = (method: "get" | "post", path: string, handler: unknown, manager: boolean) => (manager ? viaManagerMount(method, path, handler) : handler);
 import { adminReportTenantHistory, adminReportTenantStatement } from "@/controller/admin/report/AdminReportController";
 

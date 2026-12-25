@@ -12,11 +12,12 @@
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
 import { createHmac } from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { inspect } from "node:util";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
-import type { ReadRouteCase } from "@/test-support/pg-read-routes";
+import type { ReadAsk, ReadRouteCase } from "@/test-support/pg-read-routes";
 import { booked, changesOf, day, figures, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type Headers, type SaveRouteApp, type SaveRouteCase, type Snapshot } from "@/test-support/pg-save-routes";
 
 const C = hexId(0xc0a); // Hamar Homes
@@ -53,8 +54,8 @@ const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x71
 const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", checking: "INV-CHECKING-1", platform: "plat_waiting_1", platformChecking: "plat_checking_1" };
 const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), empty: hexId(0x8004) };
 const METHOD = { bank: hexId(0x8101), waafi: hexId(0x8102), foreign: hexId(0x8103) };
-const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102), checking: hexId(0x9103) };
-const [PLAN, VERSION, MEMBERSHIP] = [hexId(0x9201), hexId(0x9202), hexId(0x9203)];
+const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102), checking: hexId(0x9103), paid: hexId(0x9104), once: hexId(0x9105) };
+const [PLAN, VERSION, MEMBERSHIP, PROMO] = [hexId(0x9201), hexId(0x9202), hexId(0x9203), hexId(0x9204)];
 const [SUPPLIER, CATEGORY, PROVIDER, SALE] = [hexId(0x9301), hexId(0x9302), hexId(0x9303), hexId(0x9304)];
 const CALLBACK = { token: "callback-token-of-c", signing: "signing-secret-of-c", platform: "callback-token-of-the-platform", dlr: "delivery-token-of-c" };
 const API_KEY = "the-old-api-key";
@@ -178,12 +179,17 @@ async function seed(app: SaveRouteApp) {
   // online, so that no other case meets it: paying that Invoice is refused before any attempt is looked at.
   await add("waafipay_transactions", { id: hexId(0x7204), company_id: C, reference_id: REF.checking, invoice_id: INVOICE.offline, tenant_id: TENANT.company, amount: 240, status: "PENDING", response_msg: "We are checking this payment with WaafiPay. Do not pay again.", outcome_unknown_at: NOW, ...asked });
   await add("posting_failure", { id: hexId(0x7205), company_id: C, operation: "WAAFI_APPROVED_NOT_RECORDED", source_type: "WAAFI_PAY_TRANSACTION", source_id: REF.checking, error_name: "OUTCOME_UNKNOWN", error_message: "No answer from WaafiPay", created_at: NOW });
-  await add("platform_payment", { id: PLATFORM_PAYMENT.asked, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "MANUAL", ...at });
-  await add("platform_payment", { id: PLATFORM_PAYMENT.waafi, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platform, ...at });
+  // Each on a day of its own: the platform's list of payments is sorted by it alone.
+  await add("platform_payment", { id: PLATFORM_PAYMENT.asked, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "MANUAL", created_at: day("2026-12-06"), ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.waafi, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platform, created_at: day("2026-12-08"), ...at });
   await add("platform_waafipay_transactions", { id: hexId(0x7203), company_id: C, reference_id: REF.platform, amount: 49.5, payment_id: PLATFORM_PAYMENT.waafi, status: "PROCESSING", ...asked });
   // Round 3: Company D's platform attempt whose answer is not known (D has no plan, so no charge case meets it).
-  await add("platform_payment", { id: PLATFORM_PAYMENT.checking, company_id: D, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platformChecking, ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.checking, company_id: D, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platformChecking, created_at: day("2026-11-28"), ...at });
   await add("platform_waafipay_transactions", { id: hexId(0x7206), company_id: D, reference_id: REF.platformChecking, amount: 49.5, payment_id: PLATFORM_PAYMENT.checking, status: "PENDING", outcome_unknown_at: NOW, ...asked });
+  // For the reads: a payment that bought C's membership, at a promo code's discount, and one of a Company with no plan.
+  await add("promo_code", { id: PROMO, code: "TENOFF", discount_type: "PERCENTAGE", discount_value: 10, scope: "ALL", is_active: true, created_at: day("2026-11-01"), ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.paid, company_id: C, type: "SETUP", amount: 90, discount_amount: 9, promo_code_id: PROMO, status: "PAID", method: "MANUAL", reference_id: 'slip 12, "Salaam"', membership_id: MEMBERSHIP, completed_at: day("2026-11-21"), created_at: day("2026-11-20"), ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.once, company_id: S, type: "ONE_TIME", amount: 15.25, status: "PAID", method: "OTHER", notes: "Training", completed_at: day("2026-11-25"), created_at: day("2026-11-25"), ...at });
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "HAMAR", dlr_webhook_secret: CALLBACK.dlr, ...at });
   await add("company_sms_settings", { id: D, company_id: D, username: "banadir", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "BANADIR", dlr_webhook_secret: "delivery-token-of-d", ...at });
   await add("sms_message", { id: hexId(0x9401), company_id: C, to_phone: "252615550101", body: "Rent is due", sender_id: "HAMAR", status: "SENT", provider_message_id: "sms-1", created_by_id: ADMIN.id });
@@ -729,6 +735,22 @@ const cases: SaveRouteCase[] = [
     ],
   },
   {
+    // Asked for and not yet paid, at a promo code's discount: the amount is kept as typed, the discount beside it.
+    route: "POST /companies/:id/one-time-payment",
+    mounts: ["global"],
+    params: { id: C },
+    body: { amount: 80.5, promoCodeId: PROMO, markPaid: false },
+    status: 201,
+    audit: [],
+    writes: { platform_payment: "+1", promo_code_usage: "+1" },
+    saved({ changes }) {
+      const [payment] = changes.platform_payment.added;
+      expect(payment).toMatchObject({ company_id: C, type: "ONE_TIME", method: "MANUAL", amount: 80.5, discount_amount: 8.05, promo_code_id: PROMO, status: "PENDING", completed_at: null, membership_id: null });
+      expect(changes.promo_code_usage.added[0]).toMatchObject({ promo_code_id: PROMO, company_id: C, payment_id: payment.id, discount_applied: 8.05 });
+    },
+    refuses: [{ why: "a promo code nobody has", body: { amount: 80.5, promoCodeId: NOBODY }, status: 400, error: "Promo code not found or inactive" }],
+  },
+  {
     route: "POST /companies/:id/subscription-payment",
     mounts: ["global"],
     params: { id: C },
@@ -758,7 +780,10 @@ const cases: SaveRouteCase[] = [
       expect(changes.company.changed[0].after).toMatchObject({ id: C, current_membership_id: membership.id });
     },
     // Round 1: a payment that does not exist is not found, before anything is written (it was a 400 from Prisma's update).
-    refuses: [{ why: "a payment that does not exist", params: { paymentId: NOBODY }, status: 404, error: "Payment not found" }],
+    refuses: [
+      { why: "a payment that does not exist", params: { paymentId: NOBODY }, status: 404, error: "Payment not found" },
+      { why: "another Company's payment", params: { id: D, paymentId: PLATFORM_PAYMENT.asked }, status: 404, error: "Payment not found" },
+    ],
   },
   {
     route: "POST /companies/:id/pay-subscription-waafi",
@@ -1034,6 +1059,43 @@ const READERS = [[MANAGER, "manager"], [OTHER_MANAGER, "manager"], [ADMIN, "admi
 
 const also = [
   {
+    title: "an Invoice marked not payable online: its tenant is refused as staff are, for all of it or a part, before WaafiPay is asked and with every table as it was; marked payable, it is paid",
+    async run(app: SaveRouteApp) {
+      const mark = (on: boolean) => app.raw.$executeRawUnsafe(`UPDATE invoice SET allow_waafi_pay = ${on} WHERE id = '${INVOICE.due}'`);
+      await mark(false);
+      const before = await app.rows();
+      const REFUSED = { success: false, error: "Online payment is not enabled for this invoice", code: "WAAFI_DISABLED" };
+      const askedBy = [
+        [AMINA, `/tenant/invoices/${INVOICE.due}`, PHONE],
+        [AMINA, `/tenant/invoices/${INVOICE.due}`, { ...PHONE, amount: 20.5 }],
+        // Refused before an attempt already on the Invoice is looked at.
+        [CALI, `/tenant/invoices/${INVOICE.offline}`, PHONE],
+        [ADMIN, `/admin/financial/invoices/${INVOICE.due}`, PHONE],
+      ] as const;
+      for (const [who, invoice, body] of askedBy) {
+        const answer = await ok(app.request(who, "POST", `${invoice}/pay-waafi`, body), 400);
+        expect(answer.body, `${who.name} ${invoice}`).toEqual(REFUSED);
+      }
+      // Another tenant is told the same of it, marked or not: that it is not there.
+      const toAnother = async () => (await ok(app.request(CALI, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE), 404)).body;
+      const marked = await toAnother();
+      expect(marked).toMatchObject({ success: false, error: "Invoice not found" });
+      await mark(true);
+      expect(await toAnother()).toEqual(marked);
+      await mark(false);
+      expect(app.waafi.asked).toEqual([]);
+      expect(changesOf(before, await app.rows())).toEqual({});
+      // The portal reads the mark in the answers it already gets.
+      const listed = (await ok(app.request(AMINA, "GET", "/tenant/invoices"))).body!.data.find((i: { id: string }) => i.id === INVOICE.due);
+      expect(listed.allowWaafiPay).toBe(false);
+      expect((await ok(app.request(AMINA, "GET", `/tenant/invoices/${INVOICE.due}`))).body!.data.allowWaafiPay).toBe(false);
+
+      await mark(true);
+      expect((await ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE))).body!.data.status).toBe("COMPLETED");
+      expect(app.waafi.asked).toHaveLength(1);
+    },
+  },
+  {
     title: "a tenant who leases in two Buildings, the payment form: a manager is given his own Building's lease, Invoices and total, an admin both",
     async run(app: SaveRouteApp) {
       await leaseInBothBuildings(app);
@@ -1189,10 +1251,96 @@ const also = [
         "a file of no document: all": [own, own, own],
       });
 
-      // The answer to a new portal login holds the tenant too.
+      // The same file is also a document he is given: then he is given the picture, on every answer alike.
       await store(file);
-      const login = await ok(app.request(MANAGER, "POST", `/manager/tenants/${BOTH}/create-user`, { name: "Both", email: "both@example.test", password: "Stand-in-1234!" }), 201);
-      expect((login.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl).toBeNull();
+      await app.insert("document", { id: hexId(0x6b02), company_id: C, tenant_id: BOTH, lease_id: hexId(0x1a01), name: "Copy", file_name: "p.png", type: "OTHER", url: file, file_size: 1, file_type: "image/png", uploaded_by_id: ADMIN.id, updated_at: NOW });
+      const both = [
+        await ok(app.request(MANAGER, "GET", `/manager/tenants/${BOTH}`)),
+        await ok(app.request(MANAGER, "PUT", `/manager/tenants/${BOTH}`, { occupation: "Trader" })),
+      ].map((a) => (a.body!.data as { photoUrl: string | null }).photoUrl);
+      const [inList] = (await ok(app.request(MANAGER, "GET", "/manager/tenants?search=Both"))).body!.data as { photoUrl: string | null }[];
+      expect([...both, inList.photoUrl]).toEqual([file, file, file]);
+
+      // The answer to a new portal login holds the tenant too: with that document, without it, and to the admin.
+      const login = async (actor: typeof ADMIN, mount: string, email: string) => {
+        const made = await ok(app.request(actor, "POST", `/${mount}/tenants/${BOTH}/create-user`, { name: "Both", email, password: "Stand-in-1234!" }), 201);
+        await app.raw.$executeRawUnsafe(`UPDATE tenant SET user_id = NULL WHERE id = '${BOTH}'`);
+        return (made.body!.data as { tenant: { photoUrl: string | null } }).tenant.photoUrl;
+      };
+      expect(await login(MANAGER, "manager", "both@example.test")).toBe(file);
+      await app.raw.$executeRawUnsafe(`DELETE FROM document WHERE id = '${hexId(0x6b02)}'`);
+      expect(await login(MANAGER, "manager", "both-2@example.test")).toBeNull();
+      expect(await login(ADMIN, "admin", "both-3@example.test")).toBe(file);
+    },
+  },
+  {
+    title: "one file that is another Building's document and another tenant's own: a manager is not given it as the first tenant's picture, on the list as on his page",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const file = `https://files.example.test/tenants/${BOTH}/Shared-Picture.png`;
+      await app.raw.$executeRawUnsafe(`UPDATE tenant SET photo_url = '${file}' WHERE id = '${BOTH}'`);
+      const document = (id: string, extra: object) => app.insert("document", { id, company_id: C, name: "Paper", file_name: "p.png", type: "OTHER", url: file, file_size: 1, file_type: "image/png", uploaded_by_id: ADMIN.id, updated_at: NOW, ...extra });
+      await document(hexId(0x6b11), { tenant_id: BOTH, lease_id: hexId(0x1a02) }); // BAKARA's, of BOTH
+      await document(hexId(0x6b12), { tenant_id: TENANT.owned }); // the other tenant's own, tied to nothing
+      const seen: Record<string, unknown> = {};
+      for (const [actor, mount, whose] of [[MANAGER, "manager", "HODAN"], [ADMIN, "admin", "all"]] as const) {
+        const listed = (await ok(app.request(actor, "GET", `/${mount}/tenants?limit=100`))).body!.data as { id: string; photoUrl: string | null }[];
+        const page = (await ok(app.request(actor, "GET", `/${mount}/tenants/${BOTH}`))).body!.data as { photoUrl: string | null };
+        seen[whose] = { otherIsListed: listed.some((t) => t.id === TENANT.owned), list: listed.find((t) => t.id === BOTH)!.photoUrl, page: page.photoUrl };
+      }
+      expect(seen).toEqual({ HODAN: { otherIsListed: true, list: null, page: null }, all: { otherIsListed: true, list: file, page: file } });
+    },
+  },
+  {
+    title: "documents on the Building, Unit and lease pages: a manager is given those whose every tie is in his Buildings, an admin all",
+    async run(app: SaveRouteApp) {
+      await leaseInBothBuildings(app);
+      const [one, two] = [hexId(0x1a01), hexId(0x1a02)]; // the Unit and the lease of HODAN, and of BAKARA
+      const ties: [string, Record<string, string>][] = [
+        ["HODAN", { building_id: HODAN, unit_id: one, lease_id: one }],
+        ["HODAN, BAKARA's Unit", { building_id: HODAN, unit_id: two, lease_id: one }],
+        ["HODAN, BAKARA's lease", { building_id: HODAN, unit_id: one, lease_id: two }],
+        ["BAKARA, HODAN's Unit and lease", { building_id: BAKARA, unit_id: one, lease_id: one }],
+      ];
+      for (const [i, [name, tie]] of ties.entries()) {
+        await app.insert("document", { id: hexId(0x6d00 + i), company_id: C, tenant_id: BOTH, name, file_name: `${i}.pdf`, type: "OTHER", url: `https://files.example.test/${i}.pdf`, file_size: 1, file_type: "application/pdf", uploaded_by_id: ADMIN.id, uploaded_at: day(`2026-12-0${i + 1}`), updated_at: NOW, ...tie });
+      }
+      // The lease page gives the 20 newest: BAKARA's papers must not take the places of the manager's own.
+      for (let i = 0; i < 20; i++) {
+        await app.insert("document", { id: hexId(0x6e00 + i), company_id: C, name: "newer", file_name: "n.pdf", type: "OTHER", url: `https://files.example.test/n${i}.pdf`, file_size: 1, file_type: "application/pdf", uploaded_by_id: ADMIN.id, uploaded_at: day("2026-12-09"), updated_at: NOW, unit_id: two, lease_id: one });
+      }
+      const names = async (actor: typeof ADMIN, to: string, of: (data: never) => { name: string }[]) => [...new Set(of((await ok(app.request(actor, "GET", to))).body!.data as never).map((d) => d.name))].sort();
+      const page = (data: { documents: { name: string }[] }) => data.documents;
+      const seen: Record<string, unknown> = {};
+      for (const [actor, mount, whose] of [[MANAGER, "manager", "HODAN"], [ADMIN, "admin", "all"]] as const) {
+        seen[whose] = {
+          building: await names(actor, `/${mount}/buildings/${HODAN}`, page),
+          unit: await names(actor, `/${mount}/units/${one}`, page),
+          lease: await names(actor, `/${mount}/leases/${one}`, page),
+          list: await names(actor, `/${mount}/leases/${one}/documents`, (data: { name: string }[]) => data),
+        };
+      }
+      expect(seen).toEqual({
+        HODAN: { building: ["HODAN"], unit: ["HODAN"], lease: ["HODAN"], list: ["HODAN"] },
+        all: {
+          building: ["HODAN", "HODAN, BAKARA's Unit", "HODAN, BAKARA's lease"],
+          unit: ["BAKARA, HODAN's Unit and lease", "HODAN", "HODAN, BAKARA's lease"],
+          lease: ["newer"],
+          list: ["BAKARA, HODAN's Unit and lease", "HODAN", "HODAN, BAKARA's Unit", "newer"],
+        },
+      });
+      // The admin's answer, key by key and in its order: the newest first.
+      const adminUnit = (await ok(app.request(ADMIN, "GET", `/admin/units/${one}`))).body!.data as { documents: object[] };
+      expect(adminUnit.documents.map((d) => Object.values(d)[1])).toEqual(["BAKARA, HODAN's Unit and lease", "HODAN, BAKARA's lease", "HODAN"]);
+      expect(adminUnit.documents.map((d) => Object.keys(d))).toEqual(Array(3).fill(["id", "name", "fileName", "type", "url", "fileSize", "fileType", "uploadedAt"]));
+      // The other manager, of BAKARA, on his own pages.
+      const his = [
+        await names(OTHER_MANAGER, `/manager/buildings/${BAKARA}`, page),
+        await names(OTHER_MANAGER, `/manager/units/${two}`, page),
+        await names(OTHER_MANAGER, `/manager/leases/${two}`, page),
+        await names(OTHER_MANAGER, `/manager/leases/${two}/documents`, (data: { name: string }[]) => data),
+      ];
+      expect(his).toEqual([[], [], [], []]);
     },
   },
   {
@@ -1578,6 +1726,67 @@ const also = [
       expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waafi, status: "COMPLETED", refund_claimed_at: null, financial_payment_id: PAYMENT.waafi });
     },
   },
+  // ---------------------------------------------------------------- what the platform bills a Company
+  {
+    title: "a Company's subscription marked paid twice: one payment, one month of membership; the second answer is the same, and changes nothing",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      const mark = () => ok(app.request(PLATFORM, "POST", `/global/companies/${C}/payments/${PLATFORM_PAYMENT.asked}/mark-paid`));
+      const first = await mark();
+      const once = await app.rows();
+      expect(changesOf(before, once).company_membership.added).toHaveLength(1);
+      const again = await mark();
+      expect(changesOf(once, await app.rows())).toEqual({});
+      expect([again.body?.data.payment.status, again.body?.data.membership.id]).toEqual(["PAID", first.body?.data.membership.id]);
+    },
+  },
+  ...(["approved", "declined", "cut"] as const).map((how) => ({
+    title: `platform staff ask a Company's phone for its subscription, and WaafiPay ${how === "cut" ? "does not answer" : `has it ${how}`}: ${how === "approved" ? "paid once, with one month of membership" : "not paid, and no membership"}`,
+    async run(app: SaveRouteApp) {
+      // The attempt still waiting is over, so a new one may go out.
+      await ok(app.request(PLATFORM, "POST", `/global/companies/${C}/payments/${PLATFORM_PAYMENT.waafi}/mark-paid`));
+      const before = await app.rows();
+      app.waafi.answers = how;
+      const answer = await ok(app.request(PLATFORM, "POST", `/global/companies/${C}/pay-subscription-waafi`, PHONE), { approved: 200, declined: 400, cut: 504 }[how]);
+      expect(answer.text).not.toContain(API_KEY);
+      expect(app.waafi.asked).toHaveLength(1);
+      expect(app.waafi.asked[0]).toMatchObject({ service: "API_PURCHASE", params: { merchantUid: "M-P", transactionInfo: { amount: 59.5 } } });
+      const changes = changesOf(before, await app.rows());
+      const [payment] = changes.platform_payment.added;
+      const [attempt] = changes.platform_waafipay_transactions.added;
+      expect([changes.platform_payment.added.length, changes.platform_waafipay_transactions.added.length]).toEqual([1, 1]);
+      expect(attempt).toMatchObject({ company_id: C, amount: 59.5, payment_id: payment.id, reference_id: payment.reference_id });
+      expect(payment).toMatchObject({ company_id: C, type: "SUBSCRIPTION", method: "WAAFIPAY", amount: 59.5, discount_amount: 0 });
+      expect(answer.body?.data).toMatchObject({ paymentId: payment.id, referenceId: payment.reference_id });
+      const audit = (changes.audit_log?.added ?? []).map((r) => [r.action, r.entity_id, r.company_id]);
+      if (how === "approved") {
+        const [membership, ...more] = changes.company_membership.added;
+        expect(more).toEqual([]);
+        expect(membership).toMatchObject({ company_id: C, plan_version_id: VERSION, start_date: "2027-01-20T00:00:00", end_date: "2027-02-20T00:00:00" });
+        expect([payment.status, payment.membership_id, attempt.status]).toEqual(["PAID", membership.id, "COMPLETED"]);
+        expect(audit).toEqual([["SUBSCRIPTION_PAYMENT_COMPLETED", payment.id, C]]);
+      } else {
+        expect(Object.keys(changes).sort()).toEqual([...(how === "cut" ? ["audit_log"] : []), "platform_payment", "platform_waafipay_transactions"]);
+        expect([payment.status, payment.membership_id, attempt.status]).toEqual(how === "cut" ? ["PENDING", null, "PENDING"] : ["FAILED", null, "CANCELLED"]);
+        expect(audit).toEqual(how === "cut" ? [[expect.any(String), "PLATFORM_PAYMENT_OUTCOME_UNKNOWN", C]] : []);
+      }
+    },
+  })),
+  {
+    title: "a write of what a Company is billed with an id that cannot be decoded: 500 for platform staff, 403 for every other role, 401 for nobody, and no row changes",
+    async run(app: SaveRouteApp) {
+      const bad = "%E0%A4%A";
+      const before = await app.rows();
+      for (const path of [`${bad}/one-time-payment`, `${bad}/subscription-payment`, `${bad}/pay-subscription-waafi`, `${bad}/payments/${PLATFORM_PAYMENT.asked}/mark-paid`, `${C}/payments/${bad}/mark-paid`, `${bad}/waafi-settle/${REF.platformChecking}`, `${D}/waafi-settle/${bad}`]) {
+        const send = (who: Actor | null) => app.request(who, "POST", `/global/companies/${path}`, { amount: 75.25, ...PHONE, ...REASON });
+        expect((await ok(send(PLATFORM), 500)).body, path).toEqual({ error: "Something went wrong!", message: "Internal server error" });
+        for (const who of [ADMIN, MANAGER, AMINA, OWNER]) expect(said(await ok(send(who), 403)), path).toBe("Access denied. Insufficient permissions.");
+        expect((await ok(send(null), 401)).body, path).toMatchObject({ code: "NO_TOKEN" });
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+      expect(app.waafi.asked).toEqual([]);
+    },
+  },
   {
     // Not a recorded read: the answer holds the stand-in's address, whose port changes on every run.
     title: "GET /admin/settings/waafipay: each Company's admin reads its own settings, and no key",
@@ -1598,6 +1807,68 @@ const also = [
         for (const key of [API_KEY, CALLBACK.signing]) expect(answer.text).not.toContain(key);
       }
       expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    // Not a recorded read either, for the same reason; who is refused it is recorded (`reads`).
+    title: "GET /global/settings/integrations/waafipay: platform staff read the platform's settings, and no API key",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      // Not vi.stubEnv: undoing it would undo the harness's own settings too.
+      const kept = process.env.API_PUBLIC_URL;
+      process.env.API_PUBLIC_URL = "https://api.example.test/";
+      try {
+        const answer = await app.request(PLATFORM, "GET", "/global/settings/integrations/waafipay");
+        expect({ status: answer.status, body: answer.body }).toEqual({
+          status: 200,
+          body: {
+            success: true,
+            data: {
+              scope: "platform", configured: true, cryptoConfigured: true, waafiEnabled: true, merchantUid: "M-P", apiUserId: "user-p", hasApiKey: true, environment: "SANDBOX", apiUrl: app.waafi.url, webhookSecret: CALLBACK.platform,
+              webhookUrlHint: `https://api.example.test/api/v1/webhooks/waafipay/platform?token=${CALLBACK.platform}`, lastVerifiedAt: null,
+            },
+          },
+        });
+        for (const key of [API_KEY, CALLBACK.signing]) expect(answer.text).not.toContain(key);
+      } finally {
+        if (kept === undefined) delete process.env.API_PUBLIC_URL;
+        else process.env.API_PUBLIC_URL = kept;
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "the platform's WaafiPay and WhatsApp settings: every other role and nobody signed in are refused each route, and no read a Company's admin can ask gives a value of theirs",
+    async run(app: SaveRouteApp) {
+      const verify = "verify-token-of-the-platform";
+      await app.raw.$executeRawUnsafe(`UPDATE platform_integration_settings SET whatsapp_webhook_verify_token = '${verify}'`);
+      const at = "/global/settings/integrations";
+      const platforms = [CALLBACK.platform, verify, "M-P", "user-p"];
+      const before = await app.rows();
+      for (const [method, path] of [["GET", "/waafipay"], ["PUT", "/waafipay"], ["POST", "/waafipay/test"], ["GET", "/whatsapp"], ["PUT", "/whatsapp"], ["POST", "/whatsapp/web/connect"], ["POST", "/whatsapp/web/disconnect"]] as const) {
+        const body = method === "GET" ? undefined : { enabled: true, merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key" };
+        for (const who of [ADMIN, MANAGER, AMINA, OWNER, null]) {
+          const answer = await ok(app.request(who, method, `${at}${path}`, body), who ? 403 : 401);
+          expect(answer.body, `${method} ${path}`).toMatchObject(who ? { error: "Access denied. Insufficient permissions." } : { code: "NO_TOKEN" });
+          for (const value of platforms) expect(answer.text, `${method} ${path}`).not.toContain(value);
+        }
+      }
+      expect(changesOf(before, await app.rows())).toEqual({});
+      expect(app.waafi.asked).toEqual([]);
+      // Platform staff are given them, so an answer that held one would be seen below.
+      expect((await ok(app.request(PLATFORM, "GET", `${at}/whatsapp`))).text).toContain(verify);
+
+      // Every read of the application that names no record, asked by the Company's admin.
+      const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../../scripts/m2/route-inventory.json"), "utf8")) as { nestServed: Array<{ route: string }>; groups: Array<{ paths: string[] }> };
+      const asked = [...new Set([...inventory.nestServed.map((r) => r.route), ...inventory.groups.flatMap((g) => g.paths)])].filter((r) => /^GET \/api\/v1\/(?!webhooks\/)[^:]+$/.test(r));
+      expect(asked).toEqual(expect.arrayContaining(["GET /api/v1/admin/settings/waafipay", "GET /api/v1/admin/settings/whatsapp", "GET /api/v1/admin/buildings"]));
+      let answered = 0;
+      for (const route of asked) {
+        const answer = await app.request(ADMIN, "GET", route.slice("GET /api/v1".length));
+        if (answer.status === 200) answered++;
+        for (const value of platforms) expect(answer.text, route).not.toContain(value);
+      }
+      expect(answered).toBeGreaterThan(50);
     },
   },
   {
@@ -1624,12 +1895,13 @@ const also = [
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/accounting/payments/",
-  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments(/|$)|owner-payments$|waafipay/availability$|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
+  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments(/|$)|owner-payments$|tenants/:tenantId/payment-context$|waafipay/availability$|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-status|waafi-cancel|waafi-settle)(/|$))",
   "manager/financials$",
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
   "(admin|manager)/settings/waafipay(/|$)",
-  "global/companies/:id/(one-time-payment|subscription-payment|pay-subscription-waafi|payments/|waafi-settle/)",
+  "global/companies/(billing$|:id/(memberships$|one-time-payment|subscription-payment|pay-subscription-waafi|payments/|waafi-settle/))",
+  "global/payments(/|$)",
   "global/settings/integrations/waafipay(/|$)",
   "tenant/invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$)",
   "webhooks/",
@@ -1674,7 +1946,27 @@ const ONE_OWNER_PAYMENT = [
   { why: "bad input: an id that is none", ...ofPayment("nonsense") },
   ...ANYONE_ELSE.map((a) => ({ ...a, ...ofOwnerPayment("ownerPayment") })),
 ];
+const ofTenant = (id: string) => ({ params: { tenantId: id } });
+/** Everyone the global mount refuses. */
+const NOT_PLATFORM: ReadAsk[] = [{ why: "a Company's admin is refused", actor: ADMIN }, { why: "a manager is refused", actor: MANAGER }, WRONG_ROLE, { why: "an Owner is refused", actor: OWNER }, NOBODY_SIGNED_IN];
+/** What the platform's list of payments is asked, as a page and as a file. */
+const PLATFORM_PAYMENTS: ReadAsk[] = [
+  { why: "all of them" },
+  { why: "of one Company", query: `companyId=${D}` },
+  { why: "of one kind", query: "type=ONE_TIME" },
+  { why: "paid", query: "status=PAID" },
+  { why: "by WaafiPay", query: "method=WAAFIPAY" },
+  { why: "between two days", query: "from=2026-11-25&to=2026-12-06" },
+  { why: "two a page, the second page", query: "page=2&limit=2" },
+  { why: "of a Company nobody has", query: `companyId=${NOBODY}` },
+  { why: "bad input: a status that is none", query: "status=NONE" },
+  { why: "bad input: a page size over the most", query: "limit=101" },
+  { why: "bad input: a day that is none", query: "from=none" },
+  ...NOT_PLATFORM,
+];
 const reads: ReadRouteCase[] = [
+  // What platform staff are answered holds the stand-in's address, whose port changes on every run: `also`.
+  { route: "GET /settings/integrations/waafipay", mounts: ["global"], asks: NOT_PLATFORM },
   {
     // An attempt already settled, so no ask changes a table. What a read of an open attempt settles, and that nobody else's read does: `also`.
     route: "GET /financial/invoices/:invoiceId/waafi-status/:referenceId",
@@ -1722,6 +2014,23 @@ const reads: ReadRouteCase[] = [
     ],
   },
   { route: "GET /financial/payments/:paymentId", asks: ONE_PAYMENT },
+  {
+    // What the payment form opens with. A tenant who leases in two Buildings: `also`. The handler reads the open Invoices
+    // with no ORDER BY, so their order is PostgreSQL's own and is not compared.
+    route: "GET /financial/tenants/:tenantId/payment-context",
+    unordered: ["data.openInvoices"],
+    asks: [
+      { why: "a tenant with a lease and open Invoices", ...ofTenant(TENANT.owned) },
+      { why: "from a day, for three months", ...ofTenant(TENANT.owned), query: "periodStart=2027-01-01&rentMonths=3" },
+      { why: "bad input: a day and a number of months that are none", ...ofTenant(TENANT.owned), query: "periodStart=nonsense&rentMonths=0" },
+      { why: "a tenant of a Building this manager has not", ...ofTenant(TENANT.bakara) },
+      { why: "another Company's tenant", ...ofTenant(TENANT.foreign) },
+      { why: "bad input: a tenant that is none", ...ofTenant("nonsense") },
+      { why: "bad input: an id that cannot be decoded", params: { tenantId: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { tenantId: "%E0%A4%A" } },
+      ...ANYONE_ELSE.map((a) => ({ ...a, ...ofTenant(TENANT.owned) })),
+    ],
+  },
   { route: "GET /financial/payments/:paymentId/receipt-context", asks: ONE_PAYMENT, writes: { email_templates: "+3" } }, // the Company's templates are made at the first message
   {
     route: "GET /financial/owner-invoice-payments",
@@ -1782,6 +2091,37 @@ const reads: ReadRouteCase[] = [
       MANAGER_ON_ADMIN, WRONG_ROLE, NOBODY_SIGNED_IN,
     ],
   },
+  // What the platform bills the Companies (platform staff only).
+  { route: "GET /companies/billing", mounts: ["global"], asks: [{ why: "every Company" }, { why: "bad input: a query it does not read", query: `companyId=${D}` }, ...NOT_PLATFORM] },
+  {
+    route: "GET /companies/:id/memberships",
+    mounts: ["global"],
+    asks: [
+      { why: "a Company with a plan", params: { id: C } },
+      { why: "a Company with none", params: { id: D } },
+      { why: "a Company nobody has", params: { id: NOBODY } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...NOT_PLATFORM.map((a) => ({ ...a, params: { id: C } })),
+    ],
+  },
+  { route: "GET /payments", mounts: ["global"], asks: PLATFORM_PAYMENTS },
+  { route: "GET /payments/export", mounts: ["global"], asks: PLATFORM_PAYMENTS },
+  {
+    route: "GET /payments/:id",
+    mounts: ["global"],
+    asks: [
+      { why: "asked for, not paid", params: { id: PLATFORM_PAYMENT.asked } },
+      { why: "by WaafiPay, not answered yet", params: { id: PLATFORM_PAYMENT.waafi } },
+      { why: "paid, at a promo code's discount, with its membership", params: { id: PLATFORM_PAYMENT.paid } },
+      { why: "a payment nobody has", params: { id: NOBODY } },
+      { why: "bad input: an id that is not an id", params: { id: "not-an-id" } },
+      { why: "bad input: an id that cannot be decoded", params: { id: "%E0%A4%A" } },
+      { why: "an id that cannot be decoded, nobody signed in", actor: null, params: { id: "%E0%A4%A" } },
+      ...NOT_PLATFORM.map((a) => ({ ...a, params: { id: PLATFORM_PAYMENT.waafi } })),
+    ],
+  },
   // The providers' addresses, opened with GET: nobody is signed in, and no message without a signature is believed.
   {
     route: "GET /waafipay/callback",
@@ -1837,7 +2177,7 @@ proveSaveRoutes({
     admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: NO_PM_ADMIN, actor: S_ADMIN, ...MODULE_DISABLED }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
     manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: NO_PM_MANAGER, actor: S_MANAGER, ...MODULE_DISABLED }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
     tenant: { actor: AMINA, strangers: [{ who: FOREIGN_TENANT, actor: D_TENANT, status: 404, error: "Invoice not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }] },
-    global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    global: { actor: PLATFORM, strangers: [...([["a Company's admin", ADMIN], ["a manager", MANAGER], ["a tenant", AMINA], ["an Owner", OWNER]] as const).map(([who, actor]) => ({ who, actor, status: 403, error: "Access denied. Insufficient permissions." })), NOT_SIGNED_IN] },
     webhooks: { actor: null, strangers: [] },
   },
   seed,

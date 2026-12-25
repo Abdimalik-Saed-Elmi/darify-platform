@@ -9,13 +9,13 @@ import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { authorize } from "@/middlewares/auth";
-import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 
-// ADR-060: the /payments reads left Financial.Routes.ts; NestJS serves them (src/business/pm/payments).
+// ADR-060: Financial.Routes.ts is deleted. NestJS serves the /payments reads (src/business/pm/payments)
 export const ported = [
   "GET /api/v1/admin/financial/payments",
   "GET /api/v1/admin/financial/payments/:paymentId",
   "GET /api/v1/admin/financial/payments/:paymentId/receipt-context",
+  "GET /api/v1/admin/financial/tenants/:tenantId/payment-context",
   // and the /owner-invoices reads (src/business/pm/owner-invoices)
   "GET /api/v1/admin/financial/owner-invoices/kpis",
   "GET /api/v1/admin/financial/owner-invoices/draft",
@@ -48,7 +48,7 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  admin.use("/financial", financialRoutes); // admin/index.ts:225
+  // ADR-060: the router this mounted at /financial is deleted; every route of it is a `ported` claim above.
   app.use("/api/v1/admin", admin);
   return;
 }

@@ -11,16 +11,19 @@ import {
   COMMUNICATION_MONITOR_ROUTE,
   OUTBOUND_MESSAGE_BY_ID_ROUTE,
   OUTBOUND_MESSAGES_ROUTE,
-  SMS_ANALYTICS_ROUTE,
-  SMS_BATCHES_ROUTE,
+  SMS_ANALYTICS_ROUTES,
+  SMS_BATCHES_ROUTES,
   SMS_BULK_ROUTE,
-  SMS_MESSAGES_ROUTE,
-  SMS_RECIPIENTS_ROUTE,
+  SMS_MESSAGES_ROUTES,
+  SMS_RECIPIENTS_ROUTES,
 } from "./messaging.routes";
 
 /**
- * THE ADMINISTRATOR'S MESSAGES (ADR-060): the SMS section, the message log, the communication monitor and the chat query. Each handler
+ * THE ADMINISTRATOR'S MESSAGES, AND THE MANAGER'S SMS SECTION (ADR-060): the SMS section, the message log, the communication monitor and the chat query. Each handler
  * names its own status, a POST's too.
+ *
+ * The building manager has the SMS section too (round 10 H2, option b), read-only: its four reads, each kept to the manager's Buildings by
+ * the handler through sms-manager-scope.ts. There is no send route on his mount, so POST /manager/sms/bulk stays 404.
  */
 @Controller()
 export class MessagingController {
@@ -33,29 +36,29 @@ export class MessagingController {
     return this.handlers.postSmsBulk(req as never, res as never);
   }
 
-  /** GET /admin/sms/messages. */
+  /** GET /admin/sms/messages and /manager/sms/messages. */
   @Input({ query: smsMessagesListSchema })
-  @Get(SMS_MESSAGES_ROUTE)
+  @Get([SMS_MESSAGES_ROUTES.admin, SMS_MESSAGES_ROUTES.manager])
   listSmsMessages(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.listSmsMessages(req as never, res as never);
   }
 
-  /** GET /admin/sms/batches. */
-  @Get(SMS_BATCHES_ROUTE)
+  /** GET /admin/sms/batches and /manager/sms/batches. */
+  @Get([SMS_BATCHES_ROUTES.admin, SMS_BATCHES_ROUTES.manager])
   listSmsBatches(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.listSmsBatches(req as never, res as never);
   }
 
-  /** GET /admin/sms/analytics. */
+  /** GET /admin/sms/analytics and /manager/sms/analytics. */
   @Input({ query: smsAnalyticsQuerySchema })
-  @Get(SMS_ANALYTICS_ROUTE)
+  @Get([SMS_ANALYTICS_ROUTES.admin, SMS_ANALYTICS_ROUTES.manager])
   getSmsAnalytics(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.getSmsAnalytics(req as never, res as never);
   }
 
-  /** GET /admin/sms/recipients. */
+  /** GET /admin/sms/recipients and /manager/sms/recipients. */
   @Input({ query: smsRecipientsQuerySchema })
-  @Get(SMS_RECIPIENTS_ROUTE)
+  @Get([SMS_RECIPIENTS_ROUTES.admin, SMS_RECIPIENTS_ROUTES.manager])
   listSmsRecipients(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     return this.handlers.listSmsRecipients(req as never, res as never);
   }

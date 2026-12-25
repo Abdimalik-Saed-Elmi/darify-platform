@@ -9,6 +9,7 @@ import { denyIfManagerOwnerDenied } from "@/utils/manager-scope";
 import { createAuditLogger, EntityType } from "@/lib/audit-logger";
 import {
   OwnerInvoiceError,
+  assertInScope,
   cancelOwnerInvoice,
   cancelOwnerInvoicePayment,
   createOwnerInvoice,
@@ -16,8 +17,12 @@ import {
   generateOwnerInvoices,
   getOwnerInvoiceDetail,
   getOwnerInvoicePayment,
+  ownerInvoiceDetailForScope,
+  ownerInvoiceForScope,
   ownerInvoiceListSelect,
   ownerInvoicePaymentSelect,
+  ownerInvoicePaymentVisibleWhere,
+  ownerInvoicePaymentsForScope,
   ownerInvoiceVisibleWhere,
   previewOwnerInvoiceGeneration,
   recordOwnerInvoicePayment,
@@ -50,7 +55,8 @@ import {
 /**
  * Financial → Owner Invoices (ADR 0004). Mounted under /admin/financial and
  * /manager/financial; building managers see Owner Invoices with a line in
- * one of their Buildings and may change only those wholly inside them.
+ * one of their Buildings and may change or send only those wholly inside them,
+ * and see the payments of those only.
  */
 
 const userId = (req: Request) =>
@@ -127,6 +133,9 @@ function listWhere(
   return { AND: and };
 }
 
+/** The lines' Buildings and amounts, read to give a manager his own part of an invoice; they are not in the answer. */
+const lineShareSelect = { lines: { select: { buildingId: true, amount: true } } } satisfies Prisma.OwnerInvoiceSelect;
+
 /** GET /financial/owner-invoices */
 export const listOwnerInvoices = async (req: Request, res: Response) => {
   try {
@@ -136,20 +145,21 @@ export const listOwnerInvoices = async (req: Request, res: Response) => {
     if (!q) return;
     const page = q.page ?? 1;
     const limit = q.limit ?? 10;
-    const where = listWhere(companyId, scopeOf(req), q);
+    const scope = scopeOf(req);
+    const where = listWhere(companyId, scope, q);
     const [rows, totalItems] = await Promise.all([
       prisma.ownerInvoice.findMany({
         where,
         skip: (page - 1) * limit,
         take: limit,
         orderBy: [{ periodStart: "desc" }, { invoiceNumber: "desc" }],
-        select: ownerInvoiceListSelect,
+        select: { ...ownerInvoiceListSelect, ...lineShareSelect },
       }),
       prisma.ownerInvoice.count({ where }),
     ]);
     return res.status(200).json({
       success: true,
-      data: rows.map(withOverdue),
+      data: rows.map(({ lines, ...row }) => ownerInvoiceForScope(scope, withOverdue(row), lines)),
       pagination: {
         page,
         limit,
@@ -169,21 +179,26 @@ export const getOwnerInvoiceKpis = async (req: Request, res: Response) => {
     if (!companyId) return;
     const q = parse(ownerInvoiceListQuerySchema, req.query, res);
     if (!q) return;
-    const where = listWhere(companyId, scopeOf(req), { ...q, status: undefined, search: undefined });
+    const scope = scopeOf(req);
+    const where = listWhere(companyId, scope, { ...q, status: undefined, search: undefined });
     const rows = await prisma.ownerInvoice.findMany({
       where: { AND: [where, { status: { not: InvoiceStatus.CANCELLED } }] },
-      select: { totalAmount: true, paidAmount: true, balance: true, status: true, dueDate: true },
+      select: { unitCount: true, totalAmount: true, paidAmount: true, balance: true, status: true, dueDate: true, ...lineShareSelect },
     });
     const overdue = rows.filter((r) => isOwnerInvoicePastDue(r));
+    // What is counted for a manager: his own lines' amounts; a total holding a figure he is not given is left out too.
+    const given = (of: typeof rows) => of.map((r) => ownerInvoiceForScope(scope, r, r.lines));
+    const sum = (figures: Array<number | null>) =>
+      figures.some((n) => n === null) ? null : roundMoney(figures.reduce<number>((s, n) => s + (n ?? 0), 0));
     return res.status(200).json({
       success: true,
       data: {
         count: rows.length,
-        billed: roundMoney(rows.reduce((s, r) => s + r.totalAmount, 0)),
-        collected: roundMoney(rows.reduce((s, r) => s + r.paidAmount, 0)),
-        outstanding: roundMoney(rows.reduce((s, r) => s + r.balance, 0)),
+        billed: sum(given(rows).map((r) => r.totalAmount)),
+        collected: sum(given(rows).map((r) => r.paidAmount)),
+        outstanding: sum(given(rows).map((r) => r.balance)),
         overdueCount: overdue.length,
-        overdueAmount: roundMoney(overdue.reduce((s, r) => s + r.balance, 0)),
+        overdueAmount: sum(given(overdue).map((r) => r.balance)),
       },
     });
   } catch (error) {
@@ -284,12 +299,13 @@ export const getOwnerInvoiceById = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
+    const scope = scopeOf(req);
     const data = await getOwnerInvoiceDetail(
       companyId,
       req.params.ownerInvoiceId,
-      ownerInvoiceVisibleWhere(scopeOf(req)),
+      ownerInvoiceVisibleWhere(scope),
     );
-    return res.status(200).json({ success: true, data: withOverdue(data) });
+    return res.status(200).json({ success: true, data: await ownerInvoiceDetailForScope(companyId, scope, withOverdue(data)) });
   } catch (error) {
     return fail(res, error, "Failed to load owner invoice");
   }
@@ -359,7 +375,7 @@ export const listOwnerInvoicePayments = async (req: Request, res: Response) => {
     const limit = q.limit ?? 10;
     const scope = scopeOf(req);
     const and: Prisma.OwnerInvoicePaymentWhereInput[] = [{ companyId }];
-    if (scope) and.push({ ownerInvoice: ownerInvoiceVisibleWhere(scope) });
+    if (scope) and.push(ownerInvoicePaymentVisibleWhere(scope));
     if (q.ownerId) and.push({ ownerId: q.ownerId });
     if (q.ownerInvoiceId) and.push({ ownerInvoiceId: q.ownerInvoiceId });
     if (!q.includeCancelled) and.push({ isCancelled: false });
@@ -386,7 +402,7 @@ export const listOwnerInvoicePayments = async (req: Request, res: Response) => {
     ]);
     return res.status(200).json({
       success: true,
-      data: rows,
+      data: await ownerInvoicePaymentsForScope(companyId, scope, rows),
       pagination: {
         page,
         limit,
@@ -405,11 +421,8 @@ export const getOwnerInvoicePaymentById = async (req: Request, res: Response) =>
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
     const scope = scopeOf(req);
-    const data = await getOwnerInvoicePayment(
-      companyId,
-      req.params.paymentId,
-      scope ? { ownerInvoice: ownerInvoiceVisibleWhere(scope) } : {},
-    );
+    const payment = await getOwnerInvoicePayment(companyId, req.params.paymentId, ownerInvoicePaymentVisibleWhere(scope));
+    const [data] = await ownerInvoicePaymentsForScope(companyId, scope, [payment]);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return fail(res, error, "Failed to load owner invoice payment");
@@ -445,18 +458,21 @@ export const cancelOwnerInvoicePaymentHandler = async (req: Request, res: Respon
 
 // ------------------------------------------------------------------ messaging
 
+/** Not found when the manager is not given the invoice or the payment; `whole`, refused when he is given part of the invoice. */
 async function assertVisible(
   req: Request,
   companyId: string,
   kind: OwnerMessageKind,
   id: string,
+  whole = false,
 ) {
   const scope = scopeOf(req);
   if (!scope) return;
   if (kind === "invoice") {
-    await getOwnerInvoiceDetail(companyId, id, ownerInvoiceVisibleWhere(scope));
+    const { lines } = await getOwnerInvoiceDetail(companyId, id, ownerInvoiceVisibleWhere(scope));
+    if (whole) assertInScope(scope, lines.map((l) => l.buildingId));
   } else {
-    await getOwnerInvoicePayment(companyId, id, { ownerInvoice: ownerInvoiceVisibleWhere(scope) });
+    await getOwnerInvoicePayment(companyId, id, ownerInvoicePaymentVisibleWhere(scope));
   }
 }
 
@@ -469,7 +485,7 @@ function messageContextHandler(kind: OwnerMessageKind, param: string) {
       await assertVisible(req, companyId, kind, id);
       const data =
         kind === "invoice"
-          ? await getOwnerInvoiceMessageContext(companyId, id)
+          ? await getOwnerInvoiceMessageContext(companyId, id, scopeOf(req))
           : await getOwnerReceiptMessageContext(companyId, id);
       return res.status(200).json({ success: true, data });
     } catch (error) {
@@ -486,7 +502,7 @@ function sendHandler(kind: OwnerMessageKind, param: string) {
       const body = parse(ownerInvoiceSendSchema, req.body, res);
       if (!body) return;
       const id = req.params[param];
-      await assertVisible(req, companyId, kind, id);
+      await assertVisible(req, companyId, kind, id, true);
       const { results } = await sendOwnerMessage({
         companyId,
         kind,

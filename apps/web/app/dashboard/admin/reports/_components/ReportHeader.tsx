@@ -2,6 +2,7 @@
 
 import Link from "@/lib/portal-link";
 import { ArrowLeft, LucideIcon, Printer } from "lucide-react";
+import { PrintedAt } from "@/components/print/PrintedAt";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -76,7 +77,7 @@ export function ReportHeader({
       <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
       <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
       <p className="mt-2 text-xs text-slate-400">
-        Printed {new Date().toLocaleString()}
+        <PrintedAt />
       </p>
     </div>
     </>

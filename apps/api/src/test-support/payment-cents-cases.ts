@@ -149,7 +149,7 @@ export function paymentCentsCases(engine: () => PaymentCentsEngine): void {
     const id = await seedInvoice(OPEN_500);
     const { initiateInvoiceWaafiPayment } = await import("@/services/financial/waafi-invoice-payment.service");
     await expect(
-      initiateInvoiceWaafiPayment({ companyId: ids.company, invoiceId: id, tenantId: ids.tenant, phone: "615550000", amount: 499.995, fromTenantPortal: true }),
+      initiateInvoiceWaafiPayment({ companyId: ids.company, invoiceId: id, tenantId: ids.tenant, phone: "615550000", amount: 499.995 }),
     ).rejects.toMatchObject({ code: "INVALID_AMOUNT", statusCode: 400, message: expect.stringMatching(/at most two decimals/) });
     await expectNothingWritten(id, { balance: 500, paidAmount: 0, status: "OVERDUE" });
   });
@@ -175,7 +175,7 @@ export function paymentCentsCases(engine: () => PaymentCentsEngine): void {
     const id = await seedInvoice({ status: "PARTIALLY_PAID", totalAmount: 291.67, paidAmount: 291.67, balance: TAIL });
     const { initiateInvoiceWaafiPayment } = await import("@/services/financial/waafi-invoice-payment.service");
     await expect(
-      initiateInvoiceWaafiPayment({ companyId: ids.company, invoiceId: id, tenantId: ids.tenant, phone: "615550000", fromTenantPortal: true }),
+      initiateInvoiceWaafiPayment({ companyId: ids.company, invoiceId: id, tenantId: ids.tenant, phone: "615550000" }),
     ).rejects.toMatchObject({ code: "NO_BALANCE" });
     expect(waafiPurchases).toEqual([]);
     expect(await db().waafiPayTransaction.count({ where: { companyId: ids.company } })).toBe(0);

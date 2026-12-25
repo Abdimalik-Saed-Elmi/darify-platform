@@ -6,7 +6,7 @@ import { openOwnership } from "@/business/core/ownership.service";
 import { ensureOwnerPerson } from "@/business/core/person.service";
 import { handOverUnit, type HandoverInput } from "@/business/core/unit-handover";
 import { attachInventoryItem } from "@/business/sales/inventory-item.service";
-import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
+import { UNIT_HANDOVER_PORTS } from "@/routes/unit-handover-ports";
 import { PersonDirectoryRuleError, recordPerson, searchPersons, readPerson } from "@/business/core/person-directory.service";
 import type { Request, Response } from "express";
 import { deleteOwner } from "@/controller/admin/owner/OwnerController";

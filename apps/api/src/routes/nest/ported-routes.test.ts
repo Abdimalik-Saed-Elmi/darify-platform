@@ -22,18 +22,16 @@ vi.mock("@/lib/prisma", () => ({
 
 import express from "express";
 import { createGateway } from "@/gateway/create-gateway";
-import { registerHandover, type LegacyErrorHandler } from "@/gateway/handover";
 import { PortedRoutesModule, type PortedRoutesInput } from "./ported-routes";
 
 type Served = { base: string; close: () => Promise<void>; order: string[] };
 
 async function serve(input: (order: string[]) => PortedRoutesInput): Promise<Served> {
   const order: string[] = [];
-  const legacy = express();
-  legacy.use((_req, res) => res.status(299).json({ fellThrough: true }));
-  const errorHandler: LegacyErrorHandler = (err, _req, _res, next) => next(err);
-  registerHandover(legacy, { modules: [PortedRoutesModule.register(input(order))], errorHandler });
-  const gateway = await createGateway(legacy, { logger: false });
+  const lastStep = express();
+  lastStep.use((_req, res) => res.status(299).json({ fellThrough: true }));
+  const errorHandler: express.ErrorRequestHandler = (err, _req, _res, next) => next(err);
+  const gateway = await createGateway({ modules: [PortedRoutesModule.register(input(order))], lastStep, errorHandler }, { logger: false });
   const server = http.createServer(gateway.getHttpAdapter().getInstance());
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
   const { port } = server.address() as AddressInfo;
@@ -87,7 +85,7 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
     expect(given.order.at(-1)).toBe("authenticate POST /api/v1/manager/facilities");
   });
 
-  it("leaves a path NestJS does not serve to the legacy app, its chain not run", async () => {
+  it("leaves a path NestJS does not serve to the last step, its chain not run", async () => {
     for (const [method, path] of [["GET", "/api/v1/admin/units/u-1/no-such-list"], ["POST", "/api/v1/admin/facilities/f-1"], ["PATCH", "/api/v1/manager/facilities/f-1"], ["GET", "/api/v1/admin/facilities/f-1/units"]]) {
       const before = given.order.length;
       const res = await fetch(`${given.base}${path}`, { method });
@@ -139,6 +137,27 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
   it("GET and HEAD on /global/audit-logs/stats run the global chain once, though /global/audit-logs/:id matches it too", async () => {
     for (const method of ["GET", "HEAD"]) {
       const path = "/api/v1/global/audit-logs/stats";
+      const before = passing.order.length;
+      await fetch(`${passing.base}${path}`, { method });
+      expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+    }
+  });
+
+  /* ADR-060: both paths also match their router's /:id, of the same binding (utility.ts). */
+  it("GET and HEAD on /utility-companies/assignable-users and /bulk-utility-bills/context run the admin chain once", async () => {
+    for (const path of ["/api/v1/admin/utility-companies/assignable-users", "/api/v1/admin/bulk-utility-bills/context"]) {
+      for (const method of ["GET", "HEAD"]) {
+        const before = passing.order.length;
+        await fetch(`${passing.base}${path}`, { method });
+        expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+      }
+    }
+  });
+
+  /* ADR-060: GET /global/payments/export also matches GET /global/payments/:id, of the same binder (company-billing.ts). */
+  it("GET and HEAD on /global/payments/export run the global chain once, though /global/payments/:id matches it too", async () => {
+    for (const method of ["GET", "HEAD"]) {
+      const path = "/api/v1/global/payments/export";
       const before = passing.order.length;
       await fetch(`${passing.base}${path}`, { method });
       expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);

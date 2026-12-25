@@ -14,6 +14,7 @@
  * id. The one DECLARED REDUCTION is named in SUB_RESOURCE_UNITS below.
  */
 import { MongoClient } from "mongodb";
+import type { Principal } from "./lanes";
 import type { NormalisationRule } from "./normalisation";
 
 // ---------------------------------------------------------------------------------------------
@@ -64,7 +65,7 @@ const R = {
 
 export const CORE_ADMIN_ROUTES: string[] = Object.values(R);
 
-export type LogicalRequest = { route: string; name: string; template: string; reason: string };
+export type LogicalRequest = { route: string; name: string; template: string; reason: string; as?: Principal };
 
 /*
  * THE SUBSET FOR THE SEVEN SUB-RESOURCE READS, AND WHY IT TURNED OUT TO BE NO REDUCTION AT ALL.
@@ -85,6 +86,8 @@ export type LogicalRequest = { route: string; name: string; template: string; re
  */
 type PlanInputs = {
   companyMongoId: string;
+  /** The fixture's platform login: /global/company and /global/companies answer 403 to any other role. */
+  globalAdminMongoId: string;
   buildings: Array<{ id: string; name: string }>;
   units: Array<{ id: string; unitNumber: string; buildingId: string | null }>;
   owners: Array<{ id: string; name: string }>;
@@ -104,6 +107,8 @@ export async function readPlanInputs(mongoUrl: string): Promise<PlanInputs> {
     const units = await db.collection("Unit").find({}).sort({ unitNumber: 1 }).toArray();
     const owners = await db.collection("User").find({ role: "PROPERTY_OWNER" }).sort({ email: 1 }).toArray();
     const maintenance = await db.collection("MaintenanceRequest").find({}).sort({ _id: 1 }).toArray();
+    const globalAdmin = await db.collection("User").findOne({ role: "GLOBAL_ADMIN", isDeleted: { $ne: true } }, { sort: { email: 1 } });
+    if (!globalAdmin) throw new Error("m2-core-admin: the fixture holds no GLOBAL_ADMIN user, so the /global/company and /global/companies reads have no real principal");
 
     // Every unit that has a related row on one of the six sub-resource reads.
     const related = new Map<string, string[]>();
@@ -142,6 +147,7 @@ export async function readPlanInputs(mongoUrl: string): Promise<PlanInputs> {
 
     return {
       companyMongoId: String(companies[0]._id),
+      globalAdminMongoId: String(globalAdmin._id),
       buildings: buildings.map((b) => ({ id: String(b._id), name: String(b.name) })),
       units: units.map((u) => ({
         id: String(u._id),
@@ -231,14 +237,16 @@ export function buildCoreAdminRequests(input: PlanInputs): LogicalRequest[] {
     add(R.unitReservationLinks, `reservation links of unit ${u.unitNumber}`, `${t}/reservations/links`, `The unit's reservation links, with one pm_reservation_links row in the fixture. Unit chosen because: ${u.why}.`);
   }
 
-  // ---- global/company (7) --------------------------------------------------------------------
-  add(R.companyTimezones, "the time zone options", R.companyTimezones, "Brief 15 A's searchable list. It reads no row at all, which makes it the one read in this lane that MUST be identical and is worth proving so.");
-  add(R.companyGet, "all companies", R.companyGet, "The platform's company list read.");
-  add(R.companyAnalytics, "all companies' analytics", R.companyAnalytics, "The platform-wide analytics read, aggregated across companies.");
-  add(R.companyGetById, "the company by id", `/api/v1/global/company/get-by-id/{Company:${input.companyMongoId}}`, "The single-company read, by the fixture's own company id.");
-  add(R.companyReport, "the company's report", `/api/v1/global/company/report/{Company:${input.companyMongoId}}`, "The company report, which aggregates buildings, units and occupancy.");
-  add(R.companyAnalyticsById, "the company's analytics", `/api/v1/global/company/analytics/{Company:${input.companyMongoId}}`, "The single-company analytics read.");
-  add(R.companyBranches, "the company's branches", `/api/v1/global/company/branches/{Company:${input.companyMongoId}}`, "The company's branches, which are its buildings under the legacy name.");
+  // ---- global/company (7), as the platform's own login -----------------------------------------
+  const platform: Principal = { userMongoId: input.globalAdminMongoId, role: "GLOBAL_ADMIN" };
+  const addAsPlatform = (route: string, name: string, template: string, reason: string) => out.push({ route, name, template, reason, as: platform });
+  addAsPlatform(R.companyTimezones, "the time zone options", R.companyTimezones, "Brief 15 A's searchable list. It reads no row at all, which makes it the one read in this lane that MUST be identical and is worth proving so.");
+  addAsPlatform(R.companyGet, "all companies", R.companyGet, "The platform's company list read.");
+  addAsPlatform(R.companyAnalytics, "all companies' analytics", R.companyAnalytics, "The platform-wide analytics read, aggregated across companies.");
+  addAsPlatform(R.companyGetById, "the company by id", `/api/v1/global/company/get-by-id/{Company:${input.companyMongoId}}`, "The single-company read, by the fixture's own company id.");
+  addAsPlatform(R.companyReport, "the company's report", `/api/v1/global/company/report/{Company:${input.companyMongoId}}`, "The company report, which aggregates buildings, units and occupancy.");
+  addAsPlatform(R.companyAnalyticsById, "the company's analytics", `/api/v1/global/company/analytics/{Company:${input.companyMongoId}}`, "The single-company analytics read.");
+  addAsPlatform(R.companyBranches, "the company's branches", `/api/v1/global/company/branches/{Company:${input.companyMongoId}}`, "The company's branches, which are its buildings under the legacy name.");
 
   // ---- admin/owners (5) ----------------------------------------------------------------------
   add(R.owners, "the company's owners, default paging", R.owners, "The owners list: User rows whose role is PROPERTY_OWNER, with their ownership counts.");
@@ -250,10 +258,10 @@ export function buildCoreAdminRequests(input: PlanInputs): LogicalRequest[] {
     add(R.ownerUnits, `units of owner ${o.name}`, `${t}/units`, "The owner's units, through Ownership, which the fixture holds 48 of.");
   }
 
-  // ---- global/companies (3) ------------------------------------------------------------------
-  add(R.companiesBilling, "the platform's billing list", R.companiesBilling, "The platform billing read across companies, over CompanyMembership and SubscriptionPlan.");
-  add(R.companiesBillingSettings, "the billing settings", R.companiesBillingSettings, "The platform's billing settings read.");
-  add(R.companiesMemberships, "the company's memberships", `/api/v1/global/companies/{Company:${input.companyMongoId}}/memberships`, "The company's subscription memberships, with one CompanyMembership row in the fixture.");
+  // ---- global/companies (3), as the same -------------------------------------------------------------
+  addAsPlatform(R.companiesBilling, "the platform's billing list", R.companiesBilling, "The platform billing read across companies, over CompanyMembership and SubscriptionPlan.");
+  addAsPlatform(R.companiesBillingSettings, "the billing settings", R.companiesBillingSettings, "The platform's billing settings read.");
+  addAsPlatform(R.companiesMemberships, "the company's memberships", `/api/v1/global/companies/{Company:${input.companyMongoId}}/memberships`, "The company's subscription memberships, with one CompanyMembership row in the fixture.");
 
   // ---- admin/units-of-measure (1) ------------------------------------------------------------
   add(R.unitsOfMeasure, "the company's units of measure", R.unitsOfMeasure, "The stock units of measure, ten rows in the fixture. Its service is one of the seventeen files that use the MongoDB-only `isSet` filter, so this read is the cheapest place that fact can show.");

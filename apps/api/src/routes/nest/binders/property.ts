@@ -5,7 +5,7 @@ import { undecodableParamOf } from "@/gateway/undecodable-param";
 import {
   BRANCH_REPORTS_ROUTE,
   BRANCH_REPORTS_SUMMARY_ROUTE,
-  BUILDING_BUSINESSES_ROUTE,
+  BUILDING_BUSINESSES_ROUTES,
   BUILDING_BY_ID_ROUTES,
   BUILDING_LOCATION_ROUTES,
   BUILDING_REPORT_ROUTES,
@@ -32,6 +32,7 @@ const coreReadsOf = (mount: Mount): BoundRoute[] => [
   { path: BUILDING_REPORT_ROUTES[mount], method: GET },
   { path: BUILDING_LOCATION_ROUTES[mount], method: GET },
   { path: BUILDING_BY_ID_ROUTES[mount], method: GET },
+  { path: BUILDING_BUSINESSES_ROUTES[mount], method: GET },
   { path: UNIT_OWNERSHIPS_ROUTES[mount], method: GET },
 ];
 /** The same, on the admin mount only. */
@@ -41,11 +42,10 @@ const ADMIN_ONLY: BoundRoute[] = [
   { path: BRANCH_REPORTS_ROUTE, method: GET },
   { path: BRANCH_REPORTS_SUMMARY_ROUTE, method: GET },
   { path: BUILDING_BY_ID_ROUTES.branches, method: GET },
-  { path: BUILDING_BUSINESSES_ROUTE, method: GET },
   { path: UNIT_HISTORY_ROUTE, method: GET },
   { path: PERSON_OWNER_LOGIN_ROUTE, method: POST },
 ];
-/** pm's routes by the admin mount that gated them (requirePmForWrites); the manager mount has no gate. */
+/** pm's routes by the admin mount that gated them (requirePmForWrites); the manager mount has the same gates. */
 const PM_BY_ADMIN_MOUNT: Record<string, (mount: Mount) => BoundRoute[]> = {
   "/units/:unitId/leases": (m) => [{ path: UNIT_LEASES_ROUTES[m], method: GET }, { path: UNIT_LEASES_ROUTES[m], method: POST }],
   "/units/:unitId/assignment": (m) => [{ path: UNIT_ASSIGNMENT_ROUTES[m], method: GET }],
@@ -65,7 +65,7 @@ const PM_ADMIN_ONLY: Record<string, BoundRoute[]> = {
 };
 
 /** The :param paths no earlier binder has a step for (binders/building.ts and ownership.ts have the rest, for every method). */
-const paramTemplatesOf = (mount: Mount): string[] => [BUILDING_REPORT_ROUTES[mount], BUILDING_LOCATION_ROUTES[mount], UNIT_LEASES_ROUTES[mount], TENANT_LEASES_ROUTES[mount]];
+const paramTemplatesOf = (mount: Mount): string[] => [BUILDING_REPORT_ROUTES[mount], BUILDING_LOCATION_ROUTES[mount], BUILDING_BUSINESSES_ROUTES[mount], UNIT_LEASES_ROUTES[mount], TENANT_LEASES_ROUTES[mount]];
 const ADMIN_PARAM_TEMPLATES = [...new Set([...ADMIN_ONLY, ...Object.values(PM_ADMIN_ONLY).flat()].map((r) => r.path))].filter(
   (path) => path.includes(":") && path !== BUILDING_BY_ID_ROUTES.branches,
 );
@@ -75,10 +75,11 @@ const ADMIN_PARAM_TEMPLATES = [...new Set([...ADMIN_ONLY, ...Object.values(PM_AD
  * Express mounted them, in src/routes/admin/index.ts and Manager.Routes.ts, as
  *
  *   /buildings (reads), /units/:unitId/ownerships                       the mount's guards, on both mounts
- *   /buildings/:buildingId/businesses, /units/:unitId/history, /persons the admin mount's guards
+ *   /buildings/:buildingId/businesses                                   the admin mount's guards; since 25 December 2026 also the manager's
+ *   /units/:unitId/history, /persons                                    the admin mount's guards
  *   /branches (the old name of /buildings, its five reads)              the admin mount's guards
  *   /units/:unitId/leases, /assignment, /fee-settings, /unit-assignments,
- *   /tenants/:tenantId/leases                                           admin: then requirePmForWrites(<the mount>); manager: no gate
+ *   /tenants/:tenantId/leases                                           then requirePmForWrites(<the mount>), on both mounts
  *   /units/:unitId/reservations, /pm/buildings/:buildingId              admin only: then requirePmForWrites(<the mount>)
  *
  * WHICH CHAIN AN UNDECODABLE :param MET: each is in a MOUNT path, decoded before the mount's pm gate ran, or in a router
@@ -88,14 +89,17 @@ export const propertyBinder: AreaBinder = {
   area: "lane 2: the rest of buildings, units, unit assignments, persons, pm's building period and tenants",
   modules: () => [LeasesModule.register(), ReservationsModule.register(), OwnerLoginModule.register()],
   bind(ctx) {
-    const gated = (mount: string) => ctx.legacyChain([...ctx.adminChain, requirePmForWrites(mount) as express.RequestHandler]);
+    const gated = (mount: string, chain = ctx.adminChain) => ctx.legacyChain([...chain, requirePmForWrites(mount) as express.RequestHandler]);
 
     ctx.gateway.use(undecodableParamOf(ctx.chains.admin, [...paramTemplatesOf("admin"), ...ADMIN_PARAM_TEMPLATES]));
     ctx.gateway.use(undecodableParamOf(ctx.chains.manager, paramTemplatesOf("manager")));
 
     ctx.consumer.apply(ctx.chains.admin).forRoutes(...coreReadsOf("admin"), ...ADMIN_ONLY);
-    for (const [mount, routesOf] of Object.entries(PM_BY_ADMIN_MOUNT)) ctx.consumer.apply(gated(mount)).forRoutes(...routesOf("admin"));
+    for (const [mount, routesOf] of Object.entries(PM_BY_ADMIN_MOUNT)) {
+      ctx.consumer.apply(gated(mount)).forRoutes(...routesOf("admin"));
+      ctx.consumer.apply(gated(mount, ctx.managerChain)).forRoutes(...routesOf("manager"));
+    }
     for (const [mount, routes] of Object.entries(PM_ADMIN_ONLY)) ctx.consumer.apply(gated(mount)).forRoutes(...routes);
-    ctx.consumer.apply(ctx.chains.manager).forRoutes(...coreReadsOf("manager"), ...Object.values(PM_BY_ADMIN_MOUNT).flatMap((routesOf) => routesOf("manager")));
+    ctx.consumer.apply(ctx.chains.manager).forRoutes(...coreReadsOf("manager"));
   },
 };

@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "@/lib/portal-link";
+import { usePortal } from "@/lib/portal";
 import { BarChart3 } from "lucide-react";
 import { ReportLayout } from "./_components/ReportLayout";
 import { REPORT_CARDS } from "./_components/reportDefinitions";
 import { useBulkBillContext } from "@/app/dashboard/admin/utilities/bulk-bills/_components/bulk-bill-api";
 
 export default function ReportsHubPage() {
-  const inHouse = useBulkBillContext();
-  const cards = REPORT_CARDS.filter((c) => !c.requiresInHouseUtility || inHouse.data?.enabled);
+  const isAdmin = usePortal().kind === "admin";
+  // Administrators only, as the Service Profit page its card opens.
+  const inHouse = useBulkBillContext(isAdmin);
+  const cards = REPORT_CARDS.filter((c) => (isAdmin || !c.adminOnly) && (!c.requiresInHouseUtility || inHouse.data?.enabled));
   return (
     <ReportLayout>
       <div className="space-y-2">

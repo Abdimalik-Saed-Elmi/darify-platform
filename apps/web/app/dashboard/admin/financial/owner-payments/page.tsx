@@ -35,14 +35,16 @@ type OwnerPaymentRow = {
   email: string;
   phone: string | null;
   isActive: boolean;
-  balance: number;
+  /** null for a manager when the owner has units outside his buildings. */
+  balance: number | null;
   unitCount: number;
   recentTransactions: RecentTx[];
 };
 
 
-function formatMoney(n: number) {
-  return formatCompanyMoney(n);
+/** An amount, or a dash for one that is not given. */
+function formatMoney(n: number | null) {
+  return n == null ? "—" : formatCompanyMoney(n);
 }
 
 export default function OwnerPaymentsPage() {
@@ -62,11 +64,13 @@ export default function OwnerPaymentsPage() {
   });
 
   const totals = useMemo(() => {
-    const balance = rows.reduce((s, r) => s + r.balance, 0);
+    // A total that would leave out a balance that is not given is not shown.
+    const given = rows.flatMap((r) => (r.balance == null ? [] : [r.balance]));
+    const complete = given.length === rows.length;
     return {
       owners: rows.length,
-      balance,
-      withBalance: rows.filter((r) => r.balance > 0).length,
+      balance: complete ? given.reduce((s, b) => s + b, 0) : null,
+      withBalance: complete ? given.filter((b) => b > 0).length : null,
     };
   }, [rows]);
 
@@ -94,7 +98,7 @@ export default function OwnerPaymentsPage() {
           <span
             className={cn(
               "font-semibold tabular-nums",
-              row.original.balance >= 0 ? "text-teal-700" : "text-red-600",
+              row.original.balance == null ? "text-slate-500" : row.original.balance >= 0 ? "text-teal-700" : "text-red-600",
             )}
           >
             {formatMoney(row.original.balance)}
@@ -197,7 +201,7 @@ export default function OwnerPaymentsPage() {
             />
             <StatCard
               label="With credit"
-              value={totals.withBalance}
+              value={totals.withBalance ?? "—"}
               icon={Wallet}
               iconClass="bg-emerald-50 [&_svg]:text-emerald-600"
             />

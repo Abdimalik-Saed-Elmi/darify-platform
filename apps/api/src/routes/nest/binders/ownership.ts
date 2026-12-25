@@ -2,7 +2,7 @@ import type express from "express";
 import { RequestMethod } from "@nestjs/common";
 import { requirePmForWrites } from "@/platform/access/pm-write-gate";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
-import { UNIT_HANDOVER_PORTS, unitHandoverSwitch } from "@/routes/admin/unit/UnitHandover.Routes";
+import { UNIT_HANDOVER_PORTS, unitHandoverSwitch } from "@/routes/unit-handover-ports";
 import { OwnershipWritesModule } from "@/business/core/ownership-writes/ownership-writes.module";
 import { OWNERSHIP_BY_ID_ROUTES, UNIT_HANDOVER_ROUTE, UNIT_OWNERSHIPS_ROUTES } from "@/business/core/ownership-writes/presentation/ownership-writes.routes";
 import { UnitOwnerWritesModule } from "@/business/pm/unit-owner-writes/unit-owner-writes.module";
@@ -41,10 +41,10 @@ export const UNIT_HANDOVER_WRITE: BoundRoute = { path: UNIT_HANDOVER_ROUTE, meth
  *            adminRoutes.use("/ownerships", ownershipByIdRoutes)                              PUT, DELETE /:ownershipId
  *            adminRoutes.use("/owners", ownerRoutes)                                     POST /:ownerId/ownerships/bulk
  *                                                                                 (src/routes/admin/index.ts:141-149)
- *   manager  the same routers, under the manager mount's guards and with no write gate (Manager.Routes.ts:60-67);
+ *   manager  the same routers, under the manager mount's guards (Manager.Routes.ts:60-67), now with the same two write gates;
  *            no handover.
  *
- * So each route's chain is its mount's guards, then (admin) the pm write gate of the mount it came through, then (the
+ * So each route's chain is its mount's guards, then the pm write gate of the mount it came through, then (the
  * handover) the Module switch on the body's `to`. A guard that answers ends the request there; one that calls
  * next(err) reaches LegacyErrorFilter, the legacy global handler.
  *
@@ -64,6 +64,8 @@ export const ownershipBinder: AreaBinder = {
     const handoverSwitch = unitHandoverSwitch() as express.RequestHandler;
     const adminAssignment = ctx.legacyChain([...ctx.adminChain, pmAssignment]);
     const adminFeeSettings = ctx.legacyChain([...ctx.adminChain, pmFeeSettings]);
+    const managerAssignment = ctx.legacyChain([...ctx.managerChain, pmAssignment]);
+    const managerFeeSettings = ctx.legacyChain([...ctx.managerChain, pmFeeSettings]);
     const adminHandover = ctx.legacyChain([...ctx.adminChain, handoverSwitch]);
 
     const templatesOf = (mount: Mount) => [
@@ -81,6 +83,8 @@ export const ownershipBinder: AreaBinder = {
     ctx.consumer.apply(adminAssignment).forRoutes(unitAssignmentWriteOf("admin"));
     ctx.consumer.apply(adminFeeSettings).forRoutes(unitFeeSettingsWriteOf("admin"));
     ctx.consumer.apply(adminHandover).forRoutes(UNIT_HANDOVER_WRITE);
-    ctx.consumer.apply(ctx.chains.manager).forRoutes(...ownershipRoutesOf("manager"), unitAssignmentWriteOf("manager"), unitFeeSettingsWriteOf("manager"));
+    ctx.consumer.apply(ctx.chains.manager).forRoutes(...ownershipRoutesOf("manager"));
+    ctx.consumer.apply(managerAssignment).forRoutes(unitAssignmentWriteOf("manager"));
+    ctx.consumer.apply(managerFeeSettings).forRoutes(unitFeeSettingsWriteOf("manager"));
   },
 };

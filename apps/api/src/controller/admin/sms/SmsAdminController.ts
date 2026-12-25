@@ -1,7 +1,4 @@
 import { Request as ExpressRequest, Response } from "express";
-// ----- brief 9 SW -----
-import { hiddenSmsRelatedEntityTypes, optionalFieldNotIn } from "@/platform/access/hidden-traces";
-// ----- end brief 9 SW -----
 import type { Prisma } from "@prisma/client";
 import { SmsMessageSource } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -11,6 +8,7 @@ import { resolveSmsRecipients } from "@/services/sms/sms-recipient-resolve.servi
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
 import { getSmsAnalyticsPayload } from "@/services/sms/sms-analytics.service";
 import { managerScopedSmsBatchWhere, managerScopedSmsRecipientWhere, managerScopedSmsWhere } from "@/services/sms/sms-manager-scope";
+import { visibleSmsWhere } from "@/services/sms/sms-visible-messages";
 import { resolveSmsActorUserId } from "@/services/messaging/sms-actor";
 import {
   smsBulkSchema,
@@ -173,22 +171,16 @@ export const listSmsMessages = async (req: Request, res: Response) => {
     const { page = 1, limit = 25, status, batchId } = parsed.data;
     const skip = (page - 1) * limit;
 
-    // ----- brief 9 SW ----- a Module the Company may not read leaves no trace in its SMS log
-    const hiddenRelated = await hiddenSmsRelatedEntityTypes(companyId);
-    // ----- end brief 9 SW -----
     const where: Prisma.SmsMessageWhereInput = {
-      companyId,
       ...(status ? { status } : {}),
       ...(batchId ? { batchId } : {}),
-      // ----- brief 9 SW -----
-      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", hiddenRelated, "SmsMessage")] } : {}),
-      // ----- end brief 9 SW -----
+      AND: [
+        // Brief 9 SW: a Module the Company may not read leaves no trace in its SMS log.
+        (await visibleSmsWhere(companyId)).messages,
+        // Round 10 H2: a building manager reads only the messages of their Buildings (service-layer scope).
+        ...(req.managerScope ? [managerScopedSmsWhere(req.managerScope.buildingIds)] : []),
+      ],
     };
-    // Round 10 H2: a building manager reads only the messages of their Buildings (service-layer scope).
-    if (req.managerScope) {
-      const ands = Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : [];
-      where.AND = [...ands, managerScopedSmsWhere(req.managerScope.buildingIds)];
-    }
 
     const [rows, total] = await Promise.all([
       prisma.smsMessage.findMany({
@@ -245,9 +237,11 @@ export const listSmsBatches = async (req: Request, res: Response) => {
     const limit = Math.min(Number(req.query.limit) || 20, 50);
     const skip = (page - 1) * limit;
     // Round 10 H2: a building manager reads only the batches of their Buildings.
-    const where: Prisma.SmsBatchWhereInput = req.managerScope
+    const scoped: Prisma.SmsBatchWhereInput = req.managerScope
       ? managerScopedSmsBatchWhere(companyId, req.managerScope.buildingIds)
       : { companyId };
+    // As in the list of messages: those of a Module the Company may not read are left out.
+    const where: Prisma.SmsBatchWhereInput = { AND: [scoped, (await visibleSmsWhere(companyId)).batches] };
 
     const [rows, total] = await Promise.all([
       prisma.smsBatch.findMany({

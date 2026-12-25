@@ -9,6 +9,7 @@ import { UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { passwordSchema } from "@/lib/password-rules";
 import { isLocked } from "@/lib/sign-in-lock";
+import { answeredLastAdministrator, keepAnAdministrator } from "@/platform/access/last-administrator";
 import { RESET_OWN_APP, RESET_TARGET_SELECT, resetApp } from "@/platform/authenticator-app/app-reset";
 
 // Define custom interface for authenticated requests
@@ -291,7 +292,8 @@ export const updateUser = async (req: Request, res: Response) => {
     }
 
     // Update user. A new password, or the login switched off, ends every session it had, in this same write. Switching
-    // off a platform administrator counts the others first, under the same lock as a delete.
+    // off a platform administrator counts the others first, under the same lock as a delete; switching off a Company's
+    // administrator keeps one active unless the Company is switched off (src/platform/access/last-administrator.ts).
     let updatedUser;
     try {
     updatedUser = await prisma.$transaction(async (tx) => {
@@ -299,6 +301,7 @@ export const updateUser = async (req: Request, res: Response) => {
       await lockPlatformAdmins(tx);
       if (await isLastPlatformAdmin(tx, id)) throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", LAST_ADMIN, 409);
     }
+    await keepAnAdministrator(tx, id, { isActive: updateData.isActive }, "platform");
     return tx.user.update({
       where: { id },
       data: {
@@ -325,6 +328,7 @@ export const updateUser = async (req: Request, res: Response) => {
       // Another request took the address between the check above and this write.
       if (isLoginEmailTaken(e)) return res.status(400).json({ success: false, error: EMAIL_ALREADY_REGISTERED });
       if (e instanceof PlatformUserDeleteRefused) return res.status(e.status).json({ success: false, error: e.message, code: e.code });
+      if (answeredLastAdministrator(e, res)) return;
       throw e;
     }
 
@@ -402,7 +406,8 @@ async function isLastPlatformAdmin(tx: Tx, id: string): Promise<boolean> {
  * still name it); it is marked deleted and switched off, so it can no longer sign in and every token it holds is
  * refused.
  *
- * Two guards: nobody deletes their own login here, and the last live platform administrator is never deleted. The
+ * Three guards: nobody deletes their own login here, a Company that is switched on keeps one active administrator
+ * (src/platform/access/last-administrator.ts), and the last live platform administrator is never deleted. The
  * count and the delete are one transaction; on PostgreSQL it takes a lock first, so two administrators deleting each
  * other at the same moment cannot both pass the count.
  */
@@ -414,6 +419,7 @@ export async function softDeletePlatformUser(id: string) {
     if (user.role === UserRole.GLOBAL_ADMIN && (await isLastPlatformAdmin(tx, id))) {
       throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", "This is the last platform administrator, so it cannot be deleted", 409);
     }
+    await keepAnAdministrator(tx, id, { isDeleted: true }, "platform");
     await tx.user.update({ where: { id }, data: { isDeleted: true, isActive: false } });
     return user;
   });
@@ -435,6 +441,7 @@ export const deleteUser = async (req: Request, res: Response) => {
       if (e instanceof PlatformUserDeleteRefused) {
         return res.status(e.status).json({ success: false, error: e.message, ...(e.code !== "NOT_FOUND" && { code: e.code }) });
       }
+      if (answeredLastAdministrator(e, res)) return;
       throw e;
     }
 

@@ -27,6 +27,8 @@ export const WHATSAPP_SEND_TEST_ROUTE = `${S}/whatsapp/send-test`;
 export const ALERT_SETTINGS_ROUTE = `${S}/notifications`;
 export const DOCUMENT_SETTINGS_ROUTE = `${S}/pdf`;
 export const DOCUMENT_CONTEXT_ROUTE = `${S}/pdf/context`;
+/** The one settings read of the manager mount (25 December 2026): the documents a manager prints carry the Company's look. */
+export const MANAGER_DOCUMENT_CONTEXT_ROUTE = "api/v1/manager/settings/pdf/context";
 export const JOB_DEMO_ROUTE = `${S}/job-demo`;
 export const COMPANY_LOGO_ROUTE = `${S}/company-profile/logo`;
 /** ADR-060: the Company's profile, its time zone list and its automation settings. */

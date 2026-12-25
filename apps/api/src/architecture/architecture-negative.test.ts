@@ -585,10 +585,10 @@ describe("brief 8 F: sales cannot read pm, and pm cannot read sales (ADR-041(c))
   });
 
   it("code: the composition root may import both (it is where they meet), and the real sales and pm files pass", () => {
-    const files = ["src/routes/admin/sales/Sales.Routes.ts", "src/business/sales/listing.service.ts", "src/business/sales/inventory-item.service.ts", "src/business/sales/sales.controller.ts", "src/business/pm/tenancy-encumbrance.ts", "src/business/pm/rental-unit.service.ts"].map(real);
+    const files = ["src/routes/nest/binders/sales.ts", "src/business/sales/listing.service.ts", "src/business/sales/inventory-item.service.ts", "src/business/sales/sales.controller.ts", "src/business/pm/tenancy-encumbrance.ts", "src/business/pm/rental-unit.service.ts"].map(real);
     const result = check(files);
     expect(result.failures).toEqual([]);
-    expect(result.unmappedFiles).toEqual(["src/routes/admin/sales/Sales.Routes.ts"]);
+    expect(result.unmappedFiles).toEqual(["src/routes/nest/binders/sales.ts"]);
   });
 });
 
