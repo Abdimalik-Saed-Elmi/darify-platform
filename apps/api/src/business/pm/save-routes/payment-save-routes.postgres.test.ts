@@ -1059,6 +1059,43 @@ const READERS = [[MANAGER, "manager"], [OTHER_MANAGER, "manager"], [ADMIN, "admi
 
 const also = [
   {
+    title: "an Invoice marked not payable online: its tenant is refused as staff are, for all of it or a part, before WaafiPay is asked and with every table as it was; marked payable, it is paid",
+    async run(app: SaveRouteApp) {
+      const mark = (on: boolean) => app.raw.$executeRawUnsafe(`UPDATE invoice SET allow_waafi_pay = ${on} WHERE id = '${INVOICE.due}'`);
+      await mark(false);
+      const before = await app.rows();
+      const REFUSED = { success: false, error: "Online payment is not enabled for this invoice", code: "WAAFI_DISABLED" };
+      const askedBy = [
+        [AMINA, `/tenant/invoices/${INVOICE.due}`, PHONE],
+        [AMINA, `/tenant/invoices/${INVOICE.due}`, { ...PHONE, amount: 20.5 }],
+        // Refused before an attempt already on the Invoice is looked at.
+        [CALI, `/tenant/invoices/${INVOICE.offline}`, PHONE],
+        [ADMIN, `/admin/financial/invoices/${INVOICE.due}`, PHONE],
+      ] as const;
+      for (const [who, invoice, body] of askedBy) {
+        const answer = await ok(app.request(who, "POST", `${invoice}/pay-waafi`, body), 400);
+        expect(answer.body, `${who.name} ${invoice}`).toEqual(REFUSED);
+      }
+      // Another tenant is told the same of it, marked or not: that it is not there.
+      const toAnother = async () => (await ok(app.request(CALI, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE), 404)).body;
+      const marked = await toAnother();
+      expect(marked).toMatchObject({ success: false, error: "Invoice not found" });
+      await mark(true);
+      expect(await toAnother()).toEqual(marked);
+      await mark(false);
+      expect(app.waafi.asked).toEqual([]);
+      expect(changesOf(before, await app.rows())).toEqual({});
+      // The portal reads the mark in the answers it already gets.
+      const listed = (await ok(app.request(AMINA, "GET", "/tenant/invoices"))).body!.data.find((i: { id: string }) => i.id === INVOICE.due);
+      expect(listed.allowWaafiPay).toBe(false);
+      expect((await ok(app.request(AMINA, "GET", `/tenant/invoices/${INVOICE.due}`))).body!.data.allowWaafiPay).toBe(false);
+
+      await mark(true);
+      expect((await ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE))).body!.data.status).toBe("COMPLETED");
+      expect(app.waafi.asked).toHaveLength(1);
+    },
+  },
+  {
     title: "a tenant who leases in two Buildings, the payment form: a manager is given his own Building's lease, Invoices and total, an admin both",
     async run(app: SaveRouteApp) {
       await leaseInBothBuildings(app);

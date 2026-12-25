@@ -105,6 +105,7 @@ export function TenantInvoiceDetailView() {
   const { invoice, waafiPayAvailable } = data;
   const canPayWaafi =
     waafiPayAvailable &&
+    invoice.allowWaafiPay !== false &&
     !["PAID", "CANCELLED"].includes(invoice.status) &&
     invoice.balance > 0;
 
