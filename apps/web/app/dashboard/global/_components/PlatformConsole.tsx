@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusPill, type PillTone } from "@/components/business-kit";
 import { formatMoney } from "@/lib/money";
+import { useInBrowser } from "@/hooks/use-in-browser";
 import { cn } from "@/lib/utils";
 import { DashboardStatCard } from "@/app/dashboard/admin/_components/DashboardStatCard";
 import {
@@ -458,7 +459,9 @@ export function PlatformConsole() {
   });
 
   const firstName = session?.user?.name?.trim().split(/\s+/)[0];
-  const heading = `${greeting(new Date())}${firstName ? `, ${firstName}` : ""}`;
+  // The hour is the reader's, not the server's.
+  const inBrowser = useInBrowser();
+  const heading = inBrowser ? `${greeting(new Date())}${firstName ? `, ${firstName}` : ""}` : "\u00a0";
 
   // "2 trials end this week" is a count of the trial rows. The API sends at most twenty of them, so
   // at twenty the count cannot be trusted and the clause is left out rather than understated.
