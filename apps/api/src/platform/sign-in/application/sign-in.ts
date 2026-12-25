@@ -30,4 +30,5 @@ export interface SignInHandlers {
 export interface OwnPasswordHandlers {
   resetPassword: SignInHandler;
   requestPasswordResetOtp: SignInHandler;
+  confirmPasswordResetWithOtp: SignInHandler;
 }

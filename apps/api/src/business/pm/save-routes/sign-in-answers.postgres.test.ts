@@ -179,6 +179,12 @@ const REFUSAL = { audit_log: "+1" }; // the refused sign-in's own row
 const WRONG_TRY = { user: "~1" }; // the login's count of wrong tries
 
 const change = (otp: string, newPassword = NEW_PASSWORD) => ({ otp, newPassword, confirmPassword: newPassword });
+/** A code for a new password sent to MANAGER, and so many wrong ones given: the code sent is what is given on. */
+const wrongCodes = (n: number): Before => async (app) => {
+  const otp = String(await codeSent(MANAGER, "password_reset")(app));
+  for (let i = 0; i < n; i++) await askedBefore({ method: "POST", path: "/settings/password/confirm", headers: cookie(sign(MANAGER)), body: change(wrongOf(otp)) }, 401)(app);
+  return otp;
+};
 const reuse = (currentPassword: string, newPassword = NEW_PASSWORD) => ({ currentPassword, newPassword, confirmPassword: newPassword });
 const ACCEPT = { newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD };
 
@@ -485,6 +491,51 @@ const ROUTES: Array<{ route: string; cases: Case[] }> = [
       ENROLMENT_ONLY,
       { why: "the right code", headers: cookie(sign(MANAGER)), before: codeSent(MANAGER, "password_reset"), body: (otp: string) => change(otp), writes: { user: "~1", audit_log: "+1" } },
       { why: "no body", headers: cookie(sign(MANAGER)) },
+      { why: "a body that is not JSON", headers: cookie(sign(MANAGER)), body: "{not json" },
+      { why: "a code of five digits", headers: cookie(sign(MANAGER)), body: change("12345") },
+      { why: "a password the rules refuse", headers: cookie(sign(MANAGER)), before: codeSent(MANAGER, "password_reset"), body: (otp: string) => change(otp, "short") },
+      { why: "two passwords that differ", headers: cookie(sign(MANAGER)), before: codeSent(MANAGER, "password_reset"), body: (otp: string) => ({ ...change(otp), confirmPassword: "Third-pass-3!" }) },
+      { why: "no code waiting", headers: cookie(sign(MANAGER)), body: change("123456"), writes: WRONG_TRY },
+      { why: "a wrong code", headers: cookie(sign(MANAGER)), before: codeSent(MANAGER, "password_reset"), body: (otp: string) => change(wrongOf(otp)), writes: WRONG_TRY },
+      {
+        why: "a code that has run out",
+        headers: cookie(sign(MANAGER)),
+        before: async (app) => {
+          const otp = await codeSent(MANAGER, "password_reset")(app);
+          minutesOn(11);
+          return otp;
+        },
+        body: (otp: string) => change(otp),
+        writes: WRONG_TRY,
+      },
+      {
+        why: "a code used already, signed in again",
+        headers: cookie(sign(MANAGER, { sv: 1 })),
+        before: async (app) => {
+          const otp = String(await codeSent(MANAGER, "password_reset")(app));
+          await askedBefore({ method: "POST", path: "/settings/password/confirm", headers: cookie(sign(MANAGER)), body: change(otp) })(app);
+          return otp;
+        },
+        body: (otp: string) => change(otp, "Third-pass-3!"),
+        writes: WRONG_TRY,
+      },
+      { why: "a code sent to sign in", headers: cookie(sign(MANAGER)), before: codeSent(MANAGER), body: (otp: string) => change(otp), writes: WRONG_TRY },
+      { why: "another login's code", headers: cookie(sign(MANAGER)), before: codeSent(OWNER, "password_reset"), body: (otp: string) => change(otp), writes: WRONG_TRY },
+      { why: "the password it has", headers: cookie(sign(MANAGER)), before: codeSent(MANAGER, "password_reset"), body: (otp: string) => change(otp, PASSWORD), writes: WRONG_TRY },
+      { why: "the fifth wrong code", headers: cookie(sign(MANAGER)), before: wrongCodes(4), body: (otp: string) => change(wrongOf(otp)), writes: WRONG_TRY },
+      { why: "the right code after four wrong ones", headers: cookie(sign(MANAGER)), before: wrongCodes(4), body: (otp: string) => change(otp), writes: { user: "~1", audit_log: "+1" } },
+      { why: "the right code after five wrong ones", headers: cookie(sign(MANAGER)), before: wrongCodes(5), body: (otp: string) => change(otp) },
+      { why: "a locked login, the right code", headers: cookie(sign(LOCKED)), before: codeSent(LOCKED, "password_reset"), body: (otp: string) => change(otp) },
+      { why: "a locked login, the password it has", headers: cookie(sign(LOCKED)), before: codeSent(LOCKED, "password_reset"), body: (otp: string) => change(otp, PASSWORD) },
+      { why: "the right code, by the header, over https, from the web app's own address", headers: { ...bearer(sign(OWNER)), ...HTTPS, origin: "http://localhost:3000" }, before: codeSent(OWNER, "password_reset"), body: (otp: string) => change(otp), writes: { user: "~1", audit_log: "+1" } },
+      { why: "platform staff, the right code", headers: cookie(sign(PLATFORM)), before: codeSent(PLATFORM, "password_reset"), body: (otp: string) => change(otp), writes: { user: "~1", audit_log: "+1" } },
+      { why: "a login of a suspended Company, the right code", headers: cookie(sign(SUSPENDED)), before: codeSent(SUSPENDED, "password_reset"), body: (otp: string) => change(otp), writes: { user: "~1", audit_log: "+1" } },
+      { why: "a login of a read-only Company, the right code", headers: cookie(sign(EXPIRED)), before: codeSent(EXPIRED, "password_reset"), body: (otp: string) => change(otp), writes: { user: "~1", audit_log: "+1" } },
+      { why: "asked with GET", method: "GET", headers: cookie(sign(MANAGER)) },
+      { why: "asked with GET, nobody signed in", method: "GET" },
+      { why: "a trailing slash", path: "/settings/password/confirm/", headers: cookie(sign(MANAGER)) },
+      { why: "a trailing slash, nobody signed in", path: "/settings/password/confirm/" },
+      { why: "the path in capitals", path: "/SETTINGS/Password/Confirm", headers: cookie(sign(MANAGER)) },
     ],
   },
   {
@@ -662,7 +713,7 @@ const several = [
     title: "the general limit counts each request of these routes once",
     async run() {
       let n = 0;
-      for (const [method, to] of [["GET", "/auth/check"], ["HEAD", "/auth/check"], ["GET", "/auth/app"], ["HEAD", "/auth/app"], ["POST", "/auth/app/start"], ["POST", "/auth/app/confirm"], ["POST", "/auth/app/off"], ["POST", "/auth/logout"], ["POST", "/auth/refresh"], ["POST", "/settings/reset-password"]] as const) {
+      for (const [method, to] of [["GET", "/auth/check"], ["HEAD", "/auth/check"], ["GET", "/auth/app"], ["HEAD", "/auth/app"], ["POST", "/auth/app/start"], ["POST", "/auth/app/confirm"], ["POST", "/auth/app/off"], ["POST", "/auth/logout"], ["POST", "/auth/refresh"], ["POST", "/settings/reset-password"], ["POST", "/settings/password/confirm"]] as const) {
         const a = await ask({ method, path: to, headers: from("203.0.113.27") });
         expect(headerOf(a, "ratelimit-remaining"), `${method} ${to}`).toEqual([String(99 - n++)]);
       }

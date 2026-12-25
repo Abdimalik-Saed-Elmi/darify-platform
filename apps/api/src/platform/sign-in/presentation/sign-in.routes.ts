@@ -17,3 +17,4 @@ export const INVITATION_ACCEPT_ROUTE = "api/v1/auth/invitation/:token/accept";
 
 export const RESET_PASSWORD_ROUTE = "api/v1/settings/reset-password";
 export const PASSWORD_REQUEST_OTP_ROUTE = "api/v1/settings/password/request-otp";
+export const PASSWORD_CONFIRM_ROUTE = "api/v1/settings/password/confirm";

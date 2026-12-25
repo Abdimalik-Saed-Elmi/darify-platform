@@ -13,6 +13,7 @@ import {
   INVITATION_ROUTE,
   LOGIN_ROUTE,
   LOGOUT_ROUTE,
+  PASSWORD_CONFIRM_ROUTE,
   PASSWORD_REQUEST_OTP_ROUTE,
   PROFILE_ROUTE,
   REFRESH_ROUTE,
@@ -41,6 +42,7 @@ const { GET, POST } = RequestMethod;
  *   POST /auth/invitation/:token/accept      public: authLimiter alone
  *   POST /settings/reset-password            authenticate, passwordOtpLimiter
  *   POST /settings/password/request-otp      authenticate, passwordOtpLimiter
+ *   POST /settings/password/confirm          authenticate, passwordOtpLimiter
  *
  * EACH LIMITER IS THE ONE INSTANCE THERE IS (src/lib/route-limiters.ts, settings.Routes.ts), not one like it: it keeps the count, and routes share it. authLimiter counts
  * refused sign-ins, codes and invitations together; passwordOtpLimiter counts the three password routes together.
@@ -62,6 +64,6 @@ export const signInBinder: AreaBinder = {
     ctx.consumer
       .apply(behind(authLimiter))
       .forRoutes({ path: LOGIN_ROUTE, method: POST }, { path: VERIFY_OTP_ROUTE, method: POST }, { path: INVITATION_ROUTE, method: GET }, { path: INVITATION_ACCEPT_ROUTE, method: POST });
-    ctx.consumer.apply(behind(ctx.authn, passwordOtpLimiter)).forRoutes({ path: RESET_PASSWORD_ROUTE, method: POST }, { path: PASSWORD_REQUEST_OTP_ROUTE, method: POST });
+    ctx.consumer.apply(behind(ctx.authn, passwordOtpLimiter)).forRoutes({ path: RESET_PASSWORD_ROUTE, method: POST }, { path: PASSWORD_REQUEST_OTP_ROUTE, method: POST }, { path: PASSWORD_CONFIRM_ROUTE, method: POST });
   },
 };
