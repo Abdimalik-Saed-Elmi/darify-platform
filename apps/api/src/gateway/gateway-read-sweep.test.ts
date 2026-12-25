@@ -7,7 +7,7 @@ import type express from "express";
 /**
  * EVERY READ ROUTE OF THE APPLICATION IS THE GATEWAY'S OWN.
  *
- * The gateway's router must hold every one of the 453 reads in scripts/m2/route-inventory.json, and the last step behind it
+ * The gateway's router must hold every one of the 455 reads in scripts/m2/route-inventory.json, and the last step behind it
  * (src/platform/last-step.ts) none of them. The last step's own reads, taken from its router and not from a list, are sent
  * to it alone and to the gateway, each from a freshly and identically seeded database: the two raw answers - status, status
  * message, every header in wire order (Date masked), body bytes - must be identical. That is /health alone since ADR-060;
@@ -175,11 +175,12 @@ afterAll(async () => {
 
 describe("every read route is the gateway's own", () => {
   // 453 since GET /auth/app (the login's own authenticator app) joined the 452 of P2-03.
-  it("the swept set holds every one of the coverage gate's 453 reads (scripts/m2/route-inventory.json)", () => {
+  // 455 since 25 December 2026: a manager's GET /buildings/:buildingId/businesses and GET /settings/pdf/context.
+  it("the swept set holds every one of the coverage gate's 455 reads (scripts/m2/route-inventory.json)", () => {
     const inventory = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "..", "scripts", "m2", "route-inventory.json"), "utf8")) as { totals: { reads: number }; groups: Array<{ paths: string[] }> };
     const reads = inventory.groups.flatMap((g) => g.paths).filter((p) => p.startsWith("GET ")).map((p) => p.slice(4));
-    expect(reads.length).toBe(453);
-    expect(inventory.totals.reads).toBe(453);
+    expect(reads.length).toBe(455);
+    expect(inventory.totals.reads).toBe(455);
     // Read off the gateway's own router; `gets` is what the last step holds.
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const nestGets = [...new Set(stack.filter((l) => l.route?.methods.get).map((l) => l.route!.path))];

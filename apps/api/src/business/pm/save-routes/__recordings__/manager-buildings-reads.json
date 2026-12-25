@@ -1,0 +1,194 @@
+{
+  "manager | GET /settings/pdf/context | a Tenant is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "TENANT"
+    }
+  },
+  "manager | GET /settings/pdf/context | a manager of another Building of the Company is given the same": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Hamar Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000c1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": "TAX-HAMAR",
+        "registrationNumber": "REG-HAMAR",
+        "footerText": null,
+        "bankDetails": "Hamar Bank 0001",
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": true,
+          "footerContact": true,
+          "taxId": true,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  },
+  "manager | GET /settings/pdf/context | an Owner is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "PROPERTY_OWNER"
+    }
+  },
+  "manager | GET /settings/pdf/context | an admin is refused": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Access denied. Insufficient permissions.",
+      "code": "INSUFFICIENT_PERMISSIONS",
+      "required": [
+        "MANAGER"
+      ],
+      "current": "ADMIN"
+    }
+  },
+  "manager | GET /settings/pdf/context | another Company named in the query changes nothing": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Hamar Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000c1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": "TAX-HAMAR",
+        "registrationNumber": "REG-HAMAR",
+        "footerText": null,
+        "bankDetails": "Hamar Bank 0001",
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": true,
+          "footerContact": true,
+          "taxId": true,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  },
+  "manager | GET /settings/pdf/context | another Company's manager is given his own Company's, without what it does not print": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Banadir Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000d1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": null,
+        "registrationNumber": "REG-BANADIR",
+        "footerText": null,
+        "bankDetails": null,
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": false,
+          "footerContact": true,
+          "taxId": false,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  },
+  "manager | GET /settings/pdf/context | nobody signed in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Access denied. No token provided.",
+      "code": "NO_TOKEN"
+    }
+  },
+  "manager | GET /settings/pdf/context | the look of his Company's documents": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "companyName": "Hamar Homes",
+        "logoUrl": null,
+        "brandColor": "#2563eb",
+        "accentColor": "#7c3aed",
+        "contact": {
+          "phone": "x",
+          "phoneAlt": null,
+          "email": "000000000000000000000c1a@example.test",
+          "address": null,
+          "website": null
+        },
+        "taxId": "TAX-HAMAR",
+        "registrationNumber": "REG-HAMAR",
+        "footerText": null,
+        "bankDetails": "Hamar Bank 0001",
+        "subtitle": null,
+        "show": {
+          "logo": true,
+          "qrCode": false,
+          "bankDetails": true,
+          "footerContact": true,
+          "taxId": true,
+          "website": true,
+          "paidStamp": true,
+          "subtitle": true
+        },
+        "currency": "USD",
+        "logoWidth": 56,
+        "logoHeight": 56
+      }
+    }
+  }
+}

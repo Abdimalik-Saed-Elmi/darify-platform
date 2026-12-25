@@ -631,7 +631,7 @@ const reads: ReadRouteCase[] = [
   { route: "GET /buildings/:buildingId", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
   { route: "GET /buildings/:buildingId/location", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
   { route: "GET /buildings/:buildingId/report", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
-  { route: "GET /buildings/:buildingId/businesses", mounts: ["admin"], asks: oneRecord("buildingId", HODAN, D_BUILDING) },
+  { route: "GET /buildings/:buildingId/businesses", asks: oneRecord("buildingId", HODAN, D_BUILDING) },
   // The old /branches name of the same reads, on the admin mount only.
   { route: "GET /branches", mounts: ["admin"], asks: aList([PAGE_ZERO, { why: "searched by name", query: "search=hodan" }, { why: "bad input: a kind that is none", query: "buildingKind=CASTLE" }]) },
   { route: "GET /branches/:branchId", mounts: ["admin"], asks: oneRecord("branchId", HODAN, D_BUILDING) },

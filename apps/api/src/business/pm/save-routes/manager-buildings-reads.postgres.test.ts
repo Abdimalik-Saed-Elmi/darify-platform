@@ -7,13 +7,18 @@
  * Bakara, which reached two Tenants of Hodan; one to every Tenant, with a message in each Building; and one to
  * a Tenant of Hodan alone. The last two name no Building.
  *
+ * Two of the reads are the manager's alone since 25 December 2026, and Express never had them: the look of the documents he
+ * prints (recorded below) and the business of a Building (recorded in lease-save-routes.postgres.test.ts, its trimming proved here).
+ *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
-import { expect } from "vitest";
+import path from "node:path";
+import { afterEach, expect } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import type { ReadRouteCase } from "@/test-support/pg-read-routes";
 import { day, proveSaveRoutes, type Actor, type SaveRouteApp } from "@/test-support/pg-save-routes";
-import { ADMIN, AMINA, BAKARA, BATCH, C, CALI, CASH, D_BUILDING, HODAN, MANAGER, OTHER_MANAGER, seed, TENANT } from "@/test-support/reports-and-portals-seed";
+import { ADMIN, AMINA, BAKARA, BATCH, C, CALI, CASH, D, D_BUILDING, D_MANAGER, HODAN, MANAGER, NIMCO, OTHER_MANAGER, seed, TENANT, UNIT } from "@/test-support/reports-and-portals-seed";
 
 const TO_BAKARA = hexId(0x8903);
 const TO_EVERYONE = hexId(0x8904);
@@ -53,6 +58,37 @@ const batches = async (app: SaveRouteApp, actor: Actor, path: string) => {
   return idsOf(body?.data.recentBatches ?? body?.data);
 };
 
+// This one variable only: the harness holds others for the whole file.
+const released = process.env.ENABLED_MODULES;
+afterEach(() => {
+  if (released === undefined) delete process.env.ENABLED_MODULES;
+  else process.env.ENABLED_MODULES = released;
+});
+
+/** Each Company's look of its documents: C prints its bank details and tax number, D prints neither. */
+async function withDocumentLook(app: SaveRouteApp): Promise<void> {
+  await withBatches(app);
+  const at = { updated_at: day("2026-11-20") };
+  await app.raw.$executeRawUnsafe(`UPDATE company SET registration_number = 'REG-HAMAR' WHERE id = '${C}'`);
+  await app.raw.$executeRawUnsafe(`UPDATE company SET registration_number = 'REG-BANADIR' WHERE id = '${D}'`);
+  await app.insert("company_pdf_settings", { id: C, company_id: C, pdf_tax_id: "TAX-HAMAR", pdf_bank_details: "Hamar Bank 0001", pdf_show_tax_id: true, pdf_show_bank_details: true, ...at });
+  await app.insert("company_pdf_settings", { id: D, company_id: D, pdf_tax_id: "TAX-BANADIR", pdf_bank_details: "Banadir Bank 0002", pdf_show_tax_id: false, pdf_show_bank_details: false, ...at });
+}
+const DOCUMENT_LOOK: ReadRouteCase = {
+  route: "GET /settings/pdf/context",
+  mounts: ["manager"],
+  asks: [
+    { why: "the look of his Company's documents" },
+    { why: "a manager of another Building of the Company is given the same", actor: OTHER_MANAGER },
+    { why: "another Company's manager is given his own Company's, without what it does not print", actor: D_MANAGER },
+    { why: "another Company named in the query changes nothing", query: `companyId=${D}` },
+    { why: "an admin is refused", actor: ADMIN },
+    { why: "a Tenant is refused", actor: AMINA },
+    { why: "an Owner is refused", actor: NIMCO },
+    { why: "nobody signed in", actor: null },
+  ],
+};
+
 /** The reports whose rows belong to a Building, over the last quarter where the report takes days. */
 const QUARTER = "from=2026-10-01&to=2026-12-31";
 const REPORTS: Record<string, string> = {
@@ -83,11 +119,84 @@ const manageBoth = (app: SaveRouteApp) =>
 proveSaveRoutes({
   name: "manager_buildings",
   group: /^POST \/api\/v1\/admin\/sms\/bulk$/,
-  mounts: { admin: { actor: ADMIN, strangers: [] } },
-  seed: withBatches,
+  mounts: { admin: { actor: ADMIN, strangers: [] }, manager: { actor: MANAGER, strangers: [] } },
+  seed: withDocumentLook,
+  reads: { recording: path.join(__dirname, "__recordings__", "manager-buildings-reads.json"), cases: [DOCUMENT_LOOK] },
   cases: [],
   named: { "POST /api/v1/admin/sms/bulk": "Asked in auth-users-save-routes.postgres.test.ts; this file asks reads only." },
   also: [
+    {
+      title: "the look of the documents: a manager is given the bank details and the tax number only while the Company prints them; the administrator always is",
+      async run(app) {
+        const look = async (actor: Actor, mount: string) => (await read(app, actor, `/${mount}/settings/pdf/context`)).body?.data;
+        const whole = await look(ADMIN, "admin");
+        expect(whole).toMatchObject({ companyName: "Hamar Homes", bankDetails: "Hamar Bank 0001", taxId: "TAX-HAMAR", registrationNumber: "REG-HAMAR" });
+        expect(await look(MANAGER, "manager")).toEqual(whole);
+        for (const [column, field, show] of [["pdf_show_bank_details", "bankDetails", "bankDetails"], ["pdf_show_tax_id", "taxId", "taxId"]] as const) {
+          await app.raw.$executeRawUnsafe(`UPDATE company_pdf_settings SET ${column} = false WHERE company_id = '${C}'`);
+          const switchedOff = await look(ADMIN, "admin");
+          expect(switchedOff[field]).toBe(whole[field]);
+          expect(await look(MANAGER, "manager")).toEqual({ ...switchedOff, [field]: null, show: { ...switchedOff.show, [show]: false } });
+          await app.raw.$executeRawUnsafe(`UPDATE company_pdf_settings SET ${column} = true WHERE company_id = '${C}'`);
+        }
+      },
+    },
+    {
+      title: "the businesses of a Building: a manager is given Property Management's periods alone, without the landlord and the Units' ids, even where he was let into the other two Modules",
+      async run(app) {
+        process.env.ENABLED_MODULES = "assoc,sales";
+        const at = { updated_at: day("2026-11-20") };
+        const ofHodan = { company_id: C, building_id: HODAN, ...at };
+        for (const [i, capability] of (["assoc", "sales"] as const).entries()) {
+          await app.insert("platform_entitlements", { id: hexId(0x5f10 + i), company_id: C, capability, source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+          await app.insert("platform_user_module_access", { id: hexId(0x5f20 + i), company_id: C, user_id: MANAGER.id, capability, granted: true, changed_by_user_id: ADMIN.id, ...at });
+        }
+        const [ENDED, OPEN] = [hexId(0x5f31), hexId(0x5f32)];
+        await app.insert("pm_building_attachments", { ...ofHodan, id: ENDED, effective_from: day("2025-01-01"), effective_to: day("2025-06-01"), open_slot: ENDED });
+        await app.insert("pm_building_attachments", { ...ofHodan, id: OPEN, effective_from: day("2026-01-01"), open_slot: "OPEN", owner_origin: "RECORDED" });
+        await app.insert("pm_building_owners", { ...ofHodan, id: hexId(0x5f33), owner_person_id: NIMCO.id, effective_from: day("2026-01-01"), open_slot: "OPEN" });
+        await app.insert("pm_rental_units", { id: hexId(0x5f34), company_id: C, unit_id: UNIT.h1, effective_from: day("2026-01-01"), ...at });
+        await app.insert("sales_building_attachments", { ...ofHodan, id: hexId(0x5f35), effective_from: day("2024-01-01"), effective_to: day("2024-06-01"), open_slot: hexId(0x5f35), sell_mode: "WHOLE", capacity: "PRINCIPAL", cost_minor: 9_000_000, currency: "USD" });
+        await app.insert("assoc_associations", { id: hexId(0x5f36), company_id: C, name: "Hodan Association", ...at });
+        await app.insert("assoc_building_attachments", { ...ofHodan, id: hexId(0x5f37), association_id: hexId(0x5f36), effective_from: day("2024-06-01"), effective_to: day("2024-12-01"), open_slot: hexId(0x5f37), voting_rule: "BY_QUOTA" });
+
+        const admins = (await read(app, ADMIN, `/admin/buildings/${HODAN}/businesses`)).body?.data;
+        expect(admins.businesses.map((b: { business: string; periods: unknown[] }) => [b.business, b.periods.length])).toEqual([["sales", 1], ["assoc", 1], ["pm", 2]]);
+        expect(admins.businesses[2].periods[1]).toMatchObject({ ownerPersonId: NIMCO.id, ownerName: "Nimco", unitIds: [UNIT.h1] });
+
+        const his = await read(app, MANAGER, `/manager/buildings/${HODAN}/businesses`);
+        expect(his.body?.data).toEqual({
+          building: { id: HODAN, name: "Hodan Towers" },
+          businesses: [{
+            business: "pm", name: "Property Management", use: "full",
+            periods: [
+              { id: ENDED, effectiveFrom: "2025-01-01T00:00:00.000Z", effectiveTo: "2025-06-01T00:00:00.000Z", unitCount: 0 },
+              { id: OPEN, effectiveFrom: "2026-01-01T00:00:00.000Z", effectiveTo: null, unitCount: 1 },
+            ],
+          }],
+        });
+        for (const [actor, building] of [[OTHER_MANAGER, HODAN], [D_MANAGER, HODAN], [MANAGER, BAKARA], [MANAGER, D_BUILDING]] as const) {
+          const refused = await app.request(actor, "GET", `/manager/buildings/${building}/businesses`);
+          expect([refused.status, refused.body?.code, refused.body?.data]).toEqual([403, "BUILDING_ACCESS_DENIED", undefined]);
+        }
+      },
+    },
+    {
+      title: "whom a request may be given to: the staff a manager reads with his Building are the people the administrator's list of its logins has",
+      async run(app) {
+        const at = { updated_at: day("2026-11-20") };
+        const people = [["Active", {}, {}], ["Switched off", { is_active: false }, {}], ["Deleted", { is_deleted: true }, {}], ["No longer there", {}, { is_active: false }], ["Of another Company", { company_id: D }, {}]] as const;
+        for (const [i, [name, login, assignment]] of people.entries()) {
+          const id = hexId(0xa140 + i);
+          await app.insert("user", { id, company_id: C, email: `staff${i}@example.test`, name, role: "MANAGER", is_active: true, ...at, ...login });
+          await app.insert("staff_assignment", { id: hexId(0x5f40 + i), company_id: C, user_id: id, building_id: HODAN, role: "MANAGER", is_active: true, ...at, ...assignment });
+        }
+        const admins = (await read(app, ADMIN, `/admin/branches/${HODAN}/users`)).body?.data.users.map((u: { name: string }) => u.name).sort();
+        expect(admins).toEqual(["Active", "Hassan", "Switched off"]);
+        const his = (await read(app, MANAGER, `/manager/buildings/${HODAN}`)).body?.data.staffAssignments.map((a: { user: { name: string } }) => a.user.name).sort();
+        expect(his).toEqual(admins);
+      },
+    },
     {
       title: "SMS analytics: the recent batches of a manager are those of his Buildings, as his list of batches has them; the administrator's are all",
       async run(app) {

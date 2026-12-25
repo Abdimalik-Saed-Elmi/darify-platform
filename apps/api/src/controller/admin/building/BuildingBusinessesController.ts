@@ -3,8 +3,9 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { BuildingNotFoundError } from "@/business/core/building-role.service";
-import { readBuildingBusinesses, type BuildingBusinessActor, type BuildingBusinessesDeps } from "@/business/core/building-businesses";
+import { readBuildingBusinesses, type BuildingBusinessActor, type BuildingBusinesses, type BuildingBusinessesDeps } from "@/business/core/building-businesses";
 import { recordIdPattern } from "@/utils/record-id";
+import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 
 /**
  * `GET /buildings/:buildingId/businesses` over HTTP (Brief 16 item 6; BRIEF-16-contracts.md section
@@ -18,16 +19,31 @@ import { recordIdPattern } from "@/utils/record-id";
 
 const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);
 
+/**
+ * What a manager is given of a Building he manages: Property Management's periods, each its dates and how many Units. Real
+ * Estate and Association Management are read by administrators only (MODULE_CATALOGUE's roles), so their readers are never
+ * called for him; the landlord and the ids of the Units are left out, because the page does not show them.
+ */
+const forManager = ({ building, businesses }: BuildingBusinesses): BuildingBusinesses => ({
+  building,
+  businesses: businesses.map((b) => ({ ...b, periods: b.periods.map(({ id, effectiveFrom, effectiveTo, unitCount }) => ({ id, effectiveFrom, effectiveTo, unitCount })) })),
+});
+
 export function makeBuildingBusinessesHandler(deps: BuildingBusinessesDeps) {
   return async (req: Request, res: Response) => {
     try {
       const companyId = getCompanyIdOrRespond(req, res);
       if (!companyId) return;
       const { buildingId } = req.params;
+      if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
       if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404).json({ success: false, error: "Building not found", code: "BUILDING_NOT_FOUND" });
       const user = (req as Request & { user?: BuildingBusinessActor }).user;
       // The Company is the token's, never the path's or the body's.
       const actor: BuildingBusinessActor = { id: user?.id, role: user?.role, companyId };
+      if (req.managerScope) {
+        const pmOnly = { ...deps, sources: deps.sources.filter((s) => s.business === "pm") };
+        return res.status(200).json({ success: true, data: forManager(await readBuildingBusinesses(prisma, pmOnly, { companyId, buildingId, actor })) });
+      }
       const data = await readBuildingBusinesses(prisma, deps, { companyId, buildingId, actor });
       return res.status(200).json({ success: true, data });
     } catch (e) {
