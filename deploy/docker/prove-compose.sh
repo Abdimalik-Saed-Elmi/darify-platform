@@ -142,4 +142,26 @@ docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').
 [ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
   fail "the administrator is not in the restored database"
 
+say "going back after an update that changed the database: the backup from before the update takes the database's place"
+dbq() { docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "$0"' "$1"; }
+tools node scripts/install/backup.js --before-update /backups/before-update >/dev/null || fail "the backup before the update failed"
+taken="$(tools sh -c 'ls -1t /backups/before-update/*.dump | head -1')"
+# The next version: the running images with one more database change.
+printf 'FROM darify-api:%s\nUSER root\nRUN echo "CREATE TABLE proof_rollback (id int);" >prisma/migrations-postgres/9999_proof_rollback.sql\nUSER node\n' "$release" |
+  docker build --quiet --tag darify-api:proof-next - >/dev/null || fail "the next version's image was not built"
+docker tag "darify-web:$release" darify-web:proof-next
+API_IMAGE=darify-api:proof-next WEB_IMAGE=darify-web:proof-next docker compose up --detach --no-build --wait --wait-timeout 300 ||
+  fail "the next version did not start"
+[ "$(dbq "SELECT count(*) FROM pg_tables WHERE tablename = 'proof_rollback'")" = 1 ] || fail "the next version's database change was not made"
+! deploy/docker/deploy.sh --rollback "$release" >/dev/null 2>&1 || fail "going back without the backup was not refused after a database change"
+kept="$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")"
+deploy/docker/deploy.sh --rollback "$release" "$taken" || fail "going back to $release with $taken failed"
+[ "$(dbq "SELECT count(*) FROM pg_tables WHERE tablename = 'proof_rollback'")" = 0 ] || fail "the database is not the one from before the update"
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")" -gt "$kept" ] || fail "the database of the update was not kept"
+[ "$(docker image inspect --format '{{.Id}}' darify-api:local)" = "$(docker image inspect --format '{{.Id}}' "darify-api:$release")" ] ||
+  fail "darify-api:local does not follow the version gone back to"
+docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the API is not ready after going back"
+[ "$(dbq "SELECT count(*) FROM \"user\" WHERE email = '$admin_email'")" = 1 ] || fail "the administrator is gone after going back"
+
 say "done: built, started, migrated, signed in, backed up, restarted, deployed, gone back and restored"
