@@ -5,9 +5,9 @@ One page, at most 60 lines. Replace old text; do not add history. The plan: `doc
 ## Where it stands (26 December)
 
 - Done: all 686 routes on NestJS and PostgreSQL; the Express app deleted (#401); the owner's decisions below merged (#407 to #426).
-- Docker handover merged (#365, #427, #430 to #432); proved by CI, and by hand on 26 December (WSL Ubuntu, no HTTPS).
-- Blockers for a new operator, fixed and waiting for the owner's merge: #435 (`SMS_CREDENTIALS_KEY` needed to sign in), #436
-  (the cron line, the backup copy and a lost server with Docker). With both, every step of `deploy/DEPLOYMENT.md` passed by hand.
+- Docker handover merged (#365, #427, #430 to #432), with the blockers for a new operator fixed: #435 (`SMS_CREDENTIALS_KEY`), #436.
+- Proved by CI, and on 26 December in WSL Ubuntu: every step of `deploy/DEPLOYMENT.md` by hand, and `deploy/docker/prove-compose.sh`
+  on `main` at `ec7c6dba` (HTTPS, sign-in, backup, restore, deploy and going back), which passed in 15 minutes.
 
 ## Handover to the deployment team (all on `main`)
 
