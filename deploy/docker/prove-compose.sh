@@ -135,6 +135,13 @@ docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').
 [ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
   fail "the administrator is gone after the deploy and going back"
 
+say "an update while the database is stopped: it is started first, and the backup is made before the update"
+backups_before="$(tools sh -c 'ls /backups/before-update/*.dump | wc -l')"
+docker compose stop db
+deploy/docker/deploy.sh || fail "deploy/docker/deploy.sh did not deploy while the database was stopped"
+[ "$(tools sh -c 'ls /backups/before-update/*.dump | wc -l')" -gt "$backups_before" ] ||
+  fail "the update made no backup first while the database was stopped"
+
 say "the nightly backup, then a restore that takes the database's place and keeps the one before"
 deploy/docker/deploy.sh --backup || fail "deploy/docker/deploy.sh --backup failed"
 nightly="$(tools sh -c 'ls -1t /backups/nightly/*.dump | head -1')"
