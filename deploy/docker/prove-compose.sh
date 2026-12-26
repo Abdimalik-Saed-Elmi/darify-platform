@@ -146,9 +146,14 @@ say "going back after an update that changed the database: the backup from befor
 dbq() { docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "$0"' "$1"; }
 tools node scripts/install/backup.js --before-update /backups/before-update >/dev/null || fail "the backup before the update failed"
 taken="$(tools sh -c 'ls -1t /backups/before-update/*.dump | head -1')"
-# The next version: the running images with one more database change.
-printf 'FROM darify-api:%s\nUSER root\nRUN echo "CREATE TABLE proof_rollback (id int);" >prisma/migrations-postgres/9999_proof_rollback.sql\nUSER node\n' "$release" |
-  docker build --quiet --tag darify-api:proof-next - >/dev/null || fail "the next version's image was not built"
+# The next version: the running images with one more database change, under the next free number.
+docker build --quiet --tag darify-api:proof-next - >/dev/null <<DOCKERFILE || fail "the next version's image was not built"
+FROM darify-api:$release
+USER root
+RUN next="\$(printf '%04d' "\$((\$(ls prisma/migrations-postgres/*.sql | wc -l) + 1))")" && \\
+    echo "CREATE TABLE proof_rollback (id int);" >"prisma/migrations-postgres/\${next}_proof_rollback.sql"
+USER node
+DOCKERFILE
 docker tag "darify-web:$release" darify-web:proof-next
 API_IMAGE=darify-api:proof-next WEB_IMAGE=darify-web:proof-next docker compose up --detach --no-build --wait --wait-timeout 300 ||
   fail "the next version did not start"
