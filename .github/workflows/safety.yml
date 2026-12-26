@@ -1,0 +1,59 @@
+name: Safety
+
+# Two checks that are cheap and catch what the gates do not look at:
+#   - no secret in any commit, the whole history included (gitleaks; known test data is listed in .gitleaksignore);
+#   - a database step that a server may already have applied is never changed or removed. migrate.js refuses such a
+#     database on the server (its sha256 no longer matches); this says so on the pull request instead, before a deploy.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: safety-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: No secret in any commit (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks 8.28.0, its checksum checked
+        run: |
+          curl -sSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          echo "a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  gitleaks.tgz" | sha256sum -c -
+          tar xzf gitleaks.tgz gitleaks
+          rm gitleaks.tgz
+      - name: Scan every commit
+        # --redact: a finding is named by its file and line, never printed, since the log is public.
+        run: ./gitleaks git . --redact --no-banner --exit-code 1
+
+  migrations:
+    name: Database steps already in main are not changed
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Only new files in apps/api/prisma/migrations-postgres
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed="$(git diff --name-status --no-renames "$BASE"...HEAD -- apps/api/prisma/migrations-postgres | grep -v '^A' || true)"
+          if [ -n "$changed" ]; then
+            echo "::error::A database step that servers may have applied was changed or removed. Add a new one instead:"
+            echo "$changed"
+            exit 1
+          fi
+          echo "Only new database steps, or none."

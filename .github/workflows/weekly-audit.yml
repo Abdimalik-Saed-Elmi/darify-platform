@@ -1,0 +1,41 @@
+name: Weekly dependency audit
+
+# New advisories appear for code that has not changed. Every Monday this lists the advisories for the packages that
+# run in production, high and critical first, in the run's summary. It reports and does not fail: on 26 December 2026
+# there were already 14 high and 2 critical ones, and a run that is always red is not read. Once those are fixed, add
+# --audit-level high to the last line so a new one turns the run red.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Monday 07:17 in Mogadishu
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Advisories for production packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "9.15.4"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The list, in the run's summary
+        run: |
+          pnpm audit --prod --json > audit.json || true
+          node -e '
+            const d = require("./audit.json"), order = ["critical", "high", "moderate", "low", "info"];
+            const rows = Object.values(d.advisories || {}).sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
+            const n = (s) => rows.filter((a) => a.severity === s).length;
+            console.log(`## ${rows.length} advisories: ${n("critical")} critical, ${n("high")} high, ${n("moderate")} moderate\n`);
+            console.log("| Severity | Package | Affected | Fixed in | Advisory |\n| --- | --- | --- | --- | --- |");
+            for (const a of rows) console.log(`| ${a.severity} | ${a.module_name} | ${a.vulnerable_versions} | ${a.patched_versions} | [${a.title.replace(/\|/g, "/")}](${a.url}) |`);
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - name: The same, in the log
+        run: pnpm audit --prod || true
