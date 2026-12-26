@@ -4,6 +4,8 @@
 #   deploy/docker/deploy.sh [VERSION]          check the settings, build, back up, migrate, start, wait until healthy
 #   deploy/docker/deploy.sh --check            the settings check alone; changes nothing
 #   deploy/docker/deploy.sh --rollback TAG     start an earlier version's images again; nothing is built
+#   deploy/docker/deploy.sh --rollback TAG FILE  the same after an update that changed the database: FILE, the backup made
+#                                              before it, takes the database's place (kept, as with --restore)
 #   deploy/docker/deploy.sh --releases         the versions kept for going back, newest first
 #   deploy/docker/deploy.sh --backup           the nightly backup: made, copied to the other machine, reported
 #   deploy/docker/deploy.sh --restore FILE     put a backup in place of the database in use, which is kept
@@ -34,12 +36,14 @@ mode=deploy target=
 case "${1:-}" in
   --check) mode=check ;;
   --releases) mode=releases ;;
-  --rollback) mode=rollback; target="${2:-}"; [ -n "$target" ] || stop "say which version: --rollback TAG (--releases lists them)" ;;
+  --rollback) mode=rollback; target="${2:-}"; backup="${3:-}"
+    [ -n "$target" ] || stop "say which version: --rollback TAG (--releases lists them)"
+    [ -z "$backup" ] || [[ "$backup" == /backups/*.dump ]] || stop "say which backup, by its path in the backups volume: --rollback TAG /backups/before-update/FILE.dump" ;;
   --backup) mode=backup ;;
   --restore) mode=restore; target="${2:-}"
     [[ "$target" == /backups/*.dump ]] || stop "say which backup, by its path in the backups volume: --restore /backups/nightly/FILE.dump
 (docker compose run --rm tools ls /backups/nightly lists them)" ;;
-  -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
   -*) stop "unknown option $1" ;;
   "") ;;
   *) target="$1" ;;
@@ -113,7 +117,7 @@ esac
 for name in BACKUP_COPY_TO BACKUP_PING_URL; do
   [ -n "$(get "a:$name")" ] || say "note: $name is empty in api.env, so $( [ $name = BACKUP_COPY_TO ] && echo "the backups stay on this server only" || echo "nobody is told when a nightly backup is missing")"
 done
-if [ "$mode" = restore ]; then
+if [ "$mode" = restore ] || [ -n "${backup:-}" ]; then
   [ -z "$(get c:DATABASE_URL_POSTGRES)" ] ||
     refuse "DATABASE_URL_POSTGRES is set in .env: the database is on another machine, and --restore swaps this machine's only"
 fi
@@ -144,35 +148,18 @@ start() {
     stop "the stack did not come up healthy; docker compose ps and docker compose logs api say why"
 }
 
-# ---- Going back ----------------------------------------------------------------------------------------------------------
-if [ "$mode" = rollback ]; then
-  for image in "darify-api:$target" "darify-web:$target"; do
-    docker image inspect "$image" >/dev/null 2>&1 || stop "there is no image $image here (--releases lists the versions kept)"
-  done
-  use "$target"
-  state="$(database_state)"
-  if [ "$state" != 0 ]; then
-    stop "version $target cannot run on the database as it is now (the database step answers $state): the update changed it.
-Going back means restoring the backup made just before the update, which loses what was entered since:
-  $(newest_backup)
-deploy/DEPLOYMENT.md, \"Roll back\", has the steps."
-  fi
-  say "going back to $target; nothing is built"
-  start
-  point_local "$target"
-  say "$target is running and healthy"
-  exit 0
-fi
-
 # ---- Restoring a backup --------------------------------------------------------------------------------------------------
-if [ "$mode" = restore ]; then
+# FILE in place of the database, with the images in use (API_IMAGE, WEB_IMAGE). Sets $before, the name the database that
+# was in use is kept under.
+restore_backup() { # <file>
+  local file="$1" stamp restored code
   db_running || stop "the database is not running (docker compose up --detach --wait db)"
-  docker compose run --rm --no-deps -T tools test -f "$target" ||
-    stop "there is no $target in the backups volume (docker compose run --rm tools ls /backups/nightly lists them)"
+  docker compose run --rm --no-deps -T tools test -f "$file" ||
+    stop "there is no $file in the backups volume (docker compose run --rm tools ls /backups/nightly lists them)"
   stamp="$(date -u +%Y%m%d%H%M%S)"
   restored="darify_restored_$stamp" before="darify_before_$stamp"
-  say "restoring $target into a new database, $restored; what runs is not touched"
-  docker compose run --rm --no-deps -T tools node scripts/install/backup.js --restore "$target" --into "$restored" ||
+  say "restoring $file into a new database, $restored; what runs is not touched"
+  docker compose run --rm --no-deps -T tools node scripts/install/backup.js --restore "$file" --into "$restored" ||
     stop "the restore failed; what runs was not touched"
   # The restored database through the running version's eyes: older is fine (the database step brings it up to date).
   code=0
@@ -199,7 +186,43 @@ SQL
     stop "the restored database is in place but the stack did not come up healthy (docker compose logs migrate api).
 The database from before is kept as $before: deploy/DEPLOYMENT.md, \"Restore\", says how to put it back"
   docker compose run --rm --no-deps -T tools sh -c 'echo "$0" >>/backups/restores.log' \
-    "$(date -u +%Y-%m-%dT%H:%M:%SZ) restored $target; the database before is kept as $before" || true
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ) restored $file; the database before is kept as $before" || true
+}
+
+# ---- Going back ----------------------------------------------------------------------------------------------------------
+if [ "$mode" = rollback ]; then
+  for image in "darify-api:$target" "darify-web:$target"; do
+    docker image inspect "$image" >/dev/null 2>&1 || stop "there is no image $image here (--releases lists the versions kept)"
+  done
+  use "$target"
+  state="$(database_state)"
+  # A backup is put in place only when it is needed: when $target runs on the database as it is, nothing is lost.
+  if [ -n "$backup" ] && [ "$state" = 0 ]; then
+    say "$target runs on the database as it is: $backup is not needed and is not put in place"
+    backup=
+  fi
+  if [ -n "$backup" ]; then
+    say "going back to $target with $backup in place of the database; what was entered since that backup is not in it"
+    restore_backup "$backup"
+    point_local "$target"
+    say "$target is running and healthy on $backup; the database from before is kept as $before"
+    exit 0
+  fi
+  if [ "$state" != 0 ]; then
+    stop "version $target cannot run on the database as it is now (the database step answers $state): the update changed it.
+Going back then puts the backup made just before the update in place of the database, which loses what was entered since:
+  deploy/docker/deploy.sh --rollback $target $(newest_backup)
+deploy/DEPLOYMENT.md, \"Roll back\", says more."
+  fi
+  say "going back to $target; nothing is built"
+  start
+  point_local "$target"
+  say "$target is running and healthy"
+  exit 0
+fi
+
+if [ "$mode" = restore ]; then
+  restore_backup "$target"
   say "$target is in use and everything is healthy; the database from before is kept as $before"
   exit 0
 fi
