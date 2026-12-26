@@ -240,27 +240,30 @@ use "$release"
 say "building $release"
 docker compose build
 
-if db_running; then
-  state="$(database_state)"
-  case "$state" in
-    0)
-      say "no database change: a backup while everything runs"
-      docker compose run --rm --no-deps -T tools node scripts/install/backup.js --before-update "$BACKUPS" ||
-        stop "the backup failed; nothing was changed"
-      ;;
-    10)
-      say "a database change: the website and the API stop, then a backup holds everything up to it"
-      docker compose stop web api
-      if ! docker compose run --rm --no-deps -T tools node scripts/install/backup.js --before-update "$BACKUPS"; then
-        docker compose start api web || true
-        stop "the backup failed; the running version was started again and nothing was changed"
-      fi
-      ;;
-    11) say "the database is empty: nothing to back up" ;;
-    3) stop "the database is newer than $release: this version is older than the one that ran here (use --rollback, or a newer version)" ;;
-    *) stop "the database step could not say where the database stands (it answered $state); docker compose logs db says more" ;;
-  esac
+# A stopped database is started first, so that the backup before the update is never left out.
+if ! db_running; then
+  say "the database is not running: it starts first, so that a backup can be made before the update"
+  docker compose up --detach --no-build --wait --wait-timeout 120 db || stop "the database did not start; nothing was changed"
 fi
+state="$(database_state)"
+case "$state" in
+  0)
+    say "no database change: a backup while everything runs"
+    docker compose run --rm --no-deps -T tools node scripts/install/backup.js --before-update "$BACKUPS" ||
+      stop "the backup failed; nothing was changed"
+    ;;
+  10)
+    say "a database change: the website and the API stop, then a backup holds everything up to it"
+    docker compose stop web api
+    if ! docker compose run --rm --no-deps -T tools node scripts/install/backup.js --before-update "$BACKUPS"; then
+      docker compose start api web || true
+      stop "the backup failed; the running version was started again and nothing was changed"
+    fi
+    ;;
+  11) say "the database is empty: nothing to back up" ;;
+  3) stop "the database is newer than $release: this version is older than the one that ran here (use --rollback, or a newer version)" ;;
+  *) stop "the database step could not say where the database stands (it answered $state); docker compose logs db says more" ;;
+esac
 
 start
 point_local "$release"
