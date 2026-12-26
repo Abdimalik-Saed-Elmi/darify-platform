@@ -143,6 +143,11 @@ services:
     restart: unless-stopped
     read_only: true
     tmpfs: ["/config", "/tmp"]
+    # The website's own server signs people in at the API's public address. Inside this network that name is this
+    # service, so the call comes here straight from the API's own network, and the API believes whose sign-in it passes on.
+    networks:
+      default:
+        aliases: ["${API_ADDRESS:-api.invalid}"]
     environment:
       WEB_ADDRESS: ${WEB_ADDRESS:-}
       API_ADDRESS: ${API_ADDRESS:-}
