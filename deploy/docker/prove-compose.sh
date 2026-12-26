@@ -168,5 +168,9 @@ deploy/docker/deploy.sh --rollback "$release" "$taken" || fail "going back to $r
 docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
   fail "the API is not ready after going back"
 [ "$(dbq "SELECT count(*) FROM \"user\" WHERE email = '$admin_email'")" = 1 ] || fail "the administrator is gone after going back"
+kept="$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")"
+deploy/docker/deploy.sh --rollback "$release" "$taken" || fail "going back to the version running, with a backup, failed"
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")" = "$kept" ] ||
+  fail "a backup was put in place although the version runs on the database as it is"
 
 say "done: built, started, migrated, signed in, backed up, restarted, deployed, gone back and restored"
