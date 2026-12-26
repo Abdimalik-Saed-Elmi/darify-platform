@@ -71,6 +71,13 @@ through app.localhost /auth/sign-in --head | has -i '^strict-transport-security:
 [ "$(curl --silent --noproxy '*' --output /dev/null --write-out '%{http_code}' -H 'Host: app.localhost' http://127.0.0.1:8080/)" = 308 ] ||
   fail "plain http is not sent on to https"
 
+say "the website's own server reaches the API's public address through the proxy, and is believed about whose sign-in it is"
+docker compose exec -T web sh -c 'cat >/tmp/proxy-authority.crt' <"$authority" || fail "the proxy's certificate could not be given to the website"
+docker compose exec -T -e NODE_EXTRA_CA_CERTS=/tmp/proxy-authority.crt web node -e \
+  "fetch('https://api.localhost/health', { headers: { 'X-Visitor-Address': '203.0.113.7' } }).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the website's own server does not reach https://api.localhost through the proxy"
+! docker compose logs api | has "was not believed" || fail "the API did not believe the visitor's address the website passed on"
+
 say "nothing runs as root, and the database has no network address"
 for service in api web; do
   [ "$(docker compose exec -T "$service" id -u)" != 0 ] || fail "$service runs as root"
@@ -128,6 +135,13 @@ docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').
 [ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
   fail "the administrator is gone after the deploy and going back"
 
+say "an update while the database is stopped: it is started first, and the backup is made before the update"
+backups_before="$(tools sh -c 'ls /backups/before-update/*.dump | wc -l')"
+docker compose stop db
+deploy/docker/deploy.sh || fail "deploy/docker/deploy.sh did not deploy while the database was stopped"
+[ "$(tools sh -c 'ls /backups/before-update/*.dump | wc -l')" -gt "$backups_before" ] ||
+  fail "the update made no backup first while the database was stopped"
+
 say "the nightly backup, then a restore that takes the database's place and keeps the one before"
 deploy/docker/deploy.sh --backup || fail "deploy/docker/deploy.sh --backup failed"
 nightly="$(tools sh -c 'ls -1t /backups/nightly/*.dump | head -1')"
@@ -141,5 +155,36 @@ docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').
   fail "the API is not ready after the restore"
 [ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
   fail "the administrator is not in the restored database"
+
+say "going back after an update that changed the database: the backup from before the update takes the database's place"
+dbq() { docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "$0"' "$1"; }
+tools node scripts/install/backup.js --before-update /backups/before-update >/dev/null || fail "the backup before the update failed"
+taken="$(tools sh -c 'ls -1t /backups/before-update/*.dump | head -1')"
+# The next version: the running images with one more database change, under the next free number.
+docker build --quiet --tag darify-api:proof-next - >/dev/null <<DOCKERFILE || fail "the next version's image was not built"
+FROM darify-api:$release
+USER root
+RUN next="\$(printf '%04d' "\$((\$(ls prisma/migrations-postgres/*.sql | wc -l) + 1))")" && \\
+    echo "CREATE TABLE proof_rollback (id int);" >"prisma/migrations-postgres/\${next}_proof_rollback.sql"
+USER node
+DOCKERFILE
+docker tag "darify-web:$release" darify-web:proof-next
+API_IMAGE=darify-api:proof-next WEB_IMAGE=darify-web:proof-next docker compose up --detach --no-build --wait --wait-timeout 300 ||
+  fail "the next version did not start"
+[ "$(dbq "SELECT count(*) FROM pg_tables WHERE tablename = 'proof_rollback'")" = 1 ] || fail "the next version's database change was not made"
+! deploy/docker/deploy.sh --rollback "$release" >/dev/null 2>&1 || fail "going back without the backup was not refused after a database change"
+kept="$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")"
+deploy/docker/deploy.sh --rollback "$release" "$taken" || fail "going back to $release with $taken failed"
+[ "$(dbq "SELECT count(*) FROM pg_tables WHERE tablename = 'proof_rollback'")" = 0 ] || fail "the database is not the one from before the update"
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")" -gt "$kept" ] || fail "the database of the update was not kept"
+[ "$(docker image inspect --format '{{.Id}}' darify-api:local)" = "$(docker image inspect --format '{{.Id}}' "darify-api:$release")" ] ||
+  fail "darify-api:local does not follow the version gone back to"
+docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the API is not ready after going back"
+[ "$(dbq "SELECT count(*) FROM \"user\" WHERE email = '$admin_email'")" = 1 ] || fail "the administrator is gone after going back"
+kept="$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")"
+deploy/docker/deploy.sh --rollback "$release" "$taken" || fail "going back to the version running, with a backup, failed"
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")" = "$kept" ] ||
+  fail "a backup was put in place although the version runs on the database as it is"
 
 say "done: built, started, migrated, signed in, backed up, restarted, deployed, gone back and restored"

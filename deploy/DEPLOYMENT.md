@@ -138,8 +138,11 @@ Practise a restore every three months, and note it in `deploy/restore-log.md`.
 
 Nothing is built: the version before starts again in about a minute. Then `git checkout` its commit, so the next update
 builds from what runs. If the update changed the database, the command refuses and names the backup made just before
-it. Going back then **loses what was entered since that backup**: restore it as above, from `/backups/before-update`,
-then roll back.
+it. Going back then **loses what was entered since that backup**: give the backup too, and it takes the database's
+place while the version before starts on it. The database of the update is kept, as with a restore. When the
+version before runs on the database as it is, the backup is not used and nothing is lost.
+
+    deploy/docker/deploy.sh --rollback 20261227-1500-9f8e7d6c /backups/before-update/FILE.dump
 
 ## Good to know
 

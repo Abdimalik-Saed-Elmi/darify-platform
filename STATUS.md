@@ -5,9 +5,8 @@ One page, at most 60 lines. Replace old text; do not add history. The plan: `doc
 ## Where it stands (26 December)
 
 - Done: all 686 routes on NestJS and PostgreSQL; the Express app deleted (#401); the owner's decisions below merged (#407 to #426).
-- Docker handover merged (#365); `docker compose up` proved on `main` d5b0dff3 from a clean build (`deploy/docker/prove-compose.sh`).
-- Open pull request #427 (HTTPS, a clean stop, `/health/ready`, one-command deploy and rollback) belongs to another session; the owner merges it.
-  After it merges, prove again: HTTPS, `/health/ready`, deploy and rollback in one command, backup and restore.
+- Docker handover merged: #365, #427 (HTTPS, a clean stop, `/health/ready`, `deploy/docker/deploy.sh`), fixes after review #430 to #432.
+  Proved by GitHub's Docker job on `main`; here `prove-compose.sh` cannot run while the service MTAgentService holds port 8080.
 - Not started, after the deadline: money columns `Float` to `Decimal(18,2)`; removing MongoDB from the schema, the tests and CI.
 
 ## Handover to the deployment team (all on `main`)
@@ -15,13 +14,14 @@ One page, at most 60 lines. Replace old text; do not add history. The plan: `doc
 1. Images: `apps/api/Dockerfile`, `apps/web/Dockerfile`; both run as the user `node`.
 2. `docker-compose.yml`: PostgreSQL 16 (socket only, no port), the API, the website, health checks; `migrate` is its own step.
 3. Settings: `deploy/docker/compose.env.example`, `api.env.example`, `web.env.example`, every line explained. No secret in the repo.
-4. `deploy/DEPLOYMENT.md`: build, start, migrate, first administrator, update, back up, restore, roll back.
-5. CI job `.github/workflows/docker.yml`: a clean checkout to a signed-in administrator, a backup restored and compared, a restart.
+4. `deploy/DEPLOYMENT.md`: build, start, migrate, first administrator, update, back up, restore, roll back (`deploy.sh` does each).
+5. CI job `.github/workflows/docker.yml`: clean checkout to signed in, HTTPS, an update, a rollback over a database change, a restore.
 6. The team supplies: a server (4 GB, 40 GB disk), a domain with two addresses, HTTPS in front, S3-type file storage, a Resend
    account, a second machine by SSH for backup copies, a watcher such as healthchecks.io.
 - On go-live day: `AUTOMATION_ENABLED=true` in `api.env`, one API container only. Before it: opening balances (cut-off below); look in
   live data for rent payments with no Owner-ledger entry; run the whole page check again (`apps/web/harness/page-check.mjs`).
-- Gap: the install without Docker (`deploy/api.env.example`) does not name `AUTOMATION_ENABLED` yet.
+- Gaps: the install without Docker (`deploy/api.env.example`) does not name `AUTOMATION_ENABLED`. A failed update leaves the site down
+  without naming the backup; the proxy runs as root (read-only); a trial HTTPS port other than 443 in the API address fails sign-in.
 
 ## Decided by the owner on 24 and 25 December
 
@@ -50,11 +50,11 @@ One page, at most 60 lines. Replace old text; do not add history. The plan: `doc
 ## Open, left alone on the owner's word
 
 - Five platform administrator pages ask routes never built (Company analytics, Company edit, Company reports, user list, user view).
-- Money from `Float` to `Decimal(18,2)`, and removing MongoDB: after the deadline.
+- Money from `Float` to `Decimal(18,2)`, and removing MongoDB: after the deadline. Non-English sorting (branch
+  `fix/64-text-collation` kept). #296 to #304; #228, #225 for go-live.
 - Platform staff cannot make a login for a Company, so a Company whose last administrator was deleted stays switched off.
-- Non-English sorting (branch `fix/64-text-collation` kept). #296 to #304; #228, #225 for go-live.
 
 ## For a new session
 
-- Rules: the owner's start prompt (outside the repo); merge only on the owner's word; never touch #427; keep `refs/keep/2026-12-23`.
-- Local branches that were never pushed (`local/*`, `local-only/*`) are kept: do not push or delete them.
+- Rules: the owner's start prompt (outside the repo); merge only on the owner's word; keep `refs/keep/2026-12-23` and the local
+  branches never pushed (`local/*`, `local-only/*`): do not push or delete them. Another session's pull requests (#429) are its own.
