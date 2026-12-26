@@ -5,23 +5,46 @@ One page, at most 60 lines. Replace old text; do not add history. The plan: `doc
 ## Where it stands (26 December)
 
 - Done: all 686 routes on NestJS and PostgreSQL; the Express app deleted (#401); the owner's decisions below merged (#407 to #426).
-- Docker handover merged: #365, #427 (HTTPS, a clean stop, `/health/ready`, `deploy/docker/deploy.sh`), fixes after review #430 to #432.
-  Proved by GitHub's Docker job on `main`; here `prove-compose.sh` cannot run while the service MTAgentService holds port 8080.
-- Not started, after the deadline: money columns `Float` to `Decimal(18,2)`; removing MongoDB from the schema, the tests and CI.
+- Docker handover merged (#365, #427, #430 to #432); proved by CI, and by hand on 26 December (WSL Ubuntu, no HTTPS).
+- Blockers for a new operator, fixed and waiting for the owner's merge: #435 (`SMS_CREDENTIALS_KEY` needed to sign in), #436
+  (the cron line, the backup copy and a lost server with Docker). With both, every step of `deploy/DEPLOYMENT.md` passed by hand.
 
 ## Handover to the deployment team (all on `main`)
 
-1. Images: `apps/api/Dockerfile`, `apps/web/Dockerfile`; both run as the user `node`.
-2. `docker-compose.yml`: PostgreSQL 16 (socket only, no port), the API, the website, health checks; `migrate` is its own step.
-3. Settings: `deploy/docker/compose.env.example`, `api.env.example`, `web.env.example`, every line explained. No secret in the repo.
-4. `deploy/DEPLOYMENT.md`: build, start, migrate, first administrator, update, back up, restore, roll back (`deploy.sh` does each).
-5. CI job `.github/workflows/docker.yml`: clean checkout to signed in, HTTPS, an update, a rollback over a database change, a restore.
-6. The team supplies: a server (4 GB, 40 GB disk), a domain with two addresses, HTTPS in front, S3-type file storage, a Resend
-   account, a second machine by SSH for backup copies, a watcher such as healthchecks.io.
+1. The images (user `node`), `docker-compose.yml` (PostgreSQL 16 on a socket), three settings examples; no secret in the repo.
+2. `deploy/DEPLOYMENT.md` with `deploy.sh`: build to roll back. CI (`.github/workflows/docker.yml`) proves each, HTTPS included.
+3. The team supplies: a server (4 GB, 40 GB), a domain with two addresses, S3-type storage, Resend, an SSH backup machine, a watcher.
 - On go-live day: `AUTOMATION_ENABLED=true` in `api.env`, one API container only. Before it: opening balances (cut-off below); look in
   live data for rent payments with no Owner-ledger entry; run the whole page check again (`apps/web/harness/page-check.mjs`).
-- Gaps: the install without Docker (`deploy/api.env.example`) does not name `AUTOMATION_ENABLED`. A failed update leaves the site down
-  without naming the backup; the proxy runs as root (read-only); a trial HTTPS port other than 443 in the API address fails sign-in.
+
+## Deferred, fix later (26 December; severity, where, proposed fix)
+
+- The settings check runs before an update's checkout. Medium. `deploy/docker/deploy.sh:61-131,231-234`. Check again after the checkout.
+- A failed update leaves the site down without naming the backup. Medium. `deploy/docker/deploy.sh:147-148`. Name it, as `--rollback` does.
+- `deploy.sh` needs Linux (GNU `stat`, file modes). Medium. `deploy/docker/deploy.sh:69`, `DEPLOYMENT.md:8`. Say "a Linux server".
+- Behind your own proxy sign-ins share one limit; no website headers. Medium. `apps/api/src/lib/request-limit.ts:44-52`. Name the proxy.
+- The website sends no CSP or Permissions-Policy, and `X-Powered-By`. Medium. `deploy/docker/Caddyfile:16-28`. Headers in `next.config.ts`.
+- Dependabot cannot read `FROM ${NODE_IMAGE}`. Medium. `apps/api/Dockerfile:8,10,38`, `apps/web/Dockerfile:10,12,36`. A plain `FROM`.
+- Both images ship development packages. Medium. `apps/api/Dockerfile:26,56`, `apps/web/Dockerfile:19,51`. `pnpm deploy --prod`.
+- Health checks count in the per-address limit (60 of 100). Medium. `apps/api/src/platform/request-front.ts:192`. Leave `/health*` out.
+- Backups are not encrypted on the other machine. Low. `apps/api/scripts/install/backup.js:102`. Encrypt before the copy.
+- MongoDB in the image and `apps/api/.env.example:8`. Low. `apps/api/Dockerfile:31`. Goes with removing MongoDB.
+- The page says `-hex 32` for the database password, the example `-hex 24`. Low. `DEPLOYMENT.md:31`, `compose.env.example:5`. One.
+- The HTTPS step skips the settings check. Low. `DEPLOYMENT.md:52`. Put the three lines in `.env` before the first `deploy.sh`.
+- The manual swap back after a restore does not close connections; rollback names no checkout command. Low. `DEPLOYMENT.md:126,139`.
+- The monthly `--test` of a backup has no Docker command in the page. Low. `DEPLOYMENT.md`, "Restore". Add it.
+- The proxy runs as root (read-only). Low. `docker-compose.yml:139`. A user of its own, with the port capability.
+- A trial HTTPS port other than 443 in the API address fails sign-in. Low. `docker-compose.yml:148-150`. Say so in the example.
+- The install without Docker does not name `AUTOMATION_ENABLED`. Low. `deploy/api.env.example`. Add the line.
+- While PostgreSQL recovers the API says "could not be opened (no code)". Low. `apps/api/src/lib/connect-database.ts`. Name 57P03.
+- `deploy.sh --restore` still prints "put its name in DATABASE_URL_POSTGRES". Low. `apps/api/scripts/install/backup.js:323`. Leave it out there.
+- Packages (`pnpm audit --prod`: 2 critical, 14 high), in this order:
+  1. One pull request of overrides and small upgrades, with all tests and the compose proof: `cross-spawn` (critical, 2 high; `>=7.1.1`,
+     `patch-package` to devDependencies), `unzipper` (high; 0.12.5), `basic-ftp` (high; 6.2.1), `effect` (high; 3.22.1),
+     `ws` (high; 8.23), API `zod` (high; 4.6.6, `apps/api/package.json:113`).
+  2. `nodemailer` (3 high), `apps/api/package.json:102`, `apps/web/package.json:66`: 10.0.6, with a test mail and a sign-in code.
+  3. `xlsx` (2 high, no npm fix), `apps/web/package.json:87`: SheetJS 0.20.3+ from its site, or `exceljs`; check the four screens.
+  4. `mongodb` (critical), `apps/api/package.json:97`: removed with MongoDB. `extract-zip` (2 high, via puppeteer): accepted, unused.
 
 ## Decided by the owner on 24 and 25 December
 
