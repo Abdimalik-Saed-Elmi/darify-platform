@@ -223,7 +223,7 @@ export const apiLogger = (req: Request, res: Response, next: NextFunction): void
   const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
   // Skip logging for health check and static assets
-  if (req.path === '/health' || req.path.startsWith('/static')) {
+  if (req.path === '/health' || req.path === '/health/ready' || req.path.startsWith('/static')) {
     return next();
   }
 

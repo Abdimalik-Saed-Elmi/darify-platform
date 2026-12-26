@@ -6,7 +6,8 @@
 #     --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com .
 #
 # The NEXT_PUBLIC_ addresses are written into the pages when they are built: another address means another build.
-ARG NODE_IMAGE=node:22-bookworm-slim
+# Pinned by digest: the same image on every machine. Dependabot proposes the new one each week (.github/dependabot.yml).
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 
 FROM ${NODE_IMAGE} AS build
 ENV CI=1 PUPPETEER_SKIP_DOWNLOAD=1 NEXT_TELEMETRY_DISABLED=1

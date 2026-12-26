@@ -4,7 +4,8 @@
 #   docker build -f apps/api/Dockerfile -t darify-api .
 #
 # deploy/DEPLOYMENT.md says how it is run. The steps are those of deploy/release.sh.
-ARG NODE_IMAGE=node:22-bookworm-slim
+# Pinned by digest: the same image on every machine. Dependabot proposes the new one each week (.github/dependabot.yml).
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 
 FROM ${NODE_IMAGE} AS base
 # Chrome is not downloaded during the install: the runtime stage brings the system's own.
@@ -66,6 +67,6 @@ RUN install -d -o node -g node -m 700 .wwebjs_auth /backups /home/node/.ssh
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 # As the systemd service does: it does not start on a database that is behind or ahead of this version.
 CMD ["sh", "-c", "node scripts/install/migrate.js --status && exec node dist/index.js"]

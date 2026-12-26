@@ -14,6 +14,10 @@ say() { echo; echo "##### $* (at ${SECONDS}s)"; }
 fail() { echo "::error::$*"; docker compose ps --all || true; docker compose logs --tail 60 || true; exit 1; }
 random() { openssl rand -hex "$1"; }
 get() { curl --silent --fail --max-time 10 --noproxy '*' "$@"; }
+# Whether the text read holds the words. It reads to the end: "grep -q" (and grep into /dev/null) stops at the first match,
+# and the command writing into it then fails on a closed pipe, which pipefail turns into a failed check (a docker compose
+# run did, in CI). Counting needs every line.
+has() { grep -c "$@" >/dev/null; }
 
 for file in .env deploy/docker/api.env deploy/docker/web.env; do
   [ ! -e "$file" ] || { echo "$file exists: this proof only runs where nothing is installed" >&2; exit 1; }
@@ -32,6 +36,14 @@ fill() { # <example> <target> NAME=value...
 admin_email="first.admin@example.test"; admin_password="Aa1!$(random 12)"
 fill deploy/docker/compose.env.example .env "POSTGRES_PASSWORD=$(random 24)" \
   NEXT_PUBLIC_API_URL=http://localhost:4000 NEXT_PUBLIC_APP_URL=http://localhost:3000
+# The proxy too. For a .localhost address it signs its own certificate; other ports, because 443 can be taken here.
+cat >>.env <<'EOF'
+COMPOSE_PROFILES=https
+WEB_ADDRESS=app.localhost
+API_ADDRESS=api.localhost
+HTTP_PORT=8080
+HTTPS_PORT=8443
+EOF
 fill deploy/docker/api.env.example deploy/docker/api.env "JWT_SECRET_KEY=$(random 32)" "SMS_CREDENTIALS_KEY=$(random 32)" \
   FRONTEND_URL=http://localhost:3000
 fill deploy/docker/web.env.example deploy/docker/web.env "AUTH_SECRET=$(random 32)"
@@ -44,9 +56,20 @@ fi
 
 say "docker compose up: the database, the database step, the API, the website"
 docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the stack did not come up healthy"
-docker compose logs migrate | grep -q "Up to date" || fail "the database step did not say the database is up to date"
-get http://127.0.0.1:4000/health | grep -q '"status":"OK"' || fail "the API's /health does not answer OK"
+docker compose logs migrate | has "Up to date" || fail "the database step did not say the database is up to date"
+get http://127.0.0.1:4000/health | has '"status":"OK"' || fail "the API's /health does not answer OK"
+get http://127.0.0.1:4000/health/ready | has '"database":"up"' || fail "the API's /health/ready does not see its database"
 get --output /dev/null http://127.0.0.1:3000/auth/sign-in || fail "the website's sign-in page does not answer"
+
+say "HTTPS: both addresses answer through the proxy, with its own certificate checked"
+authority="$(mktemp)"
+docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt >"$authority" || fail "the proxy has no certificate"
+through() { get --cacert "$authority" --resolve "$1:8443:127.0.0.1" "https://$1:8443$2" "${@:3}"; }
+through api.localhost /health | has '"status":"OK"' || fail "the API does not answer over HTTPS"
+through app.localhost /auth/sign-in --output /dev/null || fail "the website does not answer over HTTPS"
+through app.localhost /auth/sign-in --head | has -i '^strict-transport-security:' || fail "the website is sent without HSTS"
+[ "$(curl --silent --noproxy '*' --output /dev/null --write-out '%{http_code}' -H 'Host: app.localhost' http://127.0.0.1:8080/)" = 308 ] ||
+  fail "plain http is not sent on to https"
 
 say "nothing runs as root, and the database has no network address"
 for service in api web; do
@@ -61,7 +84,7 @@ docker compose exec -T web node -e "fetch('http://localhost:4000/health').then((
 say "the plans and the first administrator"
 docker compose exec -T api node dist/prisma/starting-data.js >/dev/null || fail "the starting data was not written"
 docker compose exec -T -e PLATFORM_ADMIN_EMAIL="$admin_email" -e PLATFORM_ADMIN_PASSWORD="$admin_password" api \
-  node dist/prisma/create-platform-admin.js | grep -q "Created the platform administrator" || fail "the first administrator was not created"
+  node dist/prisma/create-platform-admin.js | has "Created the platform administrator" || fail "the first administrator was not created"
 
 say "signing in: password, then the code of an authenticator app"
 secret="$(APP_PASSWORD="$admin_password" node deploy/prove-app-code.mjs enrol http://127.0.0.1:4000 "$admin_email")" ||
@@ -76,12 +99,47 @@ say "a backup, restored to a scratch database and compared"
 tools() { docker compose run --rm -T tools "$@"; }
 tools node scripts/install/backup.js --to /backups >/dev/null || fail "the backup failed"
 dump="$(tools sh -c 'ls /backups/*.dump | tail -1')"
-tools node scripts/install/backup.js --test "$dump" | grep -q "Restore checked" || fail "the backup did not restore the same"
+tools node scripts/install/backup.js --test "$dump" | has "Restore checked" || fail "the backup did not restore the same"
+
+say "a stop is clean: the API finishes and ends by itself, it is not killed"
+api_container="$(docker compose ps -q api)"
+docker compose stop web api
+[ "$(docker inspect --format '{{.State.ExitCode}}' "$api_container")" = 0 ] || fail "the API did not end cleanly when stopped"
+docker compose logs api | has "Database disconnected" || fail "the API did not disconnect its database when stopped"
 
 say "a restart keeps the data, and the database step applies nothing twice"
 docker compose down
 docker compose up --detach --no-build --wait --wait-timeout 300 || fail "the stack did not come back"
-docker compose logs migrate | grep -q "nothing to apply" || fail "the database step applied something on a database that was up to date"
+docker compose logs migrate | has "nothing to apply" || fail "the database step applied something on a database that was up to date"
 get http://127.0.0.1:4000/health >/dev/null || fail "the API did not come back"
 
-say "done: built, started, migrated, signed in, backed up and restarted"
+say "the deploy command: its check, an update with a backup first, and going back, the data kept"
+# The images were built without the type check above; the same setting lets the deploy reuse them.
+[ "${1:-}" = --no-build ] || export SKIP_TS_BUILD_CHECK=1
+deploy/docker/deploy.sh || fail "deploy/docker/deploy.sh did not deploy"
+release="$(deploy/docker/deploy.sh --releases | head -1)"
+[ -n "$release" ] || fail "the deploy kept no version to go back to"
+tools sh -c 'ls /backups/before-update/*.dump' >/dev/null || fail "the deploy made no backup first"
+deploy/docker/deploy.sh --rollback "$release" || fail "going back to $release failed"
+[ "$(docker image inspect --format '{{.Id}}' darify-api:local)" = "$(docker image inspect --format '{{.Id}}' "darify-api:$release")" ] ||
+  fail "darify-api:local does not follow the running version"
+docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the API is not ready after going back"
+[ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
+  fail "the administrator is gone after the deploy and going back"
+
+say "the nightly backup, then a restore that takes the database's place and keeps the one before"
+deploy/docker/deploy.sh --backup || fail "deploy/docker/deploy.sh --backup failed"
+nightly="$(tools sh -c 'ls -1t /backups/nightly/*.dump | head -1')"
+[ -n "$nightly" ] || fail "the nightly backup wrote no dump"
+deploy/docker/deploy.sh --restore "$nightly" || fail "deploy/docker/deploy.sh --restore failed"
+sql() { docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d postgres -tAc "$0"' "$1"; }
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_before_%'")" = 1 ] || fail "the database from before the restore was not kept"
+[ "$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'darify_restored_%'")" = 0 ] || fail "the restored database did not take the name darify"
+tools sh -c 'cat /backups/restores.log' | has "restored $nightly" || fail "the restore was not written to /backups/restores.log"
+docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the API is not ready after the restore"
+[ "$(docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U darify -d darify -tAc "SELECT count(*) FROM \"user\" WHERE email = '"'$admin_email'"'"')" = 1 ] ||
+  fail "the administrator is not in the restored database"
+
+say "done: built, started, migrated, signed in, backed up, restarted, deployed, gone back and restored"

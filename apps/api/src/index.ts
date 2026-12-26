@@ -5,7 +5,7 @@ import { port } from "./lib/config";
 import prisma from "./lib/prisma";
 import logger from "./lib/logger";
 import { validateEnvironmentVariables } from "./lib/env-validation";
-import { connectDatabase } from "./lib/connect-database";
+import { connectDatabase, databaseAnswers } from "./lib/connect-database";
 import { initializeRedis } from "./lib/redis";
 import { Server as SocketIOServer } from "socket.io";
 import { createGatewayInput } from "./routes/gateway-input";
@@ -23,6 +23,36 @@ import { flushProcessFaults, installProcessFaultHandlers } from "./lib/process-f
 // line runs; a rejection is only reported after the current tick, so none is missed. Scripts and
 // tests do not load this file.
 let httpServer: http.Server | undefined;
+let realtime: SocketIOServer | undefined;
+
+/**
+ * HOW LONG A STOP WAITS FOR THE REQUESTS IN FLIGHT. A deploy or a restart sends SIGTERM: the server stops taking new
+ * requests at once and lets those it holds finish, up to this long, before it disconnects the database and ends. Without the
+ * wait, a payment being recorded when the signal came was cut off with the process. docker-compose.yml gives the API 30 s
+ * before it is killed, which is more than this.
+ */
+const SHUTDOWN_GRACE_MS = 20_000;
+
+/** Stops taking requests and waits for the ones in flight, at most SHUTDOWN_GRACE_MS. Never rejects. */
+function finishRequests(): Promise<void> {
+  const server = httpServer;
+  if (!server) return Promise.resolve();
+  return new Promise((resolve) => {
+    const late = setTimeout(() => {
+      logger.warn(`Requests still open after ${SHUTDOWN_GRACE_MS / 1000} s; closing them`);
+      server.closeAllConnections();
+      resolve();
+    }, SHUTDOWN_GRACE_MS);
+    late.unref();
+    // The scanner's sockets stay open for good; they reconnect to the next process by themselves.
+    realtime?.disconnectSockets(true);
+    // Takes no new connection, closes the idle ones, and calls back when the last request has been answered.
+    server.close(() => {
+      clearTimeout(late);
+      resolve();
+    });
+  });
+}
 installProcessFaultHandlers({
   stopAccepting: () => {
     httpServer?.close();
@@ -38,7 +68,7 @@ registerBooksModulePorts();
 // Initialize Redis connection
 initializeRedis();
 
-const gatewayInput = createGatewayInput();
+const gatewayInput = createGatewayInput({ ready: () => databaseAnswers(prisma) });
 const PORT = port || 3000;
 
 // Start server
@@ -60,6 +90,7 @@ async function startServer() {
       },
     });
 
+    realtime = io;
     registerScannerSocketHandlers(io);
 
     server.listen(PORT, () => {
@@ -98,6 +129,7 @@ process.on("SIGTERM", async () => {
   // Brief 19: with the process-wide catch a failed disconnect no longer ends the process by
   // itself, so the exit is in a finally: a shutdown that was asked for always happens.
   try {
+    await finishRequests();
     // What the catch counted in its last window is logged and alerted before the exit (bounded).
     await flushProcessFaults();
     await prisma.$disconnect();
@@ -114,6 +146,7 @@ process.on("SIGINT", async () => {
   // Brief 19: with the process-wide catch a failed disconnect no longer ends the process by
   // itself, so the exit is in a finally: a shutdown that was asked for always happens.
   try {
+    await finishRequests();
     // What the catch counted in its last window is logged and alerted before the exit (bounded).
     await flushProcessFaults();
     await prisma.$disconnect();
