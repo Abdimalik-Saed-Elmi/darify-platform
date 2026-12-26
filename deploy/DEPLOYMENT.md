@@ -101,16 +101,44 @@ fails, the running version is started again and nothing changes.
 
     deploy/docker/deploy.sh --backup
 
-Run it every night from the server's own scheduler, for example with `crontab -e` as the user that deploys:
+Run it every night from the server's own scheduler, for example with `crontab -e` as the user that deploys (a member
+of the group `docker`, as every command on this page needs). The log goes to that user's home, where it may write:
 
-    15 2 * * * cd /srv/darify && deploy/docker/deploy.sh --backup >>/var/log/darify-backup.log 2>&1
+    15 2 * * * cd /srv/darify && deploy/docker/deploy.sh --backup >>"$HOME/darify-backup.log" 2>&1
 
 It writes a dump and its totals to `/backups/nightly` in the volume `backups`, removes old ones (30 days, never the
 newest 7), copies the new one to `BACKUP_COPY_TO` and calls `BACKUP_PING_URL`. The volume is on the same server, so set
-both: `deploy/README.md`, "Backups", says how, and `--key-line` prints the line for the other machine. That machine's key
-may only add backups: someone who takes over this server cannot delete or change the copies there. `BACKUP_PING_URL`
-is a watching service outside (such as healthchecks.io) that warns you by e-mail or Telegram when a night's call does
-not come, whatever the cause. Uploaded files are in your file storage, not in the backup.
+both, as below. `BACKUP_PING_URL` is a watching service outside (such as healthchecks.io: one check, every 1 day, 3 hours
+of grace) that warns you by e-mail or Telegram when a night's call does not come, whatever the cause. Uploaded files
+are in your file storage, not in the backup.
+
+### The copy on another machine
+
+The other machine needs SSH and a user of its own for the backups, here `keeper`. Its key from this server may only add
+backups: someone who takes over this server cannot read, delete or change the copies there. On this server, print the
+line for that machine:
+
+    docker compose run --rm tools node scripts/install/backup.js --key-line
+
+**See** one long line that starts with `restrict,command=`. On the other machine, as its administrator, make the user
+and paste that line, as one line, into its file of keys:
+
+    sudo adduser --disabled-password --gecos "" keeper
+    sudo -u keeper mkdir -m 700 /home/keeper/.ssh
+    sudo -u keeper nano /home/keeper/.ssh/authorized_keys
+
+Back on this server, answer `yes` once, so that this server knows the other machine from now on:
+
+    docker compose run --rm tools ssh keeper@OTHER-MACHINE list
+
+**See** no question for a password and no error (the first time, nothing is listed). Then in `deploy/docker/api.env`
+put `BACKUP_COPY_TO=keeper@OTHER-MACHINE` and `BACKUP_PING_URL=` the address of your check, and try it:
+
+    deploy/docker/deploy.sh --backup
+
+**See** `Backup written`, `Copied to BACKUP_COPY_TO` and `Reported to BACKUP_PING_URL`. The copies are in
+`/home/keeper/sukaan-backups` on the other machine; none is ever deleted there, so clean it yourself, as its
+administrator. `deploy/README.md`, "A copy on another machine", says what its limits are and what each refusal means.
 
 ## Restore
 
@@ -132,6 +160,21 @@ To go back to the database from before, stop the website and the API and swap th
 
 A database kept from before takes disk space: drop it with `DROP DATABASE darify_before_TIME;` once you are sure.
 Practise a restore every three months, and note it in `deploy/restore-log.md`.
+
+### When the server is lost
+
+Install a new server as on this page, with the three settings files you kept (the same `SMS_CREDENTIALS_KEY`, or every
+authenticator app must be set up again), up to and including `deploy/docker/deploy.sh`. Leave out "The first
+administrator": the backup brings everybody. As the other machine's administrator, copy the newest backup, its `.dump`
+and its `.json`, from `/home/keeper/sukaan-backups` to the new server, for example with `scp`. Then, in the repository's
+root on the new server, put both in the volume `backups` and restore:
+
+    docker compose run --rm -T tools sh -c 'cat >/backups/$0' FILE.dump <FILE.dump
+    docker compose run --rm -T tools sh -c 'cat >/backups/$0' FILE.json <FILE.json
+    deploy/docker/deploy.sh --restore /backups/FILE.dump
+
+**See** `every row count and total the same` and everything healthy. The empty database of the new install is kept as
+`darify_before_<time>`: drop it as above. Then set up the copy on another machine again, for this server's new key.
 
 ## Roll back
 
