@@ -27,8 +27,10 @@ None of the three is committed; they hold secrets, so `chmod 600` them.
     cp deploy/docker/api.env.example deploy/docker/api.env
     cp deploy/docker/web.env.example deploy/docker/web.env
 
-Needed at the least: `POSTGRES_PASSWORD` and `NEXT_PUBLIC_API_URL` in `.env`; `JWT_SECRET_KEY` and `FRONTEND_URL` in
-`api.env`; `AUTH_SECRET` in `web.env`. Make each secret with `openssl rand -hex 32`, a different one each time.
+Needed at the least: `POSTGRES_PASSWORD` and `NEXT_PUBLIC_API_URL` in `.env`; `JWT_SECRET_KEY`, `FRONTEND_URL` and
+`SMS_CREDENTIALS_KEY` in `api.env`; `AUTH_SECRET` in `web.env`. Make each secret with `openssl rand -hex 32`, a different
+one each time. Without `SMS_CREDENTIALS_KEY` nobody can sign in: it keeps the authenticator apps. Keep a copy of the three
+files in your password manager; the backup does not hold them.
 
 ## Build and start
 

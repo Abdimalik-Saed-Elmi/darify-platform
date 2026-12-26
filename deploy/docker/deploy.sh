@@ -91,7 +91,7 @@ for name in API_IMAGE WEB_IMAGE; do
   [ -z "$(get "c:$name")" ] || refuse "$name is set in .env; this command names the images itself (remove the line)"
 done
 
-for need in c:POSTGRES_PASSWORD c:NEXT_PUBLIC_API_URL a:JWT_SECRET_KEY a:FRONTEND_URL w:AUTH_SECRET; do
+for need in c:POSTGRES_PASSWORD c:NEXT_PUBLIC_API_URL a:JWT_SECRET_KEY a:FRONTEND_URL a:SMS_CREDENTIALS_KEY w:AUTH_SECRET; do
   [ -n "$(get "$need")" ] || refuse "${need#*:} is empty"
 done
 [[ "$(get c:POSTGRES_PASSWORD)" =~ ^[A-Za-z0-9]*$ ]] || refuse "POSTGRES_PASSWORD may hold letters and digits only (openssl rand -hex 24)"

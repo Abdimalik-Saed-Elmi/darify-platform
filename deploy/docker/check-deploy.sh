@@ -15,6 +15,7 @@ good() {
        -e "s|^NEXT_PUBLIC_APP_URL=.*|NEXT_PUBLIC_APP_URL=https://app.example.com|" deploy/docker/compose.env.example >.env
    printf 'COMPOSE_PROFILES=https\nWEB_ADDRESS=app.example.com\nAPI_ADDRESS=api.example.com\n' >>.env
    sed -e "s|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=$(random 32)|" -e "s|^FRONTEND_URL=.*|FRONTEND_URL=https://app.example.com|" \
+       -e "s|^SMS_CREDENTIALS_KEY=.*|SMS_CREDENTIALS_KEY=$(random 32)|" \
        -e "s|^AUTOMATION_ENABLED=.*|AUTOMATION_ENABLED=true|" deploy/docker/api.env.example >deploy/docker/api.env
    sed -e "s|^AUTH_SECRET=.*|AUTH_SECRET=$(random 32)|" deploy/docker/web.env.example >deploy/docker/web.env)
 }
@@ -33,6 +34,7 @@ refused() { # <what> <words the refusal must hold> [command...]
 }
 
 change deploy/docker/api.env 's|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=|';                 refused "an empty needed secret" "JWT_SECRET_KEY is empty"
+change deploy/docker/api.env 's|^SMS_CREDENTIALS_KEY=.*|SMS_CREDENTIALS_KEY=|';       refused "no key for the authenticator apps" "SMS_CREDENTIALS_KEY is empty"
 change deploy/docker/api.env 's|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=short|';            refused "a short secret" "JWT_SECRET_KEY is shorter than 32"
 key="$(grep ^AUTH_SECRET= deploy/docker/web.env | cut -d= -f2)"
 change deploy/docker/api.env "s|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=$key|";             refused "two secrets the same" "are the same"
