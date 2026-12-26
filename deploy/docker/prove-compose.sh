@@ -71,6 +71,13 @@ through app.localhost /auth/sign-in --head | has -i '^strict-transport-security:
 [ "$(curl --silent --noproxy '*' --output /dev/null --write-out '%{http_code}' -H 'Host: app.localhost' http://127.0.0.1:8080/)" = 308 ] ||
   fail "plain http is not sent on to https"
 
+say "the website's own server reaches the API's public address through the proxy, and is believed about whose sign-in it is"
+docker compose exec -T web sh -c 'cat >/tmp/proxy-authority.crt' <"$authority" || fail "the proxy's certificate could not be given to the website"
+docker compose exec -T -e NODE_EXTRA_CA_CERTS=/tmp/proxy-authority.crt web node -e \
+  "fetch('https://api.localhost/health', { headers: { 'X-Visitor-Address': '203.0.113.7' } }).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" ||
+  fail "the website's own server does not reach https://api.localhost through the proxy"
+! docker compose logs api | has "was not believed" || fail "the API did not believe the visitor's address the website passed on"
+
 say "nothing runs as root, and the database has no network address"
 for service in api web; do
   [ "$(docker compose exec -T "$service" id -u)" != 0 ] || fail "$service runs as root"
